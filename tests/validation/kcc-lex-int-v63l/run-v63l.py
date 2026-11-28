@@ -135,6 +135,11 @@ def guest(asm, directory, expect_failure=False):
     text = asm.read_text()
     if "__kcc_floatdidf" in text or "__kcc_fixdfdi" in text:
         runtime.append(h.CAND/"runtime/libc/kcc-libc-dimode-float-pdp6-v1.s")
+    if any(name in text for name in ("__kcc_fixdfsi","__kcc_floatsidf",
+            "__kcc_fixunsdfsi","__kcc_floatunsidf","__kcc_fixunssfsi",
+            "__kcc_floatunssisf","__kcc_floatsisf","__kcc_fixsfsi")):
+        runtime.extend(h.CAND/("runtime/libc/"+name) for name in
+            ("kcc-libc-fp36-pdp6-v1.s","kcc-libc-fp36-signed-df-pdp6-v1.s"))
     if "__kcc_df" in text:
         runtime.extend(h.CAND/("runtime/kccrt-df"+op+"-v62a.s")
                        for op in ("core","add","mul","div"))
