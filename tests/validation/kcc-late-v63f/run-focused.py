@@ -3,7 +3,9 @@
 import importlib.util
 import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -24,11 +26,22 @@ def main():
     flags = ['cc', '-std=c99', '-O0', '-funsigned-char',
              '-DHOST_DAIMOS=1', '-DHOST_UNIX=0', '-DKCC_PHASE_GEN=1',
              '-I' + str(root)]
-    sources = [root / (x + '.c') for x in h.SOURCES['gen'].split() if x != 'cckgen']
-    h.run(flags + [HERE / 'foldtrna.c', *sources,
-                  h.STUB, '-o', OUT / 'foldtrna'], root, OUT / 'build-foldtrna.log')
-    h.run([OUT / 'foldtrna'], root, OUT / 'foldtrna.log')
-    print((OUT / 'foldtrna.log').read_text(), end='')
+    version = re.search(r'^#define KPCODE_VERSION (\d+)',
+                        (root / 'cckpcode.h').read_text(), re.M)
+    if version and int(version.group(1)) >= 24:
+        # v65m removes the allocator entry point. Exercise its successor
+        # through actual KOPT records and execution, not a private stub.
+        runner = (Path(os.environ['PDP10_TESTKIT_REPO']) /
+                  'tools/test-kcc-trna-v65m.py')
+        env = dict(os.environ, KCC_SOURCE=str(root))
+        subprocess.run([sys.executable, str(runner), '--case', '0',
+                        '--case', '3', '--case', '8'], env=env, check=True)
+    else:
+        sources = [root / (x + '.c') for x in h.SOURCES['gen'].split() if x != 'cckgen']
+        h.run(flags + [HERE / 'foldtrna.c', *sources,
+                      h.STUB, '-o', OUT / 'foldtrna'], root, OUT / 'build-foldtrna.log')
+        h.run([OUT / 'foldtrna'], root, OUT / 'foldtrna.log')
+        print((OUT / 'foldtrna.log').read_text(), end='')
     optflags = [x.replace('KCC_PHASE_GEN', 'KCC_PHASE_OPT') for x in flags]
     sources = [root / (x + '.c') for x in h.SOURCES['opt'].split() if x != 'cckopt']
     h.run(optflags + [HERE / 'output.c', *sources,
