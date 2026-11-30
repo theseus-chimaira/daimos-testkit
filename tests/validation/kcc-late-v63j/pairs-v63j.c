@@ -202,7 +202,22 @@ int main(void)
     tgmachuse.dmovx = 1;
     memory_pair(P_MOVE, 1, 4, 20);
     { PCODE tmp = p; p = q; q = tmp; }
+#ifdef CCLATE_PAIR_EA_V66D
+    /* Arbitrary indexed addresses can alias accumulator memory.
+     * Preserve the scalar order on native double-transfer targets. */
+    assert(!late_pair_v63h(&p, &q));
+    memory_pair(P_MOVE, 1, 4, 20);
+    assert(!late_pair_v63h(&p, &q));
+    memory_pair(P_MOVEM, 1, 4, 20);
+    assert(!late_pair_v63h(&p, &q));
+    memory_pair(P_MOVE, 1, R_SP, -2);
+    { PCODE tmp = p; p = q; q = tmp; }
+    assert(late_pair_v63h(&p, &q) && q.Pop == P_DMOVE);
+    memory_pair(P_MOVEM, 1, 0, 20);
+    assert(late_pair_v63h(&p, &q) && p.Pop == P_DMOVEM);
+#else
     assert(late_pair_v63h(&p, &q) && q.Pop == P_DMOVE && p.Pop == P_NOP);
+#endif
     memory_pair(P_MOVE, 1, 1, 20);
     { PCODE tmp = p; p = q; q = tmp; }
     assert(!late_pair_v63h(&p, &q));
