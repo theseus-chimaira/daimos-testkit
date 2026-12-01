@@ -1,5 +1,17 @@
 # DAIMOS testkit - current verified status
 
+## 2026-12-01: standalone phase-suite ownership corrected
+
+Moved 133 compiler-only files (48 historical test entrypoints) into
+pdp10-testkit. No C/ASM/header fixture bytes changed. The actual DAIMOS
+ABI and runtime integration suites stay here, with the shared compiler
+phase import adjusted to its authoritative owner. Native dispatch still
+passes its static 25-suite, 71-fixture audit; no fresh native guest boot
+is claimed. Cross-repository ownership passes. The moved KIR v65b
+suite passed its historical 196 stream identities, 22 standalone
+PDP-6 runs, and seven malformed input rejections. See
+pdp10-doc/TOOLCHAIN/PDP10-TESTKIT-INVENTORY-OWNERSHIP-20261201-V1.MD.
+
 ## 2026-11-23 v1824: production D6 block host/reference identity PASS
 
 The recovered detached v1452 host codec comparison was adapted to

@@ -8,8 +8,10 @@ import subprocess as sp
 import tempfile
 
 here=Path(__file__).resolve().parent
+kit=Path(os.environ.get("PDP10_TESTKIT_REPO",
+                        Path.home()/"git/pdp10-testkit")).resolve()
 spec=importlib.util.spec_from_file_location(
-    "lex_harness",here.parent/"kcc-lex-float-v63k/run-v63k.py")
+    "lex_harness",kit/"misc/validation/kcc-lex-float-v63k/run-v63k.py")
 f=importlib.util.module_from_spec(spec);spec.loader.exec_module(f)
 h=f.h
 w=Path(tempfile.mkdtemp(prefix="kcc-merge-test-v64j.",dir=h.TMP))

@@ -91,6 +91,13 @@ executed. Neither is part of the default regression sweep. See
 Generic GCC sprintf/snprintf/stdarg tests remain in
 `pdp10-testkit/misc/compat/`, without duplicate sources here.
 
+The standalone KCC phase-comparison family (133 files, 48 historical
+roots) is now owned by `pdp10-testkit/misc/validation/`. It does not boot
+DAIMOS. The native ABI, mocked DAIMOS EXEC, and native runtime integration
+checks that depend on the OS source/build remain here. The merged-frontend
+host/EXEC harness can locate the relocated shared compiler helper through
+`PDP10_TESTKIT_REPO` (default `$HOME/git/pdp10-testkit`).
+
 The 25 native KCC/DAS/DLINK guest suites are not part of normal OS or
 compiler runs. List and execute them independently:
 

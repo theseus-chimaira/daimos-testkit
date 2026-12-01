@@ -9,7 +9,8 @@ the buffered baseline; the candidate must also pass the
 3500-character message test and the native PDP-6 simulator test
 with mocked I/O syscalls.
 
-Run run-corpus-v64r.py for the hosted split-phase corpus. Require
+Run pdp10-testkit/misc/validation/kcc-backend-diag-v64r/run-corpus-v64r.py
+for the hosted split-phase corpus. Require
 identical KPT, KIR and assembly; record raw KPCODE identities
 separately because the old module-wide pointer-keyed symbol map
 can reuse IDs after a graph has been freed. This suite does not
