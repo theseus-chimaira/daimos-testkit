@@ -5,3 +5,7 @@ reports/
 stand-test-report.txt
 runtime-work*/
 runtime-media*/
+
+# Additional generated build/test output (v1)
+*.tmp
+*.swp
