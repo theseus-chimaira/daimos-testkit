@@ -189,7 +189,7 @@ file_table: .word __uarea+026
 proc_current_slot: .word 2
 __uarea: .block 026
 __fd: .word 01234567
-.block 0410-027
+.block 0510-027
 __launch: .block 020
 __exec_result: .word -2
 __fail_close: .word 0

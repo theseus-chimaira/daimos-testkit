@@ -70,4 +70,4 @@ grep -q '^FAIL:' "$work/unsafe.log" || {
     tail -35 "$work/unsafe.log" >&2
     exit 1
 }
-echo 'DSH SIXBIT 36 positions, counted conversion and mutant PDP-6: PASS'
+echo 'DSH SIXBIT configured positions, counted conversion and mutant PDP-6: PASS'

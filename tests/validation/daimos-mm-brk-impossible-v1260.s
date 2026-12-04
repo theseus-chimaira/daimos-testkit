@@ -21,7 +21,7 @@ check_metadata_v1260:
         movei   1,3
         popj    17,
 check_brk_v1260:
-        move    1,uarea_v1260+0407
+        move    1,uarea_v1260+0507
         camn    1,[020000,,030000]
         jrst    check_swap_v1260
         movei   1,4
@@ -49,7 +49,7 @@ check_same_extent_v1260:
         pushj   17,vm_space_brk_current
         caie    1,043000
         jrst    fail8_v1260
-        move    1,uarea_v1260+0407
+        move    1,uarea_v1260+0507
         camn    1,[020000,,043000]
         jrst    check_invalid_v1260
         jrst    fail9_v1260
@@ -67,7 +67,7 @@ check_invalid_cause_v1260:
         jrst    check_invalid_unchanged_v1260
         jrst    fail11_v1260
 check_invalid_unchanged_v1260:
-        move    1,uarea_v1260+0407
+        move    1,uarea_v1260+0507
         camn    1,[020000,,043000]
         jrst    pass_v1260
         jrst    fail12_v1260
@@ -151,7 +151,7 @@ mm_extent_count: .word 0
         .globl vm_pdp6_apr
 vm_pdp6_apr: .word 0
 uarea_v1260:
-        .block 0407
+        .block 0507
         .word 020000,,030000
 
         .bss

@@ -432,6 +432,11 @@ run_probe()
         printf '%s\t%s\t%s\t%s\n' "$outcome" "$probe_name" "$probe_command" "$error" >> "$results"
         printf '%-12s %s: %s\n' "$outcome" "$probe_name" "$probe_command"
 
+        # Opt-in: preserve the first failing state for incremental builds.
+        if [ "${DAIMOS_HARNESS_FAIL_FAST:-0}" = 1 ] && [ "$outcome" = FAIL ]; then
+                return 10
+        fi
+
         # EOF and SIMH-terminal probes end the shared session by design.
         if [ "$probe_terminal" != dsh ] || [ "$probe_expect_timeout" = yes ]; then
                 return 10
@@ -504,4 +509,13 @@ mkdir -p "`dirname "$markdown_report"`"
         done < "$results"
 } > "$markdown_report"
 
+# Opt-in diagnostic dofiles place EXAMINE commands after GO.  Stop
+# normally rather than killing the simulator, preserving their output.
+if [ "${DAIMOS_HARNESS_CAPTURE_STOP:-0}" = 1 ] && alive; then
+        printf '\005' >&3
+        if ! wait_exit 30; then
+                echo "Diagnostic monitor stop did not exit; inspect $log" >&2
+                exit 1
+        fi
+fi
 [ "$fail" -eq 0 ]

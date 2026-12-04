@@ -157,7 +157,7 @@ __ptable:
 __uarea:
  .block 064
 __fd15: .word 020002000001
- .block 0410-065
+ .block 0510-065
 __helper_calls: .word 0
 .bss
 __stack: .block 0400
@@ -181,7 +181,7 @@ kret_zero: setz 1,
 .data
 .globl proc_high_slot
 proc_high_slot: .word 3
-parent_uarea: .block 0410
+parent_uarea: .block 0510
 
 .globl proc_timer_clock
 proc_timer_clock: .word 0

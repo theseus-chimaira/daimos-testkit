@@ -1,4 +1,4 @@
-/* Native PDP-6: test all 36 SIXBIT positions and counted conversion. */
+/* Native PDP-6: test all configured SIXBIT positions and counted conversion. */
 #include "dsh.h"
 
 int
@@ -43,12 +43,13 @@ main(void)
         return 11;
     if (dsh_s6_copy(&copy, &s) != 0)
         return 12;
-    if (dsh_s6_get(&copy, 35U) != (int)(unsigned char)text[35])
+    if (dsh_s6_get(&copy, DSH_S6_MAX_CHARS - 1U) !=
+        (int)(unsigned char)text[DSH_S6_MAX_CHARS - 1U])
         return 13;
     counted[0] = DSH_S6_MAX_CHARS + 1U;
     if (dsh_s6_from_counted(&copy, counted) != -1)
         return 14;
-    /* A corrupt length must not index beyond six physical words. */
+    /* A corrupt length must not index beyond the physical words. */
     copy.len = DSH_S6_MAX_CHARS + 1U;
     if (dsh_s6_get(&copy, DSH_S6_MAX_CHARS) != -1)
         return 15;

@@ -225,10 +225,10 @@ descriptor:
 victim:
         .block 020
         .word 010000,,0
-        .block 0410-021
+        .block 0510-021
 foreign_record: .word 0
         .word 060301012345
-unrelated: .block 0410
+unrelated: .block 0510
         .bss
 case_no: .block 1
 destructive: .block 1

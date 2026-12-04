@@ -195,7 +195,7 @@ __ptable:
  .word __uarea,,0400400
  .word 04000,,02000
  .word 0200000,,0
-__uarea: .block 0410
+__uarea: .block 0510
 __fail_hup: .word 1
 __fail_vm: .word 0
 __hup_calls: .word 0

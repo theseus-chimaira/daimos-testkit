@@ -10,15 +10,15 @@ main:
         movei   1,__uarea+071
         came    1,__uarea+071
         jrst    fail_first
-        movei   1,__uarea+0405
-        came    1,__uarea+0405
+        movei   1,__uarea+0505
+        came    1,__uarea+0505
         jrst    fail_last
-        skipn   __uarea+0406
+        skipn   __uarea+0506
         jrst    check_brk_v1243
         movei   1,1
         jrst    fail
 check_brk_v1243:
-        skipn   __uarea+0407
+        skipn   __uarea+0507
         jrst    success_v1243
         movei   1,2
         jrst    fail
@@ -34,7 +34,7 @@ fail:
         movem   1,__test_exit
         jrst    4,0
         .bss
-__uarea: .block 0410
+__uarea: .block 0510
 __uarea_guard: .block 1
         .globl __test_exit
 __test_exit: .block 1

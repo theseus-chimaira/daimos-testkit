@@ -111,7 +111,7 @@ __ptable: .block 6
 __uarea: .block 024
  .word 4
  .word 0
- .block 0410-026
+ .block 0510-026
 .globl file_table
 file_table: .word 0
 .globl pdp10_pi_level6

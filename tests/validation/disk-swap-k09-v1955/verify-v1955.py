@@ -96,7 +96,7 @@ def verify(coremap, text, provider="disk", root="disk"):
             assert sched>>33==3
             assert meta&0o400000
             uarea=meta>>18
-            assert len([e for e in ext if e[0]==uarea and e[1]-e[0]==264
+            assert len([e for e in ext if e[0]==uarea and e[1]-e[0]==328
                         and e[2:]==(3,0,0o1000+slot)])==1
             backing=d[r+slot]
             saved=d[uarea+0o406]

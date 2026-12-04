@@ -490,7 +490,7 @@ __victim:
  .word 011
  .block 067-025
  .word 0
- .block 0407-070
+ .block 0507-070
  .word 0
 __rejected:
  .block 024

@@ -137,8 +137,8 @@ __ptable:
         .word __uarea5,,0400000    ; slot 5 meta
         .word 044000,,0            ; slot 5 VM disk-backed
         .word 0200024,,0           ; slot 5 RUN, end queue
-__uarea3: .block 0410
-__uarea5: .block 0410
+__uarea3: .block 0510
+__uarea5: .block 0510
 
         .bss
         .globl __test_exit

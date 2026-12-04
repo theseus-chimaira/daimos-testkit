@@ -80,7 +80,7 @@ __ptable: .block 3
  .word 0200000,,0
 __uarea: .block 024
  .word 04
- .block 0410-025
+ .block 0510-025
 .globl __guard_pass
 __guard_pass: .word 0
 .bss

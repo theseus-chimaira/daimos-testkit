@@ -10,7 +10,7 @@ main:
         movei   1,4
         movem   1,proc_high_slot
         movei   1,1
-        movem   1,__uarea+0406
+        movem   1,__uarea+0506
 
         move    1,[__uarea1_v1507,,0400000]
         movem   1,__descriptor+3
@@ -293,5 +293,5 @@ event_kind_v1493: .word 0
         .globl unexpected_exchange_v1493
 unexpected_exchange_v1493: .word 0
         .bss
-__uarea1_v1507: .block 0410
-__uarea3_v1507: .block 0410
+__uarea1_v1507: .block 0510
+__uarea3_v1507: .block 0510

@@ -26,7 +26,7 @@ main:
         move    1,[02000,,0]
         movem   1,__proc_descriptors+07
         movei   1,1
-        movem   1,__uarea_v1316+0406
+        movem   1,__uarea_v1316+0506
         movei   1,__records
         movem   1,proc_swap_records
         ; Validate the real packed DISK storage mode before swap-in.
@@ -133,7 +133,7 @@ check_failed_record_v1317:
         jrst    check_failed_offset_v1317
         jrst    fail35_v1317
 check_failed_offset_v1317:
-        move    1,__uarea_v1316+0406
+        move    1,__uarea_v1316+0506
         caie    1,1
         jrst    fail36_v1317
         move    1,__storage_modes_v1316
@@ -186,7 +186,7 @@ check_backing_v1313:
         move    1,__records+2
         caie    1,1
         jrst    fail17_v1313
-        skipn   __uarea_v1316+0406
+        skipn   __uarea_v1316+0506
         jrst    check_counters_v1313
         jrst    fail17_v1313
 check_counters_v1313:
@@ -466,6 +466,6 @@ proc_storage_runtime_v29: .word __storage_modes_v1316
 __storage_modes_v1316: .word 020
         .bss
 __proc_descriptors: .block 014
-__uarea_v1316: .block 0410
+__uarea_v1316: .block 0510
         .globl __test_exit
 __test_exit: .block 1

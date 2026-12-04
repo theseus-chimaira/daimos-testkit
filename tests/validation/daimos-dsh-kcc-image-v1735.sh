@@ -28,8 +28,11 @@ test "$((0$image))" -le "$((036000))" || {
     echo "DSH image $image exceeds 036000" >&2
     exit 1
 }
-test "$((0$bss))" -le "$((001763))" || {
-    echo "DSH BSS $bss exceeds 001763" >&2
+# The authorized 64-character word contract widens resident strings and
+# masks. The earlier 001763 bound also predated the 24-argv ABI. Keep the
+# image ceiling unchanged and guard the measured new BSS maximum.
+test "$((0$bss))" -le "$((002751))" || {
+    echo "DSH BSS $bss exceeds 002751" >&2
     exit 1
 }
 echo "DSH KCC v1735: image=$image bss=$bss fold=2 PASS"

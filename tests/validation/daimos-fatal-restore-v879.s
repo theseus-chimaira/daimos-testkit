@@ -98,7 +98,7 @@ __uarea: .block 020
  .word 0456
  .word 04
  .word 0
- .block 0410-026
+ .block 0510-026
 .bss
 __stack: .block 0400
 .globl __test_exit

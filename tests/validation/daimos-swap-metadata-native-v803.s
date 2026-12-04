@@ -4,7 +4,7 @@ main:
  movei 17,__stack-1
  hrli 17,-0400
  movei 1,01234
- movem 1,__b_uarea+0406
+ movem 1,__b_uarea+0506
  movei 1,02000
  movei 2,1
  movei 3,2
@@ -30,10 +30,10 @@ main:
  move 1,__b_record
  caie 1,01234
  jrst fail
- move 1,__a_uarea+0406
+ move 1,__a_uarea+0506
  caie 1,01234
  jrst fail
- skipn __b_uarea+0406
+ skipn __b_uarea+0506
  jrst metadata_backing_ok_v1241
  jrst fail
 metadata_backing_ok_v1241:
@@ -110,8 +110,8 @@ __modes: .word 020
 __test_exit: .block 1
 
 __stack: .block 0400
-__a_uarea: .block 0410
-__b_uarea: .block 0410
+__a_uarea: .block 0510
+__b_uarea: .block 0510
 .data
 .globl mm_extent_count
 mm_extent_count: .word 1

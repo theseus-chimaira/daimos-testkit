@@ -1,5 +1,5 @@
 ; Real KCORE VFS unmount and FILE mount-reference scan on PDP-6.
-; The data are real three-word process descriptors and stable 0410-word
+; The data are real three-word process descriptors and stable 0510-word
 ; u-areas, including one process with no resident user VM (swapped).
 ; Stubbed dependencies are only unrelated PIPE/SWAP and physical SYNC.
         .text
@@ -263,9 +263,9 @@ mount_targets_v1523:
         .word 0
         .word 0
         .bss
-uarea1_v1523: .block 0410
-uarea2_v1523: .block 0410
-uarea3_v1523: .block 0410
+uarea1_v1523: .block 0510
+uarea2_v1523: .block 0510
+uarea3_v1523: .block 0510
 media_online_v1523: .block 1
 inject_open_v1523: .block 1
 sync_count_v1523: .block 1

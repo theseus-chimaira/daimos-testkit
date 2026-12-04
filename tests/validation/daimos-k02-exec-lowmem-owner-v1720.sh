@@ -14,9 +14,9 @@ src="$DAIMOS_REPO/system/kernel/proc/exec_lowmem_pdp6.s"
         '.equ EXEC_LAUNCH_MM_OWNER,013' \
         '.equ MM_TYPE_KERNEL_DYNAMIC,3' \
         '.equ PROC_FDCTL_OFFSET,024' \
-        '.equ PROC_SWAP_BACKING_OFFSET,0406' \
+        '.equ PROC_SWAP_BACKING_OFFSET,0506' \
         '.equ PROC_CRED_OFFSET,066' \
-        '.equ PROC_BRK_OFFSET,0407' \
+        '.equ PROC_BRK_OFFSET,0507' \
         '.equ EXEC_LOAD_RT_REQUIRED,1'
     sed -n '/^        ; Frame offsets relative to the fully advanced AC17\./,$p' "$src"
     sed -n '/^sixbit_record_words:/,/^\/\*\*/p' \

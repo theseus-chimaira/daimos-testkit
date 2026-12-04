@@ -26,8 +26,8 @@ test_begin:
         movem   1,process_desc+1
         movei   1,2
         movem   1,stable_uarea+024
-        setzm   stable_uarea+0406
-        setzm   stable_uarea+0407
+        setzm   stable_uarea+0506
+        setzm   stable_uarea+0507
         setzm   proc_rt_owner
 
         movei   1,launch
@@ -351,7 +351,7 @@ launch: .word 1,,5
         .word 060000000000
         .bss
 process_desc: .block 3
-stable_uarea: .block 0410
+stable_uarea: .block 0510
 launch_copy: .block 020
 result: .block 6
 expected_meta: .block 1

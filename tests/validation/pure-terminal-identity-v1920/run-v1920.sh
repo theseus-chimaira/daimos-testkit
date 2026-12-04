@@ -43,7 +43,7 @@ PY
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $inc -S "$src/proc/vm_pdp6_swap.c" -o "$work/swap.s" >"$work/swap.log" 2>&1
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $inc -S "$work/test.c" -o "$work/test.s" >"$work/test.log" 2>&1
 { printf '.text\n.globl vm_space_destroy\n'; sed -n '/^vm_space_destroy:$/,/^\/\*\*$/p' "$src/proc/vm_pdp6.s" | sed '$d'; } > "$work/vm.s"
-{ printf '.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n.equ PROC_SWAP_BACKING_OFFSET,0406\n.equ EXEC_USER_ORIGIN,020\n'; cat "$src/proc/proc_pure_packed_detach_v1609.s"; } > "$work/terminal.s"
+{ printf '.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n.equ PROC_SWAP_BACKING_OFFSET,0506\n.equ EXEC_USER_ORIGIN,020\n'; cat "$src/proc/proc_pure_packed_detach_v1609.s"; } > "$work/terminal.s"
 printf '.text\n.globl proc_swap_term_v1666\nproc_swap_term_v1666:\n        jrst pdp6_pure_detach_v1609\n' > "$work/entry.s"
 run_guest() {
     name=$1

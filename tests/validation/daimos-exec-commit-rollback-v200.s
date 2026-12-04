@@ -259,7 +259,7 @@ launch: .word 1,,5
         .bss
 process_desc: .block 3
 swap_states: .block 2
-stable_uarea: .block 0410
+stable_uarea: .block 0510
 result: .block 6
 test_mode: .block 1
         .globl __test_exit

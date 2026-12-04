@@ -91,7 +91,7 @@ __uarea: .block 024
  .word 011
  .block 067-025
  .word 0400000,,012345
- .block 0410-070
+ .block 0510-070
 __status_seen: .word 0
 __success: .word 0
 __live_calls: .word 0

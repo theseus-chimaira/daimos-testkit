@@ -127,15 +127,15 @@ __ptable:
  .word 0
  .word -1
  .word 0
-__u_normal: .block 0410
+__u_normal: .block 0510
 __u_file: .block 024
  .word 4
- .block 0410-025
+ .block 0510-025
 __u_mm: .block 024
  .word 0
  .block 067-025
  .word 0400000,,012345
- .block 0410-070
+ .block 0510-070
 .bss
 __stack: .block 0400
 .globl __test_exit

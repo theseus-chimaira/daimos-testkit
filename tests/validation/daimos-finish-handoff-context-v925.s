@@ -354,7 +354,7 @@ __victim:
  .word 011
  .block 067-025
  .word 0
- .block 0407-070
+ .block 0507-070
  .word 0
 __close_calls: .word 0
 __release_calls: .word 0

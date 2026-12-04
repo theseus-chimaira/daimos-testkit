@@ -194,10 +194,10 @@ __ptable: .block 3
  .word 0200024,,0
 __uarea: .block 024
  .word 0
- .block 0410-025
+ .block 0510-025
 __other: .block 024
  .word 0
- .block 0410-025
+ .block 0510-025
 .bss
 __stack: .block 0400
 .globl __test_exit

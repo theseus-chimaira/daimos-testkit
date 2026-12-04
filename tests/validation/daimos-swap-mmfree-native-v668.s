@@ -20,7 +20,7 @@ main:
         movei 1,077
         movem 1,__record
         movei 1,040
-        movem 1,__uarea+0406
+        movem 1,__uarea+0506
         movei 1,010
         movem 1,__first
         movei 1,0200
@@ -51,7 +51,7 @@ check_state:
         jrst fail
         skipn __unpinned
         jrst fail
-        skipn __uarea+0406
+        skipn __uarea+0506
         jrst pass
 fail:
         movei 1,2

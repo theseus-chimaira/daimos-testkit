@@ -135,7 +135,7 @@ proc_finish_last_tick_v881: .word 0400020,,01234
 mm_extent_count: .word 1
 .globl mm_extents
 mm_extents:
- .word 0410,,__u_mm
+ .word 0510,,__u_mm
  .word 023,,01003
 __ptable:
  .block 3
@@ -151,13 +151,13 @@ __ptable:
  .word 0
  .word -1
  .word 0
-__u_normal: .block 0410
+__u_normal: .block 0510
 __u_file: .block 024
  .word 4
- .block 0410-025
+ .block 0510-025
 __u_mm: .block 067
  .word 0400000,,012345
- .block 0410-070
+ .block 0510-070
 .bss
 __stack: .block 0400
 .globl __test_exit

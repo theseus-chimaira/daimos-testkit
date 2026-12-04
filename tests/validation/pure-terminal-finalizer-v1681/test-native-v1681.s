@@ -22,7 +22,7 @@ main:
         movem 1,__modes_v1681
         move 1,[V1681_BACKING_WORD]
         movem 1,__records_v1681+2
-        movem 1,__uarea+0406
+        movem 1,__uarea+0506
         movei 1,1
         movem 1,mm_extent_count
         move 1,[01400,,050400]

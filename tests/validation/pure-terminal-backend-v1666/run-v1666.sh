@@ -64,7 +64,7 @@ PY
 {
     printf '.equ PROC_SWAP_TEXT_SHIFT,026\n'
     printf '.equ PROC_SWAP_TEXT_MASK,037777\n'
-    printf '.equ PROC_SWAP_BACKING_OFFSET,0406\n'
+    printf '.equ PROC_SWAP_BACKING_OFFSET,0506\n'
     printf '.equ EXEC_USER_ORIGIN,020\n'
     cat "$src/proc/proc_pure_packed_detach_v1609.s"
 } >"$work/pure-terminal.s"

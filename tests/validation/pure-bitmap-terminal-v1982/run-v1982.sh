@@ -40,7 +40,7 @@ Path(sys.argv[2]).write_text('#include "proc_swap.h"\n#include "proc_storage_map
 PYDETACH
 compile "$work/detach-v1982.c" -o "$work/detach.s"
 {
-    printf '.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n.equ PROC_SWAP_BACKING_OFFSET,0406\n.equ EXEC_USER_ORIGIN,020\n'
+    printf '.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n.equ PROC_SWAP_BACKING_OFFSET,0506\n.equ EXEC_USER_ORIGIN,020\n'
     cat "$src/proc/proc_pure_packed_detach_v1609.s"
     printf '.globl proc_swap_term_v1666\nproc_swap_term_v1666:\n jrst proc_pure_term_v1982\n'
 } > "$work/terminal.s"

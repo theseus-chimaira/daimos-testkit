@@ -160,7 +160,7 @@ kret_one: movei 1,1
 mm_extent_count: .word 1
 .globl mm_extents
 mm_extents:
- .word 0410,,__uarea
+ .word 0510,,__uarea
  .word 023,,01001
 .globl proc_table
 proc_table: .word __ptable
@@ -175,7 +175,7 @@ __ptable:
  .word 0300000,,0
 __uarea: .block 067
  .word 0400000,,012345
- .block 0410-070
+ .block 0510-070
 .bss
 __stack: .block 0400
 .globl __test_exit

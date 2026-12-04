@@ -189,7 +189,7 @@ __victim: .block 024
         .word 0                      ; FD control, no pending events
         .block 067-025
         .word 0                      ; FINALIZE status
-        .block 0407-070
+        .block 0507-070
 __close_calls: .word 0
 __finish_calls: .word 0
 __stage: .word 1

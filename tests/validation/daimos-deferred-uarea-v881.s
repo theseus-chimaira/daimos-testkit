@@ -256,13 +256,13 @@ __uarea: .block 024
  .word 011
  .block 067-025
  .word 0
- .block 0407-070
+ .block 0507-070
  .word 0
 __other: .block 024
  .word 0
  .block 067-025
  .word 0
- .block 0407-070
+ .block 0507-070
  .word 0
 __release_calls: .word 0
 __hup_calls: .word 0

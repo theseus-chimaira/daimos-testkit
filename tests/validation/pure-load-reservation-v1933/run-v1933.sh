@@ -28,7 +28,7 @@ prefix=''' .text
 .globl fs_memfs_service_jump
 .globl vfs_dtfs_owner_admit_v1562
 .globl vfs_readonly
-.equ PROC_SWAP_BACKING_OFFSET,0406
+.equ PROC_SWAP_BACKING_OFFSET,0506
 .equ PROC_SWAP_MOUNT_SHIFT,022
 .equ PROC_SWAP_TEXT_SHIFT,026
 .equ PROC_SWAP_TEXT_MASK,037777

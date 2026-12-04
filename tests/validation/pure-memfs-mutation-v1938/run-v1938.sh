@@ -16,7 +16,7 @@ from pathlib import Path
 import sys
 k,w=map(Path,sys.argv[1:])
 s=(k/'proc/proc_pure_backing_pdp6.s').read_text()
-(w/'scan.s').write_text('.text\n.globl proc_swap_backing_busy\n.globl proc_swap_mount_busy\n.equ PROC_SWAP_BACKING_OFFSET,0406\n.equ PROC_SWAP_MOUNT_SHIFT,022\n.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n'+s[s.index('proc_swap_backing_busy:'):])
+(w/'scan.s').write_text('.text\n.globl proc_swap_backing_busy\n.globl proc_swap_mount_busy\n.equ PROC_SWAP_BACKING_OFFSET,0506\n.equ PROC_SWAP_MOUNT_SHIFT,022\n.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n'+s[s.index('proc_swap_backing_busy:'):])
 s=(k/'proc/vm_pdp6.s').read_text()
 (w/'vm.s').write_text('.text\n.globl vm_space_destroy\n.globl vm_space_startup\n'+s[s.index('vm_space_destroy:'):s.index('vm_space_load_file:')]+s[s.index('vm_space_startup:'):s.index('vm_extent_move:')])
 s=(k/'fs/memfs_runtime.s').read_text()

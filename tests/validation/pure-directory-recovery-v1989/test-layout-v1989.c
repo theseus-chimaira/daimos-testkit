@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "proc_pure_full_escrow_v1989.h"
 
-static kword_t area[0410];
+static kword_t area[0510];
 struct pbr_identity_v1980 {
         kword_t uarea, brk, escrow;
 };

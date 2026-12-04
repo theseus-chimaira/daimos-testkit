@@ -7,7 +7,7 @@ main:
         movei   17,__stack-1
         hrli    17,-0400
         movei   1,1
-        movem   1,__uarea+0406
+        movem   1,__uarea+0506
         movei   1,4
         movem   1,proc_high_slot
         movei   1,0402

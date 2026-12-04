@@ -4,7 +4,7 @@ main:
  movei 17,__stack-1
  hrli 17,-0400
  movei 1,01234
- movem 1,__uarea+0406
+ movem 1,__uarea+0506
  movei 1,__request
  pushj 17,proc_swap_exchange_live_v794
  jumpn 1,fail
@@ -97,4 +97,4 @@ backstore_enabled: .word 1
 __bitmap: .word 01400
 
 .bss
-__uarea: .block 0407
+__uarea: .block 0507

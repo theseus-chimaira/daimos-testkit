@@ -86,15 +86,15 @@ def main():
         " .word 04000,,020000\n"
         " .word 0200000,,0\n"
         " .word __uarea,,0400407\n .word 02000,,0\n")
-    fixture += "\n.data\n__init_uarea_v1807: .block 0407\n"
+    fixture += "\n.data\n__init_uarea_v1807: .block 0507\n"
     # Original v881 fixture owns C-coded proc_table symbol and stable
     # u-area. It has no RAW backing. Install one at the exact v1609
     # u-area offset, leaving the rest of the fixture unchanged.
-    old = " .block 0407-070\n .word 0\n"
+    old = " .block 0507-070\n .word 0\n"
     if fixture.count(old) != 2:
         raise ValueError("v1681 exactly two fixture u-area blocks required")
     fixture = fixture.replace(old,
-        " .block 0406-070\n .word 0\n .word 0\n", 1)
+        " .block 0506-070\n .word 0\n .word 0\n", 1)
     fixture += """
 .data
 .globl mm_extents
@@ -146,7 +146,7 @@ vfs_dtfs_owner_admit_v1562:
         encoding="ascii")
     pre = (".equ PROC_SWAP_TEXT_SHIFT,026\n"
            ".equ PROC_SWAP_TEXT_MASK,037777\n"
-           ".equ PROC_SWAP_BACKING_OFFSET,0406\n"
+           ".equ PROC_SWAP_BACKING_OFFSET,0506\n"
            ".equ EXEC_USER_ORIGIN,020\n")
     (work / "original-pure-term.s").write_text(pre + term,
                                                 encoding="ascii")

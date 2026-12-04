@@ -70,7 +70,7 @@ new_parent = ( "__ptable: .block 3\n"
 if fixture.count(old_parent) != 1:
     raise ValueError("v881 parent slot fixture anchor drifted")
 fixture = fixture.replace(old_parent, new_parent, 1)
-fixture += "\n.data\n__init_uarea_v1807: .block 0407\n"
+fixture += "\n.data\n__init_uarea_v1807: .block 0507\n"
 fixture += "\n.data\n.globl __vm_pins_v1680\n__vm_pins_v1680: .word 0\n"
 (work / "driver-v1680.s").write_text(
     test.read_text(encoding="ascii") + "\n" + fixture,

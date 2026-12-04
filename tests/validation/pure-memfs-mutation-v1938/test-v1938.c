@@ -5,7 +5,7 @@
 #undef daimos_memfs_pdp6_test
 
 static kword_t roots_v1938[26], table_v1938[6], records_v1938[2];
-static kword_t uarea_v1938[0410], hold_v1938[2];
+static kword_t uarea_v1938[0510], hold_v1938[2];
 kword_t *vfs_mount_root_base = roots_v1938;
 kword_t vfs_mount_limit = 26;
 kword_t *proc_table = table_v1938;
@@ -58,7 +58,7 @@ daimos_memfs_pdp6_test(void)
                         base = 0100 + (int)(mount * 010U + mode * 0100U);
                         proc_exec_resv_head_v1933 = 0;
                         records_v1938[1] = 0;
-                        uarea_v1938[0406] = 0;
+                        uarea_v1938[0506] = 0;
                         table_v1938[3] = 0;
                         table_v1938[4] = 0;
                         table_v1938[5] = 0;
@@ -81,7 +81,7 @@ daimos_memfs_pdp6_test(void)
                                         table_v1938[4] = 02000U;
                                         records_v1938[1] = packed;
                                 } else
-                                        uarea_v1938[0406] = packed;
+                                        uarea_v1938[0506] = packed;
                         }
                         if (memfs_write_words(&memfs_mres_fs, alias, 0, put, 1) != -1)
                                 return base + 1;

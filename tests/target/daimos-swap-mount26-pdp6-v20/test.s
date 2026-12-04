@@ -26,7 +26,7 @@ main:
         movei   1,012345
         hrlm    1,process_table+6     ; SIDL entry PC, NOT a u-area pointer
         move    1,backing_record
-        movem   1,child_uarea+0406
+        movem   1,child_uarea+0506
         movei   1,1
         lsh     1,033
         movem   1,child_uarea+066     ; mount-slot bit 4
@@ -148,7 +148,7 @@ proc_high_slot: .word 3
         .bss
 volume_roots: .block 032
 process_table: .block 011
-child_uarea: .block 0410
+child_uarea: .block 0510
 backing_record: .block 1
 backup: .block 1
 stage: .block 1

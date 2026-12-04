@@ -67,7 +67,7 @@ file_table: .word __uarea+026
 __proc: .word __uarea,,0400407
         .word 04000,,020000
         .word 0100024,,0
-__uarea: .block 0410
+__uarea: .block 0510
         .bss
 __userstack: .block 0400
 __idlestack: .block 0400

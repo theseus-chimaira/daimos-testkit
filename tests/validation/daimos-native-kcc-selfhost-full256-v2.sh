@@ -1,0 +1,73 @@
+#!/bin/sh
+# Rebuild the native KCC on a fresh full 256K PDP-6 disk/drum guest.
+# Build twice, installing and verifying generation 1 before generation 2.
+# No host compiler is used for the MAKE NATIVE recipes inside the guest.
+set -eu
+: "${DAIMOS_REPO:?}"
+: "${PDP10_PREFIX:?}"
+export TMPDIR=${TMPDIR:-$HOME/tmp}
+export PATH="$PDP10_PREFIX/bin:$PATH"
+repo=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd -P)
+mkdir -p "$TMPDIR"
+work=$(mktemp -d "$TMPDIR/daimos-native-kcc-selfhost-full256-v2.XXXXXX")
+trap 'printf "Artifacts retained: %s\n" "$work"' EXIT
+timeout=${KCC_SELFHOST_TIMEOUT_V2:-43200}
+case "$timeout" in ''|*[!0-9]*) exit 2;; esac
+[ "$timeout" -gt 0 ]
+bootstrap=${KCC_BOOT_BUILD:-$PDP10_PREFIX/lib/kcc/bootstrap}
+git -C "$DAIMOS_REPO" rev-parse HEAD > "$work/daimos.rev"
+git -C "${KCC_REPO:-$HOME/git/kcc}" rev-parse HEAD > "$work/kcc.rev"
+git -C "${KCC_REPO:-$HOME/git/kcc}" diff > "$work/kcc.diff"
+sha256sum "$bootstrap"/*.dxr > "$work/bootstrap.sha256"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
+    -o "$work/pty" "$repo/tools/pty-run-v1.c"
+make -C "$DAIMOS_REPO/system/boot/pdp6" image \
+    BUILD="$work/boot" BOOT_PROFILE=full ROOT=disk \
+    BOOT_CORE_WORDS=01000000 SIMH_CPU_KWORDS=256 \
+    KCC_BOOT_BUILD="$bootstrap" \
+    KCC_REPO="${KCC_REPO:-$HOME/git/kcc}" \
+    DAS_REPO="${DAS_REPO:-$HOME/git/das}" \
+    DAIMOS_TOOLS_REPO="${DAIMOS_TOOLS_REPO:-$HOME/git/daimos-tools}" \
+    > "$work/build.log" 2>&1 || { tail -60 "$work/build.log"; exit 1; }
+sh "$repo/tests/lib/daimos-simh-headless.sh" "$work/boot/boot.ini" \
+    "$work/boot/headless-v1.ini" "${DCS_PORT:-32983}" "${GE_PORT:-46983}"
+grep -q '^set cpu 256k$' "$work/boot/headless-v1.ini"
+for i in 0 1 2 3; do
+    grep -q "^attach -q dsk$i " "$work/boot/headless-v1.ini"
+    grep -q "^attach -q dr$i " "$work/boot/headless-v1.ini"
+done
+cat > "$work/probes" <<EOF
+probe native-selfhost-v2
+command MAKE -C /OPTION/SOURCE/KCC NATIVE; ECHO STATUS:\$?
+line ^STATUS:0$
+not_contains RECIPE FAILED
+not_contains DON'T KNOW HOW TO MAKE
+not_contains Internal error
+timeout $timeout
+end
+probe native-phase-artifacts-v2
+command LS /OPTION/SOURCE/KCC/BUILD
+line ^F KCC\\.DXR$
+line ^F KCPP\\.DXR$
+line ^F KPARSE\\.DXR$
+line ^F KGEN\\.DXR$
+line ^F KOPT\\.DXR$
+timeout 60
+end
+EOF
+sh "$repo/tests/validation/daimos-native-kcc-generation2-probes-v1.sh" \
+    "$work/probes" "$timeout"
+# Use the actual staged guest makefile, not a possibly changed checkout.
+s6text --decode "$work/boot/kcc-source-v2/DAIMOS.MK" "$work/daimos-staged-v1.mk"
+python3 "$repo/tests/validation/daimos-native-kcc-assembly-probes-v1.py" \
+    "$work/daimos-staged-v1.mk" "$work/probes" \
+    > "$work/assembly-inventory.log"
+"$repo/tools/daimos-simh-harness-v4.sh" \
+    --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/headless-v1.ini" \
+    --pty-run "$work/pty" --login ROOT --boot-timeout 120 \
+    --probes "$work/probes" --work-dir "$work/run" \
+    --markdown-report "$work/report.md"
+grep -Eq '^MEM[[:space:]]+256 K' "$work/run/simh.log"
+grep -Eq '^DSK270[[:space:]]+OK' "$work/run/simh.log"
+grep -Eq '^DRM236[[:space:]]+OK' "$work/run/simh.log"
+echo 'daimos-native-kcc-selfhost-full256-v2: PASS'

@@ -6,7 +6,7 @@ main:
         movei   17,__stack-1
         hrli    17,-0400
         movei   1,1                    ; valid executable backing identity
-        movem   1,__uarea+0406
+        movem   1,__uarea+0506
         movei   1,2
         pushj   17,proc_swap_in
         camn    1,[-1]
@@ -23,7 +23,7 @@ check_refused_owner_v1405:
         move    1,__record+2
         came    1,[1,,010]
         jrst    fail_v1405
-        move    1,__uarea+0406
+        move    1,__uarea+0506
         caie    1,1
         jrst    fail_v1405
         move    1,__descriptor+7
@@ -71,7 +71,7 @@ check_success_record_v1405:
         move    1,__record+2
         caie    1,1
         jrst    fail_v1405
-        skipn   __uarea+0406
+        skipn   __uarea+0506
         jrst    check_success_vm_v1405
         jrst    fail_v1405
 check_success_vm_v1405:
@@ -239,7 +239,7 @@ __expect_calls_v1405: .word 0
         .globl __store_bad_v1405
 __store_bad_v1405: .word 0
         .bss
-__uarea: .block 0410
+__uarea: .block 0510
         .globl __test_exit
 __test_exit: .block 1
 __stack: .block 0400

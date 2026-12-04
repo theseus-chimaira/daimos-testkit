@@ -8,7 +8,7 @@ echo "evidence $w"
 src="$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s"
 if [ "$#" -gt 0 ]; then src=$1; fi
 {
-    printf '.text\n.equ PROC_USTACK_BASE,070\n.equ PROC_KSTACK_WORDS,0315\n.equ KERNEL_IDLE_STACK_WORDS,0400\n.globl proc_stack_watermark_scan\n.globl kernel_idle_stack_watermark_scan\n'
+    printf '.text\n.equ PROC_USTACK_BASE,070\n.equ PROC_KSTACK_WORDS,0415\n.equ KERNEL_IDLE_STACK_WORDS,0400\n.globl proc_stack_watermark_scan\n.globl kernel_idle_stack_watermark_scan\n'
     sed -n '/^proc_stack_watermark_scan:$/,/^\.endif$/p' "$src" | sed '$d'
 } > "$w/leaves.s"
 for cpu in pdp6 ka10; do

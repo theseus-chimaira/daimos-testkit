@@ -13,7 +13,7 @@ fill_idle:
         aoj 2,
         sojg 3,fill_idle
         movei 2,private+071
-        movei 3,0315
+        movei 3,0415
 fill_private:
         movem 2,(2)
         aoj 2,
@@ -58,7 +58,7 @@ empty_private:
         jrst fail_empty
         ; The very last legal words are writable, guards are not.
         setzm idle+0377
-        setzm private+0405
+        setzm private+0505
         pushj 17,kernel_idle_stack_watermark_scan
         move 1,kernel_idle_stack_highwater
         caie 1,0377
@@ -66,7 +66,7 @@ empty_private:
         movei 1,private
         pushj 17,proc_stack_watermark_scan
         move 1,proc_stack_highwater
-        caie 1,0315
+        caie 1,0415
         jrst fail_bounds
         setzm __test_exit
         jrst 4,0
@@ -97,7 +97,7 @@ proc_stack_highwater: .block 1
 kernel_idle_stack_highwater: .block 1
 idle: .block 0400
 idle_guard: .block 1
-private: .block 0406
+private: .block 0506
 private_guard: .block 2
         .globl __test_exit
 __test_exit: .block 1

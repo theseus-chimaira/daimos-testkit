@@ -35,7 +35,7 @@ prefix=('.text\n'
         '.equ PROC_WORDS,3\n'
         '.equ PROC_STATE_LH_MASK,0700000\n'
         '.equ PROC_UAREA_RH,0400000\n'
-        '.equ PROC_UAREA_WORDS,0410\n'
+        '.equ PROC_UAREA_WORDS,0510\n'
         '.globl v1672_procinfo_words_test\n'
         'v1672_procinfo_words_test:\n')
 middle=('        popj    17,\n'

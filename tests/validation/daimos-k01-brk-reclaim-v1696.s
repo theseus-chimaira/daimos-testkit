@@ -77,7 +77,7 @@ check_vm_v1696:
         move    1,proc_desc_v1696+1
         came    1,[02000,,020000]
         jrst    check_bad_v1696
-        move    1,uarea_v1696+0407
+        move    1,uarea_v1696+0507
         came    1,[02000,,02000]
         jrst    check_bad_v1696
         move    1,mm_extent_count
@@ -187,7 +187,7 @@ mm_extents:
         .globl vm_pdp6_apr
 vm_pdp6_apr: .word 0
 uarea_v1696:
-        .block 0407
+        .block 0507
         .word 02000,,02000
 reclaim_result_v1696: .word 0
         .bss

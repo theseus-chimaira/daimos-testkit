@@ -34,8 +34,8 @@ if 'i < (unsigned int)PROC_SWAP_BACKING_OFFSET; ++i)' not in c_source:
     raise SystemExit('v1243: KINIT canary bound does not protect backing')
 out = ('.text\n'
        '.equ PROC_USTACK_BASE,070\n'
-       '.equ PROC_SWAP_BACKING_OFFSET,0406\n'
-       '.equ PROC_UAREA_WORDS,0410\n'
+       '.equ PROC_SWAP_BACKING_OFFSET,0506\n'
+       '.equ PROC_UAREA_WORDS,0510\n'
        '.globl proc_run_canary_fill_v1243\n'
        'proc_run_canary_fill_v1243:\n' + leaf +
        '        popj    17,\n')

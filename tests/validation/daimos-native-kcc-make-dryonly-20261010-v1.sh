@@ -49,11 +49,20 @@ end
 probe kcc-native-dry-run-first-assembly
 command MAKE -N -C /OPTION/SOURCE/KCC BUILD/CCASMB.DOBJ; ECHO STATUS:$?
 contains STATUS:0
-contains DAS -F -C -O
-contains BUILD/CCASMB.DOBJ B/CCASMB.S
+contains DAS -A -F -C -O
+contains BUILD/CCASMB.DOBJ BUILD/CCASMB.S
 not_contains CANNOT PARSE
 not_contains DON'T KNOW HOW TO MAKE
 timeout 240
+end
+probe kcc-native-full-dry-run-expanded-link-v2
+command MAKE -N -C /OPTION/SOURCE/KCC NATIVE; ECHO STATUS:$?
+line ^STATUS:0$
+contains DLINK --DAIMOS-UUO-RELAX -B 020 -O BUILD/KPARSE.DXR
+contains DLINK --DAIMOS-UUO-RELAX -B 020 -O BUILD/KGEN.DXR
+not_contains RECIPE FAILED
+not_contains CANNOT PARSE
+timeout 3600
 end
 EOF_PROBES
 

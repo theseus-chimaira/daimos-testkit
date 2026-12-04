@@ -250,8 +250,8 @@ __graph_v831: .block 064
 __records: .word 0
  .word 037
 __rec: .word 020,,0320
-__a_uarea: .block 0407
-__uarea: .block 0406
+__a_uarea: .block 0507
+__uarea: .block 0506
  .word 037
 .bss
 .globl __test_exit

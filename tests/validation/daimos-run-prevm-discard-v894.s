@@ -289,7 +289,7 @@ proc_finish_last_tick_v881: .word 0
 proc_timer_clock: .word 0
 __ptable:
  .block 6
- .word 0,,0407
+ .word 0,,0507
  .word 04000,,020000
  .word 0100024,,0
  .word __uarea,,0400407
@@ -297,7 +297,7 @@ __ptable:
  .word 0100024,,0
 __uarea: .block 067
  .word 0
- .block 0410-070
+ .block 0510-070
 __vm_2: .word 0
 __vm_3: .word 0
 __free_3: .word 0

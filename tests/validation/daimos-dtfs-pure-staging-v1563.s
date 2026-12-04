@@ -33,7 +33,7 @@ case_cred_done_v1563:
         move    1,6(010)               ; current resident backing
         movem   1,records_v1563+1
         move    1,7(010)               ; swapped saved backing
-        movem   1,uarea_v1563+0406
+        movem   1,uarea_v1563+0506
         move    1,1(010)               ; mount ID or executable vnode
         skipn   (010)
         jrst    case_mount_v1563
@@ -68,7 +68,7 @@ proc_high_slot: .word 2            ; upper exclusive slot
 proc_swap_records: .word records_v1563
 procs_v1563: .block 6             ; two three-word descriptors
 records_v1563: .block 2
-uarea_v1563: .block 0410
+uarea_v1563: .block 0510
         .globl cases_v1563
         .globl case_count_v1563
         .bss

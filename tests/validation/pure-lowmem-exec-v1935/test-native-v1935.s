@@ -284,7 +284,7 @@ launch: .word 1,,5
 vfs_mount_policy: .block 1
 media: .block 4
 descriptor: .block 3
-uarea: .block 0410
+uarea: .block 0510
 records: .block 2
 launch_copy: .block 020
 result: .block 6

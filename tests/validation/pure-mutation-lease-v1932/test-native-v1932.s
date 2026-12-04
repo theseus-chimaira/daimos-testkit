@@ -225,7 +225,7 @@ d6fs_active_reader: .word 040000
         .globl vfs_mount_policy
 vfs_mount_policy: .block 1
 record_v1932: .block 2
-uarea_v1932: .block 0410
+uarea_v1932: .block 0510
 case_v1932: .block 1
 stack_v1932: .block 1
 node_v1932: .block 1

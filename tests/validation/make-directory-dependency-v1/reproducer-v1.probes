@@ -1,0 +1,47 @@
+probe dir-fixture
+command INSTALL -D -M 0777 /TEMP/MDIRV1; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dir-cd
+command CD /TEMP/MDIRV1; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dir-build
+command INSTALL -D -M 0777 BUILD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe old-create
+command TOUCH BUILD/OLD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe old-touch
+command TOUCH BUILD/OLD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dir-before
+command STAT BUILD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe old-before
+command STAT BUILD/OLD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dry-skip-old
+command MAKE -N -F /CONFIG/MDIRV1 ALL; ECHO STATUS:$?
+contains MAKE: BUILD BUILD/NEW
+not_contains OLD_REBUILT
+line ^STATUS:0$
+end
+probe actual-rebuild-old
+command MAKE -F /CONFIG/MDIRV1 ALL; ECHO STATUS:$?
+contains OLD_REBUILT
+line ^STATUS:0$
+end
+probe dir-after
+command STAT BUILD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe old-after
+command STAT BUILD/OLD; ECHO STATUS:$?
+line ^STATUS:0$
+end

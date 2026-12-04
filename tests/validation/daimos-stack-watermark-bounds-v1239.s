@@ -24,7 +24,7 @@ main:
         movei   1,__private_area
         pushj   17,proc_stack_watermark_scan
         move    1,proc_stack_highwater
-        caie    1,0315
+        caie    1,0415
         jrst    test_fail_private_full
 
         movei   1,__private_area+0100
@@ -33,7 +33,7 @@ main:
         movei   1,__private_area
         pushj   17,proc_stack_watermark_scan
         move    1,proc_stack_highwater
-        caie    1,0315
+        caie    1,0415
         jrst    test_fail_private_sentinel
 
         setzm   __test_exit
@@ -62,7 +62,7 @@ proc_stack_highwater: .block 1
 kernel_idle_stack_highwater: .block 1
 __idle_stack: .block 0400
 __idle_guard: .block 1
-__private_area: .block 0406
+__private_area: .block 0506
 __private_guard: .block 1
         .globl __test_exit
 __test_exit: .block 1

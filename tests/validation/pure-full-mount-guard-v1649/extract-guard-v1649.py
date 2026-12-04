@@ -21,7 +21,7 @@ def guard(source, output, mutation):
         ".text\n"
         ".globl proc_swap_backing_busy\n"
         ".globl proc_swap_mount_busy\n"
-        ".equ PROC_SWAP_BACKING_OFFSET,0406\n"
+        ".equ PROC_SWAP_BACKING_OFFSET,0506\n"
         ".equ PROC_SWAP_MOUNT_SHIFT,022\n"
         ".equ PROC_SWAP_TEXT_SHIFT,026\n"
         ".equ PROC_SWAP_TEXT_MASK,037777\n"

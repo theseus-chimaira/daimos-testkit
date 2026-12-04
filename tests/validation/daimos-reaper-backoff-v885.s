@@ -106,7 +106,7 @@ proc_finish_last_tick_v881: .word 0
 __cap: .word 0
 __ptable: .word __uarea,,0400000
 .bss
-__uarea: .block 0410
+__uarea: .block 0510
 __stack: .block 0400
 .globl __test_exit
 __test_exit: .block 1

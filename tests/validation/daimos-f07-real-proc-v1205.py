@@ -40,7 +40,7 @@ daimos_f07p_next_v1205:
         movem   6,daimos_f07p_cursor_v1205
         hlrz    6,(6)              ; stable u-area base in meta LH
         jumpe   6,daimos_f07p_invalid_v1205
-        move    0,0407(6)          ; original floor,,logical BRK
+        move    0,0507(6)          ; original floor,,logical BRK
         movem   0,daimos_f07p_brk_v1205(7)
         move    6,daimos_f07p_cursor_v1205
 daimos_f07p_no_uarea_v1205:

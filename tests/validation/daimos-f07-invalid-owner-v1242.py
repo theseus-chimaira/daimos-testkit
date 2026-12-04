@@ -45,7 +45,7 @@ def inject(root):
         movem   6,daimos_f07i_ctx_ksp_v1242
         move    6,024(5)
         movem   6,daimos_f07i_fdctl_v1242
-        move    6,0406(5)
+        move    6,0506(5)
         movem   6,daimos_f07i_saved_backing_v1242
 daimos_f07i_no_owner_v1242:
         move    5,proc_swap_records

@@ -15,7 +15,7 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)
         '.equ PROC_SWAP_TEXT_SHIFT,026' \
         '.equ PROC_SWAP_TEXT_MASK,037777' \
         '.equ PROC_SWAP_MOUNT_SHIFT,022' \
-        '.equ PROC_SWAP_BACKING_OFFSET,0406'
+        '.equ PROC_SWAP_BACKING_OFFSET,0506'
     sed -n '/^proc_swap_unpack_backing:/,/^\/\*$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pure_backing_pdp6.s" | sed '$d'
     sed -n '/^proc_swap_backing_busy:/,$p' \

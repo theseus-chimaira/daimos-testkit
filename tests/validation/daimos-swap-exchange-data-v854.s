@@ -23,7 +23,7 @@ init_pure:
  movem 4,__pure_req+1
  movem 4,__transfer+1
  move 1,__pure_req
- movem 1,__pure_uarea+0406
+ movem 1,__pure_uarea+0506
  move 1,[040000,,1]
  movem 1,__pure_uarea+067
  move 5,4
@@ -48,7 +48,7 @@ init_disk:
  pushj 17,proc_swap_exchange_live_v794
  jumpn 1,fail_live
  ; Reject inconsistent stable B executable backing before any write.
- setzm __pure_uarea+0406
+ setzm __pure_uarea+0506
  movei 1,0
  movei 2,020
  setz 3,
@@ -61,7 +61,7 @@ init_disk:
  jrst fail_live
 restore_backing:
  move 1,__pure_req
- movem 1,__pure_uarea+0406
+ movem 1,__pure_uarea+0506
  ; A missing B backing bit must reject before destructive transfer.
  movei 1,0400
  andcam 1,__bitmap
@@ -76,14 +76,14 @@ restore_bitmap:
  ; v1241: an outgoing A with a dirty saved-backing slot cannot be
  ; exchanged. The transaction must reject before the first disk write.
  movei 1,0777
- movem 1,__a_uarea+0406
+ movem 1,__a_uarea+0506
  movei 1,__run_req
  pushj 17,proc_swap_exchange_run_v790
  camn 1,[-1]
  jrst restore_a_backing_v1241
  jrst fail_entry
 restore_a_backing_v1241:
- setzm __a_uarea+0406
+ setzm __a_uarea+0506
  ; A must have an original executable backing record to save.
  setzm __a_record
  movei 1,__run_req
@@ -178,10 +178,10 @@ verify_pure:
  jrst fault_6
  ; The outgoing A's original executable backing must survive swap-out,
  ; and incoming B's saved backing must be consumed exactly once.
- move 1,__a_uarea+0406
+ move 1,__a_uarea+0506
  caie 1,01234
  jrst fault_13
- skipn __pure_uarea+0406
+ skipn __pure_uarea+0506
  jrst check_backing_swap_v1241
  jrst fault_14
 check_backing_swap_v1241:
@@ -328,8 +328,8 @@ backstore_bitmap: .word __bitmap
 __bitmap: .word 01400
  .data
 __pure_ram: .block 0200
-__pure_uarea: .block 0410
-__a_uarea: .block 0410
+__pure_uarea: .block 0510
+__a_uarea: .block 0510
 .globl vfs_mount_root_base
 vfs_mount_root_base: .word __mounts
 .globl vfs_mount_limit

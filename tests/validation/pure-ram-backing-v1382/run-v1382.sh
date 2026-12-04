@@ -27,7 +27,7 @@ include="-I$DAIMOS_REPO/system/kernel/proc -I$DAIMOS_REPO/system/kernel/core -I$
 {
     printf '.text\n'
     printf '.globl proc_swap_backing_busy\n.globl proc_swap_mount_busy\n'
-    printf '.equ PROC_SWAP_BACKING_OFFSET,0406\n'
+    printf '.equ PROC_SWAP_BACKING_OFFSET,0506\n'
     printf '.equ PROC_SWAP_MOUNT_SHIFT,022\n'
     printf '.equ PROC_SWAP_TEXT_SHIFT,026\n'
     printf '.equ PROC_SWAP_TEXT_MASK,037777\n'

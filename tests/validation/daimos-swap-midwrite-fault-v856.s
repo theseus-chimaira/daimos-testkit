@@ -23,7 +23,7 @@ init_pure:
  movem 4,__pure_req+1
  movem 4,__transfer+1
  move 1,__pure_req
- movem 1,__pure_uarea+0406
+ movem 1,__pure_uarea+0506
  move 5,4
  addi 5,0200
  movem 5,__transfer+2
@@ -46,7 +46,7 @@ init_disk:
  pushj 17,proc_swap_exchange_live_v794
  jumpn 1,fail_live
  ; Reject inconsistent stable B executable backing before any write.
- setzm __pure_uarea+0406
+ setzm __pure_uarea+0506
  movei 1,0
  movei 2,020
  setz 3,
@@ -59,7 +59,7 @@ init_disk:
  jrst fail_live
 restore_backing:
  move 1,__pure_req
- movem 1,__pure_uarea+0406
+ movem 1,__pure_uarea+0506
  ; A missing B backing bit must reject before destructive transfer.
  movei 1,0400
  andcam 1,__bitmap
@@ -290,8 +290,8 @@ backstore_bitmap: .word __bitmap
 __bitmap: .word 01400
  .data
 __pure_ram: .block 0200
-__pure_uarea: .block 0410
-__a_uarea: .block 0410
+__pure_uarea: .block 0510
+__a_uarea: .block 0510
 .globl vfs_mount_root_base
 vfs_mount_root_base: .word __mounts
 .globl vfs_mount_limit

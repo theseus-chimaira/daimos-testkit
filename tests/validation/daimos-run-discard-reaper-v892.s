@@ -228,7 +228,7 @@ __ptable:
  .word 0100024,,0
 __uarea: .block 067
  .word 0
- .block 0410-070
+ .block 0510-070
 __release_calls: .word 0
 __hup_calls: .word 0
 __vm_calls: .word 0

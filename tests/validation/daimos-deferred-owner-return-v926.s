@@ -184,7 +184,7 @@ __uarea: .block 024
  .word 0
  .word 0
 __fd: .word 0777
- .block 0410-027
+ .block 0510-027
 .globl file_table
 file_table: .word __fd
 __fail_remaining: .word 2

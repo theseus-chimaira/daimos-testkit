@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 src=$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s
 {
   echo '.text'
-  echo '.equ PROC_SWAP_BACKING_OFFSET,0406'
+  echo '.equ PROC_SWAP_BACKING_OFFSET,0506'
   echo '.equ PROC_TRANSITION_RH,0200000'
   echo '.equ MM_TYPE_PROCESS,1'
   echo '.globl swap_mmfree_failure_probe'

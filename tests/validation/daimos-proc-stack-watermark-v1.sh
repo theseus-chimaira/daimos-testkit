@@ -160,14 +160,14 @@ value=`tail -c "+$((start + 1))" "$cty_log" | \
 }
 
 used=$((0$value))
-limit=$((00310))
-capacity=$((00315))
+limit=$((00410))
+capacity=$((00415))
 [ "$used" -lt "$capacity" ] || {
-        echo "$tag: private kernel stack saturated capacity 0315 (highwater=0$value)" >&2
+        echo "$tag: private kernel stack saturated capacity 0415 (highwater=0$value)" >&2
         exit 1
 }
 [ "$used" -le "$limit" ] || {
-        echo "$tag: private kernel stack highwater 0$value exceeds 0310" >&2
+        echo "$tag: private kernel stack highwater 0$value exceeds 0410" >&2
         exit 1
 }
-printf '%s\n' "$tag: PASS (highwater=0$value octal words, limit=0310, capacity=0315)"
+printf '%s\n' "$tag: PASS (highwater=0$value octal words, limit=0410, capacity=0415)"

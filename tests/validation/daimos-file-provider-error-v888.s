@@ -231,7 +231,7 @@ __uarea: .block 024
  .word 0
  .block 067-036
  .word 0
- .block 0410-070
+ .block 0510-070
 __phase: .word 0
 .bss
 __stack: .block 0400

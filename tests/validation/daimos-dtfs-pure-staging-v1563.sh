@@ -19,7 +19,7 @@ swap = (repo / 'system/kernel/proc/proc_pure_backing_pdp6.s').read_text()
 start = swap.index('proc_swap_backing_busy:\n')
 source = ('.text\n.globl proc_swap_backing_busy\n'
           '.globl proc_swap_mount_busy\n'
-          '.equ PROC_SWAP_BACKING_OFFSET,0406\n'
+          '.equ PROC_SWAP_BACKING_OFFSET,0506\n'
           '.equ PROC_SWAP_MOUNT_SHIFT,022\n'
           '.equ PROC_SWAP_TEXT_SHIFT,026\n'
           '.equ PROC_SWAP_TEXT_MASK,037777\n'

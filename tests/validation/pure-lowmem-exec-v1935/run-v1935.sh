@@ -28,7 +28,7 @@ prefix=''' .text
 .globl fs_memfs_service_jump
 .globl vfs_dtfs_owner_admit_v1562
 .globl vfs_readonly
-.equ PROC_SWAP_BACKING_OFFSET,0406
+.equ PROC_SWAP_BACKING_OFFSET,0506
 .equ PROC_SWAP_MOUNT_SHIFT,022
 .equ PROC_SWAP_TEXT_SHIFT,026
 .equ PROC_SWAP_TEXT_MASK,037777
@@ -39,7 +39,7 @@ loader=(src/'proc/exec_load.s').read_text()
 (work/'load.s').write_text(loader)
 low=(src/'proc/exec_lowmem_pdp6.s').read_text()
 vm=(src/'proc/vm_pdp6.s').read_text()
-base += '.text\n.globl exec_replace_current_lowmem\n.equ EXEC_LAUNCH_MM_OWNER,013\n.equ MM_TYPE_KERNEL_DYNAMIC,3\n.equ PROC_BRK_OFFSET,0407\n.equ EXEC_LOAD_RT_REQUIRED,1\n'+low[low.index('        ; Frame offsets relative to the fully advanced AC17.'):]+vm[vm.index('vm_user_mapping_hold:'):vm.index('        popj    17,',vm.index('vm_user_mapping_release_done:'))+len('        popj    17,')]
+base += '.text\n.globl exec_replace_current_lowmem\n.equ EXEC_LAUNCH_MM_OWNER,013\n.equ MM_TYPE_KERNEL_DYNAMIC,3\n.equ PROC_BRK_OFFSET,0507\n.equ EXEC_LOAD_RT_REQUIRED,1\n'+low[low.index('        ; Frame offsets relative to the fully advanced AC17.'):]+vm[vm.index('vm_user_mapping_hold:'):vm.index('        popj    17,',vm.index('vm_user_mapping_release_done:'))+len('        popj    17,')]
 (work/'base.s').write_text(base)
 for name,old,new in [
  ('unsafe-live-publish','        camn    10,proc_current_ptr\n        popj    17,\n',''),

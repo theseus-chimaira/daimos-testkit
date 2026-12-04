@@ -50,7 +50,7 @@ check_fragment_vm_v1113:
         jrst    check_fragment_brk_v1113
         jrst    fail_5_v1113
 check_fragment_brk_v1113:
-        move    1,__uarea_v1113+0407
+        move    1,__uarea_v1113+0507
         camn    1,[01000,,01777]
         jrst    check_compaction_v1113
         jrst    fail_6_v1113
@@ -85,7 +85,7 @@ check_descriptor_owner_v1113:
         jrst    check_descriptor_brk_v1113
         jrst    fail_10_v1113
 check_descriptor_brk_v1113:
-        move    1,__uarea_v1113+0407
+        move    1,__uarea_v1113+0507
         camn    1,[01000,,01777]
         jrst    check_no_fatal_v1113
         jrst    fail_11_v1113
@@ -187,7 +187,7 @@ mm_extents: .block 12
 kconst_2_2: .word 2,,2
         .globl vm_pdp6_apr
 vm_pdp6_apr: .word 0
-__uarea_v1113: .block 0407
+__uarea_v1113: .block 0507
         .word 01000,,01777
 __reclaim_calls_v1113: .word 0
 __compact_calls_v1113: .word 0

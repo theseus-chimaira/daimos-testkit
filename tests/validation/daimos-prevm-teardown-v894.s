@@ -88,10 +88,10 @@ __ptable:
  .word __uarea,,0600407
  .word 04000,,020000
  .word 0100024,,2
- .word 0,,0407
+ .word 0,,0507
  .word 04000,,020000
  .word 0100024,,0
-__uarea: .block 0410
+__uarea: .block 0510
 .bss
 __stack: .block 0400
 .globl __test_exit

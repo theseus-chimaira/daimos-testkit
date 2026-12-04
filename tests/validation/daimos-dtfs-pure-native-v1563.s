@@ -70,7 +70,7 @@ procs_v1563: .block 6
 records_v1563: .block 2
 roots_v1563: .block 1
 media_v1563: .block 1
-uarea_v1563: .block 0410
+uarea_v1563: .block 0510
         .globl cases_v1563
         .globl case_count_v1563
         .bss

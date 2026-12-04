@@ -30,7 +30,7 @@ prefix=''' .text
 .globl proc_swap_backing_busy
 .globl vfs_readonly
 .globl d6fs_provider_unlink
-.equ PROC_SWAP_BACKING_OFFSET,0406
+.equ PROC_SWAP_BACKING_OFFSET,0506
 .equ PROC_SWAP_MOUNT_SHIFT,022
 .equ PROC_SWAP_TEXT_SHIFT,026
 .equ PROC_SWAP_TEXT_MASK,037777

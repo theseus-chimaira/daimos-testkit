@@ -1,0 +1,94 @@
+#!/bin/sh
+# Validate KPARSE's fatal malformed-token-stream handling on a full guest.
+# KCC_BOOT_BUILD selects an explicitly staged candidate, never the host install.
+set -eu
+: "${DAIMOS_REPO:?}"
+: "${PDP10_PREFIX:?}"
+: "${KCC_BOOT_BUILD:?select the candidate bootstrap directory}"
+export TMPDIR=${TMPDIR:-$HOME/tmp}
+export PATH="$PDP10_PREFIX/bin:$PATH"
+repo=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd -P)
+mkdir -p "$TMPDIR"
+work=$(mktemp -d "$TMPDIR/daimos-native-kcc-kpt-fatal-v1.XXXXXX")
+trap 'printf "Artifacts retained: %s\n" "$work"' EXIT
+sha256sum "$KCC_BOOT_BUILD"/*.dxr > "$work/bootstrap.sha256"
+printf '%s\n' 'int main(void) { return 0; }' > "$work/valid.c"
+csix -e "$work/valid.c" "$work/valid.s6rec"
+# Native binary streams contain four 9-bit octets per 36-bit word.
+python3 - "$work" <<'PY'
+import struct
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+cases = {
+    'BADMAGIC': b'BAD!',
+    'BADEOF': b'KPTB',
+    'BADTAG': b'KPTB\x00\x00\x00\x00',
+    'BADLOC': b'KPTB\xff\x00\x00\x00',
+    'BADREC': b'KPTB\x04\x00\x08A',
+}
+for name, data in cases.items():
+    data += bytes(-len(data) % 4)
+    with (root / (name + '.words')).open('wb') as out:
+        for i in range(0, len(data), 4):
+            word = 0
+            for byte in data[i:i+4]:
+                word = (word << 9) | byte
+            out.write(struct.pack('<Q', word))
+PY
+args="-f /CONFIG/KPT-VALID.C:$work/valid.s6rec:644:binwords"
+for name in BADMAGIC BADEOF BADTAG BADLOC BADREC; do
+    args="$args -f /CONFIG/$name.KPT:$work/$name.words:644:binwords"
+done
+if [ -n "${KCC_TRUNCATED_KPT_V1:-}" ]; then
+    test -s "$KCC_TRUNCATED_KPT_V1"
+    args="$args -f /CONFIG/TRUNCATED.KPT:$KCC_TRUNCATED_KPT_V1:644:binwords"
+fi
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
+    -o "$work/pty" "$repo/tools/pty-run-v1.c"
+make -C "$DAIMOS_REPO/system/boot/pdp6" image \
+    BUILD="$work/boot" BOOT_PROFILE=full ROOT=disk \
+    BOOT_CORE_WORDS=01000000 SIMH_CPU_KWORDS=256 \
+    KCC_BOOT_BUILD="$KCC_BOOT_BUILD" D6FS_EXTRA_ARGS="$args" \
+    > "$work/build.log" 2>&1 || { tail -60 "$work/build.log"; exit 1; }
+sh "$repo/tests/lib/daimos-simh-headless.sh" "$work/boot/boot.ini" \
+    "$work/boot/headless-v1.ini" "${DCS_PORT:-32991}" "${GE_PORT:-46991}"
+cat > "$work/probes" <<'PROBES'
+probe valid-kpt-v1
+command KCC -KPT -R=/CONFIG/VALID.KPT /CONFIG/KPT-VALID.C; ECHO STATUS:$?
+line ^STATUS:0$
+timeout 120
+end
+probe valid-kir-v1
+command /OPTION/BASE/LIBEXEC/KCC/KPARSE -R=/CONFIG/VALID.KIR /CONFIG/VALID.KPT; ECHO STATUS:$?
+line ^STATUS:0$
+timeout 120
+end
+PROBES
+for name in BADMAGIC BADEOF BADTAG BADLOC BADREC; do
+    cat >> "$work/probes" <<EOF
+probe fatal-$name-v1
+command /OPTION/BASE/LIBEXEC/KCC/KPARSE -R=/CONFIG/$name.KIR /CONFIG/$name.KPT; ECHO STATUS:\$?
+line ^STATUS:1$
+contains Fatal error:
+timeout 120
+end
+EOF
+done
+if [ -n "${KCC_TRUNCATED_KPT_V1:-}" ]; then
+    cat >> "$work/probes" <<'PROBES'
+probe fatal-truncated-selfhost-v1
+command /OPTION/BASE/LIBEXEC/KCC/KPARSE -R=/CONFIG/TRUNCATED.KIR /CONFIG/TRUNCATED.KPT; ECHO STATUS:$?
+line ^STATUS:1$
+contains Fatal error:
+timeout 600
+end
+PROBES
+fi
+"$repo/tools/daimos-simh-harness-v4.sh" \
+    --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/headless-v1.ini" \
+    --pty-run "$work/pty" --login ROOT --boot-timeout 120 \
+    --probes "$work/probes" --work-dir "$work/run" \
+    --markdown-report "$work/report.md"
+echo 'daimos-native-kcc-kpt-fatal-v1: PASS'

@@ -64,6 +64,51 @@ int dsys_exec(struct sys_exec_v1 *launch)
     return -1;
 }
 
+/* The standard output family must not increase the length of any
+ * component, including the full counted 102-character path boundary. */
+static int check_standard_v1(void)
+{
+    static const char *suffixes[] = {
+        ".D2R", ".DSY", ".DLT", ".DRP", ".D1R", ".DOR", ".DRM"
+    };
+    static const char *objects[] = {
+        "ABCDEFGHIJKLMNOPQRS.O2R", "ABCDEFGHIJKLMNOPQRS.OSY",
+        "ABCDEFGHIJKLMNOPQRS.OLT", "ABCDEFGHIJKLMNOPQRS.ORP",
+        "ABCDEFGHIJKLMNOPQRS.O1R", "ABCDEFGHIJKLMNOPQRS.OOR",
+        "ABCDEFGHIJKLMNOPQRS.ORM"
+    };
+    char path[KPATH_MAX_CHARS + 1U];
+    char base[KPATH_MAX_CHARS + 1U];
+    unsigned int i;
+    unsigned int n;
+    for (i = 0U; i < 7U; ++i) {
+        if (private_path_make_v1("ABCDEFGHIJKLMNOPQRS.DOBJ", path,
+                sizeof(path), suffixes[i]) != 0 ||
+            strcmp(path, objects[i]) != 0)
+            return 1;
+        if (private_path_make_v1("ABCDEFGHIJKLMNOPQRST.DXR", path,
+                sizeof(path), suffixes[i]) != 0 || strlen(path) != 24U ||
+            strcmp(path + 20U, suffixes[i]) != 0)
+            return 2;
+        if (private_path_make_v1("ABC.DIR/XYZ.DOBJ", path,
+                sizeof(path), suffixes[i]) != 0 ||
+            strcmp(path + 11U, objects[i] + 19U) != 0)
+            return 3;
+    }
+    strcopy(base, "/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/A/ABCDEFGHIJKLMNOPQRS.DOBJ", sizeof(base));
+    n = strlen(base);
+    if (n != 102U || private_path_make_v1(base, path, sizeof(path),
+            ".D2R") != 0 || strlen(path) != n - 1U)
+        return 4;
+    strcopy(base, "/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/A/ABCDEFGHIJKLMNOPQRST.DXR", sizeof(base));
+    n = strlen(base);
+    if (n != 102U || private_path_make_v1(base, path, n + 1U, ".D2R") != 0 ||
+        strlen(path) != n || strcmp(path + n - 4U, ".D2R") != 0 ||
+        private_path_make_v1(base, path, n, ".D2R") == 0)
+        return 5;
+    return 0;
+}
+
 int main(void)
 {
     static kword_t name[] = { 4UL, PDP10_SIX6('D','A','S','1',' ',' ') };
@@ -84,17 +129,26 @@ int main(void)
         11UL, PDP10_SIX6('P','R','O','G','R','A'),
         PDP10_SIX6('M','.','B','I','N',' ')
     };
+    static kword_t output_obj[DAS_NATIVE_PATH_WORDS];
     static kword_t *args[] = { name, option, output_dxr, source };
     static const char *expected[] = {
-        "PROGRAM.D2R", "PROGRAM.D2R.D2R", "PROGRAM.BIN.D2R"
+        "PROGRAM.D2R", "PROGRAM.D2R.D2R", "PROGRAM.BIN.D2R",
+        "CCKIRWRITE-PARSE.O2R"
     };
     unsigned int i;
 
-    for (i = 0U; i < 3U; ++i) {
+    i = (unsigned int)check_standard_v1();
+    if (i != 0U)
+        return 40 + i;
+    if (das_native_pack_path("CCKIRWRITE-PARSE.DOBJ", output_obj) != 0)
+        return 49;
+    for (i = 0U; i < 4U; ++i) {
         if (i == 1U)
             args[2] = output_d2r;
         else if (i == 2U)
             args[2] = output_bin;
+        else if (i == 3U)
+            args[2] = output_obj;
         opens_v1884 = 0U;
         removes_v1884 = 0U;
 #if defined(TEST_DAS_PHASE2_V1884)

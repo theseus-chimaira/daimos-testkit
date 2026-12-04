@@ -14,8 +14,8 @@ source="$DAIMOS_REPO/system/kernel/proc/exec_lowmem_pdp6.s"
         '.equ PROC_USER_MAP_BIT,2' \
         '.equ PROC_FDCTL_OFFSET,024' \
         '.equ PROC_CRED_OFFSET,066' \
-        '.equ PROC_SWAP_BACKING_OFFSET,0406' \
-        '.equ PROC_BRK_OFFSET,0407' \
+        '.equ PROC_SWAP_BACKING_OFFSET,0506' \
+        '.equ PROC_BRK_OFFSET,0507' \
         '.equ EXEC_LOAD_RT_REQUIRED,1' \
         '.equ EXEC_LOAD_NOMEM,-2'
     sed -n '/^        \.equ    EXEC_R_SAVE_FIRST/,/^        \.equ    EXEC_R_FRAME/p' "$source"

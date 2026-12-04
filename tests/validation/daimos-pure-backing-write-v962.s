@@ -21,7 +21,7 @@ main:
  jumpn 1,fail_2
  ; Swapped PURE uses same record in stable u-area.
  move 1,__record+1
- movem 1,__uarea+0406
+ movem 1,__uarea+0506
  move 1,[04000,,0]
  movem 1,__ptable+4
  move 1,[010,,010]
@@ -31,7 +31,7 @@ main:
  caie 1,1
  jrst fail_3
  ; Non-PURE resident process should not pin mount.
- setzm __uarea+0406
+ setzm __uarea+0506
  move 1,[04000,,02000]
  movem 1,__ptable+4
  movei 1,2
@@ -77,7 +77,7 @@ __ptable:
  .word __uarea,,0400000
  .word 04000,,02000
  .word 0300000,,0
-__uarea: .block 0410
+__uarea: .block 0510
 .bss
 __stack: .block 0400
 .globl __test_exit

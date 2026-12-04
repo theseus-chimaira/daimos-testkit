@@ -1,0 +1,88 @@
+probe dir-fixture
+command INSTALL -D -M 0777 /TEMP/MDIRV1; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dir-cd
+command CD /TEMP/MDIRV1; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe create-missing-directory
+command MAKE -F /CONFIG/MORDER1 FRESH; ECHO STATUS:$?
+contains MAKE: BUILD BUILD
+contains MAKE: BUILD FRESH
+line ^STATUS:0$
+end
+probe old-create
+command TOUCH BUILD/OLD; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dry-skip-old
+command MAKE -N -F /CONFIG/MORDER1 ALL; ECHO STATUS:$?
+contains MAKE: BUILD BUILD/NEW
+not_contains OLD_REBUILT
+line ^STATUS:0$
+end
+probe actual-skip-old
+command MAKE -F /CONFIG/MORDER1 ALL; ECHO STATUS:$?
+contains MAKE: BUILD BUILD/NEW
+not_contains OLD_REBUILT
+line ^STATUS:0$
+end
+probe no-op
+command MAKE -F /CONFIG/MORDER1 ALL; ECHO STATUS:$?
+not_contains MAKE: BUILD
+line ^STATUS:0$
+end
+probe kept-create
+command TOUCH KEPT; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe phony-order-only
+command MAKE -F /CONFIG/MORDER1 KEPT; ECHO STATUS:$?
+contains FORCE_EXECUTED
+not_contains KEPT_REBUILT
+line ^STATUS:0$
+end
+probe normal-create
+command TOUCH NORMAL AND TOUCH NORMAL2; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe normal-precedence-first-order
+command MAKE -F /CONFIG/MORDER1 NORMAL; ECHO STATUS:$?
+contains NORMAL_REBUILT
+line ^STATUS:0$
+end
+probe normal-precedence-first-normal
+command MAKE -F /CONFIG/MORDER1 NORMAL2; ECHO STATUS:$?
+contains NORMAL2_REBUILT
+line ^STATUS:0$
+end
+probe source-create
+command TOUCH SOURCE; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe automatic-variables
+command MAKE -F /CONFIG/MORDER1 AUTO; ECHO STATUS:$?
+line ^FIRST=SOURCE ALL=SOURCE NEW=SOURCE$
+line ^STATUS:0$
+end
+probe directory-bump
+command TOUCH BUILD/EXTRA; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe normal-dependency-control
+command MAKE -F /CONFIG/MDIRV1 ALL; ECHO STATUS:$?
+contains OLD_REBUILT
+line ^STATUS:0$
+end
+probe missing-prerequisite
+command MAKE -F /CONFIG/MORDER1 MISSING; ECHO STATUS:$?
+line ^STATUS:1$
+not_contains MISSING_RECIPE_RAN
+end
+probe order-only-cycle
+command MAKE -F /CONFIG/MORDER1 CYCLE; ECHO STATUS:$?
+contains DEPENDENCY CYCLE
+line ^STATUS:1$
+not_contains CYCLE_RECIPE_RAN
+end

@@ -356,9 +356,9 @@ vfs_mount_aux_base_v1560:
         .word aux_slots_v1575
         .bss
 aux_slots_v1575:       .block 4
-uarea1_v1531:         .block 0410
-uarea2_v1531:         .block 0410
-uarea3_v1531:         .block 0410
+uarea1_v1531:         .block 0510
+uarea2_v1531:         .block 0510
+uarea3_v1531:         .block 0510
 pipe_ref_v1531:       .block 1
 swap_ref_v1531:       .block 1
 verify_count_v1531:   .block 1

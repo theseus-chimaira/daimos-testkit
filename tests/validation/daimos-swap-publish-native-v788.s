@@ -57,6 +57,6 @@ __b:    .word __buarea,,0600000
         .globl __test_exit
 __test_exit: .block 1
 __order: .block 1
-__auarea: .block 0410
-__buarea: .block 0410
+__auarea: .block 0510
+__buarea: .block 0510
 __stack: .block 0400
