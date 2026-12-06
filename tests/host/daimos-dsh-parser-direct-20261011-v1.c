@@ -44,6 +44,7 @@ static void lex_case(const char *name, const char *s, int want_rc,
 }
 /* Use the same separate lex/parse path as interactive and -C DSH. */
 static int parse_line(const struct dsh_line *line, struct dsh_node *nodes,
+    struct dsh_arg *args,
     unsigned int capacity, unsigned int *root, unsigned int *used, int *err)
 {
     struct dsh_token tokens[DSH_LEX_MAX_TOKENS];
@@ -52,29 +53,31 @@ static int parse_line(const struct dsh_line *line, struct dsh_node *nodes,
     rc = dsh_lex_s6_line(line, tokens, DSH_LEX_MAX_TOKENS, &count, err);
     if (rc != DSH_OK)
         return rc;
-    return dsh_parse_tokens(tokens, count, nodes, capacity, root, used);
+    return dsh_parse_tokens(tokens, count, nodes, capacity, args, root, used);
 }
 static void limit_cases(void)
 {
     struct dsh_line line;
     struct dsh_token tokens[DSH_LEX_MAX_TOKENS];
     struct dsh_node nodes[DSH_PARSE_MAX_NODES];
+    struct dsh_arg args[DSH_LEX_MAX_TOKENS];
     unsigned int count, root, used;
     int err, rc;
     check(line_make(&line, "A B C D E") == 0, "limit input");
     rc = dsh_lex_s6_line(&line, tokens, 2U, &count, &err);
     check(rc == DSH_E_OVERFLOW, "lexer token capacity");
-    rc = parse_line(&line, nodes, 0U, &root, &used, &err);
+    rc = parse_line(&line, nodes, args, 0U, &root, &used, &err);
     check(rc != DSH_OK, "parser zero node capacity");
 }
 static void parse_case(const char *name, const char *s, int expected)
 {
     struct dsh_line line;
     struct dsh_node nodes[DSH_PARSE_MAX_NODES];
+    struct dsh_arg args[DSH_LEX_MAX_TOKENS];
     unsigned int root = DSH_NONE, used = 0;
     int err = -1, rc;
     if (line_make(&line, s) != 0) { check(0, name); return; }
-    rc = parse_line(&line, nodes, DSH_PARSE_MAX_NODES,
+    rc = parse_line(&line, nodes, args, DSH_PARSE_MAX_NODES,
                            &root, &used, &err);
     check((rc == DSH_OK) == expected, name);
     if (rc == DSH_OK) check(root != DSH_NONE && used <= DSH_PARSE_MAX_NODES, name);

@@ -1,13 +1,15 @@
 #!/bin/sh
-# Bounded source-contract check; simulator persistence remains a separate gate.
+# Bounded source-contract check; v5 uses a discardable packed cache.
 set -eu
 : "${DAIMOS_REPO:?set DAIMOS_REPO}"
 src=$DAIMOS_REPO/userland/dsh/dsh.c
 [ -r "$src" ]
 awk '
  /#define DSH_HISTORY_MAX 16U/ { slots=1 }
- /#define DSH_HISTORY_WORDS \(DSH_HISTORY_MAX \* \(DSH_LINE_MAX_WORDS \+ 1U\)\)/ { words=1 }
- /dsh_history_load\(\);/ { load=1 }
+ /#define DSH_HISTORY_BUDGET 512U/ { words=1 }
+ /dsh_heap_try\(words \+ 2U\)/ { optional=1 }
+ /dsh_history_discard\(void\)/ { discard=1 }
+ /dsh_history_get\(unsigned int index,/ { load=1 }
  /dsh_history_add\(\);/ { add=1 }
  /SYS_O_WRONLY \| SYS_O_CREAT \| SYS_O_APPEND/ { append=1 }
  /u_text_gets6\(&reader, rec,/ { native=1 }
@@ -16,8 +18,8 @@ awk '
  /write_rc != 0 \|\| close_rc != 0/ { warn=1 }
  /n != U_TEXT_EOF/ { tail=1 }
  /HISTFILE DAMAGED; VALID PREFIX LOADED/ { notice=1 }
- END { if (slots && words && load && add && append && native && full && closed && warn && tail && notice)
-     print "DSH 512-word history contract PASS";
+ END { if (slots && words && optional && discard && load && add && append && native && full && closed && warn && tail && notice)
+     print "DSH 512-word discardable history contract PASS";
    else exit 1 }
 ' "$src"
 grep -F 'dsh_history_path.len - 1U' "$src" >/dev/null

@@ -22,7 +22,7 @@ export PATH="$PDP10_PREFIX/bin:$PATH"
 gcc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 das="$PDP10_PREFIX/bin/das"
 dlink="$PDP10_PREFIX/bin/dlink"
-libgcc=$("$gcc" -print-libgcc-file-name)
+libgcc=$("$gcc" -march=pdp6 -print-libgcc-file-name)
 
 make -C "$DAIMOS_REPO/userland/libc" build \
     CC="$PDP10_PREFIX/bin/kcc" BUILD_ROOT="$libc_build" \

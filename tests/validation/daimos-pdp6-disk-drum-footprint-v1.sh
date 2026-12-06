@@ -15,13 +15,9 @@ report=${DAIMOS_FOOTPRINT_REPORT_V1:-$TMPDIR/$tag-report.txt}
 boot=$build/system/boot/pdp6
 mkdir -p "$boot"
 
-# The selected package names are checked against the exact linker inputs;
-# they are not an estimate derived from the size of source files.
+# The boot Makefile disables both packages and their corresponding MINIT
+# entries. Other low-memory profile packages remain unchanged.
 packages='cty clk pclk softclock monitorfs tty dsk drm swapv481 blockset d6fs'
-objects=
-for name in $packages; do
-    objects="$objects $boot/$name-mres.dobj"
-done
 
 log=$TMPDIR/$tag-make.log
 set +e
@@ -30,7 +26,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" \
         BUILD_ROOT="$build" BOOT_PROFILE=lowmem \
         BOOT_CORE_WORDS=0200000 ROOT=disk BOOT=dsk \
         COMPILER=gcc KINIT_BADMAP=0 \
-        MRES_PACKAGE_OBJS="$objects" >"$log" 2>&1
+        KINIT_DCS_ENABLED=0 KINIT_GE_ENABLED=0 >"$log" 2>&1
 make_rc=$?
 set -e
 

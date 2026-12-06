@@ -23,7 +23,7 @@ gcc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 das="$PDP10_PREFIX/bin/das"
 dlink="$PDP10_PREFIX/bin/dlink"
 stdio="$PDP10_PREFIX/lib/gcc-lib/pdp10-dec-none/3.2/freestanding"
-libgcc=$("$gcc" -print-libgcc-file-name)
+libgcc=$("$gcc" -march=pdp6 -print-libgcc-file-name)
 
 for file in "$stdio/libp10stdio-v2.a" \
             "$stdio/libp10stdio-daimos-v1.a" \

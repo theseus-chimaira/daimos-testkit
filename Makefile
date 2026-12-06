@@ -3624,3 +3624,13 @@ test-pure-directory-dirty-audit-v1994:
 	    "$${V1994_BUILD:?v1994 build required}" "$${V1994_WORK:?v1994 work required}"
 	@python3 tests/validation/pure-directory-physical-v1994/test-trace-v1994.py \
 	    "$${V1994_BUILD:?v1994 build required}" "$${V1994_WORK:?v1994 work required}"
+
+.PHONY: test-daimos-gcc-static-libgcc-v102
+test-daimos-gcc-static-libgcc-v102: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-gcc-static-libgcc-v102.sh
+
+.PHONY: test-daimos-float-libc-v107
+test-daimos-float-libc-v107: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-float-libc-v107.sh

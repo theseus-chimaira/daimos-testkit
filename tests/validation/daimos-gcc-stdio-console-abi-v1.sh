@@ -33,7 +33,7 @@ done
 # Require actual DARC extraction and real cross-archive linking. The
 # test-owned dsys_writechar sink records calls; this check explicitly
 # does NOT exercise DAIMOS's monitor.
-libgcc=$("$PDP10_GCC" -print-libgcc-file-name)
+libgcc=$("$PDP10_GCC" -march=pdp6 -print-libgcc-file-name)
 "$PDP10_GCC" -std=c89 -ffreestanding -fno-builtin -march=pdp6 \
     -O0 -I "$PDP10_PREFIX/pdp10-dec-none/include" \
     -S "$base/daimos-gcc-stdio-console-abi-v1.c" \
