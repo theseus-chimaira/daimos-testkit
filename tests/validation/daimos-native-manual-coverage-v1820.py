@@ -72,7 +72,7 @@ def main():
     assert build, "missing native build target"
     assert "$(PUBLIC_PROGRAM_DXRS)" in build.group(1), \
         "public programs absent from build target"
-    private = {"MOUNTALL", "DSHCOMP"}
+    private = {"MOUNTALL"}
     standalone = set(re.findall(r"\$\(([A-Z][A-Z0-9_]*)_DXR\)",
                                 build.group(1)))
     assert private <= standalone, "private native helpers not built"
@@ -94,7 +94,7 @@ def main():
     planned = (pages / "MKSWAP.SIXMD").read_text(encoding="ascii")
     assert "PLANNED NATIVE" in planned and "NOT YET INSTALLED" in planned
     boot = (repo / "system/boot/pdp6/Makefile").read_text(encoding="ascii")
-    assert '-e MKSWAP' in boot and '-e DSHCOMP' in boot
+    assert '-e MKSWAP' in boot and 'DSHCOMP_ROOT_ARG' not in boot
     assert '-f "/SYSTEM/EXEC/MKSWAP:' not in boot, \
         "unimplemented native MKSWAP advertised as installed"
 
