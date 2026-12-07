@@ -3,7 +3,7 @@
 set -eu
 : "${DAIMOS_REPO:?DAIMOS_REPO must be set}"
 header=$DAIMOS_REPO/userland/dsh/dsh.h
-editor=$DAIMOS_REPO/userland/dsh/dsh.c
+editor=$DAIMOS_REPO/userland/dsh/dsh_interactive.c
 [ -r "$header" ] && [ -r "$editor" ] || exit 1
 check_limit()
 {

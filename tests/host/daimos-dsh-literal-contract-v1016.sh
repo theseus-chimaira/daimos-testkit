@@ -3,7 +3,7 @@
 set -eu
 
 : "${DAIMOS_REPO:?DAIMOS_REPO must be set}"
-python3 - "$DAIMOS_REPO/userland/dsh/dsh.c" <<'PY'
+python3 - "$DAIMOS_REPO/userland/dsh/dsh_interactive.c" <<'PY'
 import pathlib
 import re
 import sys

@@ -49,7 +49,7 @@ if [ -n "${EDCORE_PREBUILT_BUILD:-}" ]; then
 .PHONY: edcore-repack-v4
 edcore-repack-v4:
 	$(MKDSK) -n 4 -m clean -p $(IMAGE_BOOT_WORDS) -o $(DISK_DIR) --d6fs-layout --logstore-blocks $(D6FS_LOGSTORE_BLOCKS) --swap-tail-blocks $(D6FS_SWAP_TAIL_BLOCKS) --spare-blocks $(D6FS_SPARE_BLOCKS) --member-sectors 0130000,0130000,0130000,0130000
-	$(MKD6FS) -n 4 -d $(DISK_DIR) $(D6FS_ROOT_ARGS)
+	$(MKD6FS) -n 4 -d $(DISK_DIR) $(D6FS_ROOT_ARGS) $(if $(EDCORE_DSH_BUNDLE),-f "/SYSTEM/DSHOVL02:$(EDCORE_DSH_BUNDLE):444:binwords")
 	$(LOGSTORE) -n 4 -d $(DISK_DIR) --init
 MAKE
     mkdir -p "$work/media"
@@ -87,20 +87,28 @@ done
 {
     # Literal terminal control characters; assert the executed output line,
     # not merely the terminal's echo of the unexecuted command.
-    printf 'probe cross-word-insert\ncommand echo edcore-abdefghijk\002\002\002\002\002\002\002\002c\n'
-    printf 'line ^EDCORE-ABCDEFGHIJK$\nend\n'
-    printf 'probe cross-word-delete\ncommand ECHO EDCORE-12X3456789\002\002\002\002\002\002\002\177\n'
-    printf 'line ^EDCORE-123456789$\nend\n'
-    printf 'probe cursor-right\ncommand ECHO EDCORE-ABD\002\002\006C\n'
-    printf 'line ^EDCORE-ABCD$\nend\n'
-    printf 'probe completion\ncommand ECH\t EDCORE-TAB\n'
-    printf 'line ^EDCORE-TAB$\nend\n'
-    printf 'probe vi-insert\ncommand ECHO EDCORE-ABD\033hiC\n'
-    printf 'line ^EDCORE-ACBD$\nend\n'
-    printf 'probe vi-word-delete\ncommand ECHO EDCORE-VI XOK\033bx\n'
-    printf 'line ^EDCORE-VI OK$\nend\n'
-    printf 'probe vi-append\ncommand ECHO EDCORE-VI\033A-APPEND\n'
-    printf 'line ^EDCORE-VI-APPEND$\nend\n'
+    if [ "${DSH_PROFILE:-standard}" = minimal ]; then
+        [ "$history" = off ] || exit 2
+        printf 'probe basic-erase\ncommand echo EDCORE-ABX\177C\n'
+        printf 'line ^EDCORE-ABC$\nend\n'
+        printf 'probe tab-separator\ncommand ECHO\tEDCORE-TAB\n'
+        printf 'line ^EDCORE-TAB$\nend\n'
+    else
+        printf 'probe cross-word-insert\ncommand echo edcore-abdefghijk\002\002\002\002\002\002\002\002c\n'
+        printf 'line ^EDCORE-ABCDEFGHIJK$\nend\n'
+        printf 'probe cross-word-delete\ncommand ECHO EDCORE-12X3456789\002\002\002\002\002\002\002\177\n'
+        printf 'line ^EDCORE-123456789$\nend\n'
+        printf 'probe cursor-right\ncommand ECHO EDCORE-ABD\002\002\006C\n'
+        printf 'line ^EDCORE-ABCD$\nend\n'
+        printf 'probe completion\ncommand ECH\t EDCORE-TAB\n'
+        printf 'line ^EDCORE-TAB$\nend\n'
+        printf 'probe vi-insert\ncommand ECHO EDCORE-ABD\033hiC\n'
+        printf 'line ^EDCORE-ACBD$\nend\n'
+        printf 'probe vi-word-delete\ncommand ECHO EDCORE-VI XOK\033bx\n'
+        printf 'line ^EDCORE-VI OK$\nend\n'
+        printf 'probe vi-append\ncommand ECHO EDCORE-VI\033A-APPEND\n'
+        printf 'line ^EDCORE-VI-APPEND$\nend\n'
+    fi
     if [ "$history" = on ]; then
         printf 'probe history-source\ncommand ECHO EDCORE-HIST-A\n'
         printf 'line ^EDCORE-HIST-A$\nend\n'

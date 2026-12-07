@@ -3,6 +3,7 @@
  */
 #define main dsh_application_main
 #include "dsh.c"
+#include "dsh_interactive.c"
 #undef main
 
 #include <stdio.h>

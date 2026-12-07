@@ -4,6 +4,7 @@
 #define DSH_ENABLE_HISTORY 1
 #define main dsh_application_main
 #include "dsh.c"
+#include "dsh_interactive.c"
 #undef main
 
 #include <stddef.h>

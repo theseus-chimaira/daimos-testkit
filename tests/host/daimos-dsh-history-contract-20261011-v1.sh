@@ -2,7 +2,7 @@
 # Bounded source-contract check; v5 uses a discardable packed cache.
 set -eu
 : "${DAIMOS_REPO:?set DAIMOS_REPO}"
-src=$DAIMOS_REPO/userland/dsh/dsh.c
+src=$DAIMOS_REPO/userland/dsh/dsh_interactive.c
 [ -r "$src" ]
 awk '
  /#define DSH_HISTORY_MAX 16U/ { slots=1 }

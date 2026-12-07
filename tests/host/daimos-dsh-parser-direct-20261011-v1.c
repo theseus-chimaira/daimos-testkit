@@ -3,9 +3,10 @@
 #include <string.h>
 #include "dsh_parse.h"
 #include "dsh_lex.h"
+#include "dsh-record-test-v27.h"
 
-int u_put_s6(int fd, const kword_t *p)
-{ (void)fd; (void)p; return -1; }
+int u_putc(int fd, int ch)
+{ (void)fd; (void)ch; return -1; }
 static int failures;
 static void check(int ok, const char *name)
 {
@@ -29,42 +30,48 @@ static void lex_case(const char *name, const char *s, int want_rc,
                      unsigned int want_n, int type0, const char *word0)
 {
     struct dsh_line line;
-    struct dsh_token tokens[DSH_LEX_MAX_TOKENS];
+    dsh_record tokens[DSH_LEX_MAX_TOKENS];
+        kword_t payload[DSH_LEX_MAX_TOKENS * 16U];
+        unsigned int words;
     unsigned int n = 0;
     int err = -1, rc;
     if (line_make(&line, s) != 0) { check(0, name); return; }
-    rc = dsh_lex_s6_line(&line, tokens, DSH_LEX_MAX_TOKENS, &n, &err);
+    rc = dsh_lex_s6_line(&line, tokens, DSH_LEX_MAX_TOKENS, &n, &err, payload, &words);
     check(rc == want_rc, name);
     if (rc != DSH_OK) return;
     check(n == want_n, name);
     if (n != 0 && type0 >= 0) {
-        check(DSH_TOKEN_TYPE(&tokens[0]) == type0, name);
-        if (word0) check(dsh_s6_eq_text(&tokens[0].text, word0), name);
+        check(DSH_RECORD_TYPE(tokens[0]) == type0, name);
+        if (word0) check(dsh_test_record_eq(tokens[0], word0), name);
     }
 }
 /* Use the same separate lex/parse path as interactive and -C DSH. */
 static int parse_line(const struct dsh_line *line, struct dsh_node *nodes,
-    struct dsh_arg *args,
+    dsh_record *args,
     unsigned int capacity, unsigned int *root, unsigned int *used, int *err)
 {
-    struct dsh_token tokens[DSH_LEX_MAX_TOKENS];
+    dsh_record tokens[DSH_LEX_MAX_TOKENS];
+        kword_t payload[DSH_LEX_MAX_TOKENS * 16U];
+        unsigned int words;
     unsigned int count;
     int rc;
-    rc = dsh_lex_s6_line(line, tokens, DSH_LEX_MAX_TOKENS, &count, err);
+    rc = dsh_lex_s6_line(line, tokens, DSH_LEX_MAX_TOKENS, &count, err, payload, &words);
     if (rc != DSH_OK)
         return rc;
-    return dsh_parse_tokens(tokens, count, nodes, capacity, args, root, used);
+    return dsh_parse_tokens(tokens, count, nodes, capacity, args, root, used, 0);
 }
 static void limit_cases(void)
 {
     struct dsh_line line;
-    struct dsh_token tokens[DSH_LEX_MAX_TOKENS];
+    dsh_record tokens[DSH_LEX_MAX_TOKENS];
+        kword_t payload[DSH_LEX_MAX_TOKENS * 16U];
+        unsigned int words;
     struct dsh_node nodes[DSH_PARSE_MAX_NODES];
-    struct dsh_arg args[DSH_LEX_MAX_TOKENS];
+    dsh_record args[DSH_LEX_MAX_TOKENS];
     unsigned int count, root, used;
     int err, rc;
     check(line_make(&line, "A B C D E") == 0, "limit input");
-    rc = dsh_lex_s6_line(&line, tokens, 2U, &count, &err);
+    rc = dsh_lex_s6_line(&line, tokens, 2U, &count, &err, payload, &words);
     check(rc == DSH_E_OVERFLOW, "lexer token capacity");
     rc = parse_line(&line, nodes, args, 0U, &root, &used, &err);
     check(rc != DSH_OK, "parser zero node capacity");
@@ -73,7 +80,7 @@ static void parse_case(const char *name, const char *s, int expected)
 {
     struct dsh_line line;
     struct dsh_node nodes[DSH_PARSE_MAX_NODES];
-    struct dsh_arg args[DSH_LEX_MAX_TOKENS];
+    dsh_record args[DSH_LEX_MAX_TOKENS];
     unsigned int root = DSH_NONE, used = 0;
     int err = -1, rc;
     if (line_make(&line, s) != 0) { check(0, name); return; }
