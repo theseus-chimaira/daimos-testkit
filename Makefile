@@ -1737,8 +1737,7 @@ test-daimos-libc-memcpy-20261008-v1:
 	@mkdir -p "$${TMPDIR:-$$HOME/tmp}"
 	$(HOST_CC) -std=c99 -O2 -fno-builtin -Wall -Wextra -Werror \
 	 -o "$${TMPDIR:-$$HOME/tmp}/daimos-libc-memcpy-20261008-v1" \
-	 tests/host/daimos-libc-memcpy-20261008-v1.c \
-	 "$(abspath $(DAIMOS_REPO))/userland/libc/string.c"
+	 tests/host/daimos-libc-memcpy-20261008-v1.c
 	"$${TMPDIR:-$$HOME/tmp}/daimos-libc-memcpy-20261008-v1"
 
 .PHONY: test-daimos-brk-double-mm-rollback-v1074

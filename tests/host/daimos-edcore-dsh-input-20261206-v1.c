@@ -79,10 +79,9 @@ dsh_var_get(const struct dsh_state *st, const struct dsh_s6 *name)
 }
 
 int
-dsh_complete_external(struct dsh_state *st, int mode,
+dsh_complete(int mode,
     const struct dsh_s6 *word, struct dsh_s6 *match)
 {
-        (void)st;
         if (mode != 'C' || !dsh_s6_eq_text(word, "ECH"))
                 return 0;
         dsh_s6_clear(match);

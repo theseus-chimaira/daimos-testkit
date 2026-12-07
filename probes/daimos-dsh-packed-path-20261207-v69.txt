@@ -1,0 +1,60 @@
+probe v69-alias-many
+command DSH -C 'ALIAS "X=ECHO A B C D E F"; X G H I J K L M N O P Q R S'
+line ^A B C D E F G H I J K L M N O P Q R S$
+end
+
+probe v69-alias-spaces
+command DSH -C 'ALIAS "X=  ECHO   A  B  "; X C "" D'
+line ^A B C  D$
+end
+
+probe v69-alias-empty
+command ALIAS 'X=   '; X; ECHO STATUS:$?; UNALIAS X
+line ^STATUS:2$
+end
+
+probe v69-alias-overflow
+command ALIAS 'X=ECHO A B C D E F G H I J K L M N O P Q R S T U V W X Y'; X A; ECHO STATUS:$?; UNALIAS X
+line ^STATUS:2$
+end
+
+probe v69-absolute-path
+command /SYSTEM/EXEC/ECHO ABSOLUTE
+line ^ABSOLUTE$
+end
+
+probe v69-path-search
+command DSH -C 'SET PATH /NOSUCH:/SYSTEM/EXEC/; ECHO SEARCHED'
+line ^SEARCHED$
+end
+
+probe v69-glob-create
+setup ECHO A > /SYSTEM/V69A
+setup ECHO B > /SYSTEM/V69B
+command DSH -C 'ECHO /SYSTEM/V69* "/SYSTEM/V69*"'
+contains /SYSTEM/V69A
+contains /SYSTEM/V69B
+contains /SYSTEM/V69*
+end
+
+probe v69-alias-glob
+command DSH -C 'ALIAS "X=ECHO /SYSTEM/V69*"; X "/SYSTEM/V69?"'
+contains /SYSTEM/V69A
+contains /SYSTEM/V69B
+contains /SYSTEM/V69?
+end
+
+probe v69-glob-slashes
+command ECHO //SYSTEM//V69?
+contains /SYSTEM/V69A
+contains /SYSTEM/V69B
+end
+
+probe v69-glob-unmatched
+command ECHO /SYSTEM/V69NONE*
+line ^/SYSTEM/V69NONE\*$
+end
+
+probe v69-glob-cleanup
+command RM /SYSTEM/V69A; RM /SYSTEM/V69B
+end

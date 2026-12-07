@@ -1,0 +1,57 @@
+probe v58-function-if
+command DEF F DO IF FALSE THEN ECHO BAD ELSE ECHO IF:$1 FI DONE; F OK
+line ^IF:OK$
+not_contains BAD
+end
+
+probe v58-function-case
+command DEF F DO CASE $1 IN WHEN A DO ECHO ARM:A WHEN B DO ECHO ARM:B ESAC DONE; F B; F A
+line ^ARM:B$
+line ^ARM:A$
+end
+
+probe v58-function-copy-lifetime
+command ECHO OVERWRITE; F A
+line ^OVERWRITE$
+line ^ARM:A$
+end
+
+probe v58-function-for
+command DEF F DO FOR X IN A B C DO ECHO ITEM:$X DONE DONE; F
+line ^ITEM:A$
+line ^ITEM:B$
+line ^ITEM:C$
+end
+
+probe v58-last-redirect
+command ECHO FIRST > /CONFIG/IR58A
+end
+
+probe v58-sticky-append
+command ECHO OLD > /CONFIG/IR58B
+end
+
+probe v58-redirect-operand-order
+command ECHO > /CONFIG/IR58A >> /CONFIG/IR58A NEW > /CONFIG/IR58B
+end
+
+probe v58-redirect-readback
+command CAT /CONFIG/IR58A; CAT /CONFIG/IR58B
+line ^FIRST$
+line ^OLD$
+line ^NEW$
+end
+
+probe v58-redirect-cleanup
+command RM /CONFIG/IR58A; RM /CONFIG/IR58B
+end
+
+probe v58-background-case
+command BEGIN CASE A IN WHEN A DO ECHO BGCASE WHEN B DO FALSE ESAC END &
+contains %
+end
+
+probe v58-background-wait
+command WAIT; ECHO STATUS:$?
+contains STATUS:0
+end

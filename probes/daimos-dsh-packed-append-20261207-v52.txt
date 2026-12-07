@@ -1,0 +1,62 @@
+probe substitution-one
+command ECHO $(ECHO A)
+line ^A$
+end
+probe substitution-failure
+command ECHO $(FALSE); ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe substitution-missing
+command ECHO $(NOSUCH); ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe substitution-overflow
+command ECHO $(LS /); ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe substitution-unclosed
+command ECHO $(ECHO A
+contains DSH: SYNTAX
+end
+probe v52-subst-empty
+command ECHO X $(TRUE) Y
+line ^X  Y$
+end
+
+probe v52-subst-64
+setup ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > /CONFIG/DSH52
+command ECHO $(CAT /CONFIG/DSH52)
+line ^AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA$
+end
+
+probe v52-subst-65
+setup ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB > /CONFIG/DSH52
+command ECHO $(CAT /CONFIG/DSH52); ECHO STATUS:$?
+line ^STATUS:2$
+end
+
+probe v52-subst-multiple-exact
+setup ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > /CONFIG/DSH52
+setup ECHO BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB >> /CONFIG/DSH52
+command ECHO $(CAT /CONFIG/DSH52)
+line ^AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB$
+end
+
+probe v52-subst-multiple-overflow
+setup ECHO B >> /CONFIG/DSH52
+command ECHO $(CAT /CONFIG/DSH52); ECHO STATUS:$?
+line ^STATUS:2$
+end
+
+probe v52-subst-blank
+setup ECHO A > /CONFIG/DSH52
+setup ECHO >> /CONFIG/DSH52
+setup ECHO B >> /CONFIG/DSH52
+command ECHO $(CAT /CONFIG/DSH52)
+line ^A  B$
+end
+
+probe v52-subst-cleanup
+command RM /CONFIG/DSH52
+end
+

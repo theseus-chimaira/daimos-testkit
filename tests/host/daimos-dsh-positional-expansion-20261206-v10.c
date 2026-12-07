@@ -31,6 +31,7 @@ static int
 check(const char *text, const char *expected, int success)
 {
         struct dsh_s6 in, out;
+        kword_t record[DSH_S6_MAX_WORDS+1U];
         unsigned int mode;
         int rc;
 
@@ -39,7 +40,8 @@ check(const char *text, const char *expected, int success)
         for (mode = 0; mode < 2; ++mode) {
                 state.args = mode ? expanded : 0;
                 state.counted_args = mode ? 0 : counted;
-                rc = dsh_expand_mask(&state, &in, 0, &out);
+                if (dsh_s6_pack(&in, record, DSH_S6_MAX_WORDS+1U)) return -1;
+                rc = dsh_expand_record(&state, record, &out, 0);
                 if ((rc == 0) != success ||
                     (success && !dsh_s6_eq_text(&out, expected))) {
                         fprintf(stderr, "FAIL mode=%u input=%s\n", mode, text);

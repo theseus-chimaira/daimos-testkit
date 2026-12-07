@@ -1,0 +1,24 @@
+probe v78-nested-setup
+command MKDIR /SYSTEM/V78A; MKDIR /SYSTEM/V78B; ECHO A > /SYSTEM/V78A/FILE1; ECHO B > /SYSTEM/V78B/FILE2
+end
+probe v78-nested-wild
+command ECHO /SYSTEM/V78?/FILE*
+contains /SYSTEM/V78A/FILE1
+contains /SYSTEM/V78B/FILE2
+end
+probe v78-literal-after-wild
+command ECHO /SYSTEM/V78*/FILE1
+line ^/SYSTEM/V78A/FILE1$
+end
+probe v78-relative
+command DSH -C 'CD /SYSTEM; ECHO V78?/FILE?'
+contains V78A/FILE1
+contains V78B/FILE2
+end
+probe v78-quoted-prefix
+command ECHO /SYSTEM/'V78*'/FILE?
+line ^/SYSTEM/V78\*/FILE\?$
+end
+probe v78-nested-cleanup
+command RM /SYSTEM/V78A/FILE1; RM /SYSTEM/V78B/FILE2; RMDIR /SYSTEM/V78A; RMDIR /SYSTEM/V78B
+end

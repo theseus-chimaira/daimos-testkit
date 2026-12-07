@@ -1,0 +1,86 @@
+probe ir62-valid
+command DSH -IR-V62 < /CONFIG/IR62VALID; ECHO STATUS:$?
+line ^IR-WIRE-VALID$
+line ^STATUS:0$
+end
+
+probe ir62-wide
+command DSH -IR-V62 < /CONFIG/IR62WIDE; ECHO STATUS:$?
+line ^ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKL$
+line ^STATUS:0$
+end
+
+probe ir62-reject-TRUNC
+command DSH -IR-V62 < /CONFIG/IR62TRUNC; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-TRAIL
+command DSH -IR-V62 < /CONFIG/IR62TRAIL; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-SIZE
+command DSH -IR-V62 < /CONFIG/IR62SIZE; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-COUNT
+command DSH -IR-V62 < /CONFIG/IR62COUNT; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-SPAN
+command DSH -IR-V62 < /CONFIG/IR62SPAN; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-RESERVED
+command DSH -IR-V62 < /CONFIG/IR62RESERVED; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-MASK
+command DSH -IR-V62 < /CONFIG/IR62MASK; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-TYPE
+command DSH -IR-V62 < /CONFIG/IR62TYPE; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-CHILD
+command DSH -IR-V62 < /CONFIG/IR62CHILD; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir62-reject-GAP
+command DSH -IR-V62 < /CONFIG/IR62GAP; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+probe ir62-budget-source-create
+command ECHO 'ECHO FIRST; ECHO SECOND; ECHO THIRD' > /CONFIG/IR62SRC
+end
+
+probe ir62-budget-source-worker
+command DSH -IR-V62 < /CONFIG/IR62SOURCE; ECHO STATUS:$?
+line ^FIRST$
+line ^SECOND$
+line ^THIRD$
+line ^STATUS:0$
+end
+
+probe ir62-budget-source-cleanup
+command RM /CONFIG/IR62SRC
+end

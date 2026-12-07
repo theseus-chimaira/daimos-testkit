@@ -1,7 +1,7 @@
 # DSH regression run, 2026-10-10 (v1)
 
 This is a test execution record, not a claim that the DSH conformance gate
-has passed. Keep active implementation TODOs in DAIMOS/userland/dsh/TODO.MD.
+had passed at that revision. Active DSH tasks are in DAIMOS/DSHTODO.MD.
 
 ## Environment
 
@@ -31,10 +31,9 @@ has passed. Keep active implementation TODOs in DAIMOS/userland/dsh/TODO.MD.
 - dsh-pipeline-data, dsh-pipeline-last-success, dsh-pipeline-three-stage,
   dsh-pipeline-eight-stage: second RUN stage returned 126. The current shell
   emitted PIPEDBG output (first stage launched; JOIN stage failed). This
-  requires root-cause investigation in the RUN/group-join and FD-map paths.
+  was the observed failure in that run.
 - dsh-positional-three-eight: dependent on the failed pipeline launch.
-- dsh-source-positional-restore: missing `SOURCE:I` output; inspect SOURCE
-  frame restoration on the current compiler-generated code.
+- dsh-source-positional-restore: missing `SOURCE:I` output in that run.
 - dsh-function-recursion-limit: shell restarted to LOGIN instead of returning
   status 2, stopping the shared-session run at probe 75.
 
@@ -44,12 +43,7 @@ owner-width test and a fresh image checks cleanly. Shared stale KINIT build
 output also caused an earlier undefined symbol; a clean build passed that step.
 
 A subsequent ad-hoc pipeline isolation run using the previously exercised
-image failed at boot with `?RT`, HALT PC 071501. Its result is inconclusive;
-repeat on a fresh immutable disk image before drawing conclusions.
+image failed at boot with `?RT`, HALT PC 071501. Its result was inconclusive.
 
-## Remaining acceptance
-
-Rerun the complete 115-probe suite using a clean isolated image, fix all
-failures at their source, and add direct lexer/parser and working-set runtime
-measurements. Do not update the verified DSH baseline in pdp10-doc until the
-full relevant tests pass.
+The complete 115-probe suite was subsequently requalified in V41/V42
+and again in V46. See the dated reports in pdp10-doc/USER.

@@ -181,6 +181,13 @@ wait_marker()
                                 if tail -c "+$((start + 1))" "$io_log" 2>/dev/null | grep -E '^# ' >/dev/null 2>&1; then
                                         return 0
                                 fi
+                        elif [ "$marker" = 'dsh-redraw' ]; then
+                                # An ambiguous TAB lists matches and redraws
+                                # the prompt plus the still-unexecuted line.
+                                # This probe explicitly expects one redraw
+                                # before the real command completion prompt.
+                                prompts=$(tail -c "+$((start + 1))" "$io_log" 2>/dev/null | grep -c '^# ' || :)
+                                [ "$prompts" -lt 2 ] || return 0
                         elif tail -c "+$((start + 1))" "$io_log" 2>/dev/null | grep -F "$marker" >/dev/null 2>&1; then
                                 return 0
                         fi
@@ -256,6 +263,12 @@ send_dsh()
         dsh)
                 rc=0
                 wait_marker '# ' "$start" "$limit" || rc=$?
+                capture_since "$start" "$out"
+                return "$rc"
+                ;;
+        dsh-redraw)
+                rc=0
+                wait_marker 'dsh-redraw' "$start" "$limit" || rc=$?
                 capture_since "$start" "$out"
                 return "$rc"
                 ;;
@@ -438,7 +451,7 @@ run_probe()
         fi
 
         # EOF and SIMH-terminal probes end the shared session by design.
-        if [ "$probe_terminal" != dsh ] || [ "$probe_expect_timeout" = yes ]; then
+        if { [ "$probe_terminal" != dsh ] && [ "$probe_terminal" != dsh-redraw ]; } || [ "$probe_expect_timeout" = yes ]; then
                 return 10
         fi
         return 0

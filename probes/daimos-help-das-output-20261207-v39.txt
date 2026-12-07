@@ -1,0 +1,29 @@
+# Distinguish HELP rendering from terminal transport using the same manual.
+probe help-das-file-v39
+command HELP DAS > /CONFIG/HD39; ECHO STATUS:$?
+line ^STATUS:0$
+end
+
+probe help-das-file-content-v39
+command GREP 'SOURCE FILE' /CONFIG/HD39
+contains SOURCE FILE
+end
+
+probe help-das-file-compact-v39
+command GREP 'SOURCE FORM' /CONFIG/HD39; ECHO STATUS:$?
+line ^STATUS:1$
+end
+
+probe help-das-file-cleanup-v39
+command RM /CONFIG/HD39
+not_contains RM:
+end
+
+probe help-das-tty-v39
+command HELP DAS
+contains DAS - DAIMOS PDP-6 AND PDP-10 ASSEMBLER
+contains -O FILE
+contains SOURCE FILE
+not_contains SOURCE FORM
+timeout 90
+end

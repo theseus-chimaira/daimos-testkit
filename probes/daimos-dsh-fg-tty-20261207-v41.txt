@@ -1,0 +1,57 @@
+# DSHFGT is the existing daimos-dsh-foreground-v1.c test helper.
+probe fg-single-stop
+command /SYSTEM/EXEC/DSHFGT
+not_contains FGFAIL
+end
+probe fg-single-list
+command JOBS
+contains %1 STOPPED /SYSTEM/EXEC/DSHFGT
+end
+probe fg-single-raw
+command FG
+line ^FGRAWOK$
+not_contains FGFAIL
+end
+probe fg-single-restop
+command JOBS
+contains %1 STOPPED /SYSTEM/EXEC/DSHFGT
+end
+probe fg-single-cooked
+command FG
+line ^FGCOOKEDOK$
+not_contains FGFAIL
+end
+probe fg-single-reclaimed
+command JOBS
+not_contains STOPPED
+end
+probe fg-pipeline-stop
+command /SYSTEM/EXEC/DSHFGT HOLD ! /SYSTEM/EXEC/DSHFGT KILL
+not_contains FGFAIL
+end
+probe fg-pipeline-list
+command JOBS
+contains %1 STOPPED /SYSTEM/EXEC/DSHFGT ! /SYSTEM/EXEC/D
+end
+probe fg-pipeline-raw
+command FG
+line ^FGRAWOK$
+not_contains FGFAIL
+end
+probe fg-pipeline-restop
+command JOBS
+contains %1 STOPPED /SYSTEM/EXEC/DSHFGT ! /SYSTEM/EXEC/D
+end
+probe fg-pipeline-cooked
+command FG
+line ^FGCOOKEDOK$
+not_contains FGFAIL
+end
+probe fg-pipeline-reclaimed
+command JOBS
+not_contains STOPPED
+end
+probe fg-shell-recovery
+command ECHO FGRECOVERED
+line ^FGRECOVERED$
+end

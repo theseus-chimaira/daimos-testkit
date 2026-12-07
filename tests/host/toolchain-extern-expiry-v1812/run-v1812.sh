@@ -65,10 +65,16 @@ echo 'PASS v1812: real unresolved relocation rejected'
 cmp "$work/direct.dxr" "$work/archive.dxr"
 echo 'PASS v1812: only required archive member extracted'
 
-# Left-half symbol relocations must use precisely the same provider rule.
-"$work/dlink-v1812" -o "$work/left-direct.dxr" \
+# Left-half symbol relocations use the same provider rule. DXR2 has
+# no load-time LH relocation bit (v149), so these links are fixed-base.
+if "$work/dlink-v1812" -o "$work/left-zero.dxr" "$work/left.dobj" "$work/needed.dobj" >"$work/left-zero.log" 2>&1; then
+    echo 'FAIL v1812: relative LH18 accepted in DXR2' >&2
+    exit 1
+fi
+grep -q 'LH18 relocation needs fixed-base DXR linking' "$work/left-zero.log"
+"$work/dlink-v1812" -b 020 -o "$work/left-direct.dxr" \
     "$work/left.dobj" "$work/needed.dobj"
-"$work/dlink-v1812" -o "$work/left-archive.dxr" \
+"$work/dlink-v1812" -b 020 -o "$work/left-archive.dxr" \
     "$work/left.dobj" "$work/providers.darc"
 cmp "$work/left-direct.dxr" "$work/left-archive.dxr"
 echo 'PASS v1812: left-half symbol relocation extracts only its provider'

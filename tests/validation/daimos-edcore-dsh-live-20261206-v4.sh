@@ -49,7 +49,7 @@ if [ -n "${EDCORE_PREBUILT_BUILD:-}" ]; then
 .PHONY: edcore-repack-v4
 edcore-repack-v4:
 	$(MKDSK) -n 4 -m clean -p $(IMAGE_BOOT_WORDS) -o $(DISK_DIR) --d6fs-layout --logstore-blocks $(D6FS_LOGSTORE_BLOCKS) --swap-tail-blocks $(D6FS_SWAP_TAIL_BLOCKS) --spare-blocks $(D6FS_SPARE_BLOCKS) --member-sectors 0130000,0130000,0130000,0130000
-	$(MKD6FS) -n 4 -d $(DISK_DIR) $(D6FS_ROOT_ARGS) $(if $(EDCORE_DSH_BUNDLE),-f "/SYSTEM/DSHOVL02:$(EDCORE_DSH_BUNDLE):444:binwords")
+	$(MKD6FS) -n 4 -d $(DISK_DIR) $(D6FS_ROOT_ARGS) $(if $(EDCORE_DSH_BUNDLE),-f "/SYSTEM/DSHOVL02:$(EDCORE_DSH_BUNDLE):444:binwords") $(if $(EDCORE_DSH_INTERACTIVE_BUNDLE),-f "/SYSTEM/DSHINT31:$(EDCORE_DSH_INTERACTIVE_BUNDLE):444:binwords")
 	$(LOGSTORE) -n 4 -d $(DISK_DIR) --init
 MAKE
     mkdir -p "$work/media"

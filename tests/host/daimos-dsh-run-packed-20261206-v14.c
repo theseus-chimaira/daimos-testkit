@@ -1,16 +1,39 @@
 /* Exercise production packed environment encoder, including padding,
  * boundaries and the synchronous RUN request ABI. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "dsh_exec.c"
+
+union dsh_transient_v43 dsh_transient_v43;
 
 static kword_t block[DSH_RUN_WORDS + 2U];
 static kword_t payload[2U * DSH_S6_MAX_WORDS];
 static struct dsh_state state;
 static struct dsh_s6 path, argv[2];
+static kword_t r0[12], r1[12], *short_args[2] = { r0, r1 };
 static unsigned int calls, stat_calls;
 static int run_result = 23, stat_result = -1;
 static kword_t captured[DSH_RUN_WORDS];
+
+/* Exact request allocation, with guard words and injected refusal. */
+static kword_t wide[DSH_RUN_WORDS+2U];
+static unsigned int allocated, alloc_calls, free_calls, refuse;
+kword_t *dsh_heap_alloc(unsigned int words)
+{
+        ++alloc_calls;
+        if (refuse || allocated || words > DSH_RUN_WORDS) return 0;
+        allocated=words;
+        wide[0]=wide[words+1U]=012345UL;
+        return wide+1;
+}
+void dsh_heap_free(kword_t *p)
+{
+        if (p!=wide+1 || !allocated || wide[0]!=012345UL ||
+            wide[allocated+1U]!=012345UL) abort();
+        allocated=0U;
+        ++free_calls;
+}
 
 int dsys_run(struct sys_run_v2 *run)
 {
@@ -19,6 +42,9 @@ int dsys_run(struct sys_run_v2 *run)
         ++calls;
         n = (unsigned int)(run->version_words & 0777777UL);
         if (n > DSH_RUN_WORDS) return -1;
+        if (n > DSH_RUN_LOCAL_WORDS) {
+                if (p != wide+1 || n != allocated) abort();
+        } else if (p != dsh_run_block || allocated) abort();
         for (i = 0U; i < n; ++i) captured[i] = p[i];
         return run_result;
 }
@@ -55,12 +81,12 @@ int main(void)
                         j = 0;
                         for (i = 0; i < (nl + 5U)/6U; ++i) payload[j++] = a.words[i];
                         for (i = 0; i < (vl + 5U)/6U; ++i) payload[j++] = b.words[i];
-                        v.meta = DSH_VAR_EXPORTED | nl | ((kword_t)vl << DSH_VAR_VALUE_SHIFT);
+                        v.meta = DSH_VAR_EXPORTED | ((kword_t)nl << DSH_VAR_NAME_SHIFT) | ((kword_t)vl << DSH_VAR_VALUE_SHIFT);
                         len = nl + 1U + vl;
                         n = 1U + (len + 5U)/6U;
                         used = DSH_RUN_WORDS - n;
                         for (i = 0; i < DSH_RUN_WORDS + 2U; ++i) block[i] = 012345UL;
-                        rc = dsh_append_env_record(block, &used, &v);
+                        rc = dsh_append_env_record(block, DSH_RUN_WORDS, &used, &v);
                         if (len > SYS_RUN_ARG_MAX_CHARS) {
                                 if (rc == 0 || used != DSH_RUN_WORDS - n) return 1;
                                 continue;
@@ -75,41 +101,123 @@ int main(void)
                                 if (((block[used-n+1U+i/6U] >> (30U-6U*(i%6U))) & 077UL) != (kword_t)(ch-040)) return 3;
                         }
                         used = DSH_RUN_WORDS - n + 1U;
-                        if (dsh_append_env_record(block,&used,&v) == 0 || used != DSH_RUN_WORDS-n+1U) return 4;
+                        if (dsh_append_env_record(block,DSH_RUN_WORDS,&used,&v) == 0 || used != DSH_RUN_WORDS-n+1U) return 4;
                         ++cases;
                 }
         }
         make(&a,"PATH"); make(&b,"/X:/Y/"); make(&path,"/SYSTEM/EXEC/TRUE");
         make(&argv[0],"TRUE"); make(&argv[1],"ARG");
+        if (dsh_s6_pack(&argv[0],r0,12U) || dsh_s6_pack(&argv[1],r1,12U)) return 15;
         payload[0] = a.words[0]; payload[1] = b.words[0];
-        state.vars[2].meta = DSH_VAR_EXPORTED | 4UL | (6UL << DSH_VAR_VALUE_SHIFT);
+        state.vars[2].meta = DSH_VAR_EXPORTED | (4UL << DSH_VAR_NAME_SHIFT) | (6UL << DSH_VAR_VALUE_SHIFT);
         state.vars[2].payload = payload;
-        state.vars[1].meta = 0400000000000UL | 1UL;
-        if (dsh_launch_path(&state,&path,2U,argv,0,0,1,SYS_RUN_PGRP_NEW,0,&pid) || pid != 23 || calls != 1) return 5;
+        state.vars[1].meta = 0400000000000UL | (1UL << DSH_VAR_NAME_SHIFT);
+        if (dsh_launch_path(&state,&path,2U,short_args,0,1,SYS_RUN_PGRP_NEW,0,&pid) || pid != 23 || calls != 1) return 5;
         if (captured[4] != 2 || captured[5] != 1 || captured[3] != 3 || captured[1] != SYS_RUN_PGRP_NEW) return 6;
         pos = SYS_RUN_V2_FIXED_WORDS;
         for (i = 0; i < 3; ++i) pos += 1U + ((unsigned int)captured[pos]+5U)/6U;
         if (dsh_s6_from_counted(&out, captured+pos) || !dsh_s6_eq_text(&out,"PATH=/X:/Y/")) return 7;
         pos += 1U + (out.len+5U)/6U;
         if (captured[pos] != SYS_RUN_FD_MAP(0,0) || captured[pos+1] != SYS_RUN_FD_MAP(1,1) || captured[pos+2] != SYS_RUN_FD_MAP(2,2)) return 8;
+        /* Decode the actual emitted pathname and both argv records,
+         * independently of the record builder. */
+        pos = SYS_RUN_V2_FIXED_WORDS;
+        if (dsh_s6_from_counted(&out, captured+pos) ||
+            !dsh_s6_eq_text(&out,"/SYSTEM/EXEC/TRUE")) return 16;
+        pos += 1U+(out.len+5U)/6U;
+        if (dsh_s6_from_counted(&out, captured+pos) ||
+            !dsh_s6_eq_text(&out,"TRUE")) return 17;
+        pos += 1U+(out.len+5U)/6U;
+        if (dsh_s6_from_counted(&out, captured+pos) ||
+            !dsh_s6_eq_text(&out,"ARG")) return 18;
+        /* A wide request must use its exact size, not the maximum.
+         * 13 12-word arguments plus the fixed header/path/env/fd map
+         * exercise the large path; overflow and refusal never RUN. */
         {
-                kword_t r0[12],r1[12],*records[2], saved[DSH_RUN_WORDS];
-                unsigned int words;
-                words=(unsigned int)(captured[0]&0777777UL);
-                for(i=0U;i<words;++i) saved[i]=captured[i];
-                if(dsh_s6_pack(&argv[0],r0,12U) || dsh_s6_pack(&argv[1],r1,12U)) return 15;
-                records[0]=r0; records[1]=r1;
-                if(dsh_launch_path(&state,&path,2U,0,records,0,1,SYS_RUN_PGRP_NEW,0,&pid)) return 16;
-                for(i=0U;i<words;++i) if(saved[i]!=captured[i]) return 17;
+                kword_t r[12], *records[DSH_MAX_ARGS];
+                unsigned int before=calls, expected;
+                r[0]=64U;
+                for(i=1;i<12U;++i) r[i]=0;
+                for(i=0;i<DSH_MAX_ARGS;++i) records[i]=r;
+                expected=(unsigned int)dsh_build_run(0,0U,&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0);
+                if(expected<=DSH_RUN_LOCAL_WORDS || expected>DSH_RUN_WORDS) return 18;
+                /* Every smaller output capacity must return the exact
+                 * size without writing beyond the supplied prefix. */
+                for(i=0U;i<=expected;++i) {
+                        for(j=0U;j<DSH_RUN_WORDS+2U;++j) block[j]=012345UL;
+                        if(dsh_build_run(block+1,i,&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0)!=(int)expected || block[0]!=012345UL) return 23;
+                        for(j=i+1U;j<DSH_RUN_WORDS+2U;++j) if(block[j]!=012345UL) return 24;
+                }
+                if(dsh_launch_path(&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0,&pid) || calls!=before+1U || allocated || alloc_calls!=1U || free_calls!=1U || (captured[0]&0777777UL)!=expected) return 19;
+                refuse=1U;
+                if(dsh_launch_path(&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0,&pid)!=DSH_ERROR || calls!=before+1U || allocated || alloc_calls!=2U || free_calls!=1U) return 20;
+                refuse=0U;
+                if(dsh_launch_path(&state,&path,DSH_MAX_ARGS,records,0,1,SYS_RUN_PGRP_NEW,0,&pid)!=DSH_ERROR || calls!=before+1U || alloc_calls!=2U) return 21;
+                run_result=-1;
+                if(dsh_launch_path(&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0,&pid)!=DSH_NOT_FOUND || allocated || free_calls!=2U || stat_calls!=1U) return 22;
+                stat_calls=0U;
+                /* Fill the complete existing 192-word contract exactly,
+                 * then add another counted record. */
+                {
+                        kword_t tail[12];
+                        unsigned int fixed, rest, argc;
+                        fixed=(unsigned int)dsh_build_run(0,0U,&state,&path,0U,records,0,1,SYS_RUN_PGRP_NEW,0);
+                        argc=(DSH_RUN_WORDS-fixed)/12U;
+                        rest=(DSH_RUN_WORDS-fixed)%12U;
+                        if(!rest) { --argc; rest=12U; }
+                        if(argc>=DSH_MAX_ARGS || rest==0U) return 25;
+                        for(i=0U;i<12U;++i) tail[i]=0;
+                        tail[0]=(rest-1U)*6U;
+                        if(tail[0]>64U) tail[0]=64U;
+                        records[argc++]=tail;
+                        run_result=23;
+                        before=calls;
+                        if(dsh_launch_path(&state,&path,argc,records,0,1,SYS_RUN_PGRP_NEW,0,&pid) || calls!=before+1U || allocated || (captured[0]&0777777UL)!=DSH_RUN_WORDS) return 26;
+                        records[argc++]=r;
+                        if(dsh_launch_path(&state,&path,argc,records,0,1,SYS_RUN_PGRP_NEW,0,&pid)!=DSH_ERROR || calls!=before+1U || allocated) return 27;
+                }
         }
         run_result = -1;
-        if (dsh_launch_path(&state,&path,2U,argv,0,0,1,1,0,&pid) != DSH_NOT_FOUND || stat_calls != 1) return 9;
+        if (dsh_launch_path(&state,&path,2U,short_args,0,1,1,0,&pid) != DSH_NOT_FOUND || stat_calls != 1) return 9;
         stat_result = 0;
-        if (dsh_launch_path(&state,&path,2U,argv,0,0,1,1,0,&pid) != 126 || stat_calls != 2) return 10;
+        if (dsh_launch_path(&state,&path,2U,short_args,0,1,1,0,&pid) != 126 || stat_calls != 2) return 10;
         make(&a,":/X:/Y/:");
         if (dsh_make_path(&out,&a,0,0,&argv[0]) || !dsh_s6_eq_text(&out,"TRUE")) return 11;
         if (dsh_make_path(&out,&a,1,3,&argv[0]) || !dsh_s6_eq_text(&out,"/X/TRUE")) return 12;
         if (dsh_make_path(&out,&a,4,7,&argv[0]) || !dsh_s6_eq_text(&out,"/Y/TRUE")) return 13;
+        /* Worker mode and descriptor mapping: verify every word of the
+         * request against an independent reconstruction from text. */
+        {
+                kword_t cmd[DSH_REC_WORDS], expect[DSH_RUN_WORDS];
+                unsigned int mode, argc, k, off, count;
+                const char *args[4] = { "/SYSTEM/EXEC/DSH", "DSH", "-S", "ECHO HELLO" };
+                run_result=23;
+                make(&out,args[3]);
+                if (dsh_s6_pack(&out,cmd,DSH_REC_WORDS)) return 28;
+                for (mode=0U; mode<2U; ++mode) {
+                        argc=mode ? 3U : 1U;
+                        off=SYS_RUN_V2_FIXED_WORDS;
+                        for(k=0U;k<=argc;++k) {
+                                make(&out,args[k]);
+                                count=1U+(out.len+5U)/6U;
+                                if(dsh_s6_pack(&out,expect+off,count)) return 29;
+                                off+=count;
+                        }
+                        make(&out,"PATH=/X:/Y/");
+                        count=1U+(out.len+5U)/6U;
+                        if(dsh_s6_pack(&out,expect+off,count)) return 30;
+                        off+=count;
+                        expect[off++]=SYS_RUN_FD_MAP(0,mode?0:7);
+                        expect[off++]=SYS_RUN_FD_MAP(1,mode?8:1);
+                        expect[off++]=SYS_RUN_FD_MAP(2,2);
+                        expect[0]=SYS_RUN_HEADER(SYS_RUN_VERSION_2,off);
+                        expect[1]=SYS_RUN_PGRP_NEW;
+                        expect[2]=0; expect[3]=3; expect[4]=argc; expect[5]=1;
+                        if(dsh_launch_worker(&state,mode?cmd:0,mode?0:7,
+                            mode?8:1,&pid) || pid!=23 || allocated) return 31;
+                        for(k=0U;k<off;++k) if(captured[k]!=expect[k]) return 32;
+                }
+        }
         printf("DSH packed RUN: %u accepted length pairs, all 4225 checked; request and path PASS\n", cases);
         return 0;
 }

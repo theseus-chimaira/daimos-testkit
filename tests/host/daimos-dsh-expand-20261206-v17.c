@@ -83,6 +83,7 @@ static int run(unsigned int n,unsigned int expected,unsigned int failure,
                 total+=dsh_record_pack(&args[i],index[i]);
         }
         live=peak=calls=0; fail_at=failure;
+        memset(&v, 0xa5, sizeof(v));
         dsh_argv_init(&v);
         rc=dsh_expand_node_argv(&state,&node,&v);
         bad=(expected==0 ? rc==0 : rc!=0 || v.argc!=expected);

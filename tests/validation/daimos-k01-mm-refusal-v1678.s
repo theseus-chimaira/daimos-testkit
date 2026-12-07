@@ -157,8 +157,12 @@ move_busy:
         .bss
         .globl mm_extents
         .globl mm_extent_count
+        ; Current compactor excludes the active owner; this fixture
+        ; models slot zero so both candidate owners remain eligible.
+        .globl proc_current_slot
 mm_extents:      .block 4
 mm_extent_count: .block 1
+proc_current_slot: .block 1
 test_mode:       .block 1
 move_calls:      .block 1
 move_succeeded:  .block 1

@@ -40,8 +40,8 @@ static int same_nodes(unsigned int count,unsigned int used)
         unsigned int i,j;
         for(i=0U;i<used;++i) {
                 a=&separate.n[i]; b=&compact.n[i];
-                if(a->type!=b->type || a->left!=b->left || a->right!=b->right ||
-                    a->extra!=b->extra || a->argc!=b->argc || a->flags!=b->flags) return 0;
+                if(a->type!=b->type || a->child[DSH_CHILD_LEFT]!=b->child[DSH_CHILD_LEFT] || a->child[DSH_CHILD_RIGHT]!=b->child[DSH_CHILD_RIGHT] ||
+                    a->child[DSH_CHILD_EXTRA]!=b->child[DSH_CHILD_EXTRA] || a->argc!=b->argc) return 0;
                 if(b->args<inplace.t || b->args+b->argc>inplace.t+count) return 0;
                 for(j=0U;j<a->argc;++j) {
                         if(!same_record(a->args[j],b->args[j])) return 0;
@@ -103,6 +103,6 @@ int main(void)
             compact.n[br].argc!=4U || !text_eq(compact.n[br].args[0],"ECHO") ||
             !text_eq(compact.n[br].args[1],"A") || !text_eq(compact.n[br].args[2],"B") ||
             !text_eq(compact.n[br].args[3],"C") || !text_eq(compact.n[br].redir[0],"IN") ||
-            !text_eq(compact.n[br].redir[1],"LAST") || (compact.n[br].flags&7U)!=7U) return 500;
+            !text_eq(compact.n[br].redir[1],"LAST") || (compact.n[br].child[DSH_NODE_FLAGS]&7U)!=7U) return 500;
         return 0;
 }

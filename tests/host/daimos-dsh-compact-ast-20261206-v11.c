@@ -146,7 +146,7 @@ int main(void)
             !dsh_test_record_eq(nodes[root].args[3], "C") ||
             !dsh_test_record_eq(nodes[root].redir[DSH_PATH_IN], "IN") ||
             !dsh_test_record_eq(nodes[root].redir[DSH_PATH_OUT], "LAST") ||
-            (nodes[root].flags & 7U) != 7U) return 15;
+            (nodes[root].child[DSH_NODE_FLAGS] & 7U) != 7U) return 15;
         /* Parse in-place before trimming. Re-lex the original source,
          * because a parse may rewrite consumed substitution records. */
         dsh_script_init(&script);
@@ -169,6 +169,28 @@ int main(void)
         if (live || !dsh_test_record_eq(copied[n].redir[DSH_PATH_IN], "IN") ||
             !dsh_test_record_eq(copied[n].redir[DSH_PATH_OUT], "LAST") ||
             !dsh_test_record_eq(copied[n].args[3], "C")) return 18;
+        /* IF must clone all three children in preorder. SIMPLE's
+         * overlapping flags word must never be treated as a child. */
+        line_make(&line, "IF TRUE THEN ECHO YES > OUT ELSE ECHO NO FI");
+        if (dsh_script_append(&script,&line) ||
+            dsh_parse_tokens(script.tokens,script.ntokens,nodes,
+                DSH_PARSE_MAX_NODES,args,&root,&used,0)) return 38;
+        needed=words=index=ac=0U;
+        if (dsh_walk_function_node(0,0,&needed,&words,nodes,root,0) ||
+            needed!=4U || dsh_walk_function_node(copied,body,&index,&ac,
+                nodes,root,&n) || n!=0U || index!=needed || ac!=words)
+                return 39;
+        memset(nodes,0,sizeof(nodes));
+        dsh_script_init(&script);
+        if (live || copied[0].type!=DSH_N_IF ||
+            copied[0].child[DSH_CHILD_LEFT]!=1U ||
+            copied[0].child[DSH_CHILD_RIGHT]!=2U ||
+            copied[0].child[DSH_CHILD_EXTRA]!=3U ||
+            !dsh_test_record_eq(copied[1].args[0],"TRUE") ||
+            !dsh_test_record_eq(copied[2].args[1],"YES") ||
+            !dsh_test_record_eq(copied[2].redir[DSH_PATH_OUT],"OUT") ||
+            (copied[2].child[DSH_NODE_FLAGS]&DSH_REDIR_OUT)==0U ||
+            !dsh_test_record_eq(copied[3].args[1],"NO")) return 40;
         /* Same multiline source, both allocation strategies. */
         for (permit_grow = 0U; permit_grow <= 1U; ++permit_grow) {
                 dsh_record *first;
@@ -198,6 +220,58 @@ int main(void)
                 dsh_script_init(&script);
                 if (live) return 26;
         }
-        puts("DSH compact tokens and AST redirect ownership PASS");
+        /* A stored function owns its exact counted name and its body in
+         * one allocation. Source token retirement must not invalidate it. */
+        {
+                struct dsh_state st = {0};
+                struct dsh_s6 name;
+                const struct dsh_function_store *fn;
+                struct dsh_node *old_body;
+                unsigned int old_live, body_words, j;
+                kword_t name_record[12];
+                dsh_record name_arg = name_record;
+                dsh_node_clear(&nodes[0], DSH_N_DEF);
+                dsh_node_clear(&nodes[1], DSH_N_EMPTY);
+                nodes[0].child[DSH_CHILD_LEFT] = 1U;
+                nodes[0].argc = 1U;
+                nodes[0].args = &name_arg;
+                body_words = sizeof(struct dsh_node)/sizeof(kword_t);
+                for (j = 0U; j < DSH_MAX_FUNCS; ++j) {
+                        unsigned int width = j == 3U ? 64U : j+1U;
+                        dsh_s6_clear(&name);
+                        for (n = 0U; n < width; ++n)
+                                if (dsh_s6_append(&name, 'A'+j)) return 29;
+                        if (dsh_s6_pack(&name, name_record, 12U) ||
+                            dsh_define_function(&st,nodes,&nodes[0])) return 30;
+                        fn = dsh_find_function(&name);
+                        if (!fn || fn != &dsh_functions[j] ||
+                            fn->name != (kword_t *)(fn->nodes+1) ||
+                            ((kword_t *)fn->nodes)[-1] != body_words+1U+(width+5U)/6U ||
+                            fn->nodes[0].type != DSH_N_EMPTY) return 31;
+                        memset(name_record,0,sizeof(name_record));
+                        if (dsh_find_function(&name) != fn) return 32;
+                }
+                old_body = dsh_functions[3].nodes;
+                old_live = live;
+                if (dsh_s6_pack(&name,name_record,12U)) return 33;
+                refuse_alloc = 1U;
+                if (!dsh_define_function(&st,nodes,&nodes[0]) ||
+                    dsh_functions[3].nodes != old_body || live != old_live) return 34;
+                refuse_alloc = 0U;
+                st.call_depth = 1U;
+                if (!dsh_define_function(&st,nodes,&nodes[0]) ||
+                    dsh_functions[3].nodes != old_body || live != old_live) return 35;
+                st.call_depth = 0U;
+                if (dsh_define_function(&st,nodes,&nodes[0]) ||
+                    dsh_functions[3].nodes == old_body || live != old_live ||
+                    dsh_find_function(&name) != &dsh_functions[3]) return 36;
+                dsh_s6_clear(&name);
+                if (dsh_s6_append(&name,'Z') || dsh_s6_pack(&name,name_record,12U) ||
+                    !dsh_define_function(&st,nodes,&nodes[0]) || live != old_live) return 37;
+                for (j = 0U; j < DSH_MAX_FUNCS; ++j)
+                        dsh_heap_free((kword_t *)dsh_functions[j].nodes);
+                if (live) return 38;
+        }
+        puts("DSH compact tokens, AST and exact function-name ownership PASS");
         return 0;
 }

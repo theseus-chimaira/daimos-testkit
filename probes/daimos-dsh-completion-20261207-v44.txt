@@ -1,0 +1,48 @@
+# Actual TABs, no synthetic editor input.
+probe completion-command-v44
+command ECH	 COMPLETE-COMMAND
+line ^COMPLETE-COMMAND$
+end
+probe completion-create-a-v44
+command ECHO A > /CONFIG/C44ALPHA
+end
+probe completion-create-b-v44
+command ECHO B > /CONFIG/C44ALPINE
+end
+probe completion-path-prefix-v44
+command ECHO /CONFIG/C44A	
+line ^/CONFIG/C44ALP$
+end
+probe completion-path-list-v44
+command ECHO /CONFIG/C44ALP		
+terminal dsh-redraw
+line ^/CONFIG/C44ALPHA$
+line ^/CONFIG/C44ALPINE$
+line ^/CONFIG/C44ALP$
+end
+probe completion-unique-v44
+command ECHO /CONFIG/C44ALPH	
+line ^/CONFIG/C44ALPHA$
+end
+probe completion-relative-cwd-v44
+command CD /CONFIG
+end
+probe completion-relative-v44
+command ECHO C44ALPI	
+line ^C44ALPINE$
+end
+probe completion-missing-v44
+command ECHO /CONFIG/NOSUCHC44	
+line ^/CONFIG/NOSUCHC44$
+end
+probe completion-root-v44
+command ECHO /CONF	
+line ^/CONFIG$
+end
+probe completion-cleanup-v44
+command RM /CONFIG/C44ALPHA /CONFIG/C44ALPINE; CD /
+end
+probe completion-helper-removed-v44
+command LS /SYSTEM/LIBEXEC
+not_contains F DSHCOMP
+end

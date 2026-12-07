@@ -1,0 +1,65 @@
+probe ir59-valid
+command DSH -IR-V59 < /CONFIG/IR59VALID; ECHO STATUS:$?
+line ^IR-WIRE-VALID$
+line ^STATUS:0$
+end
+
+probe ir59-wide
+command DSH -IR-V59 < /CONFIG/IR59WIDE; ECHO STATUS:$?
+line ^ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKL$
+line ^STATUS:0$
+end
+
+probe ir59-reject-TRUNC
+command DSH -IR-V59 < /CONFIG/IR59TRUNC; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-TRAIL
+command DSH -IR-V59 < /CONFIG/IR59TRAIL; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-ROOT
+command DSH -IR-V59 < /CONFIG/IR59ROOT; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-SIZE
+command DSH -IR-V59 < /CONFIG/IR59SIZE; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-ALIAS
+command DSH -IR-V59 < /CONFIG/IR59ALIAS; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-CYCLE
+command DSH -IR-V59 < /CONFIG/IR59CYCLE; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-MASK
+command DSH -IR-V59 < /CONFIG/IR59MASK; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-TYPE
+command DSH -IR-V59 < /CONFIG/IR59TYPE; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end
+
+probe ir59-reject-RESERVED
+command DSH -IR-V59 < /CONFIG/IR59RESERVED; ECHO STATUS:$?
+line ^STATUS:2$
+not_contains IR-BAD-EXECUTED
+end

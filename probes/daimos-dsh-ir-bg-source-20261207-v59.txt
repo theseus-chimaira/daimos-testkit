@@ -1,0 +1,18 @@
+probe ir59-source-create
+command ECHO 'ECHO FIRST; ECHO SECOND; ECHO THIRD' > /CONFIG/IR59SRC
+end
+
+probe ir59-source-background
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe ir59-source-wait
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe ir59-source-cleanup
+command RM /CONFIG/IR59SRC
+end

@@ -1,0 +1,15 @@
+probe ir59-budget-source-create
+command ECHO 'ECHO FIRST; ECHO SECOND; ECHO THIRD' > /CONFIG/IR59SRC
+end
+
+probe ir59-budget-source-worker
+command DSH -IR-V59 < /CONFIG/IR59SOURCE; ECHO STATUS:$?
+line ^FIRST$
+line ^SECOND$
+line ^THIRD$
+line ^STATUS:0$
+end
+
+probe ir59-budget-source-cleanup
+command RM /CONFIG/IR59SRC
+end

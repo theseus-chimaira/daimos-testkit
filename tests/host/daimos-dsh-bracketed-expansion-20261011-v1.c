@@ -26,9 +26,11 @@ static int make_s6(struct dsh_s6 *s, const char *str)
 static void check(const char *input, const char *expected, int good)
 {
     struct dsh_s6 in, out;
+        kword_t record[DSH_S6_MAX_WORDS+1U];
     int rc;
     if (make_s6(&in, input)) { ++failures; return; }
-    rc = dsh_expand_mask(0, &in, 0, &out);
+    if (dsh_s6_pack(&in, record, DSH_S6_MAX_WORDS+1U)) { ++failures; return; }
+    rc = dsh_expand_record(0, record, &out, 0);
     if ((rc == 0) != good ||
         (good && !dsh_s6_eq_text(&out, expected))) {
         fprintf(stderr, "FAIL: %s\n", input);
