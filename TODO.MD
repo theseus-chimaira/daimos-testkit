@@ -7,7 +7,7 @@
   DAIMOS/DSHTODO.MD. Run current-source native MAKE options/goal tests
   and CAT long-record file/terminal tests in a booted 256K DAIMOS.
 
-Updated 2026-11-19. Only unresolved OS-testkit work belongs here.
+Updated 2026-12-08 V104. Only unresolved OS-testkit work belongs here.
 Completed v1062-v1064 checkpoint notes are preserved in Git history;
 older verification observations are retained in `STATUS.MD` and the
 historical status archive. Do not treat a dated 2026-09-30 run as a
@@ -89,10 +89,15 @@ DAIMOS OS acceptance sweep; isolated host/ownership checks are not a
 substitute. Tools and compiler fixes belong in their production source
 repos, with their tests in `pdp10-testkit`.
 
-## 2026-11-19 KINIT PDP-6 codegen test ownership
+## DSH current acceptance dependencies
 
-The production-KINIT source-based PDP-6 ADJSP exclusion test is owned
-here, not in PDP10-testkit. `make test-daimos-kcc-pdp6-codegen` passes
-against DAIMOS `01e58f2`; its Makefile stack stamp prerequisite is
-fixed, and no KCC compiler modification is implied. See
-`tests/validation/daimos-kinit-pdp6-stack-codegen-v1.md`.
+- [ ] Keep V103 runtime pressure witness, exact V102 source/replay
+  identities and actual no-reload observer; extend to full occupancy,
+  native KCC, standard/tape and source-matched regular build. DSH
+  implementation/size gates owned by DAIMOS/DSHTODO.MD, not repeated here.
+- [ ] Fix the EDCORE v4 PS report parser for COMM containing spaces;
+  use the V103 independent gate as the reference. Preserve the actual
+  process identity and numeric columns; no weakened memory assertion.
+
+KINIT production-source ADJSP exclusion remains owned here; accepted
+v1 evidence is in tests/validation/daimos-kinit-pdp6-stack-codegen-v1.md.
