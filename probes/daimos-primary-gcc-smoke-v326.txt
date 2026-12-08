@@ -1,0 +1,15 @@
+probe root-ls
+command LS /
+contains SYSTEM
+contains TEMP
+end
+
+probe pwd-root
+command PWD
+line ^/$
+end
+
+probe echo
+command ECHO GCC PRIMARY V326
+contains GCC PRIMARY V326
+end

@@ -484,7 +484,7 @@ test-daimos-vfs-rename-native-v455: check-prefix
 		sh tests/validation/daimos-vfs-rename-native-v455.sh
 
 PDP10_PREFIX ?= /usr/local/cross
-COMPILER ?= kcc
+COMPILER ?= $(if $(filter ka10,$(DAIMOS_MACHINE)),kcc,gcc)
 ifeq ($(filter $(COMPILER),gcc kcc),)
 $(error COMPILER must be gcc or kcc (got '$(COMPILER)'))
 endif
@@ -3633,3 +3633,8 @@ test-daimos-gcc-static-libgcc-v102: check-prefix
 test-daimos-float-libc-v107: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-float-libc-v107.sh
+
+.PHONY: test-daimos-primary-compiler-v326
+test-daimos-primary-compiler-v326: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	    TMPDIR='$(TMPDIR)' MAKE='$(MAKE)' sh tests/validation/daimos-primary-compiler-v326.sh

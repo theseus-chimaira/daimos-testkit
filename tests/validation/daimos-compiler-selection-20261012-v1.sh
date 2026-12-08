@@ -5,7 +5,7 @@ set -eu
 : "${DAIMOS_REPO:?}"
 : "${PDP10_PREFIX:?}"
 : "${TMPDIR:?}"
-: "${COMPILER:=kcc}"
+: "${COMPILER:=gcc}"
 case "$COMPILER" in
 gcc) selected=pdp10-dec-none-gcc ;;
 kcc) selected=kcc ;;
@@ -26,7 +26,7 @@ done
 export DAIMOS_COMPILER_TRACE="$work/compiler-trace.log"
 export PATH="$work/bin:$PDP10_PREFIX/bin:$PATH"
 make -C "$DAIMOS_REPO/system/kernel" kinit \
-    BUILD="$work/kernel" COMPILER="$COMPILER" \
+    BUILD="$work/kernel" COMPILER="$COMPILER" PDP10_GCC="$work/bin/pdp10-dec-none-gcc" \
     PDP10_PREFIX="$PDP10_PREFIX" > "$work/kernel.log" 2>&1 || {
         tail -40 "$work/kernel.log" >&2; exit 1;
     }
@@ -38,7 +38,7 @@ if grep -v -x "$selected" "$work/compiler-trace.log" | grep .; then
 fi
 : > "$work/compiler-trace.log"
 make -C "$DAIMOS_REPO/userland" build \
-    BUILD_ROOT="$work/userland-build" COMPILER="$COMPILER" \
+    BUILD_ROOT="$work/userland-build" COMPILER="$COMPILER" PDP10_GCC="$work/bin/pdp10-dec-none-gcc" \
     PDP10_PREFIX="$PDP10_PREFIX" > "$work/userland.log" 2>&1 || {
         tail -40 "$work/userland.log" >&2; exit 1;
     }

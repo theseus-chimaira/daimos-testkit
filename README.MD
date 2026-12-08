@@ -68,7 +68,7 @@ The authoritative matrix is
 `tests/validation/daimos-regression-matrix-v1.tsv` with the summary in
 `REGRESSION-MATRIX.MD`. Regression checkpoints are source-fingerprinted;
 a retained historical pass must not be mistaken for a fresh result.
-`COMPILER=kcc` (default) or `COMPILER=gcc` selects the toolchain when
+`COMPILER=gcc` (PDP-6 default) or explicit `COMPILER=kcc` selects the toolchain when
 building the DAIMOS programs under test. It does not move generic
 compiler correctness tests into this repository.
 

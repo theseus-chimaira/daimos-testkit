@@ -4,7 +4,7 @@ set -eu
 : "${PDP10_PREFIX:?PDP10_PREFIX must be set}"
 : "${DAIMOS_REPO:?DAIMOS_REPO must be set}"
 : "${TMPDIR:?TMPDIR must be set}"
-: "${COMPILER:=kcc}"
+: "${COMPILER:=gcc}"
 case "$COMPILER" in gcc|kcc) ;; *) echo "invalid COMPILER: $COMPILER" >&2; exit 2 ;; esac
 export COMPILER
 
@@ -44,6 +44,23 @@ fingerprint_repo()
 daimos_fp=$(fingerprint_repo "$DAIMOS_REPO")
 testkit_fp=$(fingerprint_repo "$testkit_repo")
 matrix_fp=$(cksum "$matrix" | awk '{print $1 "-" $2}')
+# Results are tied to the selected installed compiler and runtime, not
+# merely the two source trees. Updating cc1 must invalidate old passes.
+case "$COMPILER" in
+    gcc)
+        compiler="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
+        cc1=$("$compiler" -print-prog-name=cc1)
+        libgcc=$("$compiler" -march=pdp6 -print-libgcc-file-name)
+        test -f "$compiler" && test -f "$cc1" && test -f "$libgcc"
+        toolchain_fp=$(cksum "$compiler" "$cc1" "$libgcc" | cksum | awk '{print $1 "-" $2}')
+        ;;
+    kcc)
+        compiler="$PDP10_PREFIX/bin/kcc"
+        test -f "$compiler"
+        toolchain_fp=$(cksum "$compiler" | cksum | awk '{print $1 "-" $2}')
+        ;;
+esac
+matrix_fp="$matrix_fp-$toolchain_fp"
 
 mkdir -p "$log_dir"
 if [ "$restart" -ne 0 ]; then
