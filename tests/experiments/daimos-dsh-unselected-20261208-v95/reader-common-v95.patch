@@ -1,0 +1,35 @@
+--- a/userland/libc/text.c
++++ b/userland/libc/text.c
+@@ -131,25 +131,20 @@
+         len = (int)(header & U_S6REC_LEN_MASK);
+         payload = (len + 5) / 6;
+         left = payload;
+-        if ((unsigned int)payload > words) {
+-                /* Oversized records are consumed, without touching buf. */
+-                while (left-- > 0) {
+-                        rc = r ? u_text_next_word(r, &word) :
+-                            dsys_read_words(fd, &word, 1U);
+-                        if (rc != 1)
+-                                return U_TEXT_ERROR;
+-                }
+-                return U_TEXT_ERROR;
+-        }
+         dst = buf;
++        if ((unsigned int)payload > words)
++                dst = &word;
+         while (left > 0) {
+                 rc = r ? u_text_next_word(r, dst) :
+-                    dsys_read_words(fd, dst, (unsigned int)left);
++                    dsys_read_words(fd, dst, dst == &word ? 1U : (unsigned int)left);
+                 if (rc <= 0 || rc > left)
+                         return U_TEXT_ERROR;
+-                dst += rc;
++                if (dst != &word)
++                        dst += rc;
+                 left -= rc;
+         }
++        if (dst == &word)
++                return U_TEXT_ERROR;
+         while ((unsigned int)payload++ < words)
+                 *dst++ = 0;
+         return len;

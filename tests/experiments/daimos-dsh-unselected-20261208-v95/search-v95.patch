@@ -1,0 +1,61 @@
+--- executor-v94.c
++++ executor-search-v95.c
+@@ -191,12 +191,7 @@
+ static int
+ dsh_find_equal(const struct dsh_s6 *s)
+ {
+-        int i;
+-
+-        for (i = 0U; i < (int)s->len; ++i)
+-                if (dsh_s6_get(s, i) == '=')
+-                        return (int)i;
+-        return -1;
++        return u_s6_find(s->words,s->len,0U,'='-040);
+ }
+ 
+ /* SET, EXPORT, ALIAS and bare assignments use the same split.
+@@ -805,19 +800,19 @@
+         int start;
+         int rc;
+ 
+-        start = 0U;
+-        for (i = 0U; i <= (int)pval->len; ++i) {
+-                if (i != (int)pval->len && dsh_s6_get(pval, i) != ':')
+-                        continue;
++        start = 0;
++        for (;;) {
++                i = u_s6_find(pval->words,pval->len,start,':'-040);
++                if(i<0)i=(int)pval->len;
+                 if (dsh_make_path(&path, pval, start, i, name) != 0)
+                         return DSH_ERROR;
+                 rc = dsh_launch_path(st, &path, argc, argv, infd, outfd,
+                     pgrp_mode, pgrp, pidp);
+                 if (rc != DSH_NOT_FOUND)
+                         return rc;
+-                start = i + 1U;
++                if(i==(int)pval->len)return DSH_NOT_FOUND;
++                start = i + 1;
+         }
+-        return DSH_NOT_FOUND;
+ }
+ 
+ static int
+@@ -826,15 +821,11 @@
+     unsigned int pgrp, int *pidp)
+ {
+         const struct dsh_s6 *pval;
+-        int i;
+         int rc;
+ 
+-        for (i = 0U; i < (int)name->len; ++i)
+-                if (dsh_s6_get(name, i) == '/') {
+-                        rc = dsh_launch_path(st, name, argc, argv,
+-                            infd, outfd, pgrp_mode, pgrp, pidp);
+-                        return rc;
+-                }
++        if (u_s6_find(name->words,name->len,0U,'/'-040)>=0)
++                return dsh_launch_path(st,name,argc,argv,infd,outfd,
++                    pgrp_mode,pgrp,pidp);
+         pval = dsh_path_value(st);
+         if (pval == 0)
+                 return DSH_NOT_FOUND;
