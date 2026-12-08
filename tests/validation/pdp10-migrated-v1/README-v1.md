@@ -13,7 +13,7 @@ DAIMOS acceptance matrix. Integrate each test only after validating its
 prerequisites and expected outputs in the destination environment.
 
 The old `run-type340-text-v1.sh` and `type340-text-v1.c` were moved
-unchanged into `tests/archive/type340-c-obsolete-v1056/` on 2026-11-03.
+unchanged into the historical archive on 2026-11-03. The obsolete fixture was removed from the current tree in v327; recover it from Git commit 4425e2b1c8d3.
 They include `dpy_text.c`, deleted when the retained Type 340/342
 terminal was rewritten in native assembler. They cannot validate the
 current code and must not be run as acceptance tests. The active
