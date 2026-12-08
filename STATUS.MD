@@ -97,8 +97,8 @@ The native KCC/DAS MAKE frame comparator passed: octal `01113`
 (587 words) before -> `0172` (122 words) after, saving 465 stack
 words; TEXT 7876 -> 7748, BSS stays 839. Both native CAT and MAKE
 DXRs linked. A fresh source-matched native MAKE guest boot attempt
-stopped at DSH 036133 > 036000 before simulator runtime. This remains
-an open guest acceptance gate, not a PASS. Test and evidence details:
+stopped at DSH 036133 > 036000 before simulator runtime. The v1814
+run did not establish guest acceptance. Test and evidence details:
 `tests/host/cat-make-consolidation-v1814/README-v1814.md`.
 
 ## 2026-11-22 v1812: source-linked host toolchain correctness PASS

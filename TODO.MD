@@ -3,10 +3,8 @@
 ## v1814: CAT/MAKE guest acceptance after source-only consolidation
 
 - [ ] Source-linked CAT S6REC host tests and native MAKE frame tests
-  pass, but the fresh guest test is blocked by a DSH boot-image limit
-  (036133 > 036000) before simulator runtime. Investigate and fix the
-  actual DSH source/fold size; do not raise the image limit as a test
-  workaround. Then run current-source native MAKE options/goal tests
+  passed at v1814. The DSH image-limit dependency is maintained in
+  DAIMOS/DSHTODO.MD. Run current-source native MAKE options/goal tests
   and CAT long-record file/terminal tests in a booted 256K DAIMOS.
 
 Updated 2026-11-19. Only unresolved OS-testkit work belongs here.
@@ -55,12 +53,6 @@ these administrative decisions must not be moved into the kernel.
 
 ## P1 - verify OS test registrations and ownership
 
-- [x] Relocate 127 GCC/KCC/DAS/DLINK/ABI/optimizer source identities into
-  `pdp10-testkit` (99 moved, 28 deduplicated); receive 23 DAIMOS OS
-  sources/validators. Preserve original assertions and C/ASM fixtures.
-- [x] Split recursive OS `RM -R` from the independent native KCC MAKE
-  suffix/CLEAN assertions. Add a registered, cross-repository static
-  owner/path/fixture guard and eight fast relocated OS host checks.
 - [ ] Audit **indirect and dynamically dispatched** DAIMOS OS scripts,
   update their active registrations, and verify actual runtime
   execution where necessary. The 150-file static migration does not
@@ -80,8 +72,9 @@ v1/v2 snapshots are available through Git history.
 - [ ] Improve CTY input/line-terminator injection when the SIMH console
   reliably delivers the required sequence. This is useful additional
   coverage but does not block v0.9 if DCS0/GE0 login is green.
-- [ ] Reconfirm the current DSH and DTFS persistence probe inventory
-  before publishing numeric totals. Older README counts were historical.
+- [ ] Reconfirm the current DTFS persistence probe inventory before
+  publishing numeric totals. DSH-specific test inventory is tracked
+  in DAIMOS/DSHTODO.MD.
 - [ ] Keep README.MD for stable usage and ownership, STATUS.MD for the
   latest verified checks, and this file for open work. Preserve older
   detailed checkpoint history in its dated archive, not in the active

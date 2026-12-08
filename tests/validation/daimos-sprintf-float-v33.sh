@@ -66,8 +66,7 @@ build_guest() {
         "$libc_build/libc/memcpy.dobj" \
         "$libc_build/libc/strlen-v1.dobj" \
         "$libc_build/libc/strcmp-v1.dobj" \
-                "$libc_build/libc/string.dobj" \
-                "$obj/$stem.dobj"
+                "$obj/$stem.dobj" "$libc_build/libc/libc.a"
 }
 
 build_guest "$base/daimos-sprintf-float-v33.c" float-v33

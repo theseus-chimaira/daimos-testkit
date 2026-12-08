@@ -31,7 +31,7 @@ incs="$incs -I$PDP10_PREFIX/lib/kcc/include -I$PDP10_PREFIX/include"
 "$das" -F -C -O "$obj/syscall-helpers.dobj" \
         "$DAIMOS_REPO/userland/libc/syscall_helpers.s"
 "$das" -F -C -O "$obj/syscall.dobj" "$DAIMOS_REPO/userland/libc/syscall.s"
-for src in stdlib string printf; do
+for src in stdlib printf; do
         (cd "$DAIMOS_REPO/userland/libc" && \
                 "$kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs -S \
                 "$src.c" -o "$obj/$src.s")
@@ -44,11 +44,15 @@ done
 "$das" -F -C -O "$obj/memset.dobj" "$DAIMOS_REPO/userland/libc/memset-v1.s"
 "$kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs -S "$self/$tag.c" -o "$obj/test.s"
 "$das" -F -C -O "$obj/test.dobj" "$obj/test.s"
+# String functions now reside in separate native archive members.
+libc_strings="$work/libc-strings-v73"
+PATH="$PDP10_PREFIX/bin:$PATH" make -s -C "$DAIMOS_REPO/userland/libc" \
+        CC=kcc BUILD_ROOT="$libc_strings" build
 "$dlink" --daimos-uuo-relax -b 020 -o "$obj/test.dxr" -M "$obj/test.map" \
         "$obj/crt0.dobj" "$obj/syscall-helpers.dobj" "$obj/syscall.dobj" \
-        "$obj/stdlib.dobj" "$obj/string.dobj" "$obj/printf.dobj" \
+        "$obj/stdlib.dobj" "$obj/printf.dobj" \
         "$obj/dformat-f0-v33.dobj" "$obj/memcpy.dobj" \
-        "$obj/memmove.dobj" "$obj/memset.dobj" "$obj/test.dobj"
+        "$obj/memmove.dobj" "$obj/memset.dobj" "$obj/test.dobj" "$libc_strings/libc/libc.a"
 
 cc_host=${HOST_CC:-cc}
 "$cc_host" -std=c99 -O2 -Wall -Wextra -o "$pty" \

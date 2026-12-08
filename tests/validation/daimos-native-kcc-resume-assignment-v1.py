@@ -90,11 +90,22 @@ for program in ('DSH', 'MAKE', 'XARGS'):
     args[found[0]] = '/SYSTEM/EXEC/' + program + ':' + str(base / 'userland' / (program.lower() + '.block.dxr')) + ':555:dxr'
 
 if os.getenv('DSH_TEST_BUILD_V1'):
+    # Historical candidates may still have the separate helper; new ones
+    # perform completion in DSH itself.
     found = [i for i, x in enumerate(args) if x.startswith('/SYSTEM/LIBEXEC/DSHCOMP:')]
-    assert len(found) == 1
     exe = Path(os.environ['DSH_TEST_BUILD_V1']).resolve() / 'userland/dshcomp.dxr'
-    run(['dxrcheck', str(exe)])
-    args[found[0]] = '/SYSTEM/LIBEXEC/DSHCOMP:' + str(exe) + ':555:dxr'
+    if exe.is_file():
+        run(['dxrcheck', str(exe)])
+        entry = '/SYSTEM/LIBEXEC/DSHCOMP:' + str(exe) + ':555:dxr'
+        if found:
+            assert len(found) == 1
+            args[found[0]] = entry
+        else:
+            args.extend(['-f', entry])
+    else:
+        for i in reversed(found):
+            assert args[i - 1] == '-f'
+            del args[i - 1:i + 1]
 
 # Use the corrected bootstrap and its matching sources/runtime objects.
 # Retained native objects are only the unchanged units selected by the

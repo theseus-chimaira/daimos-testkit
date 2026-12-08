@@ -1,0 +1,54 @@
+probe lookup-builtin-create
+command ECHO 'DEF SET DO ECHO WRONG DONE; SET V BUILTIN; ECHO V:$V' > /CONFIG/L93
+end
+probe lookup-external-create
+command ECHO 'DEF TRUE DO RETURN 7 DONE; TRUE; ECHO FUNC:$?' >> /CONFIG/L93; ECHO '/SYSTEM/EXEC/TRUE; ECHO EXT:$?' >> /CONFIG/L93
+end
+probe lookup-alias-create
+command ECHO 'ALIAS S93=SET; S93 V ALIASOK; ECHO A:$V' >> /CONFIG/L93
+end
+probe lookup-builtin-and-external
+command DSH /CONFIG/L93
+line ^V:BUILTIN$
+line ^FUNC:7$
+line ^EXT:0$
+line ^A:ALIASOK$
+not_contains WRONG
+end
+probe positional-c
+command DSH -C 'DEF F DO ECHO F:$0:$1:$# DONE; F X; ECHO O:$0:$1:$#' OUTER
+line ^F:DSH:X:1$
+line ^O:DSH:OUTER:1$
+end
+probe positional-script-create
+command ECHO 'DEF G DO SHIFT; ECHO G:$0:$1:$# DONE' > /CONFIG/P93; ECHO 'DEF F DO G I J; ECHO B:$0:$1:$# DONE' >> /CONFIG/P93
+end
+probe positional-script-tail
+command ECHO 'F A B; ECHO O:$0:$1:$#' >> /CONFIG/P93
+end
+probe positional-nested-shift
+command DSH /CONFIG/P93 OUTER TAIL
+line ^G:/CONFIG/P93:J:1$
+line ^B:/CONFIG/P93:A:2$
+line ^O:/CONFIG/P93:OUTER:2$
+end
+probe positional-source-create
+command ECHO 'ECHO S:$0:$1:$#; SHIFT; ECHO T:$1:$#' > /CONFIG/S93
+end
+probe positional-source-caller
+command ECHO 'DEF F DO SOURCE /CONFIG/S93 I J; ECHO F:$0:$1:$# DONE' > /CONFIG/F93; ECHO 'F A B; ECHO O:$0:$1:$#' >> /CONFIG/F93
+end
+probe positional-source-frame
+command DSH /CONFIG/F93 OUTER
+line ^S:/CONFIG/F93:I:2$
+line ^T:J:1$
+line ^F:/CONFIG/F93:A:2$
+line ^O:/CONFIG/F93:OUTER:1$
+end
+probe positional-return
+command DSH -C 'DEF F DO SHIFT; RETURN 7 DONE; F A B; ECHO R:$?:$0:$1:$#' O
+line ^R:7:DSH:O:1$
+end
+probe lookup-cleanup
+command RM /CONFIG/L93; RM /CONFIG/P93; RM /CONFIG/S93; RM /CONFIG/F93
+end

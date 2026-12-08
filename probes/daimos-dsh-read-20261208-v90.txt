@@ -1,0 +1,70 @@
+probe read-file-create
+command ECHO FIRST > /CONFIG/V90READ; ECHO SECOND >> /CONFIG/V90READ; ECHO '' >> /CONFIG/V90READ
+end
+probe read-file-first
+command READ RV < /CONFIG/V90READ; ECHO STATUS:$?; ECHO VALUE:$RV
+line ^STATUS:0$
+line ^VALUE:FIRST$
+end
+probe read-multi-script-create
+command ECHO 'READ A; READ B; READ C' > /CONFIG/V90MULTI; ECHO 'SET D KEEP; READ D; ECHO EOF:$?' >> /CONFIG/V90MULTI
+end
+probe read-multi-script-tail
+command ECHO 'ECHO A:$A; ECHO B:$B; ECHO C:$C; ECHO D:$D' >> /CONFIG/V90MULTI
+end
+probe read-file-three-and-eof
+command DSH /CONFIG/V90MULTI < /CONFIG/V90READ
+line ^EOF:1$
+line ^A:FIRST$
+line ^B:SECOND$
+line ^C:$
+line ^D:KEEP$
+end
+probe read-file-shared-create
+command ECHO 'READ R; ECHO DATA:$R' > /CONFIG/V90SCRIPT; ECHO PAYLOAD >> /CONFIG/V90SCRIPT; ECHO 'ECHO AFTER' >> /CONFIG/V90SCRIPT
+end
+probe read-file-shared-stdin
+command DSH < /CONFIG/V90SCRIPT
+line ^DATA:PAYLOAD$
+line ^AFTER$
+end
+probe read-pipe
+command CAT /CONFIG/V90READ ! DSH /CONFIG/V90MULTI
+line ^EOF:1$
+line ^A:FIRST$
+line ^B:SECOND$
+line ^C:$
+line ^D:KEEP$
+end
+probe read-pipe-shared-stdin
+command CAT /CONFIG/V90SCRIPT ! DSH
+line ^DATA:PAYLOAD$
+line ^AFTER$
+end
+probe read-max-create
+command ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > /CONFIG/V90LONG
+end
+probe read-overflow-create
+command ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA >> /CONFIG/V90LONG; ECHO LAST >> /CONFIG/V90LONG
+end
+probe read-long-script-create
+command ECHO 'READ A; SET B KEEP; READ B; ECHO LONG:$?' > /CONFIG/V90CHECK; ECHO 'READ C; ECHO $A; ECHO B:$B; ECHO C:$C' >> /CONFIG/V90CHECK
+end
+probe read-max-overflow
+command DSH /CONFIG/V90CHECK < /CONFIG/V90LONG
+line ^LONG:1$
+line ^AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA$
+line ^B:KEEP$
+line ^C:LAST$
+end
+probe read-cleanup
+command RM /CONFIG/V90READ; RM /CONFIG/V90SCRIPT; RM /CONFIG/V90LONG; RM /CONFIG/V90MULTI; RM /CONFIG/V90CHECK; UNSET RV
+end
+probe read-terminal
+command READ TTYV; ECHO STATUS:$?; ECHO TTY:$TTYVabcxyz
+line ^STATUS:0$
+line ^TTY:ABCXYZ$
+end
+probe read-terminal-cleanup
+command UNSET TTYV
+end

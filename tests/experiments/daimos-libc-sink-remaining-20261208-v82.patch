@@ -1,0 +1,110 @@
+--- sink-control-v82.c
++++ sink-remaining-v82.c
+@@ -1,43 +1,35 @@
+ #include "u.h"
+ 
+-#define U_TEXT_SINK_DATA_WORDS 43U
+-#define U_TEXT_SINK_MAX_CHARS  (U_TEXT_SINK_DATA_WORDS * 6U)
++#define U_TEXT_SINK_DATA_WORDS 43
++#define U_TEXT_SINK_MAX_CHARS  (U_TEXT_SINK_DATA_WORDS * 6)
+ #define U_S6REC_TEXT_HEADER     (1UL << 30)
+ 
+ static int u_text_sink_fd = -1;
+-static unsigned int u_text_sink_chars;
++static int u_text_sink_chars;
+ static kword_t u_text_sink_record[U_TEXT_SINK_DATA_WORDS + 1U];
+ 
+ int
+ u_write_words_all(int fd, const kword_t *words, unsigned int nwords)
+ {
+-        unsigned int done;
+         int rc;
+-
+         if (fd < 0 || (words == 0 && nwords != 0U))
+                 return -1;
+-        if (nwords == 0U)
+-                return 0;
++        if (!nwords) return 0;
+         rc = dsys_write_words(fd, (kword_t *)words, nwords);
+-        if (rc == (int)nwords)
+-                return 0;
+-        if (rc <= 0 || (unsigned int)rc > nwords)
+-                return -1;
+-        done = (unsigned int)rc;
+-        while (done < nwords) {
+-                rc = dsys_write_words(fd, (kword_t *)&words[done],
+-                    nwords - done);
+-                if (rc <= 0 || (unsigned int)rc > nwords - done)
+-                        return -1;
+-                done += (unsigned int)rc;
++        if (rc == (int)nwords) return 0;
++        for (;;) {
++                if (rc <= 0 || (unsigned int)rc > nwords) return -1;
++                words += rc;
++                nwords -= (unsigned int)rc;
++                if (!nwords) return 0;
++                rc = dsys_write_words(fd, (kword_t *)words, nwords);
+         }
+-        return 0;
+ }
+ 
+ static int
+ u_text_sink_emit(int empty)
+ {
+-        unsigned int words;
++        int words;
+         int rc;
+ 
+         if (u_text_sink_fd < 0)
+@@ -46,12 +38,12 @@
+                 return 0;
+         u_text_sink_record[0] = U_S6REC_TEXT_HEADER |
+             (kword_t)u_text_sink_chars;
+-        words = 1U + (u_text_sink_chars + 5U) / 6U;
++        words = 1 + (u_text_sink_chars + 5) / 6;
+         rc = u_write_words_all(u_text_sink_fd, u_text_sink_record, words);
+         if (rc != 0)
+                 return 1;
+         u_text_sink_chars = 0U;
+-        for (words = 1U; words <= U_TEXT_SINK_DATA_WORDS; ++words)
++        for (words = U_TEXT_SINK_DATA_WORDS; words != 0; --words)
+                 u_text_sink_record[words] = 0UL;
+         return 0;
+ }
+@@ -59,13 +51,13 @@
+ int
+ u_text_sink_attach(int fd)
+ {
+-        unsigned int i;
++        int i;
+ 
+         if (fd < 0 || u_text_sink_fd >= 0)
+                 return -1;
+         u_text_sink_fd = fd;
+         u_text_sink_chars = 0U;
+-        for (i = 0U; i <= U_TEXT_SINK_DATA_WORDS; ++i)
++        for (i = U_TEXT_SINK_DATA_WORDS; i >= 0; --i)
+                 u_text_sink_record[i] = 0UL;
+         return 0;
+ }
+@@ -86,8 +78,7 @@
+ int
+ u_putc(int fd, int ch)
+ {
+-        unsigned int slot;
+-        unsigned int shift;
++        int slot, shift;
+ 
+         if (fd != u_text_sink_fd)
+                 return dsys_writechar(fd, ch) == 0 ? 0 : 1;
+@@ -99,8 +90,8 @@
+             u_text_sink_chars >= U_TEXT_SINK_MAX_CHARS)
+                 return 1;
+         slot = u_text_sink_chars++;
+-        shift = 30U - (slot % 6U) * 6U;
+-        u_text_sink_record[1U + slot / 6U] |=
++        shift = 30 - (slot % 6) * 6;
++        u_text_sink_record[1 + slot / 6] |=
+             ((kword_t)((unsigned int)ch - 040U)) << shift;
+         return 0;
+ }

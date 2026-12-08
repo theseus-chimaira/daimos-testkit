@@ -1,0 +1,139 @@
+--- dsh_exec-v79.c
++++ dsh_exec-bounded-v83.c
+@@ -188,9 +188,9 @@
+ 
+ static int
+ dsh_copy_range(struct dsh_s6 *dst, const struct dsh_s6 *src,
+-    unsigned int first, unsigned int last)
++    int first, int last)
+ {
+-        unsigned int i;
++        int i;
+ 
+         dsh_s6_clear(dst);
+         for (i = first; i < last; ++i)
+@@ -202,9 +202,9 @@
+ static int
+ dsh_find_equal(const struct dsh_s6 *s)
+ {
+-        unsigned int i;
++        int i;
+ 
+-        for (i = 0U; i < s->len; ++i)
++        for (i = 0U; i < (int)s->len; ++i)
+                 if (dsh_s6_get(s, i) == '=')
+                         return (int)i;
+         return -1;
+@@ -282,11 +282,43 @@
+ 
+         for (i = 0U; i < DSH_MAX_ALIASES; ++i)
+                 if (st->aliases[i] != 0 &&
+-                    dsh_s6_equal(name, &st->aliases[i]->name))
++                    dsh_s6_equal_record(name, (const kword_t *)st->aliases[i]))
+                         break;
+         return i;
+ }
+ 
++/* Store two adjacent, exact-length counted records. The slot is
++ * published only after the new allocation contains both records. */
++static int
++dsh_alias_store_v83(struct dsh_state *st, const struct dsh_s6 *name,
++    const struct dsh_s6 *value)
++{
++        int i = dsh_alias_find(st, name);
++        int nw = 1 + ((int)name->len + 5) / 6;
++        int vw = 1 + ((int)value->len + 5) / 6;
++        kword_t *old, *p;
++
++        if (i == DSH_MAX_ALIASES) {
++                for (i = 0; i < (int)DSH_MAX_ALIASES; ++i)
++                        if (!st->aliases[i]) break;
++                if (i == DSH_MAX_ALIASES) return 1;
++        }
++        old = (kword_t *)st->aliases[i];
++        p = old;
++        if (!p || !dsh_heap_grow(p, nw + vw)) {
++                p = dsh_heap_alloc(nw + vw);
++                if (!p) return 1;
++        }
++        /* The two source objects are independent and <=64 characters;
++         * exact capacities above make both packs infallible. */
++        (void)dsh_s6_pack(name, p, nw);
++        (void)dsh_s6_pack(value, p + nw, vw);
++        st->aliases[i] = (struct dsh_alias *)p;
++        if (old && old != p) dsh_heap_free(old);
++        dsh_heap_trim(p, nw + vw);
++        return 0;
++}
++
+ /* One authoritative builtin-name table, shared by ordinary execution
+  * and the pipeline-child admission check. The enum follows table order. */
+ enum dsh_builtin_id {
+@@ -484,11 +516,10 @@
+                 if (argc == 1U) {
+                         for (i = 0U; i < DSH_MAX_ALIASES; ++i)
+                                 if (st->aliases[i]) {
+-                                        (void)dsh_s6_put(1,
+-                                            &st->aliases[i]->name);
++                                        const kword_t *record = (const kword_t *)st->aliases[i];
++                                        (void)u_put_s6(1, record);
+                                         (void)u_putc(1, '=');
+-                                        (void)dsh_s6_put(1,
+-                                            &st->aliases[i]->value);
++                                        (void)u_put_s6(1, record + dsh_record_words(record));
+                                         (void)u_crlf(1);
+                                 }
+                         return 0;
+@@ -498,21 +529,7 @@
+                 if (dsh_split_assignment(&argv[0], (unsigned int)eq,
+                     &name, &value) != 0)
+                         return 2;
+-                i = dsh_alias_find(st, &name);
+-                if (i == DSH_MAX_ALIASES) {
+-                        for (i = 0U; i < DSH_MAX_ALIASES; ++i)
+-                                if (st->aliases[i] == 0)
+-                                        break;
+-                        if (i == DSH_MAX_ALIASES)
+-                                return 1;
+-                        st->aliases[i] = (struct dsh_alias *)dsh_heap_alloc(
+-                            sizeof(struct dsh_alias) / sizeof(kword_t));
+-                        if (st->aliases[i] == 0)
+-                                return 1;
+-                }
+-                (void)dsh_s6_copy(&st->aliases[i]->name, &name);
+-                (void)dsh_s6_copy(&st->aliases[i]->value, &value);
+-                return 0;
++                return dsh_alias_store_v83(st, &name, &value);
+         }
+         case DSH_BI_UNALIAS: {
+                 if (argc != 2U)
+@@ -1047,7 +1064,7 @@
+ dsh_alias_expand(struct dsh_state *st, struct dsh_argv *v,
+     struct dsh_mask *quote_masks)
+ {
+-        const struct dsh_s6 *value;
++        const kword_t *value;
+         struct dsh_s6 word;
+         int i,p,rest;
+ 
+@@ -1059,15 +1076,16 @@
+         i = dsh_alias_find(st, &word);
+         if (i == DSH_MAX_ALIASES)
+                 return 0;
+-        value = &st->aliases[i]->value;
++        value = (const kword_t *)st->aliases[i];
++        value += dsh_record_words(value);
+         dsh_argv_erase(v,0U);
+         for(i=0U;i<v->argc;++i)
+                 quote_masks[i]=quote_masks[i+1U];
+         i=p=0U;
+-        while(p<(int)value->len) {
++        while(p<(int)DSH_RECORD_LEN(value)) {
+                 dsh_s6_clear(&word);
+-                while(p<(int)value->len) {
+-                        int ch=dsh_s6_get(value,p++);
++                while(p<(int)DSH_RECORD_LEN(value)) {
++                        int ch=dsh_record_get(value,p++);
+                         if(ch==' ')break;
+                         if(dsh_s6_append(&word,ch)!=0)return -1;
+                 }

@@ -1,0 +1,353 @@
+--- dsh_exec-v79.c
++++ dsh_exec-ranges-v83.c
+@@ -62,10 +62,9 @@
+ static int dsh_job_store(struct dsh_state *st, unsigned int pgrp,
+     unsigned int last_pid, unsigned int remaining, unsigned int status,
+     unsigned int state, unsigned int tty_mode, const struct dsh_s6 *command);
+-static int dsh_builtin_jobs(struct dsh_state *st, unsigned int argc,
+-    struct dsh_s6 *argv);
++static int dsh_builtin_jobs(struct dsh_state *st, unsigned int argc);
+ static int dsh_builtin_job_control(struct dsh_state *st,
+-    unsigned int argc,struct dsh_s6 *argv,int builtin);
++    unsigned int argc,const kword_t *arg,int builtin);
+ 
+ static int dsh_execute_counted_file(struct dsh_state *st, kword_t *path);
+ static int dsh_exec_node(struct dsh_state *st,
+@@ -186,49 +185,37 @@
+         return status;
+ }
+ 
+-static int
+-dsh_copy_range(struct dsh_s6 *dst, const struct dsh_s6 *src,
+-    unsigned int first, unsigned int last)
++/* All ranges are within validated 64-character objects; use the
++ * generic native raw slice and preserve the canonical zero tail. */
++static void
++dsh_copy_range(struct dsh_s6 *dst, const kword_t *src, int first, int last)
+ {
+-        unsigned int i;
+-
+         dsh_s6_clear(dst);
+-        for (i = first; i < last; ++i)
+-                if (dsh_s6_append(dst, dsh_s6_get(src, i)) != 0)
+-                        return -1;
+-        return 0;
++        dst->len=(unsigned int)(last-first);
++        u_s6_slice(dst->words,src,first,last-first);
+ }
+ 
+ static int
+-dsh_find_equal(const struct dsh_s6 *s)
++dsh_find_equal(const kword_t *s)
+ {
+-        unsigned int i;
+-
+-        for (i = 0U; i < s->len; ++i)
+-                if (dsh_s6_get(s, i) == '=')
+-                        return (int)i;
+-        return -1;
++        return u_s6_find(s+1,(unsigned int)s[0],0U,'='-040);
+ }
+ 
+-/* SET, EXPORT, ALIAS and bare assignments use the same split.
+- * Callers retain their own policy for empty names and missing '='. */
+-static int
+-dsh_split_assignment(const struct dsh_s6 *word, unsigned int eq,
++static void
++dsh_split_assignment(const kword_t *word, unsigned int eq,
+     struct dsh_s6 *name, struct dsh_s6 *value)
+ {
+-        if (dsh_copy_range(name, word, 0U, eq) != 0 ||
+-            dsh_copy_range(value, word, eq + 1U, word->len) != 0)
+-                return -1;
+-        return 0;
++        dsh_copy_range(name,word+1,0,eq);
++        dsh_copy_range(value,word+1,eq+1,(int)word[0]);
+ }
+ 
+ static int
+-dsh_parse_octal(const struct dsh_s6 *s, unsigned int *vp)
++dsh_parse_octal(const kword_t *s, unsigned int *vp)
+ {
+         int v;
+-        if (s->len > 3U)
++        if (s[0] > 3U)
+                 return -1;
+-        v = u_s6_uint(s->words, s->len, 0U, 8U, 0777U);
++        v = u_s6_uint(s+1, (unsigned int)s[0], 0U, 8U, 0777U);
+         if (v < 0)
+                 return -1;
+         *vp = (unsigned int)v;
+@@ -236,11 +223,11 @@
+ }
+ 
+ static int
+-dsh_parse_uint(const struct dsh_s6 *s, unsigned int first, unsigned int *vp)
++dsh_parse_uint(const kword_t *s, unsigned int first, unsigned int *vp)
+ {
+         int v;
+         /* Preserve the former prefix guard, including the final digit. */
+-        v = u_s6_uint(s->words, s->len, first, 10U, 077777U * 10U + 9U);
++        v = u_s6_uint(s+1, (unsigned int)s[0], first, 10U, 077777U * 10U + 9U);
+         if (v < 0)
+                 return -1;
+         *vp = (unsigned int)v;
+@@ -336,25 +323,20 @@
+ dsh_builtin_counted(struct dsh_state *st, unsigned int argc, kword_t **records,
+     int builtin)
+ {
+-        struct dsh_s6 argv[2];
+         struct dsh_s6 name;
+         struct dsh_s6 value;
+         const struct dsh_s6 *v;
+-        unsigned int i;
+-        unsigned int mask;
+-        unsigned int code;
++        const kword_t *arg = argc > 1U ? records[1] : 0;
++        unsigned int i, mask, code;
+         int eq;
+ 
+-        for(i=1U;i<argc && i<3U;++i)
+-                if(dsh_s6_from_counted(&argv[i-1U],records[i])!=0)
+-                        return DSH_ERROR;
+         switch (builtin) {
+         case DSH_BI_RETURN:
+         case DSH_BI_EXIT: {
+                 if (argc > 2U || (builtin == DSH_BI_RETURN && !st->call_depth))
+                         return 2;
+                 code = st->status;
+-                if (argc == 2U && dsh_parse_uint(&argv[0],0U,&code)!=0)
++                if (argc == 2U && dsh_parse_uint(arg,0U,&code)!=0)
+                         return 2;
+                 code &= 0377U;
+                 if (builtin == DSH_BI_RETURN) {
+@@ -367,8 +349,7 @@
+                 return 0;
+         }
+         case DSH_BI_CD: {
+-                if (argc != 2U || dsh_s6_pack(&argv[0], dsh_path_record,
+-                    U_PATH_WORDS) != 0 || dsys_chdir(dsh_path_record) != 0)
++                if (argc != 2U || dsys_chdir(records[1]) != 0)
+                         return 1;
+                 return 0;
+         }
+@@ -378,8 +359,11 @@
+                 if (argc == 2U)
+                         goto assign;
+ 
+-                if (argc == 3U)
+-                        return dsh_var_set(st, &argv[0], &argv[1], 0) != 0;
++                if (argc == 3U) {
++                        if (dsh_s6_from_counted(&name, arg) ||
++                            dsh_s6_from_counted(&value, records[2])) return DSH_ERROR;
++                        return dsh_var_set(st, &name, &value, 0) != 0;
++                }
+                 if (argc != 1U)
+                         return 2;
+                 for (i = 0U; i < DSH_MAX_VARS; ++i) {
+@@ -398,27 +382,27 @@
+                 return 0;
+         }
+         case DSH_BI_UNSET:
+-                return argc == 2U ? dsh_var_unset(st, &argv[0]) != 0 : 2;
++                if (argc != 2U || dsh_s6_from_counted(&name,arg)) return 2;
++                return dsh_var_unset(st,&name)!=0;
+         case DSH_BI_EXPORT: {
+                 if (argc != 2U)
+                         return 2;
+ assign:
+-                eq = dsh_find_equal(&argv[0]);
++                eq = dsh_find_equal(arg);
+                 if (eq >= 0) {
+-                        if ((builtin == DSH_BI_SET && eq == 0) ||
+-                            dsh_split_assignment(&argv[0],(unsigned int)eq,
+-                            &name,&value)!=0)
+-                                return 2;
++                        if (builtin == DSH_BI_SET && eq == 0) return 2;
++                        dsh_split_assignment(arg,(unsigned int)eq,&name,&value);
+                         return dsh_var_set(st,&name,&value,
+                             builtin==DSH_BI_EXPORT)!=0;
+                 }
+                 if (builtin==DSH_BI_SET)
+                         return 2;
+-                v = dsh_var_get(st, &argv[0]);
++                if (dsh_s6_from_counted(&name,arg)) return DSH_ERROR;
++                v = dsh_var_get(st, &name);
+                 dsh_s6_clear(&value);
+                 if (v != 0)
+                         (void)dsh_s6_copy(&value, v);
+-                return dsh_var_set(st, &argv[0], &value, 1) != 0;
++                return dsh_var_set(st, &name, &value, 1) != 0;
+         }
+         case DSH_BI_UMASK: {
+                 if (argc == 1U) {
+@@ -429,7 +413,7 @@
+                         return u_put_octal(1, (kword_t)old, 3U) != 0 ||
+                             u_crlf(1) != 0;
+                 }
+-                if (argc != 2U || dsh_parse_octal(&argv[0], &mask) != 0)
++                if (argc != 2U || dsh_parse_octal(arg, &mask) != 0)
+                         return 2;
+                 return dsys_umask(mask & 0777U) < 0;
+         }
+@@ -439,7 +423,7 @@
+                 if (argc > 2U)
+                         return 2;
+                 count = 1U;
+-                if (argc == 2U && dsh_parse_uint(&argv[0], 0U, &count) != 0)
++                if (argc == 2U && dsh_parse_uint(arg, 0U, &count) != 0)
+                         return 2;
+                 if (count > st->argc)
+                         return 1;
+@@ -455,7 +439,7 @@
+         case DSH_BI_READ: {
+                 int ch;
+ 
+-                if (argc != 2U)
++                if (argc != 2U || dsh_s6_from_counted(&name,arg))
+                         return 2;
+                 dsh_s6_clear(&value);
+                 for (;;) {
+@@ -472,14 +456,14 @@
+                             dsh_s6_append(&value, ch) != 0)
+                                 return 1;
+                 }
+-                return dsh_var_set(st, &argv[0], &value, 0) != 0;
++                return dsh_var_set(st, &name, &value, 0) != 0;
+         }
+         case DSH_BI_JOBS:
+-                return dsh_builtin_jobs(st, argc, argv);
++                return dsh_builtin_jobs(st, argc);
+         case DSH_BI_WAIT:
+         case DSH_BI_FG:
+         case DSH_BI_BG:
+-                return dsh_builtin_job_control(st,argc,argv,builtin);
++                return dsh_builtin_job_control(st,argc,arg,builtin);
+         case DSH_BI_ALIAS: {
+                 if (argc == 1U) {
+                         for (i = 0U; i < DSH_MAX_ALIASES; ++i)
+@@ -493,11 +477,9 @@
+                                 }
+                         return 0;
+                 }
+-                if (argc != 2U || (eq = dsh_find_equal(&argv[0])) <= 0)
++                if (argc != 2U || (eq = dsh_find_equal(arg)) <= 0)
+                         return 2;
+-                if (dsh_split_assignment(&argv[0], (unsigned int)eq,
+-                    &name, &value) != 0)
+-                        return 2;
++                dsh_split_assignment(arg,(unsigned int)eq,&name,&value);
+                 i = dsh_alias_find(st, &name);
+                 if (i == DSH_MAX_ALIASES) {
+                         for (i = 0U; i < DSH_MAX_ALIASES; ++i)
+@@ -515,9 +497,9 @@
+                 return 0;
+         }
+         case DSH_BI_UNALIAS: {
+-                if (argc != 2U)
++                if (argc != 2U || dsh_s6_from_counted(&name,arg))
+                         return 2;
+-                i = dsh_alias_find(st, &argv[0]);
++                i = dsh_alias_find(st, &name);
+                 if (i != DSH_MAX_ALIASES) {
+                         dsh_heap_free((kword_t *)st->aliases[i]);
+                         st->aliases[i] = 0;
+@@ -779,8 +761,7 @@
+ dsh_make_path(struct dsh_s6 *out, const struct dsh_s6 *dirs,
+     unsigned int first, unsigned int last, const struct dsh_s6 *cmd)
+ {
+-        if (dsh_copy_range(out, dirs, first, last) != 0)
+-                return -1;
++        dsh_copy_range(out, dirs->words, first, last);
+         if (out->len != 0U && dsh_s6_get(out, out->len - 1U) != '/' &&
+             dsh_s6_append(out, '/') != 0)
+                 return -1;
+@@ -1442,7 +1423,7 @@
+ }
+ 
+ static int
+-dsh_exec_assignment(struct dsh_state *st, const struct dsh_s6 *word,
++dsh_exec_assignment(struct dsh_state *st, const kword_t *word,
+     unsigned int eq, int launch_only)
+ {
+         struct dsh_s6 name;
+@@ -1450,8 +1431,7 @@
+ 
+         if (launch_only)
+                 return 126;
+-        if (dsh_split_assignment(word, eq, &name, &value) != 0)
+-                return DSH_ERROR;
++        dsh_split_assignment(word, eq, &name, &value);
+         return dsh_var_set(st, &name, &value, 0) != 0;
+ }
+ 
+@@ -1481,8 +1461,8 @@
+                         return 126;
+                 return dsh_exec_function(st, fn, argc, argv, &name);
+         }
+-        if (argc == 1U && (eq = dsh_find_equal(&name)) > 0) {
+-                return dsh_exec_assignment(st, &name, (unsigned int)eq,
++        if (argc == 1U && (eq = dsh_find_equal(argv[0])) > 0) {
++                return dsh_exec_assignment(st, argv[0], (unsigned int)eq,
+                     launch_only);
+         }
+         if (dsh_open_node_fds(flags, paths, basein, baseout, &infd, &outfd) != 0)
+@@ -1685,7 +1665,7 @@
+ /* Resolve an explicit slot or pgrp, or the newest eligible job.
+  * Slot numbers and process group numbers are distinct namespaces. */
+ static int
+-dsh_job_find(struct dsh_state *st, unsigned int argc, struct dsh_s6 *argv,
++dsh_job_find(struct dsh_state *st, unsigned int argc, const kword_t *arg,
+     int stopped_only, int include_done)
+ {
+         unsigned int number, serial, best_serial, state;
+@@ -1697,13 +1677,13 @@
+         explicit_group = 0;
+         number = 0U;
+         if (argc == 2U) {
+-                if (dsh_s6_get(&argv[0], 0U) == '%') {
+-                        if (dsh_parse_uint(&argv[0], 1U, &number) != 0 ||
++                if (dsh_record_get(arg, 0U) == '%') {
++                        if (dsh_parse_uint(arg, 1U, &number) != 0 ||
+                             number == 0U || number > DSH_MAX_JOBS)
+                                 return -2;
+                         explicit_slot = (int)number - 1;
+                 } else {
+-                        if (dsh_parse_uint(&argv[0], 0U, &number) != 0)
++                        if (dsh_parse_uint(arg, 0U, &number) != 0)
+                                 return -2;
+                         explicit_group = 1;
+                 }
+@@ -1766,13 +1746,11 @@
+ }
+ 
+ static int
+-dsh_builtin_jobs(struct dsh_state *st, unsigned int argc,
+-    struct dsh_s6 *argv)
++dsh_builtin_jobs(struct dsh_state *st, unsigned int argc)
+ {
+         unsigned int i;
+         unsigned int state;
+ 
+-        (void)argv;
+         if (argc != 1U)
+                 return 2;
+         for (i = 0U; i < DSH_MAX_JOBS; ++i)
+@@ -1859,7 +1837,7 @@
+ 
+ static int
+ dsh_builtin_job_control(struct dsh_state *st,unsigned int argc,
+-    struct dsh_s6 *argv,int builtin)
++    const kword_t *arg,int builtin)
+ {
+         struct dsh_job *job;
+         unsigned int i;
+@@ -1873,7 +1851,7 @@
+                                 status=dsh_wait_job_slot(st,i,0);
+                 return status;
+         }
+-        slot=dsh_job_find(st,argc,argv,builtin==DSH_BI_BG,
++        slot=dsh_job_find(st,argc,arg,builtin==DSH_BI_BG,
+             builtin==DSH_BI_WAIT);
+         if(slot==-2)
+                 return 2;

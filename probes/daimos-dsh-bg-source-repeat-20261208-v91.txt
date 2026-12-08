@@ -1,0 +1,96 @@
+# Repeat the exact historical failure with a live interactive WAIT.
+probe bg-source-create
+command ECHO 'ECHO FIRST; ECHO SECOND; ECHO THIRD' > /CONFIG/IR59SRC
+end
+
+probe bg-source-launch-00
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-00
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-01
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-01
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-02
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-02
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-03
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-03
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-04
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-04
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-05
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-05
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-06
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-06
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-07
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC; TRUE END &
+contains %
+end
+
+probe bg-source-wait-07
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-cleanup
+command RM /CONFIG/IR59SRC
+end

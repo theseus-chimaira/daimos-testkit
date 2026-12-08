@@ -165,15 +165,13 @@ wait_new "$dcs_out" '# ' "$start" || \
 
 start=`log_size "$dcs_out"`
 send_slow 4 'ls /system/libexec'
-wait_new "$dcs_out" 'F DSHCOMP' "$start" || \
-        fail_logs '/SYSTEM/LIBEXEC does not contain DSHCOMP helper'
-for stale in CMD UTIL.MISC UTIL.TEXT UTIL.DOC LOGCOMPAT MAP; do
+wait_new "$dcs_out" '# ' "$start" || \
+        fail_logs 'DSH prompt did not return after /SYSTEM/LIBEXEC listing'
+for stale in DSHCOMP CMD UTIL.MISC UTIL.TEXT UTIL.DOC LOGCOMPAT MAP; do
         if tail -c +$((start + 1)) "$dcs_out" | grep -F "F $stale" >/dev/null 2>&1; then
                 fail_logs "/SYSTEM/LIBEXEC still exposes obsolete $stale multiplexer"
         fi
 done
-wait_new "$dcs_out" '# ' "$start" || \
-        fail_logs 'DSH prompt did not return after /SYSTEM/LIBEXEC listing'
 
 start=`log_size "$dcs_out"`
 send_slow 4 'which ls sed'

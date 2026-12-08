@@ -36,7 +36,7 @@ daimos-k01-relocate-pin-race-v1745
 daimos-k01-vm-sleep-wake-v1745
 daimos-k01-vm-retire-v1695
 daimos-k01-brk-reclaim-v1696
-daimos-k01-mm-free-pi-v1697
+daimos-k01-mm-free-pi6-20261207-v39
 daimos-k01-mm-pin-pi-v1698
 daimos-k01-pinned-mutate-pi-v1699
 daimos-k01-verify-pi-v1700

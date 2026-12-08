@@ -24,6 +24,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FATAL_CLOSE_BIT,4\n'
     printf '.equ PROC_TRANSITION_RH,0200000\n.equ PROC_FINALIZE_OFFSET,067\n'
     printf '.equ PROC_FINALIZE_MARK_LH,0400000\n'
+    # The current GETTEARDOWN implementation also classifies PREVM.
+    grep '^[[:space:]]*\.equ[[:space:]]*PROC_FINALIZE_PREVM_LH,' \
+        "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s"
     sed -n '/^proc_control_getteardown_v886:$/,/^proc_control_getpgrp:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
 } > "$work/leaf.s"

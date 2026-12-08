@@ -30,14 +30,16 @@ incs="$incs -I$DAIMOS_REPO/userland/libc"
 "$das" -F -C -O "$obj/u.dobj" "$obj/u.s"
 "$cc" -std=c99 -Os $incs -S "$DAIMOS_REPO/userland/libc/stdlib.c" -o "$obj/stdlib.s"
 "$das" -F -C -O "$obj/stdlib.dobj" "$obj/stdlib.s"
-"$cc" -std=c99 -Os $incs -S "$DAIMOS_REPO/userland/libc/string.c" -o "$obj/string.s"
-"$das" -F -C -O "$obj/string.dobj" "$obj/string.s"
 "$cc" -std=c99 -Os $incs -S "$self/daimos-d6set1-scratch-v1.c" -o "$obj/test.s"
 "$das" -F -C -O "$obj/test.dobj" "$obj/test.s"
 libgcc=$($cc -print-libgcc-file-name)
+# String functions now reside in separate native archive members.
+libc_strings="$work/libc-strings-v73"
+PATH="$PDP10_PREFIX/bin:$PATH" make -s -C "$DAIMOS_REPO/userland/libc" \
+        CC=kcc BUILD_ROOT="$libc_strings" build
 "$dlink" -b 020 -o "$obj/test.dxr" -M "$obj/test.map" \
         "$obj/crt0.dobj" "$obj/syscall.dobj" "$obj/memcpy.dobj" "$obj/u.dobj" \
-        "$obj/stdlib.dobj" "$obj/string.dobj" "$obj/test.dobj" "$libgcc"
+        "$obj/stdlib.dobj" "$obj/test.dobj" "$libgcc" "$libc_strings/libc/libc.a"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -o "$pty" "$self/../../tools/pty-run-v1.c"
 cat >"$probes" <<'PROBES'
 probe d6set1-mount

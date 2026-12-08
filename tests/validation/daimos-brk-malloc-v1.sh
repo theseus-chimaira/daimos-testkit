@@ -48,8 +48,8 @@ incs="$incs -I$PDP10_PREFIX/include"
 "$dlink" --daimos-uuo-relax -b 020 -o "$obj/test.dxr" -M "$obj/test.map" \
         "$obj/crt0.dobj" "$obj/syscall-helpers.dobj" \
         "$libc_build/libc/syscall.dobj" "$libc_build/libc/stdlib.dobj" \
-        "$libc_build/libc/string.dobj" "$libc_build/libc/memcpy.dobj" \
-        "$libc_build/libc/memmove.dobj" "$obj/test.dobj"
+        "$libc_build/libc/memcpy.dobj" \
+        "$libc_build/libc/memmove.dobj" "$obj/test.dobj" "$libc_build/libc/libc.a"
 
 cc_host=${HOST_CC:-cc}
 "$cc_host" -std=c99 -O2 -Wall -Wextra -o "$pty" \
