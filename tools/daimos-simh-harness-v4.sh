@@ -181,6 +181,12 @@ wait_marker()
                                 if tail -c "+$((start + 1))" "$io_log" 2>/dev/null | grep -E '^# ' >/dev/null 2>&1; then
                                         return 0
                                 fi
+                        elif [ "${marker#dsh-prompt:}" != "$marker" ]; then
+                                # A customized PS1/PS2 must match the complete
+                                # anchored prompt, not a prefix or command echo.
+                                if tail -c "+$((start + 1))" "$io_log" 2>/dev/null | tr -d '\r' | grep -E -- "${marker#dsh-prompt:}" >/dev/null 2>&1; then
+                                        return 0
+                                fi
                         elif [ "$marker" = 'dsh-redraw' ]; then
                                 # An ambiguous TAB lists matches and redraws
                                 # the prompt plus the still-unexecuted line.
@@ -262,7 +268,11 @@ send_dsh()
         case "$terminal" in
         dsh)
                 rc=0
-                wait_marker '# ' "$start" "$limit" || rc=$?
+                if [ -n "${5:-}" ]; then
+                        wait_marker "dsh-prompt:$5" "$start" "$limit" || rc=$?
+                else
+                        wait_marker '# ' "$start" "$limit" || rc=$?
+                fi
                 capture_since "$start" "$out"
                 return "$rc"
                 ;;
@@ -386,7 +396,7 @@ run_probe()
 
         if [ "$outcome" = PASS ]; then
                 rc=0
-                send_dsh "$probe_command" "$probe_timeout" "$probe_terminal" "$output" || rc=$?
+                send_dsh "$probe_command" "$probe_timeout" "$probe_terminal" "$output" "$probe_prompt" || rc=$?
                 if [ "$probe_expect_timeout" = yes ]; then
                         if [ "$rc" -eq 1 ]; then
                                 rc=0
@@ -472,6 +482,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
                 probe_command=
                 probe_timeout=$default_timeout
                 probe_terminal=dsh
+                probe_prompt=
                 probe_expect_timeout=no
                 : > "$probe_rules"
                 : > "$work/setups"
@@ -483,6 +494,12 @@ while IFS= read -r raw || [ -n "$raw" ]; do
                 ;;
         timeout) probe_timeout=$value ;;
         terminal) probe_terminal=$value ;;
+        prompt)
+                case "$value" in
+                '^'*'$') probe_prompt=$value ;;
+                *) echo "prompt must be anchored: $value" >&2; exit 1 ;;
+                esac
+                ;;
         expect_timeout) probe_expect_timeout=$value ;;
         status)
                 echo "status assertions are not used by the current probe set; unsupported directive in $probes" >&2

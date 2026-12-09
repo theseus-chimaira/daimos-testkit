@@ -33,13 +33,10 @@ guard = ('        move    1,1(15)\n'
          '        jrst    exec_lowmem_fatal_v1720\n')
 assert s.count(guard) == 1
 Path(sys.argv[2]).write_text(s.replace(guard, '', 1))
-release = ('exec_lowmem_fatal:\n'
-           '        ; Live identity remains published even if VM teardown refused.\n'
-           '        ; Fatal EXIT owns the remaining VM and must not inherit a map hold.\n'
+release = ('        came    16,[-1]                ; ordinary failure retains old map\n'
            '        pushj   17,vm_user_mapping_release\n')
 assert s.count(release) == 1
-Path(sys.argv[3]).write_text(s.replace(
-    release, release.replace('        pushj   17,vm_user_mapping_release\n', ''), 1))
+Path(sys.argv[3]).write_text(s.replace(release, '', 1))
 PY
 
 run_case()

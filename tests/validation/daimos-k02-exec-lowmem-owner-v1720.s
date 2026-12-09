@@ -117,30 +117,22 @@ check_load7:
 check_load:
         came    1,2
         jrst    test_bad
-        move    1,hold_calls
-        movei   2,0
-        caie    7,1
-        jrst    check_new_hold_v1935
-        movei   2,1
-check_new_hold_v1935:
-        cail    7,3
-        caile   7,6
-        jrst    check_hold
-        movei   2,1
-check_hold:
-        came    1,2
+        ; V120 keeps the caller's hold through both old teardown and
+        ; replacement loading. Only successful/irreversible paths release.
+        skipn   hold_calls
+        jrst    check_release_v120
         jrst    test_bad
+check_release_v120:
         move    1,release_calls
         movei   2,1
-        caie    7,7
-        jrst    check_new_release_v1935
+        caie    7,1
+        jrst    check_release_alloc_v120
         setz    2,
-check_new_release_v1935:
-        cail    7,3
-        caile   7,6
-        jrst    check_release
-        movei   2,2
-check_release:
+check_release_alloc_v120:
+        caie    7,7
+        jrst    check_release_count_v120
+        setz    2,
+check_release_count_v120:
         came    1,2
         jrst    test_bad
 
@@ -220,6 +212,9 @@ copy_done:
 
         .globl mm_free
 mm_free:
+        move    5,stable_uarea+024
+        trnn    5,2
+        setom   test_failure
         aos     free_calls
         caie    1,launch_copy
         setom   test_failure
@@ -255,6 +250,9 @@ vm_user_mapping_hold:
 
         .globl vm_space_destroy
 vm_space_destroy:
+        move    5,stable_uarea+024
+        trnn    5,2
+        setom   test_failure
         aos     destroy_calls
         caie    1,process_desc
         setom   test_failure

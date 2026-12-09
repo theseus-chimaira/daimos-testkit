@@ -1,0 +1,111 @@
+probe loop-break-name
+command WHENCE BREAK; WHENCE CONTINUE
+line ^BUILTIN BREAK$
+line ^BUILTIN CONTINUE$
+end
+probe loop-break-outside
+command BREAK; ECHO B:$?; CONTINUE; ECHO C:$?
+line ^B:2$
+line ^C:2$
+end
+probe loop-for-break
+command FOR I IN A B C DO ECHO I:$I; BREAK; ECHO WRONG DONE; ECHO R:$?
+line ^I:A$
+line ^R:0$
+not_line ^I:B$
+not_line ^WRONG$
+end
+probe loop-for-continue
+command FOR I IN A B C DO ECHO I:$I; CONTINUE; ECHO WRONG DONE; ECHO R:$?
+line ^I:A$
+line ^I:B$
+line ^I:C$
+line ^R:0$
+not_line ^WRONG$
+end
+probe loop-break-two
+command FOR I IN A B DO FOR J IN X Y DO ECHO I:$I:J:$J; BREAK 2 DONE; ECHO WRONG DONE; ECHO R:$?
+line ^I:A:J:X$
+not_line ^I:A:J:Y$
+not_line ^I:B:J:X$
+not_line ^WRONG$
+line ^R:0$
+end
+probe loop-continue-two
+command FOR I IN A B DO FOR J IN X Y DO ECHO I:$I:J:$J; CONTINUE 2 DONE; ECHO WRONG DONE; ECHO R:$?
+line ^I:A:J:X$
+line ^I:B:J:X$
+not_line ^I:A:J:Y$
+not_line ^I:B:J:Y$
+not_line ^WRONG$
+line ^R:0$
+end
+probe loop-condition-break
+command WHILE BREAK DO ECHO WRONG DONE; ECHO R:$?
+line ^R:0$
+not_line ^WRONG$
+end
+probe loop-while-break
+command WHILE TRUE DO BREAK; ECHO WRONG DONE; ECHO R:$?
+line ^R:0$
+not_line ^WRONG$
+end
+probe loop-until-break
+command UNTIL FALSE DO BREAK; ECHO WRONG DONE; ECHO R:$?
+line ^R:0$
+not_line ^WRONG$
+end
+probe loop-not-break
+command FOR I IN A B DO NOT BREAK; ECHO WRONG DONE; ECHO R:$?
+line ^R:0$
+not_line ^WRONG$
+end
+probe loop-if-break
+command FOR I IN A B DO IF BREAK THEN ECHO WRONG ELSE ECHO WRONG FI DONE; ECHO R:$?
+line ^R:0$
+not_line ^WRONG$
+end
+probe loop-and-continue
+command FOR I IN A B DO ECHO I:$I; CONTINUE AND ECHO WRONG DONE
+line ^I:A$
+line ^I:B$
+not_line ^WRONG$
+end
+probe loop-invalid-count
+command FOR I IN A DO BREAK 2; ECHO B:$?; CONTINUE 0; ECHO C:$? DONE
+line ^B:2$
+line ^C:2$
+end
+probe loop-function-def
+command DEF F DO BREAK; ECHO F:$? DONE
+end
+probe loop-function-boundary
+command FOR I IN A B DO F; ECHO I:$I DONE
+line ^F:2$
+line ^I:A$
+line ^I:B$
+end
+probe loop-source-prepare
+command ECHO 'BREAK; ECHO S:$?' > /CONFIG/V129SRC
+end
+probe loop-source-boundary
+command FOR I IN A B DO SOURCE /CONFIG/V129SRC; ECHO I:$I DONE
+line ^S:2$
+line ^I:A$
+line ^I:B$
+end
+probe loop-source-cleanup
+command RM /CONFIG/V129SRC
+end
+probe loop-state-clear
+command BREAK; ECHO R:$?; CONTINUE; ECHO R:$?
+line ^R:2$
+end
+probe loop-function-return-condition
+command DEF F DO WHILE RETURN 7 DO ECHO WRONG DONE DONE; F; ECHO R:$?
+line ^R:7$
+not_line ^WRONG$
+end
+probe loop-cleanup
+command UNSET I; UNSET J
+end

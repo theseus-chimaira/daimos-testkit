@@ -1,0 +1,9 @@
+probe pipe-noevent-native
+command /CONFIG/V149W
+line ^NOEVENT PASS$
+not_contains NOEVENT FAIL
+end
+probe pipe-noevent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end

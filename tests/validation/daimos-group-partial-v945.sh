@@ -23,6 +23,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.globl proc_event_send\n'
     sed -n '/^proc_event_send:$/,/^; int proc_has_live_user(void)$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.equ PROC_TIMER_TAG_RH,0400000\n'
     printf '.globl proc_event_apply\n'
     sed -n '/^proc_event_apply:$/,/^proc_event_nonfatal:/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'

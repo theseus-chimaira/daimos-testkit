@@ -1,0 +1,4 @@
+probe record-append
+command /CONFIG/REC172W
+line ^RECORD PASS$
+end

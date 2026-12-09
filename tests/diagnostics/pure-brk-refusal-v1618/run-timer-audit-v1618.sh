@@ -17,10 +17,10 @@ audit()
 {
     python3 "$here/audit-timer-v1618.py" \
         "$PURE_DTC_BUILD_V1618/kcore.map" \
-        "$PURE_DTC_BUILD_V1618/tape-mres.dxr" \
+        "$PURE_DTC_BUILD_V1618/tape-mres.dobj" \
         "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
         "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \
-        "$1" "$PDP10_PREFIX/bin/dxrcheck"
+        "$1"
 }
 
 audit "$PURE_DTC_TRACE_V1618"

@@ -1,0 +1,52 @@
+probe prompt-dynamic
+command CD /; SET PS1 'P:$USER:$PWD:$?:$$> '
+prompt ^P:ROOT:/:0:[0-9]+> $
+line ^P:ROOT:/:0:[0-9]+> $
+end
+probe prompt-status
+command FALSE
+prompt ^P:ROOT:/:1:[0-9]+> $
+line ^P:ROOT:/:1:[0-9]+> $
+end
+probe prompt-current-directory
+command CD /CONFIG
+prompt ^P:ROOT:/CONFIG:0:[0-9]+> $
+line ^P:ROOT:/CONFIG:0:[0-9]+> $
+end
+probe prompt-secondary-setup
+command SET PS2 'C:$?:$[PWD]> '
+prompt ^P:ROOT:/CONFIG:0:[0-9]+> $
+end
+probe prompt-secondary-enter
+command IF TRUE THEN
+prompt ^C:0:/CONFIG> $
+line ^C:0:/CONFIG> $
+end
+probe prompt-secondary-continue
+command ECHO MULTILINE
+prompt ^C:0:/CONFIG> $
+line ^C:0:/CONFIG> $
+end
+probe prompt-secondary-finish
+command FI
+prompt ^P:ROOT:/CONFIG:0:[0-9]+> $
+line ^MULTILINE$
+end
+probe prompt-ordinary-pwd
+command SET PWD ORDINARY; ECHO $PWD
+prompt ^P:ROOT:/CONFIG:0:[0-9]+> $
+line ^ORDINARY$
+end
+probe prompt-literal-dollar
+command SET PS1 '\$USER> '
+prompt ^\$USER> $
+line ^\$USER> $
+end
+probe prompt-invalid-template
+command SET PS1 '$[BAD'
+line ^# $
+end
+probe prompt-unset
+command UNSET PS1; UNSET PS2; UNSET PWD; CD /
+line ^# $
+end

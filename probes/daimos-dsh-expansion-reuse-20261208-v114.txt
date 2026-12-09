@@ -1,0 +1,33 @@
+probe shared-argv-variable-snapshot
+command SET V ABCDEFGHIJKLM; DEF F DO SET V CHANGED; ECHO $1 $2 DONE; F $V $V
+line ^ABCDEFGHIJKLM ABCDEFGHIJKLM$
+end
+probe shared-argv-shift
+command DEF F DO SHIFT; ECHO $1:$# DONE; F ABCDEFGHIJKLM ABCDEFGHIJKLM
+line ^ABCDEFGHIJKLM:1$
+end
+probe shared-argv-alias-command
+command ALIAS LONGCOMMAND=ECHO; LONGCOMMAND LONGCOMMAND LONGCOMMAND
+line ^LONGCOMMAND LONGCOMMAND$
+end
+probe shared-argv-alias-clean
+command UNALIAS LONGCOMMAND
+end
+probe shared-argv-glob-setup
+command ECHO OK > /CONFIG/SHAREARGV
+end
+probe shared-argv-different-mask
+command ECHO /CONFIG/SHAREAR* '/CONFIG/SHAREAR*' '/CONFIG/SHAREAR*'
+line ^/CONFIG/SHAREARGV /CONFIG/SHAREAR[*] /CONFIG/SHAREAR[*]$
+end
+probe shared-argv-two-globs
+command ECHO /CONFIG/SHAREAR* /CONFIG/SHAREAR*
+line ^/CONFIG/SHAREARGV /CONFIG/SHAREARGV$
+end
+probe shared-argv-glob-clean
+command RM /CONFIG/SHAREARGV
+end
+probe shared-argv-substitution
+command ECHO ABCDEFGHIJKLM ABCDEFGHIJKLM $(ECHO SUBST) ABCDEFGHIJKLM ABCDEFGHIJKLM
+line ^ABCDEFGHIJKLM ABCDEFGHIJKLM SUBST ABCDEFGHIJKLM ABCDEFGHIJKLM$
+end

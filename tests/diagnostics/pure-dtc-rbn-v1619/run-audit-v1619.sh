@@ -20,9 +20,9 @@ audit()
     python3 "$here/audit-rbn-v1619.py" \
         "$PURE_DTC_BUILD_V1618/kcore.map" \
         "$PURE_RBN_SYMBOL_MAP_V1619" \
-        "$PURE_DTC_BUILD_V1618/tape-mres.dxr" \
+        "$PURE_DTC_BUILD_V1618/tape-mres.dobj" \
         "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
-        "$1" "$PDP10_PREFIX/bin/dxrcheck" "$mode"
+        "$1" "$mode"
 }
 
 audit "$PURE_RBN_TRACE_V1619"

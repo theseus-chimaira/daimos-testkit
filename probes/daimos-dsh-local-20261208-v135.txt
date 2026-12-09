@@ -1,0 +1,125 @@
+probe local-name
+command WHENCE LOCAL; LOCAL A; ECHO R:$?
+line ^BUILTIN LOCAL$
+line ^R:2$
+end
+probe local-shadow-def
+command DEF F DO LOCAL A INNER; ECHO IN:$A DONE
+end
+probe local-shadow
+command SET A OUTER; F; ECHO OUT:$A
+line ^IN:INNER$
+line ^OUT:OUTER$
+end
+probe local-absent
+command UNSET A; F; ECHO OUT:$A
+line ^IN:INNER$
+line ^OUT:$
+end
+probe local-unset-prep
+command ECHO 'LOCAL A INNER; UNSET A; ECHO IN:$A; SET A NEW; ECHO NEW:$A' > /CONFIG/V134SRC
+end
+probe local-unset-def
+command DEF F DO SOURCE /CONFIG/V134SRC DONE
+end
+probe local-unset
+command SET A OUTER; F; ECHO OUT:$A
+line ^IN:$
+line ^NEW:NEW$
+line ^OUT:OUTER$
+end
+probe local-nested-outer-def
+command DEF F DO LOCAL A FIRST; G; ECHO FIRST:$A DONE
+end
+probe local-nested-inner-def
+command DEF G DO LOCAL A SECOND; ECHO SECOND:$A DONE
+end
+probe local-nested
+command SET A OUTER; F; ECHO OUT:$A
+line ^SECOND:SECOND$
+line ^FIRST:FIRST$
+line ^OUT:OUTER$
+end
+probe local-return-def
+command DEF G DO LOCAL A TEMP; RETURN 7 DONE
+end
+probe local-return
+command G; ECHO R:$?:A:$A
+line ^R:7:A:OUTER$
+end
+probe local-unset-param-def
+command DEF F DO LOCAL A; UNSET A; ECHO $[A:=NEW] DONE
+end
+probe local-unset-param
+command F; ECHO OUT:$A
+line ^NEW$
+line ^OUT:OUTER$
+end
+probe local-export-def
+command DEF F DO LOCAL A INNER; EXPORT A; DSH -C 'ECHO CHILD:$A' DONE
+end
+probe local-export
+command SET A OUTER; F; DSH -C 'ECHO CHILD:$A'; ECHO OUT:$A
+line ^CHILD:INNER$
+line ^CHILD:$
+line ^OUT:OUTER$
+end
+probe local-export-restore-def
+command DEF F DO LOCAL A INNER; UNSET A; DSH -C 'ECHO CHILD:$A' DONE
+end
+probe local-export-restore
+command EXPORT A=OUTER; F; DSH -C 'ECHO CHILD:$A'
+line ^CHILD:$
+line ^CHILD:OUTER$
+end
+probe local-optind-def
+command DEF F DO LOCAL OPTIND 1; GETOPTS AB O -AB; ECHO F:$O DONE
+end
+probe local-optind
+command SET OPTIND 1; GETOPTS AB O -AB; F; GETOPTS AB O -AB; ECHO O:$O:I:$OPTIND
+line ^F:A$
+line ^O:B:I:2$
+end
+probe local-repeat-def
+command DEF F DO LOCAL A ONE; LOCAL A TWO; ECHO R:$?:A:$A DONE
+end
+probe local-repeat
+command F; ECHO OUT:$A
+line ^R:2:A:ONE$
+line ^OUT:OUTER$
+end
+probe local-limit-prep
+command ECHO 'LOCAL A; LOCAL B; LOCAL C; LOCAL D; LOCAL E' > /CONFIG/V134SRC
+end
+probe local-limit-def
+command DEF F DO SOURCE /CONFIG/V134SRC DONE
+end
+probe local-limit
+command F; ECHO R:$?
+line ^R:2$
+end
+probe local-source-status-prep
+command ECHO FALSE > /CONFIG/V134SRC
+end
+probe local-source-status
+command SOURCE /CONFIG/V134SRC; ECHO R:$?
+line ^R:1$
+end
+probe local-file-status
+command DSH /CONFIG/V134SRC; ECHO R:$?
+line ^R:1$
+end
+probe local-source-prep
+command ECHO 'LOCAL A FROMFILE' > /CONFIG/V134SRC
+end
+probe local-source-def
+command DEF F DO SOURCE /CONFIG/V134SRC; ECHO IN:$A DONE
+end
+probe local-source
+command F; ECHO OUT:$A
+line ^IN:FROMFILE$
+line ^OUT:OUTER$
+end
+probe local-cleanup
+command RM /CONFIG/V134SRC; UNSET A; UNSET OPTIND; UNSET O
+end

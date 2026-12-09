@@ -1,0 +1,9 @@
+probe tree-native
+command /CONFIG/V151W
+line ^TREE PASS$
+not_contains TREE FAIL
+end
+probe tree-parent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end

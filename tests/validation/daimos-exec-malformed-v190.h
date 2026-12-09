@@ -51,7 +51,7 @@ malformed_v190_check(kword_t *exec_words, unsigned int total,
 
         exec = (struct sys_exec_v1 *)exec_words;
         if (!malformed_v190_exec_word(exec, &exec->version_words,
-                SYS_RUN_HEADER(2U, total)) ||
+                SYS_RUN_HEADER(3U, total)) ||
             !malformed_v190_exec_word(exec, &exec->version_words,
                 SYS_RUN_HEADER(SYS_EXEC_VERSION_1, 4U)) ||
             !malformed_v190_exec_word(exec, &exec->version_words,

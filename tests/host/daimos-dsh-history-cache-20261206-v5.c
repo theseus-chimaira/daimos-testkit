@@ -16,8 +16,12 @@ struct allocation {
         kword_t data[];
 };
 static unsigned int used, budget, reads, warnings, fail_write;
+static unsigned int write_calls, read_calls, fail_open, fail_seek, fail_read;
+static int unknown_write, short_write;
+static const char *last_warning;
 static kword_t file_words[2048];
 static unsigned int file_size, file_pos;
+static int active, refuse_close;
 
 kword_t *
 dsh_heap_try(unsigned int words)
@@ -51,20 +55,27 @@ int
 dsys_open(kword_t *path, unsigned int flags)
 {
         (void)path;
+        if (active || fail_open) return -1;
+        active = 1;
         if (flags == SYS_O_RDONLY) {
                 ++reads;
                 file_pos = 0U;
-        } else if (flags == (SYS_O_WRONLY | SYS_O_CREAT | SYS_O_APPEND))
+        } else if (flags == (SYS_O_RDWR | SYS_O_CREAT | SYS_O_APPEND))
                 file_pos = file_size;
         else
                 abort();
         return 3;
 }
 
+/* These fixtures allocate only nonstandard FILE slots. */
+int dsys_dup2(int fd, int dst) { (void)fd; (void)dst; abort(); }
+
 int
 dsys_close(int fd)
 {
-        return fd == 3 ? 0 : -1;
+        if (fd != 3 || !active || refuse_close) return -1;
+        active = 0;
+        return 0;
 }
 
 int
@@ -72,7 +83,8 @@ dsys_read_words(int fd, kword_t *words, unsigned int n)
 {
         unsigned int i;
 
-        if (fd != 3)
+        ++read_calls;
+        if (fd != 3 || fail_read)
                 return -1;
         if (n > file_size - file_pos)
                 n = file_size - file_pos;
@@ -84,30 +96,36 @@ dsys_read_words(int fd, kword_t *words, unsigned int n)
 kword_t
 dsys_seek(int fd, kword_t offset, unsigned int whence)
 {
-        if (fd != 3 || whence != SYS_SEEK_SET || offset > file_size)
+        if (fd != 3 || fail_seek || whence != SYS_SEEK_SET || offset > file_size)
                 return (kword_t)-1L;
         file_pos = (unsigned int)offset;
         return offset;
 }
 
 int
-u_write_words_all(int fd, const kword_t *words, unsigned int n)
+dsys_write_words(int fd, kword_t *words, unsigned int n)
 {
         unsigned int i;
-
+        ++write_calls;
+        if ((n & ~0777777U) != SYS_WRITE_RECORD_APPEND) abort();
+        n &= 0777777U;
+        if (!n || n > SYS_WRITE_RECORD_MAX || !active) abort();
         if (fd != 3 || fail_write || n > 2048U - file_size)
                 return -1;
+        if (unknown_write < 0) return SYS_WRITE_RECORD_UNKNOWN;
+        if (short_write) return (int)n-1;
         for (i = 0U; i < n; ++i)
                 file_words[file_size++] = words[i];
-        return 0;
+        return unknown_write ? SYS_WRITE_RECORD_UNKNOWN : (int)n;
 }
 
 int
 u_puts(int fd, const char *s)
 {
-        (void)s;
-        if (fd == 2)
+        if (fd == 2) {
                 ++warnings;
+                last_warning=s;
+        }
         return 0;
 }
 
@@ -145,8 +163,11 @@ recall(unsigned int index, unsigned int len, unsigned int code)
         return 1;
 }
 
+#ifndef HISTORY_TEST_ENTRY
+#define HISTORY_TEST_ENTRY main
+#endif
 int
-main(void)
+HISTORY_TEST_ENTRY(void)
 {
         unsigned int i, old_size, old_reads;
         struct dsh_line line;
@@ -182,7 +203,7 @@ main(void)
 
         /* Persistent file is unchanged by cache eviction. */
         budget = 1000U;
-        dsh_history_persistent = 1U;
+        dsh_history_persistent = DSH_HISTORY_CHECK;
         if (dsh_s6_append(&dsh_history_path, 'H') != 0)
                 return 4;
         for (i = 0U; i < 20U; ++i)
@@ -222,6 +243,21 @@ main(void)
         file_words[file_size++] = DSH_HISTORY_S6REC_TEXT | 180UL;
         if (!recall(0U, 180U, 21U) || warnings != 2U)
                 return 10;
-        puts("DSH packed history, eviction, disk recall and failure: PASS");
+        /* A provider refusal keeps the reader open and suppresses recall.
+         * The shared owner can still release the original FILE later. */
+        refuse_close = 1;
+        if (dsh_history_get(0U, &line) || !active) return 12;
+        refuse_close = 0;
+        if (dsh_fd_close(3) != 0 || active) return 13;
+        dsh_history_discard();
+        file_size = 0U; budget = 100U;
+        dsh_history_persistent = DSH_HISTORY_CHECK;
+        refuse_close = 1;
+        record(12U, 23U);
+        if (!dsh_history_disk_dirty || !active || !recall(0U,12U,23U)) return 14;
+        refuse_close = 0;
+        if (dsh_fd_close(3) != 0 || active) return 15;
+        dsh_history_discard();
+        puts("DSH packed history, eviction, disk recall and close/write refusal: PASS");
         return 0;
 }

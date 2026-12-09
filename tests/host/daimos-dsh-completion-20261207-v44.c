@@ -2,13 +2,14 @@
  * stubs. No RUN, WAIT, PIPE or process-related stub is supplied. */
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "dsh.h"
 #include "text.h"
 
 static kword_t index_data[128];
 static unsigned int index_words, pos, opens, closes;
-static int active, missing, read_error, output_error;
+static int active, missing, read_error, output_error, refuse_close;
 static char output[256];
 static unsigned int output_len;
 
@@ -58,9 +59,13 @@ int dsys_open(kword_t *p, unsigned int flags)
         return active;
 }
 
+/* These fixtures allocate only nonstandard FILE slots. */
+int dsys_dup2(int fd, int dst) { (void)fd; (void)dst; abort(); }
+
 int dsys_close(int fd)
 {
         assert(fd == active && active > 0);
+        if (refuse_close) return -1;
         active = 0;
         ++closes;
         return 0;
@@ -185,6 +190,20 @@ int main(void)
         index_words = good_words;
         index_data[index_words++] = ((kword_t)1 << 30U) | 6U;
         check('C', "E", 0); /* Truncated record. */
-        puts("DSH direct completion: 21 cases, unchanged input, exact close, no process stubs PASS");
+        /* A refused provider close is not reported as successful
+         * completion; retain the descriptor for the shared owner. */
+        index_words = good_words;
+        {
+                struct dsh_s6 word, match;
+                pack(&word, "EC"); refuse_close = 1;
+                assert(dsh_complete('C', &word, &match) == 0 && active == 3);
+                refuse_close = 0;
+                assert(dsh_fd_close(3) == 0 && !active && opens == closes);
+                pack(&word, "/CONFIG/"); refuse_close = 1;
+                assert(dsh_complete('P', &word, &match) == 0 && active == 4);
+                refuse_close = 0;
+                assert(dsh_fd_close(4) == 0 && !active && opens == closes);
+        }
+        puts("DSH direct completion: 21 cases, 2 close refusals, exact ownership PASS");
         return 0;
 }

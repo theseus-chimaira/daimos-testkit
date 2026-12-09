@@ -17,6 +17,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.equ CTX_PC,020\n'
     sed -n '/^proc_finish_slot:$/,/^proc_slot_discard:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_TAG_RH,0400000\n'
     printf '.globl proc_event_apply\n'
     sed -n '/^proc_event_apply:$/,/^proc_event_nonfatal:/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'

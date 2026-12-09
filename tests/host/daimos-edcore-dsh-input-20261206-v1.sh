@@ -16,6 +16,7 @@ done
     $incs -I"$PDP10_PREFIX/include" \
     "$base/daimos-edcore-dsh-input-20261206-v1.c" \
     "$DAIMOS_REPO/userland/dsh/dsh_s6.c" \
+    "$DAIMOS_REPO/userland/dsh/dsh_env.c" \
     "$DAIMOS_REPO/userland/edcore/edcore_s6.c" \
     "$DAIMOS_REPO/userland/edcore/edcore_line_s6.c" -o "$work/test"
 "$work/test"

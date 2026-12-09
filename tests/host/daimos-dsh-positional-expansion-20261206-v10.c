@@ -1,3 +1,4 @@
+#include <stdlib.h>
 /* Compare borrowed expanded and counted startup argument views. */
 #include <stdio.h>
 #include <string.h>
@@ -11,6 +12,7 @@ const struct dsh_s6 *dsh_var_get(const struct dsh_state *st,
         return 0;
 }
 int dsys_getpid(void) { return 12; }
+int dsys_getcwd(kword_t *p, unsigned int n) { (void)p; (void)n; return -1; }
 
 static struct dsh_state state;
 static struct dsh_s6 expanded[DSH_MAX_ARGS];
@@ -97,3 +99,10 @@ main(void)
         puts("DSH positional expansion: both views PASS");
         return 0;
 }
+
+/* New write/diagnostic paths are not part of this read-only fixture. */
+int dsh_assign_var(struct dsh_state *st, const struct dsh_s6 *name, const struct dsh_s6 *value, int exported)
+{ (void)st; (void)name; (void)value; (void)exported; abort(); }
+int u_putc(int fd, int ch) { (void)fd; (void)ch; abort(); }
+int u_puts(int fd, const char *s) { (void)fd; (void)s; abort(); }
+int u_crlf(int fd) { (void)fd; abort(); }

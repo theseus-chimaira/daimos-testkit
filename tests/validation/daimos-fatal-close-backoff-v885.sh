@@ -16,6 +16,7 @@ trap 'if [ "${KEEP_TEST:-0}" != 1 ]; then rm -rf "$work"; fi' EXIT HUP INT TERM
     printf '.equ PROC_STATE_LH_MASK,0700000\n.equ PROC_STATE_SLEEP,0300000\n'
     sed -n '/^proc_fatal_close_current_v879:$/,/^\/\*\*$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_TAG_RH,0400000\n'
     printf '.globl proc_event_apply\n'
     sed -n '/^proc_event_apply:$/,/^proc_event_nonfatal:/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'

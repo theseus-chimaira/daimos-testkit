@@ -13,6 +13,13 @@ static struct dsh_state state;
 static struct dsh_s6 path, argv[2];
 static kword_t r0[12], r1[12], *short_args[2] = { r0, r1 };
 static unsigned int calls, stat_calls;
+static unsigned int present = 7U, presence_calls;
+int dsys_dup2(int fd, int dst)
+{
+        if (fd != dst || fd < 0 || fd > 2) abort();
+        ++presence_calls;
+        return present & (1U << fd) ? fd : -1;
+}
 static int run_result = 23, stat_result = -1;
 static kword_t captured[DSH_RUN_WORDS];
 
@@ -47,6 +54,20 @@ int dsys_run(struct sys_run_v2 *run)
         } else if (p != dsh_run_block || allocated) abort();
         for (i = 0U; i < n; ++i) captured[i] = p[i];
         return run_result;
+}
+/* An EXEC that returns always failed; capture its exact inline request. */
+static unsigned int exec_calls;
+int dsys_exec(struct sys_exec_v1 *req)
+{
+        unsigned int i, n = (unsigned int)(req->version_words & 0777777UL);
+        kword_t *p = (kword_t *)req;
+        ++exec_calls;
+        if (n > DSH_RUN_WORDS) abort();
+        if (n > DSH_RUN_LOCAL_WORDS) {
+                if (p != wide+1 || n != allocated) abort();
+        } else if (p != dsh_run_block || allocated) abort();
+        for (i = 0U; i < n; ++i) captured[i] = p[i];
+        return -1;
 }
 int dsys_stat(kword_t *p, struct vfs_stat *s)
 {
@@ -139,13 +160,13 @@ int main(void)
                 r[0]=64U;
                 for(i=1;i<12U;++i) r[i]=0;
                 for(i=0;i<DSH_MAX_ARGS;++i) records[i]=r;
-                expected=(unsigned int)dsh_build_run(0,0U,&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0);
+                expected=(unsigned int)dsh_build_run(0,0U,&state,&path,13U,records,0,1,7U, SYS_RUN_PGRP_NEW,0);
                 if(expected<=DSH_RUN_LOCAL_WORDS || expected>DSH_RUN_WORDS) return 18;
                 /* Every smaller output capacity must return the exact
                  * size without writing beyond the supplied prefix. */
                 for(i=0U;i<=expected;++i) {
                         for(j=0U;j<DSH_RUN_WORDS+2U;++j) block[j]=012345UL;
-                        if(dsh_build_run(block+1,i,&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0)!=(int)expected || block[0]!=012345UL) return 23;
+                        if(dsh_build_run(block+1,i,&state,&path,13U,records,0,1,7U, SYS_RUN_PGRP_NEW,0)!=(int)expected || block[0]!=012345UL) return 23;
                         for(j=i+1U;j<DSH_RUN_WORDS+2U;++j) if(block[j]!=012345UL) return 24;
                 }
                 if(dsh_launch_path(&state,&path,13U,records,0,1,SYS_RUN_PGRP_NEW,0,&pid) || calls!=before+1U || allocated || alloc_calls!=1U || free_calls!=1U || (captured[0]&0777777UL)!=expected) return 19;
@@ -161,7 +182,7 @@ int main(void)
                 {
                         kword_t tail[12];
                         unsigned int fixed, rest, argc;
-                        fixed=(unsigned int)dsh_build_run(0,0U,&state,&path,0U,records,0,1,SYS_RUN_PGRP_NEW,0);
+                        fixed=(unsigned int)dsh_build_run(0,0U,&state,&path,0U,records,0,1,7U, SYS_RUN_PGRP_NEW,0);
                         argc=(DSH_RUN_WORDS-fixed)/12U;
                         rest=(DSH_RUN_WORDS-fixed)%12U;
                         if(!rest) { --argc; rest=12U; }
@@ -218,6 +239,54 @@ int main(void)
                         for(k=0U;k<off;++k) if(captured[k]!=expect[k]) return 32;
                 }
         }
-        printf("DSH packed RUN: %u accepted length pairs, all 4225 checked; request and path PASS\n", cases);
+        {
+                /* EXEC shares only the counted path/argv/env stream, not
+                 * the RUN descriptor maps or process-group header. */
+                kword_t expect[DSH_RUN_WORDS], widearg[12], *records[13];
+                unsigned int before = calls, n, k, f = free_calls;
+                int built = dsh_build_run(expect, DSH_RUN_WORDS, &state,
+                    &path, 2U, short_args, 0, 1, 7U, SYS_RUN_PGRP_NEW, 0U);
+                if (built < 0) return 33;
+                n = (unsigned int)built - 6U;
+                dsh_owned_fds = (1U << 3U) | (1U << 15U);
+                stat_result = -1;
+                if (dsh_launch_path(&state, &path, 2U, short_args, 0, 1,
+                    DSH_REPLACE, 0U, 0) != DSH_NOT_FOUND ||
+                    exec_calls != 1U || calls != before || allocated ||
+                    captured[0] != SYS_RUN_HEADER(SYS_EXEC_VERSION_2,n) ||
+                    captured[1] != SYS_EXEC_V2_ARGC(2U,dsh_owned_fds) ||
+                    captured[2] != 1U) return 34;
+                for (k=3U;k<n;++k) if (captured[k]!=expect[k+3U]) return 35;
+                widearg[0]=64U;
+                for (k=1U;k<12U;++k) widearg[k]=0;
+                for (k=0U;k<13U;++k) records[k]=widearg;
+                stat_result=0;
+                if (dsh_launch_path(&state,&path,13U,records,0,1,
+                    DSH_REPLACE,0U,0)!=126 || exec_calls!=2U ||
+                    calls!=before || allocated || free_calls!=f+1U ||
+                    captured[1]!=SYS_EXEC_V2_ARGC(13U,dsh_owned_fds)) return 36;
+                dsh_owned_fds=0;
+        }
+        {
+                unsigned int mask, k, n, off, before;
+                kword_t expect[DSH_RUN_WORDS];
+                run_result=23;
+                for(mask=0;mask<8;++mask) {
+                        present=mask;
+                        before=presence_calls;
+                        n=(unsigned int)dsh_build_run(expect,DSH_RUN_WORDS,&state,
+                            &path,2U,short_args,0,1,mask,SYS_RUN_PGRP_NEW,0U);
+                        if(dsh_launch_path(&state,&path,2U,short_args,0,1,
+                            SYS_RUN_PGRP_NEW,0U,&pid)||presence_calls!=before+3U) return 37;
+                        if(captured[0]!=SYS_RUN_HEADER(SYS_RUN_VERSION_2,n))return 38;
+                        for(k=0;k<n;++k)if(captured[k]!=expect[k])return 39;
+                        off=n-(unsigned int)captured[3];
+                        for(k=0;k<3;++k)if(mask&(1U<<k))
+                                if(captured[off++]!=SYS_RUN_FD_MAP(k,k))return 40;
+                        if(off!=n)return 41;
+                }
+                present=7U;
+        }
+        printf("DSH packed RUN/EXEC: %u accepted length pairs, all 4225 checked; request and path PASS\n", cases);
         return 0;
 }

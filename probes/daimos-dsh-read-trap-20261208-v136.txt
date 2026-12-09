@@ -1,0 +1,82 @@
+probe trap-name
+command WHENCE TRAP
+line ^BUILTIN TRAP$
+end
+probe trap-invalid
+command TRAP INT MISSING; ECHO R:$?; TRAP BOGUS -; ECHO R:$?
+line ^R:2$
+end
+probe trap-def
+command DEF F DO ECHO CAUGHT:$?:$# DONE
+end
+probe trap-register
+command TRAP INT F; TRAP TERM F; TRAP HUP F; ECHO R:$?
+line ^R:0$
+end
+probe trap-term-wait
+command /CONFIG/TRAPS TERM; ECHO R:$?; WAIT; ECHO W:$?
+line ^CAUGHT:2:0$
+line ^R:2$
+line ^W:0$
+end
+probe trap-hup-wait
+command /CONFIG/TRAPS HUP; ECHO R:$?; WAIT; ECHO W:$?
+line ^CAUGHT:2:0$
+line ^R:2$
+line ^W:0$
+end
+probe trap-int-wait
+command /CONFIG/TRAPS INT; ECHO R:$?; WAIT; ECHO W:$?
+line ^CAUGHT:2:0$
+line ^R:2$
+line ^W:0$
+end
+probe trap-read-interrupt
+command SET A SAVED; SET B SAFE; /CONFIG/TRAPS TERM & READ A B; ECHO R:$?:A:$A:B:$B
+line ^CAUGHT:2:0$
+line ^R:2:A:SAVED:B:SAFE$
+end
+probe trap-read-reap
+command WAIT
+end
+probe trap-explicit-wait
+command /CONFIG/TRAPS HUP & WAIT; ECHO R:$?; WAIT; ECHO W:$?
+line ^CAUGHT:2:0$
+line ^R:2$
+line ^W:0$
+end
+probe trap-tty-int
+command ECHO WRONG
+line ^CAUGHT:2:0$
+not_line ^WRONG$
+end
+probe trap-reset
+command TRAP INT -; TRAP TERM -; TRAP HUP -; ECHO R:$?
+line ^R:0$
+end
+probe trap-exit-script
+command ECHO 'DEF F DO ECHO EXIT:$? DONE; TRAP EXIT F; EXIT 7' > /CONFIG/V132EXIT
+end
+probe trap-exit-run
+command DSH /CONFIG/V132EXIT; ECHO R:$?
+line ^EXIT:7$
+line ^R:7$
+end
+probe trap-exit-override
+command ECHO 'DEF F DO EXIT 9 DONE; TRAP EXIT F; EXIT 7' > /CONFIG/V132EXIT
+end
+probe trap-exit-override-run
+command DSH /CONFIG/V132EXIT; ECHO R:$?
+line ^R:9$
+end
+probe trap-eof
+command ECHO 'DEF F DO ECHO EOF:$? DONE; TRAP EXIT F; TRUE' > /CONFIG/V132EXIT
+end
+probe trap-eof-run
+command DSH /CONFIG/V132EXIT; ECHO R:$?
+line ^EOF:0$
+line ^R:0$
+end
+probe trap-cleanup
+command RM /CONFIG/V132EXIT
+end

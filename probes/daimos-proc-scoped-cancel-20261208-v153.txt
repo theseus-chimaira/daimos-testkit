@@ -1,0 +1,9 @@
+probe scope-native
+command /CONFIG/V153W
+line ^SCOPE PASS$
+not_contains SCOPE FAIL
+end
+probe scope-parent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end

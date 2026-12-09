@@ -104,6 +104,7 @@ int dsys_dup(int fd)
 int dsys_dup2(int fd,int out)
 {
         if(out<0 || out>1) abort();
+        if(fd==out) return out;
         if(++fd_calls==fail_fd_call) return -1;
         streams[out]=(fd==3 || fd==4)?saved[fd-3]:fd;
         return out;

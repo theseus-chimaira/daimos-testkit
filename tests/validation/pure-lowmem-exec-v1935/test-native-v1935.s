@@ -196,6 +196,7 @@ vm_space_load_file:
         jrst    kret_neg1
         .globl vm_space_destroy
 vm_space_destroy:
+        pushj   17,check_live
         caie    1,descriptor
         jrst    fail
         setom   1(1)

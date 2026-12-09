@@ -1,0 +1,29 @@
+probe hist-one
+command ECHO HISTORY-ONE
+line ^HISTORY-ONE$
+end
+probe hist-two
+command ECHO HISTORY-TWO
+line ^HISTORY-TWO$
+end
+probe hist-prev
+command !!
+line ^ECHO HISTORY-TWO$
+line ^HISTORY-TWO$
+end
+probe hist-index
+command !3
+line ^HISTORY-ONE$
+end
+probe hist-prefix
+command !ECHO
+line ^HISTORY-ONE$
+end
+probe hist-missing
+command !THISPREFIXDOESNOTEXIST
+line ^DSH: HISTORY NOT FOUND$
+end
+probe hist-pipeline
+command ECHO PIPELINE ! CAT
+line ^PIPELINE$
+end

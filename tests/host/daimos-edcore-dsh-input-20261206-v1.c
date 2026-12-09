@@ -1,3 +1,4 @@
+#include <stdlib.h>
 /* Exercise the actual DSH line loop with a transcript-terminal model.
  * The shell parser, kernel and physical DCS are not part of this test.
  */
@@ -73,15 +74,30 @@ u_put_s6(int fd, const kword_t *words)
 const struct dsh_s6 *
 dsh_var_get(const struct dsh_state *st, const struct dsh_s6 *name)
 {
+        static struct dsh_s6 prompt;
         (void)st;
-        (void)name;
-        return 0;
+        if (!dsh_s6_eq_text(name, "PS2"))
+                return 0;
+        dsh_s6_clear(&prompt);
+        (void)dsh_s6_append(&prompt, 'C');
+        (void)dsh_s6_append(&prompt, ':');
+        (void)dsh_s6_append(&prompt, ' ');
+        return &prompt;
 }
+
+int dsys_getpid(void) { return 12; }
+int dsys_getcwd(kword_t *p, unsigned int n) { (void)p; (void)n; return -1; }
+
+int dsh_fd_status(struct dsh_state *st, int rc) { (void)st; return rc; }
 
 int
 dsh_complete(int mode,
     const struct dsh_s6 *word, struct dsh_s6 *match)
 {
+        if (dsh_s6_eq_text(word, "AB")) {
+                if (mode == 'A') return 1;
+                if (mode == 'C') return dsh_s6_copy(match, word) == 0;
+        }
         if (mode != 'C' || !dsh_s6_eq_text(word, "ECH"))
                 return 0;
         dsh_s6_clear(match);
@@ -199,6 +215,22 @@ main(void)
             dsh_input_line.len != 0U)
                 return 6;
 
-        puts("EDCORE DSH input: six cases PASS");
+        reset();
+        dsh_put_prompt(&dsh_main_state, 1U);
+        type("AB");
+        key('\t');
+        key('\t');
+        key('\r');
+        /* The mock CR/LF emits nothing. Both initial and redraw prompts
+         * must be PS2; the pending line is echoed again after redraw. */
+        if (dsh_getline_tty(&dsh_main_state) != 0 ||
+            screen_pos != 10U || memcmp(screen, "C: ABC: AB", 10U) ||
+            dsh_input_line.len != 2U || beeps || output_error)
+                return 7;
+        puts("EDCORE DSH input: seven cases PASS (including PS2 redraw)");
         return 0;
 }
+
+/* New write/diagnostic paths are not part of this read-only fixture. */
+int dsh_assign_var(struct dsh_state *st, const struct dsh_s6 *name, const struct dsh_s6 *value, int exported)
+{ (void)st; (void)name; (void)value; (void)exported; abort(); }

@@ -1,0 +1,948 @@
+--- a/userland/dsh/dsh_interactive.c
++++ b/userland/dsh/dsh_interactive.c
+@@ -217,74 +217,120 @@
+         dsh_history_persistent = 1U;
+ }
+ 
+-/* A cache miss scans the valid S6REC prefix, retaining only the offsets
+- * of the last sixteen nonempty records. No heap is needed for disk recall.
+- * Reopen the buffered reader at the selected record after seeking.
+- */
+-static int
+-dsh_history_get(unsigned int index, struct dsh_line *line)
++/* One matching policy for !PREFIX and interactive literal search.
++ * A null pattern selects every record. first skips the designator in
++ * !PREFIX; ordinary search is a substring, not a regular expression. */
++static int
++dsh_history_match(const struct dsh_line *line,
++    const struct dsh_line *pattern, unsigned int first, int prefix)
++{
++        unsigned int i, j, count, last;
++
++        if (!pattern) return 1;
++        count=pattern->len-first;
++        if (count>line->len) return 0;
++        last=prefix?0U:line->len-count;
++        for(i=0U;i<=last;++i) {
++                for(j=0U;j<count;++j)
++                        if(dsh_line_get(line,i+j)!=dsh_line_get(pattern,first+j)) break;
++                if(j==count) return 1;
++        }
++        return 0;
++}
++
++/* Cache lookup never allocates or retains a pointer across file I/O. */
++static int
++dsh_history_cached(unsigned int index, struct dsh_line *line)
++{
++        kword_t *p=dsh_history;
++        unsigned int i, words;
++
++        while(p && index--) p=(kword_t *)(unsigned long)p[0];
++        if(!p) return 0;
++        dsh_line_clear(line);
++        line->len=(unsigned int)p[1];
++        words=(line->len+5U)/6U;
++        for(i=0U;i<words;++i) line->words[i]=p[i+2U];
++        return 1;
++}
++
++/* One disk scan per lookup, even for an unsuccessful search. Keep the
++ * existing last-sixteen offset ring and test only retained records. Cache
++ * positions remain authoritative as in indexed recall. Never publish a
++ * result before closing its owned reader. */
++static int
++dsh_history_disk(int index,int step,const struct dsh_line *pattern,
++    unsigned int first,int prefix,struct dsh_line *line)
+ {
+         struct u_text_reader reader;
+-        kword_t path[U_PATH_WORDS];
+-        kword_t rec[DSH_LINE_MAX_WORDS + 1U];
+-        kword_t offsets[DSH_HISTORY_MAX];
+-        kword_t *p;
+-        kword_t offset;
+-        unsigned int i, words, count;
+-        int fd, n;
+-
+-        if (index >= DSH_HISTORY_MAX)
+-                return 0;
+-        p = dsh_history;
+-        for (i = 0U; p != 0 && i < index; ++i)
+-                p = (kword_t *)(unsigned long)p[0];
+-        if (p != 0) {
+-                dsh_line_clear(line);
+-                line->len = (unsigned int)p[1];
+-                words = (unsigned int)(((int)line->len + 5) / 6);
+-                for (i = 0U; i < words; ++i)
+-                        line->words[i] = p[i + 2U];
+-                return 1;
+-        }
+-        if (!dsh_history_persistent || dsh_history_disk_dirty ||
+-            dsh_s6_pack(&dsh_history_path, path, U_PATH_WORDS) != 0)
+-                return 0;
+-        fd = dsh_fd_open(path, SYS_O_RDONLY);
+-        if (fd < 0)
+-                return 0;
+-        (void)u_text_open_fd(&reader, fd);
+-        offset = 0UL;
+-        count = 0U;
+-        while ((n = u_text_gets6(&reader, rec,
+-            DSH_LINE_MAX_WORDS + 1U)) >= 0) {
+-                if (n != 0) {
+-                        offsets[count & (DSH_HISTORY_MAX - 1U)] = offset;
+-                        ++count;
+-                }
+-                offset += (kword_t)(1 + (n + 5) / 6);
+-        }
+-        if (n != U_TEXT_EOF) {
+-                (void)u_puts(2, "DSH: HISTFILE DAMAGED; VALID PREFIX LOADED");
++        kword_t path[U_PATH_WORDS], offsets[DSH_HISTORY_MAX];
++        kword_t offset=0UL;
++        unsigned int count=0U, slot;
++        int fd,n,rc=0;
++
++        if(!dsh_history_persistent || dsh_history_disk_dirty ||
++            dsh_s6_pack(&dsh_history_path,path,U_PATH_WORDS)!=0) return 0;
++        fd=dsh_fd_open(path,SYS_O_RDONLY);
++        if(fd<0) return 0;
++        (void)u_text_open_fd(&reader,fd);
++        while((n=u_text_getpacked(&reader,line->words,DSH_LINE_MAX_WORDS))>=0) {
++                if(n) offsets[count++ & (DSH_HISTORY_MAX-1U)]=offset;
++                offset+=(kword_t)(1+(n+5)/6);
++        }
++        if(n!=U_TEXT_EOF) {
++                (void)u_puts(2,"DSH: HISTFILE DAMAGED; VALID PREFIX LOADED");
+                 (void)u_crlf(2);
+         }
+-        n = -1;
+-        if (index < count) {
+-                offset = offsets[(count - index - 1U) &
+-                    (DSH_HISTORY_MAX - 1U)];
+-                if (dsys_seek(fd, offset, SYS_SEEK_SET) == offset) {
+-                        (void)u_text_open_fd(&reader, fd);
+-                        n = u_text_gets6(&reader, rec,
+-                            DSH_LINE_MAX_WORDS + 1U);
+-                }
+-        }
+-        if (dsh_fd_close(reader.fd) != 0)
+-                return 0;
+-        if (n <= 0)
+-                return 0;
+-        line->len = (unsigned int)n;
+-        for (i = 0U; i < DSH_LINE_MAX_WORDS; ++i)
+-                line->words[i] = rec[i + 1U];
+-        return 1;
++        while(index>=(int)dsh_history_count && index<(int)DSH_HISTORY_MAX) {
++                if((unsigned int)index<count) {
++                        slot=(count-(unsigned int)index-1U)&(DSH_HISTORY_MAX-1U);
++                        offset=offsets[slot];
++                        if(dsys_seek(fd,offset,SYS_SEEK_SET)!=offset) break;
++                        (void)u_text_open_fd(&reader,fd);
++                        n=u_text_getpacked(&reader,line->words,DSH_LINE_MAX_WORDS);
++                        if(n<=0) break;
++                        line->len=(unsigned int)n;
++                        if(dsh_history_match(line,pattern,first,prefix)) {
++                                rc=index+1;
++                                break;
++                        }
++                }
++                if(!step) break;
++                index+=step;
++        }
++        if(dsh_fd_close(reader.fd)!=0) return 0;
++        return rc;
++}
++
++/* Return the one-based age of the closest match, or zero. step==0
++ * selects exactly one record, +1 older and -1 newer. A disk miss never
++ * causes repeated full-file scans. Output is scratch on failure. */
++static int
++dsh_history_lookup(int index,int step,const struct dsh_line *pattern,
++    unsigned int first,int prefix,struct dsh_line *line)
++{
++        int rc;
++
++        while(index>=0 && index<(int)DSH_HISTORY_MAX) {
++                if(index>=(int)dsh_history_count) {
++                        rc=dsh_history_disk(index,step,pattern,first,prefix,line);
++                        if(rc || step>=0 || !dsh_history_count) return rc;
++                        index=(int)dsh_history_count-1;
++                } else {
++                        if(dsh_history_cached((unsigned int)index,line) &&
++                            dsh_history_match(line,pattern,first,prefix)) return index+1;
++                        if(!step) break;
++                        index+=step;
++                }
++        }
++        return 0;
++}
++
++static int
++dsh_history_get(unsigned int index,struct dsh_line *line)
++{
++        if(index>=DSH_HISTORY_MAX) return 0;
++        return dsh_history_lookup((int)index,0,0,0U,0,line)!=0;
+ }
+ 
+ /* Whole-line, one-pass substitution. !1 is the latest record, !16 the
+@@ -295,7 +341,7 @@
+ dsh_history_expand(struct dsh_line *line)
+ {
+         struct dsh_line found;
+-        unsigned int i,j,n=0U;
++        unsigned int i,n=0U;
+         int ch;
+         if (line->len<2U || dsh_line_get(line,0U)!='!') return 0;
+         ch=dsh_line_get(line,1U);
+@@ -314,15 +360,9 @@
+                         if (!(ch>='A'&&ch<='Z') && !(ch>='0'&&ch<='9') &&
+                             ch!='_' && ch!='/' && ch!='.' && ch!='-') return 0;
+                 }
+-                for (i=0U;i<DSH_HISTORY_MAX;++i) {
+-                        if (!dsh_history_get(i,&found)) break;
+-                        if (found.len<line->len-1U) continue;
+-                        for (j=1U;j<line->len;++j)
+-                                if (dsh_line_get(line,j)!=dsh_line_get(&found,j-1U)) break;
+-                        if (j==line->len) {
+-                                *line=found;
+-                                return 1;
+-                        }
++                if(dsh_history_lookup(0,1,line,1U,1,&found)) {
++                        *line=found;
++                        return 1;
+                 }
+                 return -1;
+         }
+@@ -448,6 +488,97 @@
+ 
+ #endif
+ 
++#if DSH_ENABLE_HISTORY && DSH_ENABLE_EDITOR
++struct dsh_history_nav {
++        struct dsh_line draft, pattern;
++        int pos, step;
++        unsigned int cursor;
++};
++
++static int
++dsh_history_search_input(struct dsh_state *st,struct dsh_line *pattern,
++    struct edcore_line *line,int key)
++{
++        struct edcore_line input;
++        int ch,accepted=0;
++        unsigned int i;
++
++        (void)u_crlf(1);
++        (void)u_putc(1,key);
++        dsh_line_clear(pattern);
++        input.cursor=0U;input.command=0;input.fd=1;
++        for(;;) {
++                ch=dsys_readchar(0);
++                if(ch==-2) continue;
++                if(ch<0) return -1;
++                if(ch==033 || ch==003) break;
++                if(ch=='\r' || ch=='\n') {accepted=pattern->len!=0U;break;}
++                if(ch==004) break;
++                if(edcore_s6_key(&input,pattern->words,&pattern->len,
++                    DSH_LINE_MAX_CHARS,ch)!=0) (void)u_putc(1,007);
++        }
++        (void)u_crlf(1);
++        dsh_put_prompt(st,dsh_prompt_more);
++        for(i=0U;i<dsh_input_line.len;++i)
++                (void)u_putc(1,dsh_line_get(&dsh_input_line,i));
++        dsh_echo_back(dsh_input_line.len-line->cursor);
++        return accepted;
++}
++
++/* EDCORE recognizes VI actions. History owns record selection and the
++ * draft. Ctrl-P is the existing shell binding, with insert-mode recall. */
++static int
++dsh_history_navigate(struct dsh_state *st,struct edcore_line *line,
++    struct dsh_history_nav *nav,int action)
++{
++        struct dsh_line recalled;
++        int age=0,vi=action!=0;
++
++        if(vi && dsh_prompt_more) {
++                (void)u_putc(1,007);
++                return 0;
++        }
++        if(action==EDCORE_NAV_NEXT) {
++                if(nav->pos==0) {
++                        dsh_echo_replace_line(&nav->draft,&line->cursor);
++                        nav->pos=-1;
++                        dsh_echo_back(line->cursor-nav->cursor);
++                        line->cursor=nav->cursor;
++                        return 0;
++                }
++                if(nav->pos>0) age=dsh_history_get((unsigned int)(nav->pos-1),&recalled)?nav->pos:0;
++        } else if(action==EDCORE_SEARCH_BACK || action==EDCORE_SEARCH_FORWARD ||
++            action==EDCORE_SEARCH_REPEAT) {
++                if(action!=EDCORE_SEARCH_REPEAT) {
++                        nav->step=0;
++                        age=dsh_history_search_input(st,&nav->pattern,line,
++                            action==EDCORE_SEARCH_BACK?'/':'?');
++                        if(age<0) return -1;
++                        if(age) nav->step=action==EDCORE_SEARCH_BACK?1:-1;
++                }
++                if(nav->step) {
++                        int start=nav->pos+nav->step;
++                        if(nav->pos<0) start=nav->step>0?0:(int)DSH_HISTORY_MAX-1;
++                        age=dsh_history_lookup(start,nav->step,&nav->pattern,0U,0,&recalled);
++                } else age=0;
++        } else {
++                age=dsh_history_get((unsigned int)(nav->pos+1),&recalled)?nav->pos+2:0;
++        }
++        if(age) {
++                if(nav->pos<0) {
++                        nav->draft=dsh_input_line;
++                        nav->cursor=line->cursor;
++                        if(nav->cursor==nav->draft.len && nav->cursor) --nav->cursor;
++                }
++                nav->pos=age-1;
++                dsh_echo_replace_line(&recalled,&line->cursor);
++                line->command=vi;
++                if(vi && line->cursor) {dsh_echo_back(1U);--line->cursor;}
++        } else if(vi) (void)u_putc(1,007);
++        return dsh_fd_status(st,0)==0?0:-1;
++}
++#endif
++
+ int
+ dsh_getline_tty(struct dsh_state *st)
+ {
+@@ -455,7 +586,11 @@
+         struct edcore_line line;
+ #endif
+ #if DSH_ENABLE_HISTORY
++#if DSH_ENABLE_EDITOR
++        struct dsh_history_nav nav;
++#else
+         int history_pos;
++#endif
+ #endif
+ #if DSH_ENABLE_COMPLETION
+         int tab_pending;
+@@ -473,7 +608,12 @@
+         line.fd = 1;
+ #endif
+ #if DSH_ENABLE_HISTORY
++#if DSH_ENABLE_EDITOR
++        nav.pos=-1;
++        nav.step=0;
++#else
+         history_pos = -1;
++#endif
+ #endif
+ #if DSH_ENABLE_COMPLETION
+         tab_pending = 0;
+@@ -524,17 +664,18 @@
+                         return 1;
+                 }
+ #if DSH_ENABLE_HISTORY
+-                if (ch == 020) {        /* Ctrl-P: older history */
++                if (ch == 020 && line.command<=1) {
++#if DSH_ENABLE_EDITOR
++                        if(dsh_history_navigate(st,&line,&nav,0)<0) return -1;
++#else
+                         struct dsh_line recalled;
+-
+-                        if (dsh_history_get((unsigned int)(history_pos + 1),
+-                            &recalled)) {
++                        if(dsh_history_get((unsigned int)(history_pos+1),&recalled)) {
+                                 ++history_pos;
+-                                dsh_echo_replace_line(&recalled, &line.cursor);
+-                                line.command = 0;
++                                dsh_echo_replace_line(&recalled,&line.cursor);
++                                line.command=0;
+                         }
+-                        if (dsh_fd_status(st, 0) != 0)
+-                                return -1;
++                        if(dsh_fd_status(st,0)!=0) return -1;
++#endif
+                         continue;
+                 }
+ #endif
+@@ -566,9 +707,16 @@
+                 /* With completion disabled, TAB remains a word separator. */
+                 if (ch == '\t')
+                         ch = ' ';
+-                if (edcore_s6_key(&line, dsh_input_line.words,
+-                    &dsh_input_line.len, DSH_LINE_MAX_CHARS, ch) != 0)
+-                        (void)u_putc(1, 007);
++                {
++                        int action=edcore_s6_key(&line,dsh_input_line.words,
++                            &dsh_input_line.len,DSH_LINE_MAX_CHARS,ch);
++#if DSH_ENABLE_HISTORY
++                        if(action>0) {
++                                if(dsh_history_navigate(st,&line,&nav,action)<0) return -1;
++                        } else
++#endif
++                        if(action) (void)u_putc(1,007);
++                }
+ #else
+                 dsh_basic_key(ch);
+ #if DSH_ENABLE_HISTORY || DSH_ENABLE_COMPLETION
+--- a/userland/edcore/edcore.h
++++ b/userland/edcore/edcore.h
+@@ -45,8 +45,16 @@
+  * consists of single-cell printable characters; no ANSI sequences or
+  * expanded tabs are interpreted here.
+  * CR/LF, cancellation, history and completion are caller policy.
+- * Return -1 for a refused edit/unsupported command, 0 otherwise.
++ * Return -1 for a refused edit/unsupported command, zero for handled
++ * keys, or a positive EDCORE navigation request (text/cursor unchanged).
++ * Caller chooses history or document navigation and search policy.
+  */
++#define EDCORE_NAV_PREVIOUS   1
++#define EDCORE_NAV_NEXT       2
++#define EDCORE_SEARCH_BACK    3
++#define EDCORE_SEARCH_FORWARD 4
++#define EDCORE_SEARCH_REPEAT  5
++
+ struct edcore_line {
+         unsigned int cursor;
+         int command;  /* 0 insert, 1 command, r/c/d pending key */
+--- a/userland/edcore/edcore_line_s6.c
++++ b/userland/edcore/edcore_line_s6.c
+@@ -8,4 +8,4 @@
+ #define EDIT edcore_s6_edit
+ #define ERASE_RANGE edcore_s6_erase_range
+ #define REPLACE edcore_s6_replace
+-#include "edcore_line_v169.inc"
++#include "edcore_line_v170.inc"
+--- a/userland/edcore/edcore_line_a7.c
++++ b/userland/edcore/edcore_line_a7.c
+@@ -8,4 +8,4 @@
+ #define EDIT edcore_a7_edit
+ #define ERASE_RANGE edcore_a7_erase_range
+ #define REPLACE edcore_a7_replace
+-#include "edcore_line_v169.inc"
++#include "edcore_line_v170.inc"
+--- /dev/null
++++ b/userland/edcore/edcore_line_v170.inc
+@@ -0,0 +1,254 @@
++/* Shared line editing and transcript redisplay. The terminal need only
++ * accept printable characters and backspace; no full screen shadow.
++ */
++static int
++get_char(const kword_t *words, unsigned int pos)
++{
++        int p = (int)pos;
++        return (int)((words[p / SLOTS] >>
++            (36 - BITS * (p % SLOTS + 1))) & ((1UL << BITS) - 1UL)) + BASE;
++}
++
++static void
++move_cursor(struct edcore_line *line, const kword_t *words, unsigned int to)
++{
++        while (line->cursor > to) {
++                (void)u_putc(line->fd, '\b');
++                --line->cursor;
++        }
++        while (line->cursor < to) {
++                (void)u_putc(line->fd, get_char(words, line->cursor));
++                ++line->cursor;
++        }
++}
++
++/* VI small-word classes: whitespace, identifiers and punctuation. */
++static int
++word_class(int ch)
++{
++        if (ch == ' ' || ch == '\t')
++                return 0;
++        if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
++            (ch >= '0' && ch <= '9') || ch == '_')
++                return 1;
++        return 2;
++}
++
++/* Find the next small-word start, or the end of the line. */
++static unsigned int
++next_word(const kword_t *words, unsigned int pos, unsigned int len,
++    int change)
++{
++        int kind;
++
++        if (pos < len) {
++                kind = word_class(get_char(words, pos));
++                while (pos < len && word_class(get_char(words, pos)) == kind)
++                        ++pos;
++                /* cw on nonblank text changes only that small word. */
++                if (!change || kind == 0)
++                        while (pos < len && word_class(get_char(words, pos)) == 0)
++                                ++pos;
++        }
++        return pos;
++}
++
++int
++KEY(struct edcore_line *line, kword_t *words, unsigned int *len,
++    unsigned int capacity, int key)
++{
++        unsigned int pos, end, old, target;
++        int code, kind, pending;
++
++        pos = line->cursor;
++        old = *len;
++        end = old;
++        if (line->command && end != 0U)
++                --end;
++        target = pos;
++        if (key == 033) {
++                if (!line->command) {
++                        line->command = 1;
++                        if (pos != 0U)
++                                --target;
++                }
++                line->command = 1;
++                move_cursor(line, words, target);
++                return 0;
++        }
++        pending = line->command;
++        if (pending > 1) {
++                line->command = 1;
++                if (pending == 'r') {
++#if BASE == 040
++                        if (key >= 'a' && key <= 'z')
++                                key -= 'a' - 'A';
++#endif
++                        if (pos >= old || key < 040 || key > MAX_PRINT)
++                                return -1;
++                        if (REPLACE(words, old, pos, key - BASE) != 0)
++                                return -1;
++                        (void)u_putc(line->fd, key);
++                        (void)u_putc(line->fd, '\b');
++                        return 0;
++                }
++                if (key != 'w')
++                        return -1;
++                target = next_word(words, pos, old, pending == 'c');
++                goto erase_range;
++        }
++        if (key == 002 || (line->command && key == 'h')) {
++                if (pos != 0U)
++                        --target;
++        } else if (key == 006 || (line->command && key == 'l')) {
++                if (pos < end)
++                        ++target;
++        } else if (line->command) {
++                switch (key) {
++                case '0':
++                        target = 0U;
++                        break;
++                case 'I':
++                        target = 0U;
++                        while (target < old &&
++                            word_class(get_char(words, target)) == 0)
++                                ++target;
++                        break;
++                case '$':
++                        target = end;
++                        break;
++                case 'A':
++                        target = old;
++                        break;
++                case 'a':
++                        if (old != 0U)
++                                ++target;
++                        break;
++                case 'i':
++                        break;
++                case 'w':
++                        target = next_word(words, pos, old, 0);
++                        if (target > end)
++                                target = end;
++                        break;
++                case 'e':
++                        if (target < end)
++                                ++target;
++                        while (target < end &&
++                            word_class(get_char(words, target)) == 0)
++                                ++target;
++                        if (target < end) {
++                                kind = word_class(get_char(words, target));
++                                while (target < end &&
++                                    word_class(get_char(words, target + 1U)) == kind)
++                                        ++target;
++                        }
++                        break;
++                /* Navigation is a caller request, not a text mutation.
++                 * The same actions can navigate document lines in VI. */
++                case 'k': return EDCORE_NAV_PREVIOUS;
++                case 'j': return EDCORE_NAV_NEXT;
++                case '/': return EDCORE_SEARCH_BACK;
++                case '?': return EDCORE_SEARCH_FORWARD;
++                case 'n': return EDCORE_SEARCH_REPEAT;
++                case 'r':
++                case 'c':
++                case 'd':
++                        if (pos >= old)
++                                return -1;
++                        line->command = key;
++                        return 0;
++                case 'C':
++                case 'D':
++                        pending = key == 'C' ? 'c' : 'd';
++                        target = old;
++                        goto erase_range;
++                case 'b':
++                        if (target != 0U) {
++                                --target;
++                                while (target != 0U &&
++                                    word_class(get_char(words, target)) == 0)
++                                        --target;
++                                kind = word_class(get_char(words, target));
++                                while (target != 0U &&
++                                    word_class(get_char(words, target - 1U)) == kind)
++                                        --target;
++                        }
++                        break;
++                case 'X':
++                        if (pos == 0U)
++                                return -1;
++                        --pos;
++                        code = EDCORE_ERASE;
++                        goto edit;
++                case 'x':
++                        if (pos >= old)
++                                return -1;
++                        code = EDCORE_ERASE;
++                        goto edit;
++                default:
++                        return -1;
++                }
++                if (key == 'i' || key == 'I' || key == 'a' || key == 'A')
++                        line->command = 0;
++        } else {
++                if (key == 010 || key == 0177) {
++                        if (pos == 0U)
++                                return 0;
++                        --pos;
++                        code = EDCORE_ERASE;
++                } else {
++#if BASE == 040
++                        if (key >= 'a' && key <= 'z')
++                                key -= 'a' - 'A';
++#endif
++                        if (key < 040 || key > MAX_PRINT)
++                                return 0;
++                        code = key - BASE;
++                }
++                goto edit;
++        }
++        move_cursor(line, words, target);
++        return 0;
++
++erase_range:
++        /* Copy the surviving suffix left once. Clear vacated fields;
++         * preserve the untouched prefix and zero padding.
++         * Redisplay the changed suffix once, not once per deleted char. */
++        if (target < pos || target > old)
++                return -1;
++        if (target != pos) {
++                if (ERASE_RANGE(words, len, pos, target - pos) != 0)
++                        return -1;
++                move_cursor(line, words, *len);
++                while (line->cursor < old) {
++                        (void)u_putc(line->fd, ' ');
++                        ++line->cursor;
++                }
++        }
++        if (pending == 'c')
++                line->command = 0;
++        else if (pos == *len && pos != 0U)
++                --pos;
++        move_cursor(line, words, pos);
++        return 0;
++
++edit:
++        /* Commit the edit before changing the terminal. The old prefix
++         * remains valid, so moving left needs no old text copy.
++         */
++        if (EDIT(words, len, capacity, pos, code) != 0)
++                return -1;
++        move_cursor(line, words, pos);
++        move_cursor(line, words, *len);
++        if (code == EDCORE_ERASE) {
++                (void)u_putc(line->fd, ' ');
++                ++line->cursor;
++                if (line->command && pos == *len && pos != 0U)
++                        --pos;
++        } else {
++                ++pos;
++        }
++        move_cursor(line, words, pos);
++        return 0;
++}
+--- a/userland/Makefile
++++ b/userland/Makefile
+@@ -268,7 +268,7 @@
+ 	$(KCC) $(KCCFLAGS) $(CPPFLAGS) -S $< -o $@
+ 
+ $(USERLAND_BUILD)/check/edcore/edcore_s6.s $(USERLAND_BUILD)/check/edcore/edcore_a7.s: edcore/edcore.h edcore/edcore_packed_v169.inc
+-$(USERLAND_BUILD)/check/edcore/edcore_line_s6.s $(USERLAND_BUILD)/check/edcore/edcore_line_a7.s: edcore/edcore.h edcore/edcore_line_v169.inc
++$(USERLAND_BUILD)/check/edcore/edcore_line_s6.s $(USERLAND_BUILD)/check/edcore/edcore_line_a7.s: edcore/edcore.h edcore/edcore_line_v170.inc
+ 
+ $(USERLAND_BUILD)/init/%.dobj: %.c $(KCC_TOOL_DEP) $(KCC_HEADERS) $(COMPILER_STAMP)
+ 	mkdir -p $(dir $@)
+@@ -347,7 +347,7 @@
+ 
+ $(filter-out %/libc/u.dobj %/libc/text.dobj,$(DSH_C_OBJS)): dsh/dsh.h dsh/dsh_parse.h dsh/dsh_lex.h $(PROJECT_ROOT)/system/kernel/proc/syscall.h
+ $(filter %/dsh/dsh_heap.dobj %/dsh/dsh_exec.dobj %/dsh/dsh.dobj %/dsh/dsh_interactive.dobj,$(DSH_C_OBJS)): dsh/dsh_heap.h
+-$(filter %/dsh/dsh_interactive.dobj %/edcore/edcore_s6.dobj %/edcore/edcore_line_s6.dobj,$(DSH_C_OBJS)): edcore/edcore.h edcore/edcore_packed_v169.inc edcore/edcore_line_v169.inc
++$(filter %/dsh/dsh_interactive.dobj %/edcore/edcore_s6.dobj %/edcore/edcore_line_s6.dobj,$(DSH_C_OBJS)): edcore/edcore.h edcore/edcore_packed_v169.inc edcore/edcore_line_v170.inc
+ $(filter %/dsh/dsh.dobj %/dsh/dsh_interactive.dobj,$(DSH_C_OBJS)): dsh/dsh_interactive.h
+ $(filter %/dsh/dsh.dobj %/dsh/dsh_init.dobj,$(DSH_C_OBJS)): dsh/dsh_init.h
+ $(filter %/exec/make.dobj,$(MAKE_C_OBJS)) $(filter %/exec/xargs.dobj,$(XARGS_C_OBJS)): $(PROJECT_ROOT)/system/kernel/proc/syscall.h
+--- a/userland/edcore/edcore_line_v169.inc
++++ /dev/null
+@@ -1,247 +0,0 @@
+-/* Shared line editing and transcript redisplay. The terminal need only
+- * accept printable characters and backspace; no full screen shadow.
+- */
+-static int
+-get_char(const kword_t *words, unsigned int pos)
+-{
+-        int p = (int)pos;
+-        return (int)((words[p / SLOTS] >>
+-            (36 - BITS * (p % SLOTS + 1))) & ((1UL << BITS) - 1UL)) + BASE;
+-}
+-
+-static void
+-move_cursor(struct edcore_line *line, const kword_t *words, unsigned int to)
+-{
+-        while (line->cursor > to) {
+-                (void)u_putc(line->fd, '\b');
+-                --line->cursor;
+-        }
+-        while (line->cursor < to) {
+-                (void)u_putc(line->fd, get_char(words, line->cursor));
+-                ++line->cursor;
+-        }
+-}
+-
+-/* VI small-word classes: whitespace, identifiers and punctuation. */
+-static int
+-word_class(int ch)
+-{
+-        if (ch == ' ' || ch == '\t')
+-                return 0;
+-        if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+-            (ch >= '0' && ch <= '9') || ch == '_')
+-                return 1;
+-        return 2;
+-}
+-
+-/* Find the next small-word start, or the end of the line. */
+-static unsigned int
+-next_word(const kword_t *words, unsigned int pos, unsigned int len,
+-    int change)
+-{
+-        int kind;
+-
+-        if (pos < len) {
+-                kind = word_class(get_char(words, pos));
+-                while (pos < len && word_class(get_char(words, pos)) == kind)
+-                        ++pos;
+-                /* cw on nonblank text changes only that small word. */
+-                if (!change || kind == 0)
+-                        while (pos < len && word_class(get_char(words, pos)) == 0)
+-                                ++pos;
+-        }
+-        return pos;
+-}
+-
+-int
+-KEY(struct edcore_line *line, kword_t *words, unsigned int *len,
+-    unsigned int capacity, int key)
+-{
+-        unsigned int pos, end, old, target;
+-        int code, kind, pending;
+-
+-        pos = line->cursor;
+-        old = *len;
+-        end = old;
+-        if (line->command && end != 0U)
+-                --end;
+-        target = pos;
+-        if (key == 033) {
+-                if (!line->command) {
+-                        line->command = 1;
+-                        if (pos != 0U)
+-                                --target;
+-                }
+-                line->command = 1;
+-                move_cursor(line, words, target);
+-                return 0;
+-        }
+-        pending = line->command;
+-        if (pending > 1) {
+-                line->command = 1;
+-                if (pending == 'r') {
+-#if BASE == 040
+-                        if (key >= 'a' && key <= 'z')
+-                                key -= 'a' - 'A';
+-#endif
+-                        if (pos >= old || key < 040 || key > MAX_PRINT)
+-                                return -1;
+-                        if (REPLACE(words, old, pos, key - BASE) != 0)
+-                                return -1;
+-                        (void)u_putc(line->fd, key);
+-                        (void)u_putc(line->fd, '\b');
+-                        return 0;
+-                }
+-                if (key != 'w')
+-                        return -1;
+-                target = next_word(words, pos, old, pending == 'c');
+-                goto erase_range;
+-        }
+-        if (key == 002 || (line->command && key == 'h')) {
+-                if (pos != 0U)
+-                        --target;
+-        } else if (key == 006 || (line->command && key == 'l')) {
+-                if (pos < end)
+-                        ++target;
+-        } else if (line->command) {
+-                switch (key) {
+-                case '0':
+-                        target = 0U;
+-                        break;
+-                case 'I':
+-                        target = 0U;
+-                        while (target < old &&
+-                            word_class(get_char(words, target)) == 0)
+-                                ++target;
+-                        break;
+-                case '$':
+-                        target = end;
+-                        break;
+-                case 'A':
+-                        target = old;
+-                        break;
+-                case 'a':
+-                        if (old != 0U)
+-                                ++target;
+-                        break;
+-                case 'i':
+-                        break;
+-                case 'w':
+-                        target = next_word(words, pos, old, 0);
+-                        if (target > end)
+-                                target = end;
+-                        break;
+-                case 'e':
+-                        if (target < end)
+-                                ++target;
+-                        while (target < end &&
+-                            word_class(get_char(words, target)) == 0)
+-                                ++target;
+-                        if (target < end) {
+-                                kind = word_class(get_char(words, target));
+-                                while (target < end &&
+-                                    word_class(get_char(words, target + 1U)) == kind)
+-                                        ++target;
+-                        }
+-                        break;
+-                case 'r':
+-                case 'c':
+-                case 'd':
+-                        if (pos >= old)
+-                                return -1;
+-                        line->command = key;
+-                        return 0;
+-                case 'C':
+-                case 'D':
+-                        pending = key == 'C' ? 'c' : 'd';
+-                        target = old;
+-                        goto erase_range;
+-                case 'b':
+-                        if (target != 0U) {
+-                                --target;
+-                                while (target != 0U &&
+-                                    word_class(get_char(words, target)) == 0)
+-                                        --target;
+-                                kind = word_class(get_char(words, target));
+-                                while (target != 0U &&
+-                                    word_class(get_char(words, target - 1U)) == kind)
+-                                        --target;
+-                        }
+-                        break;
+-                case 'X':
+-                        if (pos == 0U)
+-                                return -1;
+-                        --pos;
+-                        code = EDCORE_ERASE;
+-                        goto edit;
+-                case 'x':
+-                        if (pos >= old)
+-                                return -1;
+-                        code = EDCORE_ERASE;
+-                        goto edit;
+-                default:
+-                        return -1;
+-                }
+-                if (key == 'i' || key == 'I' || key == 'a' || key == 'A')
+-                        line->command = 0;
+-        } else {
+-                if (key == 010 || key == 0177) {
+-                        if (pos == 0U)
+-                                return 0;
+-                        --pos;
+-                        code = EDCORE_ERASE;
+-                } else {
+-#if BASE == 040
+-                        if (key >= 'a' && key <= 'z')
+-                                key -= 'a' - 'A';
+-#endif
+-                        if (key < 040 || key > MAX_PRINT)
+-                                return 0;
+-                        code = key - BASE;
+-                }
+-                goto edit;
+-        }
+-        move_cursor(line, words, target);
+-        return 0;
+-
+-erase_range:
+-        /* Copy the surviving suffix left once. Clear vacated fields;
+-         * preserve the untouched prefix and zero padding.
+-         * Redisplay the changed suffix once, not once per deleted char. */
+-        if (target < pos || target > old)
+-                return -1;
+-        if (target != pos) {
+-                if (ERASE_RANGE(words, len, pos, target - pos) != 0)
+-                        return -1;
+-                move_cursor(line, words, *len);
+-                while (line->cursor < old) {
+-                        (void)u_putc(line->fd, ' ');
+-                        ++line->cursor;
+-                }
+-        }
+-        if (pending == 'c')
+-                line->command = 0;
+-        else if (pos == *len && pos != 0U)
+-                --pos;
+-        move_cursor(line, words, pos);
+-        return 0;
+-
+-edit:
+-        /* Commit the edit before changing the terminal. The old prefix
+-         * remains valid, so moving left needs no old text copy.
+-         */
+-        if (EDIT(words, len, capacity, pos, code) != 0)
+-                return -1;
+-        move_cursor(line, words, pos);
+-        move_cursor(line, words, *len);
+-        if (code == EDCORE_ERASE) {
+-                (void)u_putc(line->fd, ' ');
+-                ++line->cursor;
+-                if (line->command && pos == *len && pos != 0U)
+-                        --pos;
+-        } else {
+-                ++pos;
+-        }
+-        move_cursor(line, words, pos);
+-        return 0;
+-}

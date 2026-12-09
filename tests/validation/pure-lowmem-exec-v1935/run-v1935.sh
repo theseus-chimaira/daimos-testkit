@@ -47,9 +47,9 @@ for name,old,new in [
  ('unsafe-entry','        movei   2,020(14)','        setz    2,')]:
     assert loader.count(old)==1,name
     (work/(name+'.s')).write_text(loader.replace(old,new,1))
-a='        pushj   17,vm_user_mapping_hold\n        move    1,15'
-assert base.count(a)==1
-(work/'unsafe-map.s').write_text(base.replace(a,'        move    1,15',1))
+a='        move    1,15\n        move    2,14\n        pushj   17,vm_space_destroy'
+assert base.count(a)>=1
+(work/'unsafe-map.s').write_text(base.replace(a,'        pushj   17,vm_user_mapping_release\n'+a,1))
 PY
 includes="-I$DAIMOS_REPO/tools/host"
 for d in boot core drivers fs ipc mm modules proc storage; do includes="$includes -I$DAIMOS_REPO/system/kernel/$d"; done

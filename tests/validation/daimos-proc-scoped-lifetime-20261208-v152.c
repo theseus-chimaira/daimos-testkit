@@ -1,0 +1,100 @@
+/* Native structured lifetime witness. No test hooks in the kernel. */
+#include "u.h"
+static kword_t self[U_PATH_WORDS],block[32];
+static int fail(int n)
+{
+        (void)u_puts(1,"SCOPE FAIL ");(void)u_put_uint(1,(kword_t)n);(void)u_crlf(1);return n;
+}
+static unsigned int record(unsigned int pos,const kword_t *p)
+{
+        unsigned int i,n=1U+((unsigned int)p[0]+5U)/6U;
+        for(i=0;i<n;++i) block[pos+i]=p[i];return pos+n;
+}
+static int launch(int rd,int wr,const char *mode,unsigned int flags)
+{
+        struct sys_run_v2 *r=(struct sys_run_v2 *)block;
+        kword_t arg[3];unsigned int pos=SYS_RUN_V2_FIXED_WORDS,n=0;
+        pos=record(pos,self);(void)u_s6_pack(arg,3,"V152");pos=record(pos,arg);
+        (void)u_s6_pack(arg,3,mode);pos=record(pos,arg);
+        if(rd>=0) {block[pos++]=SYS_RUN_FD_MAP(0,rd);++n;}
+        if(wr>=0) {block[pos++]=SYS_RUN_FD_MAP(1,wr);++n;}
+        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,pos);
+        r->flags=flags;r->pgrp=0;r->argc=2;r->envc=0;r->fdmap_count=n;
+        return dsys_run(r);
+}
+static int waitexit(int pid,unsigned int expected)
+{
+        kword_t status;int rc;
+        do {rc=dsys_wait((unsigned int)pid,&status,0);if(rc!=pid) return 0;}
+        while(SYS_WAIT_STATUS_KIND(status)!=SYS_WAIT_EXITED);
+        return SYS_WAIT_STATUS_VALUE(status)==expected;
+}
+static int pipe_pair(int *rd,int *wr)
+{
+        kword_t p=dsys_pipe();if(p==(kword_t)-1) return -1;
+        *rd=(int)(p>>18U);*wr=(int)(p&0777777UL);return 0;
+}
+static int gone(int pid)
+{
+        struct sys_procinfo p;
+        return dsys_procinfo((unsigned int)pid,&p)<0 || p.state==0U;
+}
+static int witness(int forced)
+{
+        int rd,wr,gate,go,root,mid=0,leaf=0,sibling,i;
+        kword_t x;
+        if(pipe_pair(&rd,&wr) || pipe_pair(&gate,&go)) return 1;
+        root=launch(gate,wr,"ROOT",SYS_RUN_SCOPED);
+        sibling=launch(-1,-1,"SIBLING",0U);
+        if(root<0 || sibling<0 || dsys_close(gate) || dsys_close(wr)) return 2;
+        for(i=0;i<2;++i) {
+                if(dsys_read_words(rd,&x,1U)!=1) return 3;
+                if(x&0400000UL) leaf=(int)(x&0377U);else mid=(int)x;
+        }
+        if(mid<=0 || leaf<=0 || mid==leaf) return 4;
+        if(dsys_procctl(SYS_PROCCTL_EVENT_PID,SYS_EVENT_ARG(leaf,SYS_EVENT_TSTP))) return 5;
+        if(forced) {
+                if(dsys_procctl(SYS_PROCCTL_EVENT_PID,SYS_EVENT_ARG(root,SYS_EVENT_TERM))) return 6;
+        } else {
+                x=1;
+                if(dsys_write_words(go,&x,1U)!=1) return 7;
+        }
+        if(dsys_close(go)) return 8;
+        if(!waitexit(root,forced?(SYS_WAIT_EVENT_FLAG|SYS_EVENT_TERM):23U)) return 9;
+        /* Root WAIT cannot complete until all descendant slots are free. */
+        if(!gone(mid) || !gone(leaf)) return 10;
+        if(dsys_read_words(rd,&x,1U)!=0 || dsys_close(rd)) return 11;
+        if(!waitexit(sibling,17U)) return 12;
+        return 0;
+}
+int main(int argc,kword_t **argv)
+{
+        kword_t x;int p,rc;
+        if(u_s6_pack(self,U_PATH_WORDS,"/CONFIG/V152W")) return 90;
+        if(argc==2) {
+                if(u_s6_eq(argv[1],"SIBLING")) {
+                        (void)dsys_sleep(180U);return 17;
+                }
+                if(u_s6_eq(argv[1],"ROOT")) {
+                        p=launch(-1,1,"MID",0U);
+                        if(p<0) return 91;
+                        x=(kword_t)p;
+                        if(dsys_write_words(1,&x,1U)!=1) return 92;
+                        if(dsys_read_words(0,&x,1U)!=1) return 93;
+                        return 23;
+                }
+                if(dsys_procctl(SYS_PROCCTL_EVENTMASK,SYS_EVENT_BIT(SYS_EVENT_TERM))<0) return 94;
+                if(u_s6_eq(argv[1],"MID")) {
+                        p=launch(-1,1,"LEAF",0U);
+                        if(p<0) return 95;
+                } else if(u_s6_eq(argv[1],"LEAF")) {
+                        x=0400000UL|(kword_t)dsys_getpid();
+                        if(dsys_write_words(1,&x,1U)!=1) return 96;
+                } else return 97;
+                (void)dsys_sleep(6000U);return 98;
+        }
+        if(launch(-1,-1,"SIBLING",010U)>=0) return fail(13);
+        rc=witness(0);if(rc) return fail(rc);
+        rc=witness(1);if(rc) return fail(20+rc);
+        (void)u_puts(1,"SCOPE PASS");(void)u_crlf(1);return 0;
+}

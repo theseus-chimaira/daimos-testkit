@@ -1,0 +1,132 @@
+probe group-here
+command BEGINCAT > /CONFIG/V147OUT << ENDHLITERAL $X ! CATENDHEND &
+end
+probe group-here-wait
+command WAIT; CAT /CONFIG/V147OUT
+line ^LITERAL [$]X ! CAT$
+end
+probe group-here-list
+command BEGINCAT > /CONFIG/V147OUT << ENDHFIRSTENDHECHO SECOND >> /CONFIG/V147OUTEND &
+end
+probe group-here-list-wait
+command WAIT; CAT /CONFIG/V147OUT
+line ^FIRST$
+line ^SECOND$
+end
+probe group-here-empty
+command BEGINCAT > /CONFIG/V147OUT << ENDHENDHEND &
+end
+probe group-here-empty-wait
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V147OUT
+line ^STATUS:0$
+not_line ^FIRST$
+not_line ^SECOND$
+end
+probe group-no-here
+command BEGIN ECHO ORIGINAL > /CONFIG/V147OUT END &
+end
+probe group-no-here-wait
+command WAIT; CAT /CONFIG/V147OUT
+line ^ORIGINAL$
+end
+probe group-here-clean
+command RM /CONFIG/V147OUT; ECHO ALIVE
+line ^ALIVE$
+end
+
+# Repeat the exact historical failure with a live interactive WAIT.
+probe bg-source-create
+command ECHO 'ECHO FIRST; ECHO SECOND; ECHO THIRD' > /CONFIG/IR59SRC
+end
+
+probe bg-source-launch-00
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-00
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-01
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-01
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-02
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-02
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-03
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-03
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-04
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-04
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-05
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-05
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-06
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-06
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-launch-07
+command BEGIN TRUE; TRUE; TRUE; TRUE; TRUE; SOURCE /CONFIG/IR59SRC > /CONFIG/V149OUT; TRUE END &
+contains %
+end
+
+probe bg-source-wait-07
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V149OUT
+line ^STATUS:0$
+contains THIRD
+end
+
+probe bg-source-cleanup
+command RM /CONFIG/IR59SRC; RM /CONFIG/V149OUT
+end

@@ -1,0 +1,46 @@
+probe nested-output-def
+command DEF F DO ECHO NESTED ! CAT DONE
+end
+probe nested-output
+command F ! CAT
+line ^NESTED$
+end
+probe nested-input-def
+command DEF F DO CAT ! CAT DONE
+end
+probe nested-input
+command ECHO INPUT ! F ! CAT
+line ^INPUT$
+end
+probe nested-builtin-def
+command DEF F DO WHENCE SET ! CAT DONE
+end
+probe nested-builtin
+command F ! CAT
+line ^BUILTIN SET$
+end
+probe nested-status-def
+command DEF F DO ECHO INPUT ! FALSE DONE
+end
+probe nested-status
+command ECHO UNUSED ! F; ECHO STATUS:$?
+line ^STATUS:1$
+end
+probe nested-fail-def
+command DEF F DO CAT ! /CONFIG/V146MISSING; ECHO RECOVER:$? DONE
+end
+probe nested-fail
+command ECHO DATA ! F ! CAT
+line ^RECOVER:127$
+end
+probe nested-first-fail-def
+command DEF F DO /CONFIG/V146MISSING ! CAT; ECHO RECOVER:$? DONE
+end
+probe nested-first-fail
+command F ! CAT
+line ^RECOVER:127$
+end
+probe nested-parent
+command ECHO ALIVE
+line ^ALIVE$
+end

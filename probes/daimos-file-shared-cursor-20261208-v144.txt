@@ -1,0 +1,9 @@
+probe native-shared-cursor
+command /CONFIG/CUR144
+line ^CURSOR PASS$
+not_contains CURSOR FAIL
+end
+probe parent-shell-survives
+command ECHO CURSOR-PARENT-ALIVE
+line ^CURSOR-PARENT-ALIVE$
+end

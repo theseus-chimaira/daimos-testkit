@@ -100,15 +100,13 @@ record(unsigned int slot, const char *s)
 /* Model the packed-reader contract, including exact destination and
  * capacity, EOF/error propagation and the maximum legal line. */
 static int packed_result;
-static unsigned int packed_calls;
-int
-u_text_getpacked(struct u_text_reader *r, kword_t *buf, unsigned int words)
+static unsigned int packed_calls, shared_calls;
+static int
+packed_model(kword_t *buf, unsigned int words)
 {
         unsigned int i;
-        if (r->fd != 7 || buf != dsh_input_line.words ||
-            words != DSH_LINE_MAX_WORDS)
+        if (buf != dsh_input_line.words || words != DSH_LINE_MAX_WORDS)
                 return U_TEXT_ERROR;
-        ++packed_calls;
         if (packed_result >= 0) {
                 for (i = 0U; i < words; ++i)
                         buf[i] = 0;
@@ -116,6 +114,22 @@ u_text_getpacked(struct u_text_reader *r, kword_t *buf, unsigned int words)
                         buf[i / 6U] |= (kword_t)041 << (30U - 6U * (i % 6U));
         }
         return packed_result;
+}
+
+int
+u_text_getpacked(struct u_text_reader *r, kword_t *buf, unsigned int words)
+{
+        if (!r || r->fd != 7) return U_TEXT_ERROR;
+        ++packed_calls;
+        return packed_model(buf, words);
+}
+
+int
+u_text_getpacked_fd(int fd, kword_t *buf, unsigned int words)
+{
+        if (fd != 0) return U_TEXT_ERROR;
+        ++shared_calls;
+        return packed_model(buf, words);
 }
 
 static int
@@ -247,6 +261,14 @@ main(void)
                 if (dsh_read_line(&reader) != U_TEXT_ERROR || packed_calls != 5U)
                         return 22;
         }
-        puts("DSH minimal input and startup: 22 cases PASS");
+        packed_result = 1;
+        if (dsh_read_line(0) || !line_equals("A") || shared_calls != 1U ||
+            packed_calls != 5U) return 23;
+        packed_result = U_TEXT_EOF;
+        if (dsh_read_line(0) != U_TEXT_EOF || shared_calls != 2U) return 24;
+        packed_result = U_TEXT_ERROR;
+        if (dsh_read_line(0) != U_TEXT_ERROR || shared_calls != 3U ||
+            packed_calls != 5U) return 25;
+        puts("DSH minimal input and startup: 25 cases PASS");
         return 0;
 }

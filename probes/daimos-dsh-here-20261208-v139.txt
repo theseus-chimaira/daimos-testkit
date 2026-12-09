@@ -1,0 +1,46 @@
+probe here-cat
+command CAT << ENDHONE TWOTHREEENDH
+line ^ONE TWO$
+line ^THREE$
+end
+probe here-read
+command READ A B << STOPHONE TWO THREESTOPH
+end
+probe here-read-values
+command ECHO A:$A:B:$B
+line ^A:ONE:B:TWO THREE$
+end
+probe here-literal
+command CAT << ENDH$A ! CAT; EXITENDH
+line ^[$]A ! CAT; EXIT$
+end
+probe here-pipeline
+command ECHO UNUSED ! CAT << ENDHPIPEDENDH
+line ^PIPED$
+end
+probe here-empty
+command CAT << ENDHENDH
+end
+probe here-overflow
+command CAT << ENDHXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXECHO SHOULDNOTRUNENDH
+line ^DSH: SYNTAX$
+not_line ^SHOULDNOTRUN$
+end
+probe here-recover
+command ECHO RECOVERED
+line ^RECOVERED$
+end
+probe here-func
+command DEF F DO CAT << ENDHFUNCTION DOCENDHDONE
+end
+probe here-func-run
+command F
+line ^FUNCTION DOC$
+end
+probe here-redirect
+command CAT > /CONFIG/V139OUT << ENDHFILE DOCENDH
+end
+probe here-readfile
+command CAT /CONFIG/V139OUT; RM /CONFIG/V139OUT
+line ^FILE DOC$
+end

@@ -20,10 +20,10 @@ audit()
     python3 "$here/audit-module-origin-v1617.py" \
         "$PURE_BRK_BUILD_V1615/kcore.map" \
         "$PURE_BRK_BUILD_V1615/pure-mres-v1612.map" \
-        "$PURE_BRK_BUILD_V1615/tape-mres.dxr" "$1" \
+        "$PURE_BRK_BUILD_V1615/tape-mres.dobj" "$1" \
         "$PURE_INTERRUPTED_TRACE_V1616" \
         "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
-        "$PDP10_PREFIX/bin/dxrcheck" "$2"
+        "$2"
 }
 
 audit "$PURE_MODULE_PROBE_TRACE_V1617" "$PURE_TAPE_WAIT_TRACE_V1617"

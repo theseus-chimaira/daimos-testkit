@@ -1,0 +1,28 @@
+probe dead-receiver-first
+command BEGIN ECHO FIRST; ECHO SECOND; ECHO THIRD; ECHO FOURTH END &
+not_line ^FIRST$
+not_line ^SECOND$
+not_line ^THIRD$
+not_line ^FOURTH$
+not_line ^%1$
+end
+probe dead-receiver-first-status
+command ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe dead-receiver-second
+command BEGIN ECHO AAAAA; ECHO BBBBB; ECHO CCCCC; ECHO DDDDD END &
+not_line ^%1$
+end
+probe dead-receiver-second-status
+command ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe dead-receiver-wait
+command WAIT; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe dead-receiver-alive
+command ECHO ALIVE
+line ^ALIVE$
+end

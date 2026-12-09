@@ -5,9 +5,11 @@ The original v1618 tape image and test-only symbol map identify the
 physical branch instructions. No kernel or controller is emulated.
 """
 import re
-import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+from mres_package_v124 import read_mres
 
 
 def symbols(path):
@@ -19,10 +21,9 @@ def symbols(path):
     return result
 
 
-def original_image(path, tool):
-    text = subprocess.check_output([tool, "-d", path], text=True)
-    return {int(a, 8): int(w, 8) for a, w in re.findall(
-        r"(?m)^IMAGE\s+([0-7]{6})\s+([0-7]{12})$", text)}
+def original_image(path):
+    image, unused_bss, unused_bitmap, unused_exports = read_mres(path)
+    return dict(enumerate(image))
 
 
 def core_words(block):
@@ -54,7 +55,7 @@ def read_at(stages, pc, address):
     return hits[0][address]
 
 
-def audit(kmap, tapemap, tapedxr, source, trace, dxrcheck, mode):
+def audit(kmap, tapemap, tape_package, source, trace, mode):
     if mode not in ("match", "transfer"):
         raise ValueError("mode must be match or transfer")
     kernel = symbols(kmap)
@@ -65,10 +66,10 @@ def audit(kmap, tapemap, tapedxr, source, trace, dxrcheck, mode):
                            ("dtc_search_fail", 0o463)):
         if tape.get(name) != expected:
             raise ValueError("test-only tape symbol map changed: " + name)
-    image = original_image(tapedxr, dxrcheck)
+    image = original_image(tape_package)
     if (image.get(0o343) != 0o561200761740 or
             image.get(0o405) != 0o561100761740):
-        raise ValueError("original physical tape DXR is not 120-second v1618")
+        raise ValueError("original physical tape MRES is not 120-second v1618")
     src = Path(source).read_text()
     for snippet in ("dtc_search_pi_found:", "dtc_search_pi_read:",
                     "tape_dct_done_keep_dtc:", "dtc_search_fail:"):
@@ -124,15 +125,15 @@ def audit(kmap, tapemap, tapedxr, source, trace, dxrcheck, mode):
 
 
 def main():
-    if len(sys.argv) != 8:
+    if len(sys.argv) != 7:
         raise ValueError(
-            "usage: audit-rbn-v1619.py KCORE.map TAPE-SYMS.map TAPE.dxr "
-            "TAPE.s TRACE.clean DXRCHECK match|transfer")
+            "usage: audit-rbn-v1619.py KCORE.map TAPE-SYMS.map TAPE.dobj "
+            "TAPE.s TRACE.clean match|transfer")
     audit(*sys.argv[1:])
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, OSError) as error:
         raise SystemExit("FAIL v1619 physical RBN audit: " + str(error))

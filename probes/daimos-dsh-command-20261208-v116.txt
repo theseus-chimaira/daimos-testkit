@@ -1,0 +1,82 @@
+probe whence-builtin
+command WHENCE CD; WHENCE COMMAND; WHENCE WHENCE
+line ^BUILTIN CD$
+line ^BUILTIN COMMAND$
+line ^BUILTIN WHENCE$
+end
+probe whence-path
+command WHENCE ECHO; WHENCE /SYSTEM/EXEC/TRUE
+line ^/SYSTEM/EXEC/ECHO$
+line ^/SYSTEM/EXEC/TRUE$
+end
+probe command-query
+command COMMAND -V CD; COMMAND -V ECHO
+line ^BUILTIN CD$
+line ^/SYSTEM/EXEC/ECHO$
+end
+probe command-function
+command DEF PWD DO ECHO FUNCTIONBODY DONE; WHENCE PWD; PWD
+line ^FUNCTION PWD$
+line ^FUNCTIONBODY$
+end
+probe command-bypass-function
+command CD /; COMMAND PWD
+line ^/$
+not_line ^FUNCTIONBODY$
+end
+probe command-builtin-precedence
+command DEF CD DO ECHO BADSHADOW DONE; WHENCE CD; COMMAND CD /CONFIG; COMMAND PWD
+line ^BUILTIN CD$
+line ^/CONFIG$
+not_line ^BADSHADOW$
+end
+probe command-alias
+command ALIAS PWD='ECHO ALIASBODY'; WHENCE PWD; PWD
+line ^ALIAS ECHO ALIASBODY$
+line ^ALIASBODY$
+end
+probe command-bypass-alias-and-function
+command COMMAND PWD; COMMAND -V PWD; UNALIAS PWD
+line ^/CONFIG$
+line ^ALIAS ECHO ALIASBODY$
+not_line ^ALIASBODY$
+not_line ^FUNCTIONBODY$
+end
+probe command-nesting
+command COMMAND COMMAND -- ECHO NESTED
+line ^NESTED$
+end
+probe whence-missing
+command WHENCE /CONFIG/NO-V116; ECHO RC:$?
+line ^DSH: NOT FOUND: /CONFIG/NO-V116$
+line ^RC:127$
+end
+probe command-missing
+command COMMAND NO-V116; ECHO RC:$?
+line ^DSH: NOT FOUND: NO-V116$
+line ^RC:127$
+end
+probe command-usage
+command COMMAND; ECHO A:$?; COMMAND -X; ECHO B:$?; WHENCE; ECHO C:$?; COMMAND -V; ECHO D:$?
+line ^A:2$
+line ^B:2$
+line ^C:2$
+line ^D:2$
+end
+probe command-pipeline
+command COMMAND ECHO PIPED ! CAT
+line ^PIPED$
+end
+probe command-builtin-pipeline
+command COMMAND CD / ! CAT; ECHO RC:$?
+line ^RC:126$
+end
+probe whence-first-path
+command SET SAVEPATH $PATH; SET PATH '/CONFIG:/SYSTEM/EXEC'; ECHO DATA > /CONFIG/TRUE; WHENCE TRUE; COMMAND TRUE; ECHO RC:$?
+line ^/CONFIG/TRUE$
+line ^RC:126$
+end
+probe command-restore
+command SET PATH $SAVEPATH; UNSET SAVEPATH; RM /CONFIG/TRUE; CD /; COMMAND TRUE; ECHO RC:$?
+line ^RC:0$
+end

@@ -1,0 +1,131 @@
+probe pipe-builtin
+command WHENCE SET ! CAT
+line ^BUILTIN SET$
+end
+probe pipe-function-define
+command DEF F DO ECHO $V-$1 DONE
+end
+probe pipe-function-state
+command V=PRIVATE; F ARG ! CAT
+line ^PRIVATE-ARG$
+end
+probe pipe-read-isolation
+command V=PARENT; ECHO CHILD ! READ V; ECHO $V
+line ^PARENT$
+end
+probe pipe-write-isolation
+command SET V CHILD ! CAT; ECHO $V
+line ^PARENT$
+end
+probe pipe-exit-isolation
+command ECHO DATA ! EXIT 7; ECHO STATUS:$?
+line ^STATUS:7$
+end
+probe pipe-source-read
+command DEF G DO READ X; ECHO $X DONE
+end
+probe pipe-function-read
+command ECHO DATA ! G
+line ^DATA$
+end
+probe pipe-last-status
+command ECHO DATA ! FALSE; ECHO STATUS:$?
+line ^STATUS:1$
+end
+probe pipe-external-regression
+command ECHO EXTERNAL ! CAT ! CAT
+line ^EXTERNAL$
+end
+probe pipe-parent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end
+probe pipe-command-builtin
+command COMMAND -V SET ! CAT
+line ^BUILTIN SET$
+end
+probe pipe-alias-define
+command ALIAS ZZ=ECHO
+end
+probe pipe-alias-function
+command DEF H DO ZZ $V DONE
+end
+probe pipe-alias-snapshot
+command H ! CAT
+line ^PARENT$
+end
+probe pipe-nested-function-define
+command DEF I DO F NEST DONE
+end
+probe pipe-nested-function
+command I ! CAT
+line ^PARENT-NEST$
+end
+probe pipe-fill-00
+command SET VV00 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-01
+command SET VV01 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-02
+command SET VV02 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-03
+command SET VV03 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-04
+command SET VV04 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-05
+command SET VV05 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-06
+command SET VV06 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-07
+command SET VV07 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-08
+command SET VV08 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-09
+command SET VV09 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-10
+command SET VV10 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-11
+command SET VV11 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-12
+command SET VV12 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-fill-13
+command SET VV13 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe pipe-state-too-large
+command WHENCE SET ! CAT; ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe pipe-second-state-too-large
+command ECHO DATA ! READ X; ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe pipe-after-refusal
+command ECHO ALIVE
+line ^ALIVE$
+end

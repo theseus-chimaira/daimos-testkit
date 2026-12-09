@@ -2,12 +2,14 @@
 """Attribute a real PDP-6 interrupted PC to its installed MRES module.
 
 Only preserved guest examinations, linked maps, and an actual linked tape
-DXR image are admissible. This does not classify tape progress or OOM.
+MRES package are admissible. This does not classify tape progress or OOM.
 """
 import re
-import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+from mres_package_v124 import read_mres
 
 ADDR_MASK = 0o777777
 JRST_OPCODE = 0o254000000000
@@ -29,19 +31,13 @@ def examined(trace):
         trace)}
 
 
-def dxr_image(path, dxrcheck):
-    result = subprocess.run([dxrcheck, "-d", str(path)],
-                            check=True, capture_output=True, text=True)
-    image = {int(a, 8): int(v, 8) for a, v in re.findall(
-        r"(?m)^IMAGE\s+([0-7]{6})\s+([0-7]{12})$", result.stdout)}
-    header = re.search(r"image=([0-7]+)", result.stdout)
-    if not header:
-        raise ValueError("DXR image header missing")
-    return image, int(header.group(1), 8)
+def tape_image(path):
+    words, unused_bss, unused_bitmap, unused_exports = read_mres(path)
+    return dict(enumerate(words)), len(words)
 
 
-def audit(kmap, pmap, tape_dxr, service_trace, interrupted_trace,
-          source, dxrcheck):
+def audit(kmap, pmap, tape_package, service_trace, interrupted_trace,
+          source):
     kernel = symbols(kmap)
     pure = symbols(pmap)
     for name in ("proc_swap_reclaim", "proc_swap_service_one",
@@ -86,7 +82,7 @@ def audit(kmap, pmap, tape_dxr, service_trace, interrupted_trace,
     if pc >= pure_base:
         raise ValueError("interrupted PC is not below PURE module")
 
-    tape, image_words = dxr_image(tape_dxr, dxrcheck)
+    tape, image_words = tape_image(tape_package)
     matches = [offset for offset, value in tape.items()
                if value == expected]
     if len(matches) != 1:
@@ -111,11 +107,11 @@ def audit(kmap, pmap, tape_dxr, service_trace, interrupted_trace,
     print("OPEN v1617: tape search progress, slot-0 restoration, BRK return")
 
 
-def audit_wait(kmap, tape_source, wait_trace, tape_dxr, dxrcheck):
+def audit_wait(kmap, tape_source, wait_trace, tape_package):
     """Check the preserved v1617 physical DTC breakpoint and linked image.
 
     v1618 legitimately raises the source timeout to 120 seconds. The old
-    physical evidence remains tied to its exact v1617 45-second DXR,
+    physical evidence remains tied to its exact v1617 45-second MRES,
     not to the timeout selected by a newer source checkout.
     """
     kernel = symbols(kmap)
@@ -142,10 +138,10 @@ def audit_wait(kmap, tape_source, wait_trace, tape_dxr, dxrcheck):
     asm = Path(tape_source).read_text()
     if not re.search(r"\.set DTC_SEARCH_TIMEOUT_TICKS,[0-7]+\b", asm):
         raise ValueError("DECtape search timeout source definition missing")
-    image, unused_size = dxr_image(tape_dxr, dxrcheck)
+    image, unused_size = tape_image(tape_package)
     if (image.get(0o343) != 0o561200772564 or
             image.get(0o405) != 0o561100772564):
-        raise ValueError("v1617 physical evidence is not from its 45s DXR")
+        raise ValueError("v1617 physical evidence is not from its 45s MRES")
     if word("mm_extent_count") > 136:
         raise ValueError("invalid physical MM extent count")
     packed = {}
@@ -187,19 +183,19 @@ def audit_wait(kmap, tape_source, wait_trace, tape_dxr, dxrcheck):
 
 
 def main():
-    if len(sys.argv) not in (8, 9):
+    if len(sys.argv) not in (7, 8):
         raise ValueError(
             "usage: audit-module-origin-v1617.py KCORE.map PURE.map "
-            "TAPE.dxr PROBE.clean INTERRUPTED.clean TAPE.s DXRCHECK "
+            "TAPE.dobj PROBE.clean INTERRUPTED.clean TAPE.s "
             "[WAIT.clean]")
-    audit(*sys.argv[1:8])
-    if len(sys.argv) == 9:
-        audit_wait(sys.argv[1], sys.argv[6], sys.argv[8],
-                   sys.argv[3], sys.argv[7])
+    audit(*sys.argv[1:7])
+    if len(sys.argv) == 8:
+        audit_wait(sys.argv[1], sys.argv[6], sys.argv[7],
+                   sys.argv[3])
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, OSError) as error:
         raise SystemExit("FAIL v1617 module attribution: " + str(error))

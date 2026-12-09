@@ -1,0 +1,526 @@
+--- a/system/kernel/fs/file.h
++++ b/system/kernel/fs/file.h
+@@ -18,7 +18,9 @@
+ 
+ /*
+  * FILE descriptors use two words.  The complete 36-bit word offset is
+- * kept intact.  FILE restricts provider and local kind to three bits each,
++ * kept intact for ordinary descriptors. Explicitly shared descriptors
++ * store an absolute kernel cursor address in the second word instead.
++ * FILE restricts provider and local kind to three bits each,
+  * preserving the canonical six-bit mount identity directly in node_meta.
+  * Six metadata bits occupy otherwise unused positions. No mount bitmap or
+  * duplication-family token is required. This is the v417 encoding.
+@@ -27,6 +29,7 @@
+  *   LH 400000  readable
+  *   LH 200000  writable
+  *   LH 100000  directory
++ *   LH 000040  opt-in shared regular-file cursor
+  *   LH 000030  regular/lock state: 0 other, 1 regular, 2 shared, 3 exclusive
+  *   LH 100000  directory when state=0; O_APPEND when regular state!=0.
+  *              Directory/regular state is disjoint, saving a tenth bit.
+@@ -42,6 +45,7 @@
+ #define FILE_META_DIR              0100000000000UL
+ #define FILE_META_STATE_MASK       0000030000000UL
+ #define FILE_META_REGULAR          0000010000000UL
++#define FILE_META_SHARED_CURSOR    000040000000UL
+ #define FILE_META_APPEND           FILE_META_DIR
+ #define FILE_META_LOCK_SHARED      0000020000000UL
+ #define FILE_META_LOCK_EXCL        0000030000000UL
+--- a/system/kernel/fs/file_runtime.s
++++ b/system/kernel/fs/file_runtime.s
+@@ -366,6 +366,8 @@
+         .globl  file_readchar
+ file_readchar:
+         push    17,010
++        push    17,011
++        setz    011,
+         push    17,0                   ; one-word character result
+         pushj   17,file_find
+         jumpe   1,file_readchar_fail
+@@ -378,9 +380,13 @@
+         tlnn    3,400000               ; FILE_META_READ
+         jrst    file_readchar_fail
+         move    010,1
++        pushj   17,file_cursor_lock_v142
++        move    011,1
++        jumpe   011,file_readchar_fail
++        move    1,010
+         move    1,010
+         pushj   17,file_node_from_fd
+-        move    2,1(010)
++        move    2,(011)
+         movei   3,(17)
+         pushj   17,vfs_readchar
+         came    1,[-3]                 ; VFS_DEVICE_IO
+@@ -409,10 +415,12 @@
+         hrroi   1,0777776              ; EOF -> -2
+         jrst    file_readchar_done
+ file_readchar_ok:
+-        aos     1(010)
++        aos     (011)
+         move    1,(17)
+ file_readchar_done:
++        pushj   17,file_cursor_unlock_v142
+         sub     17,kconst_1_1
++        pop     17,011
+         pop     17,010
+         popj    17,
+ file_readchar_fail:
+@@ -423,6 +431,8 @@
+         .globl  file_writechar
+ file_writechar:
+         push    17,010
++        push    17,011
++        setz    011,
+         push    17,2
+         pushj   17,file_find
+         jumpe   1,file_writechar_fail
+@@ -435,10 +445,14 @@
+         tlnn    4,200000               ; FILE_META_WRITE
+         jrst    file_writechar_fail
+         move    010,1
++        pushj   17,file_cursor_lock_v142
++        move    011,1
++        jumpe   011,file_writechar_fail
++        move    1,010
+         move    1,010
+         pushj   17,file_node_from_fd
+         move    3,(17)
+-        move    2,1(010)
++        move    2,(011)
+         pushj   17,vfs_writechar
+         came    1,[-3]
+         jrst    file_writechar_result
+@@ -466,9 +480,11 @@
+         jrst    file_writechar_done
+ file_writechar_result:
+         jumpn   1,file_writechar_done
+-        aos     1(010)
++        aos     (011)
+ file_writechar_done:
++        pushj   17,file_cursor_unlock_v142
+         pop     17,2                    ; restore input character
++        pop     17,011
+         pop     17,010
+         popj    17,
+ file_writechar_fail:
+@@ -511,6 +527,9 @@
+         pushj   17,vfs_sync
+ file_close_finish:
+         jumpn   1,file_close_done
++        move    1,010
++        pushj   17,file_cursor_drop_v142
++        jumpn   1,file_close_done
+         setzm   (010)
+         setz    1,
+ file_close_done:
+@@ -549,6 +568,9 @@
+         ldb     1,[POINT 6,1,5]
+         came    1,7                     ; stale provider is not this mount
+         jrst    file_dtfs_abandon_bad_v1531
++        move    1,(17)
++        pushj   17,file_cursor_drop_v142
++        jumpn   1,file_dtfs_abandon_bad_v1531
+         pop     17,2
+         setzm   (2)                     ; no stale packed vnode/lock bits
+         setzm   1(2)                    ; clear seek position with descriptor
+@@ -558,8 +580,8 @@
+         jrst    kret_neg1
+ 
+ ; int file_dup(int fd)
+-; A duplicate has the same vnode, access and lock state, and a separately
+-; copied full-word offset. No shared seek position is introduced.
++; A duplicate has the same vnode, access and lock state. Unmarked FILEs
++; copy the full offset; an explicitly promoted FILE retains its cursor.
+         .globl  file_dup
+ file_dup:
+         pushj   17,file_find
+@@ -586,9 +608,12 @@
+ ; int file_dup2(int oldfd, int newfd)
+ ; Validate both descriptors before changing NEWFD.  If NEWFD is open, close it
+ ; first; file_close leaves the descriptor intact when its sync fails.  OLD/NEW
+-; equality is a no-op.  Descriptor copying intentionally matches file_dup().
++; equality is a no-op, except the explicit high-bit self-promotion request.
++; Descriptor copying intentionally matches file_dup().
+         .globl  file_dup2
+ file_dup2:
++        trne    2,0400000
++        jrst    file_dup2_share_v142
+         caile   2,017                   ; FILE_FD_MAX
+         jrst    kret_neg1
+         push    17,1                    ; old fd
+@@ -600,6 +625,22 @@
+         jrst    file_dup2_replace
+         move    1,(17)
+         jrst    file_dup2_done
++file_dup2_share_v142:
++        caile   2,0400017
++        jrst    kret_neg1
++        andi    2,017
++        came    1,2
++        jrst    kret_neg1
++        push    17,1
++        pushj   17,file_find
++        jumpe   1,file_dup2_share_bad_v142
++        pushj   17,file_share_cursor_v142
++        jumpn   1,file_dup2_share_bad_v142
++        pop     17,1
++        popj    17,
++file_dup2_share_bad_v142:
++        pop     17,2
++        jrst    kret_neg1
+ file_dup2_replace:
+         move    2,(17)
+         lsh     2,1
+@@ -635,6 +676,12 @@
+         move    4,2
+         hrl     4,1
+         blt     4,1(2)
++        move    4,(2)
++        tlnn    4,040
++        jrst    file_clone_pipe_v142
++        move    4,1(2)
++        aos     1(4)
++file_clone_pipe_v142:
+         move    1,2
+         pushj   17,file_node_from_fd
+         hlrz    1,1
+@@ -861,6 +908,8 @@
+         movsi   5,200000                ; FILE_META_WRITE
+ file_words_save_args_v376:
+         push    17,010
++        push    17,011
++        setz    011,
+         push    17,2                    ; buf
+         push    17,3                    ; nwords
+ file_words_common:
+@@ -877,6 +926,10 @@
+         tdnn    4,5                     ; requested READ/WRITE permission
+         jrst    file_words_fail
+         move    010,1
++        pushj   17,file_cursor_lock_v142
++        move    011,1
++        jumpe   011,file_words_fail
++        move    1,010
+         pushj   17,file_node_from_fd
+         ; All bulk-I/O paths share the same arguments, including provider
+         ; fallbacks: AC0 vnode, AC1 buffer, AC2 count.
+@@ -901,7 +954,7 @@
+         move    3,1
+         move    4,2
+         move    1,0
+-        move    2,1(010)
++        move    2,(011)
+         jumpl   5,file_words_provider_read_v377
+         ; D6FS provider serializes the entire write.  Offset -1 asks that
+         ; provider to resolve EOF under its lock, not at OPEN time.
+@@ -1002,7 +1055,7 @@
+         pushj   17,vfs_stat
+         jumpn   1,file_words_append_stat_done
+         move    2,-3(17)               ; current st.size_words
+-        movem   2,1(010)
++        movem   2,(011)
+ file_words_append_stat_done:
+         sub     17,kconst_7_7
+         pop     17,1
+@@ -1010,9 +1063,11 @@
+ file_words_advance:
+ file_words_result:
+         jumple  1,file_words_done
+-        addm    1,1(010)
++        addm    1,(011)
+ file_words_done:
++        pushj   17,file_cursor_unlock_v142
+         sub     17,kconst_2_2
++        pop     17,011
+         pop     17,010
+         popj    17,
+ file_words_fail:
+@@ -1593,25 +1648,32 @@
+         jrst    file_new_fd_fail
+ 
+ ; kword_t file_seek(int fd, kword_t offset, unsigned int whence)
+-; Seekable regular files carry a full 36-bit word offset in the
+-; second descriptor word.  SET and CUR therefore need no provider call; END
++; Seekable regular files carry a full 36-bit word offset inline or in
++; an explicitly shared cursor. SET/CUR need no provider call; END
+ ; obtains the current file size through stat.  Negative resulting offsets are
+ ; rejected.  Return the new word offset, or -1.
+         .globl  file_seek
+ file_seek:
+-        push    17,2                    ; signed offset
+-        push    17,3                    ; whence
++        push    17,010
++        push    17,011
++        setz    011,
++        push    17,2
++        push    17,3
+         pushj   17,file_find
+         jumpe   1,file_seek_fail
+         move    4,(1)
+-        tlnn    4,000030                ; regular/lock state only
++        tlnn    4,030
+         jrst    file_seek_fail
++        move    010,1
++        pushj   17,file_cursor_lock_v142
++        move    011,1
++        jumpe   011,file_seek_fail
+         move    5,(17)
+         jumpe   5,file_seek_set
+         caie    5,1
+         jrst    file_seek_end_check
+         move    2,-1(17)
+-        add     2,1(1)
++        add     2,(011)
+         jrst    file_seek_store
+ file_seek_set:
+         move    2,-1(17)
+@@ -1619,28 +1681,155 @@
+ file_seek_end_check:
+         caie    5,2
+         jrst    file_seek_fail
+-        push    17,1                    ; descriptor pointer
+-        add     17,kconst_7_7               ; seven-word struct vfs_stat
+-        move    1,-7(17)
++        add     17,kconst_7_7
++        move    1,010
+         pushj   17,file_node_from_fd
+         movei   2,-6(17)
+         pushj   17,vfs_stat
+         jumpn   1,file_seek_end_fail
+-        move    2,-011(17)              ; saved offset
+-        add     2,-3(17)                ; st.size_words
+-        move    1,-7(17)                ; descriptor pointer
++        move    2,-010(17)
++        add     2,-3(17)
+         sub     17,kconst_7_7
+-        sub     17,kconst_1_1
+ file_seek_store:
+         jumpl   2,file_seek_fail
+-        movem   2,1(1)
++        movem   2,(011)
+         move    1,2
+         jrst    file_seek_done
+ file_seek_end_fail:
+         sub     17,kconst_7_7
+-        sub     17,kconst_1_1
+ file_seek_fail:
+         seto    1,
+ file_seek_done:
++        pushj   17,file_cursor_unlock_v142
+         sub     17,kconst_2_2
+-        popj    17,
++        pop     17,011
++        pop     17,010
++        popj    17,
++
++; V144 explicit shared-cursor candidate. Ordinary FILE ABI unchanged.
++; Shared regular-file cursor: [offset36, reference count, unlocked event].
++; A spare descriptor LH bit (040) selects this representation. The old
++; two-word descriptor and canonical vnode stay intact. Ordinary FILEs
++; need no allocation. MM_DYNAMIC owner 015 is reserved by this candidate.
++        .text
++        .globl  file_share_cursor_v142
++        .globl  file_cursor_lock_v142
++        .globl  file_cursor_unlock_v142
++        .globl  file_cursor_drop_v142
++        .globl  file_commit_refs_v142
++        .globl  mm_alloc
++        .globl  mm_free
++        .globl  proc_wait_event_intr
++        .globl  proc_wakeup_event
++        .globl  pipe_add_refs
++; AC1 = validated stable descriptor entry. Returns 0 on success.
++; Promotion is a separate transaction: no target is closed first.
++file_share_cursor_v142:
++        move    2,(1)
++        tlnn    2,030
++        jrst    kret_zero              ; positionless/nonregular: no-op
++        tlne    2,040
++        jrst    kret_zero              ; already promoted
++        push    17,010
++        move    010,1
++        push    17,[0]
++        movei   5,(17)
++        push    17,5
++        movei   1,3
++        movei   2,3
++        movei   3,015
++        setz    4,
++        pushj   17,mm_alloc
++        sub     17,kconst_1_1
++        jumpn   1,fscr_promote_done
++        move    2,(17)
++        move    3,1(010)
++        movem   3,(2)
++        movei   3,1
++        movem   3,1(2)
++        setom   2(2)
++        movem   2,1(010)
++        movsi   3,040
++        iorm    3,(010)
++fscr_promote_done:
++        sub     17,kconst_1_1
++        pop     17,010
++        popj    17,
++; AC1=descriptor entry; return offset address, zero on interruption.
++; Preserve AC5, the bulk READ/WRITE selector, across scheduler wait.
++; No sleeping with provider lock already held. No pointer to user VM.
++file_cursor_lock_v142:
++        move    2,(1)
++        tlne    2,040
++        jrst    fscr_lock_shared
++        addi    1,1
++        popj    17,
++fscr_lock_shared:
++        push    17,010
++        push    17,5
++        move    010,1(1)
++fscr_lock_retry:
++        skipn   2(010)
++        jrst    fscr_lock_wait
++        setzm   2(010)
++        move    1,010
++        jrst    fscr_lock_done
++fscr_lock_wait:
++        movei   1,2(010)
++        pushj   17,proc_wait_event_intr
++        jumpe   1,fscr_lock_retry
++        setz    1,
++fscr_lock_done:
++        pop     17,5
++        pop     17,010
++        popj    17,
++; AC10 descriptor, AC11 offset pointer, AC1 return value. Preserve result.
++file_cursor_unlock_v142:
++        jumpe   011,fscr_unlock_done
++        move    2,(010)
++        tlnn    2,040
++        popj    17,
++        push    17,1
++        movei   1,2(011)
++        setom   (1)
++        pushj   17,proc_wakeup_event
++        pop     17,1
++fscr_unlock_done:
++        popj    17,
++; AC1 descriptor; ordinary close has already synced. Nonfinal close
++; cannot free the object even if another descriptor owns its lock.
++; Final free refusal leaves reference and descriptor unchanged.
++file_cursor_drop_v142:
++        move    2,(1)
++        tlnn    2,040
++        jrst    kret_zero
++        move    1,1(1)
++        move    2,1(1)
++        jumple  2,kret_neg1
++        caie    2,1
++        jrst    fscr_drop_nonfinal
++        skipe   2(1)
++        jrst    fscr_drop_last
++        jrst    kret_neg1              ; impossible active last owner
++fscr_drop_last:
++        movei   2,3
++        movei   3,015
++        jrst    mm_free
++fscr_drop_nonfinal:
++        sos     1(1)
++        jrst    kret_zero
++; Child table is provisional until ALL maps validate. Publish shared
++; refs only at the existing pipe-reference commit boundary.
++file_commit_refs_v142:
++        move    2,1
++        movei   3,020
++fscr_commit_loop:
++        move    4,(2)
++        tlnn    4,040
++        jrst    fscr_commit_next
++        move    4,1(2)
++        aos     1(4)
++fscr_commit_next:
++        addi    2,2
++        sojg    3,fscr_commit_loop
++        jrst    pipe_add_refs
+--- a/system/kernel/proc/proc_run.s
++++ b/system/kernel/proc/proc_run.s
+@@ -52,7 +52,7 @@
+         .globl  exec_load_process
+         .globl  mm_alloc_aligned
+         .globl  fs_zero_words
+-        .globl  pipe_add_refs
++        .globl  file_commit_refs_v142
+         .globl  proc_slot_discard
+         .globl  proc_child_hierarchy
+         .globl  proc_scope_id
+@@ -362,7 +362,7 @@
+         sojg    3,proc_run_map_loop
+ proc_run_map_done:
+         movei   1,PROC_FILE_TABLE_OFFSET(014)
+-        pushj   17,pipe_add_refs
++        pushj   17,file_commit_refs_v142
+         movsi   4,PROC_SCHED_SRUN_LH
+         movem   4,2(013)
+         move    1,012
+--- a/system/kernel/proc/syscall.h
++++ b/system/kernel/proc/syscall.h
+@@ -53,6 +53,8 @@
+ #define SYS_EXT_EXEC               022U
+ #define SYS_EXT_GETTIME            023U
+ #define SYS_EXT_DUP2               024U
++/* DUP2(fd, fd | flag) opts a regular file into shared seek position. */
++#define SYS_DUP2_SHARE_CURSOR      0400000U
+ #define SYS_EXT_SEEK               032U
+ #define SYS_EXT_CHOWN              033U
+ #define SYS_EXT_RMDIR              034U
+--- a/userland/dsh/dsh_exec.c
++++ b/userland/dsh/dsh_exec.c
+@@ -694,6 +694,7 @@
+                 (void)u_crlf(2);
+                 return;
+         }
++        (void)u_text_sink_flush();
+         for (i=0U;i<sizeof(rec)/sizeof(rec[0]);++i) rec[i]=0;
+         for (i=0U;prefix[i];++i,++n)
+                 rec[1U+n/6U]|=(kword_t)(prefix[i]-040)<<(30U-6U*(n%6U));
+@@ -2149,10 +2150,8 @@
+                 dsh_path_record[i] = record[i];
+ }
+ 
+-/* Known native PIPE mappings are positionless. Ordinary FILE DUP/RUN
+- * deliberately copy offsets. Until a shared-offset ABI is agreed, reject
+- * duplication of anything other than a TTY or a proven pipeline endpoint.
+- * Do not substitute append mode or guess a non-TTY descriptor's kind. */
++/* Pipeline provenance remains part of the V140 worker wire contract.
++ * Regular-file sharing is now explicit, not inferred from that mask. */
+ static unsigned int dsh_pipe_mask;
+ 
+ /* A valid document fits the native eight-word ring; synchronous prefill
+@@ -2213,7 +2212,7 @@
+             (type == DSH_T_ERR_OUT || type == DSH_T_ERR_APPEND || type == DSH_T_ERR_DUP) ? 2 : 1;
+         if (DSH_IS_DUP(type)) {
+                 int source=3-target;
+-                if (!(dsh_pipe_mask & (1U<<source)) && dsys_isatty(source)<0)
++                if (dsys_dup2(source,source|SYS_DUP2_SHARE_CURSOR)<0)
+                         return -2;
+                 rc=dsh_redirect_fd(source,target,&saved[target]);
+                 if (!rc) {
+@@ -2227,7 +2226,8 @@
+         dsh_record_path(record);
+         fd=dsh_fd_open(dsh_path_record,flags);
+         if (fd<0) return -1;
+-        rc=dsh_redirect_fd(fd,target,&saved[target]);
++        if (dsys_dup2(fd,fd|SYS_DUP2_SHARE_CURSOR)<0) rc=-2;
++        else rc=dsh_redirect_fd(fd,target,&saved[target]);
+         if (!rc) dsh_pipe_mask &= ~(1U<<target);
+         if (dsh_fd_close(fd)!=0) rc=-1;
+         return rc;
+@@ -2252,7 +2252,7 @@
+ fail:
+         dsh_redirect_restore(saved);
+         if (rc==-2) {
+-                (void)u_puts(2,"DSH: DUPLICATION NEEDS SHARED FILE OFFSET");
++                (void)u_puts(2,"DSH: CANNOT SHARE FILE POSITION");
+                 (void)u_crlf(2);
+         }
+         return -1;

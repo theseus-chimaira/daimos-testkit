@@ -1,0 +1,63 @@
+probe bgworker-group-def
+command DEF F DO BEGIN ECHO GROUP:$X > /CONFIG/V155OUT END & WAIT DONE
+end
+probe bgworker-group-state
+command SET X PRIVATE
+end
+probe bgworker-group
+command F ! CAT
+line ^%1$
+end
+probe bgworker-group-result
+command CAT /CONFIG/V155OUT
+line ^GROUP:PRIVATE$
+end
+probe bgworker-two-def
+command DEF F DO FALSE & TRUE & WAIT %1 DONE
+end
+probe bgworker-two
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe bgworker-cancel-def
+command DEF F DO /CONFIG/V146W SLEEP & JOBS DONE
+end
+probe bgworker-cancel
+command F ! CAT
+line ^%1$
+contains %1 RUNNING BG
+end
+probe bgworker-no-orphan
+command PS
+not_contains V146W
+end
+probe bgworker-fg-def
+command DEF F DO FG; ECHO STATUS:$? DONE
+end
+probe bgworker-fg
+command F ! CAT
+line ^STATUS:126$
+end
+probe bgworker-alias
+command ALIAS ZZ=ECHO
+end
+probe bgworker-fn-def
+command DEF G DO ZZ FN:$X > /CONFIG/V155OUT DONE
+end
+probe bgworker-fn-call-def
+command DEF F DO G & WAIT DONE
+end
+probe bgworker-fn-call
+command F ! CAT
+line ^%1$
+end
+probe bgworker-fn-result
+command CAT /CONFIG/V155OUT
+line ^FN:PRIVATE$
+end
+probe bgworker-clean
+command RM /CONFIG/V155OUT; ECHO ALIVE
+line ^ALIVE$
+end

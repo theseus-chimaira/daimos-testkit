@@ -40,6 +40,7 @@ const struct dsh_s6 *dsh_var_get(const struct dsh_state *st,
         (void)st; (void)name; return 0;
 }
 int dsys_getpid(void) { return 12; }
+int dsys_getcwd(kword_t *p, unsigned int n) { (void)p; (void)n; return -1; }
 int dsys_run(struct sys_run_v2 *r) { (void)r; return -1; }
 kword_t dsys_pipe(void) { return (kword_t)-1; }
 int dsys_wait(unsigned int s,kword_t *v,unsigned int f)
@@ -53,6 +54,7 @@ int dsys_stat(kword_t *p,struct vfs_stat *s) { (void)p; (void)s; return 0; }
 int dsys_open(kword_t *p,unsigned int f)
 { (void)p; (void)f; cursor=0; ++opened; return 3; }
 int dsys_close(int fd) { (void)fd; --opened; return 0; }
+int dsys_dup2(int fd, int dst) { (void)fd; (void)dst; abort(); }
 int dsys_dirread(int fd,struct vfs_dirent *e)
 { (void)fd; (void)e; if (cursor >= entries) return 0; ++cursor; return 1; }
 int u_s6_from_dirent(kword_t *dst,unsigned int words,const struct vfs_dirent *e)
@@ -139,3 +141,10 @@ int main(void)
         puts("DSH direct packed expansion: all widths, dense input, alias/glob, relocation and failure ownership PASS");
         return 0;
 }
+
+/* New write/diagnostic paths are not part of this read-only fixture. */
+int dsh_var_set(struct dsh_state *st, const struct dsh_s6 *name, const struct dsh_s6 *value, int exported)
+{ (void)st; (void)name; (void)value; (void)exported; abort(); }
+int u_putc(int fd, int ch) { (void)fd; (void)ch; abort(); }
+int u_puts(int fd, const char *s) { (void)fd; (void)s; abort(); }
+int u_crlf(int fd) { (void)fd; abort(); }

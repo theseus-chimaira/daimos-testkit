@@ -27,6 +27,7 @@ assert 'pushj   17,proc_runq_add' in event
 assert 'hrrz    6,5' in event
 (work / 'source.s').write_text(
     '.text\n.equ PROC_FDCTL_OFFSET,024\n'
+    '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_TAG_RH,0400000\n'
     '.equ PROC_WAIT_EVENT_LH,020000\n'
     '.equ PROC_WAIT_CHILD_LH,040000\n'
     '.equ PROC_WAIT_INTR_LH,060000\n'

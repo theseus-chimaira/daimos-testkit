@@ -1,7 +1,7 @@
 #!/bin/sh
 # Reproduce EXACT original tape MRES binary with test-only symbol exports,
 # then break the full 48K PURE guest on physical PI3 RBN match or failure.
-# No modified driver is booted; only the original v1618 DXR is installed.
+# No modified driver is booted; only the original v1618 MRES is installed.
 set -eu
 : "${DAIMOS_REPO:?DAIMOS source required}"
 : "${PURE_BRK_BUILD_V1615:?matching full 48K opt-in PURE build required}"
@@ -31,7 +31,7 @@ Path(sys.argv[2]).write_text(s.replace(needle, repl, 1))
 PY
 das -C -F -O "$work/tape-symbols.dobj" "$work/tape-symbols.s"
 dlink -b 0 -A "$PURE_BRK_BUILD_V1615/kcore.map" \
-    -o "$work/tape-symbols.dxr" -M "$work/tape-symbols.map" \
+    -M "$work/tape-symbols.map" \
     -R "$work/tape-symbols-mres.dobj" -N tape_mres_package \
     -X tape_pi_handler -X dtc_read_block -X mtc_service \
     -X dtc_write_block -X tape_dct_handler \
@@ -39,31 +39,26 @@ dlink -b 0 -A "$PURE_BRK_BUILD_V1615/kcore.map" \
     -X dtc_search_pi_found -X dtc_search_fail \
     -X dtc_search_pi_read -X tape_dct_done_keep_dtc \
     "$work/tape-symbols.dobj"
-python3 - "$PURE_BRK_BUILD_V1615/tape-mres.dxr" \
-    "$work/tape-symbols.dxr" "$work/tape-symbols.map" <<'PY'
-import re
-import subprocess
+python3 - "$PURE_BRK_BUILD_V1615/tape-mres.dobj" \
+    "$work/tape-symbols-mres.dobj" "$work/tape-symbols.map" "$here/../../lib" <<'PY'
 import sys
 from pathlib import Path
-
-
-def image(path):
-    text = subprocess.check_output(["dxrcheck", "-d", path], text=True)
-    return {int(a, 8): int(w, 8) for a, w in re.findall(
-        r"(?m)^IMAGE\s+([0-7]{6})\s+([0-7]{12})$", text)}
-
+sys.path.insert(0,sys.argv[4])
+from mres_package_v124 import read_mres
 
 sym = {}
 for line in Path(sys.argv[3]).read_text().splitlines():
     parts = line.split()
     if len(parts) > 1 and not parts[1].strip("01234567"):
         sym[parts[0]] = int(parts[1], 8)
-assert image(sys.argv[1]) == image(sys.argv[2]), "code image changed"
+original=read_mres(sys.argv[1]); test=read_mres(sys.argv[2])
+assert original[:3] == test[:3], "MRES code, BSS or relocation map changed"
+assert test[3][:len(original[3])] == original[3], "original export offsets changed"
 assert sym["dtc_search_pi_found"] == 0o415
 assert sym["dtc_search_fail"] == 0o463
 assert sym["dtc_search_pi_read"] == 0o455
 assert sym["tape_dct_done_keep_dtc"] == 0o124
-print("PASS v1619: physical PI3 symbols anchored to identical TAPE DXR")
+print("PASS v1619: physical PI3 symbols anchored to identical TAPE MRES image and relocation map")
 print("  found 031046; search failure 031114 (octal)")
 print("  PI3 read arm 031106; DCT READ completion 030555")
 PY

@@ -1,0 +1,81 @@
+probe getopts-builtin
+command WHENCE GETOPTS
+line ^BUILTIN GETOPTS$
+end
+probe getopts-group-first
+command UNSET OPTIND; GETOPTS 'AB:' O -ABDATA TAIL; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:A:I:1:A:$
+end
+probe getopts-group-second
+command GETOPTS 'AB:' O -ABDATA TAIL; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:B:I:2:A:DATA$
+end
+probe getopts-end-operand
+command GETOPTS 'AB:' O -ABDATA TAIL; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:1:O:[?]:I:2:A:$
+end
+probe getopts-reset-group
+command SET OPTIND 1; GETOPTS AB O -AB; SET OPTIND 1; GETOPTS AB O -AB; ECHO R:$?:O:$O:I:$OPTIND
+line ^R:0:O:A:I:1$
+end
+probe getopts-separate-value
+command OPTIND=1; GETOPTS 'B:' O -B -A; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:B:I:3:A:-A$
+end
+probe getopts-empty-value
+command UNSET OPTIND; GETOPTS 'B:' O -B ''; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:B:I:3:A:$
+end
+probe getopts-silent-unknown
+command OPTIND=1; GETOPTS ':A' O -QA; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:[?]:I:1:A:Q$
+not_contains GETOPTS: UNKNOWN OPTION:
+end
+probe getopts-continue-error-group
+command GETOPTS ':A' O -QA; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:A:I:2:A:$
+end
+probe getopts-silent-missing
+command OPTIND=1; GETOPTS ':B:' O -B; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^R:0:O:::I:2:A:B$
+not_contains GETOPTS: MISSING ARGUMENT:
+end
+probe getopts-loud-unknown
+command OPTIND=1; GETOPTS A O -Q; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^GETOPTS: UNKNOWN OPTION: Q$
+line ^R:0:O:[?]:I:2:A:$
+end
+probe getopts-loud-missing
+command OPTIND=1; GETOPTS 'B:' O -B; ECHO R:$?:O:$O:I:$OPTIND:A:$OPTARG
+line ^GETOPTS: MISSING ARGUMENT: B$
+line ^R:0:O:[?]:I:2:A:$
+end
+probe getopts-double-dash
+command OPTIND=1; GETOPTS A O -- -A; ECHO R:$?:I:$OPTIND; GETOPTS A O -- -A; ECHO R:$?:I:$OPTIND
+line ^R:1:I:2$
+end
+probe getopts-bad-usage
+command GETOPTS; ECHO A:$?; GETOPTS 'A::' O -A; ECHO B:$?
+line ^A:2$
+line ^B:2$
+end
+probe getopts-bad-target
+command GETOPTS A OPTIND -A; ECHO C:$?; SET OPTIND 0; GETOPTS A O -A; ECHO D:$?
+line ^C:2$
+line ^D:2$
+end
+probe getopts-function-definition
+command DEF G DO GETOPTS AB O; ECHO O:$O:I:$OPTIND:N:$# DONE
+end
+probe getopts-function
+command SET OPTIND 1; G -AB TAIL; G -AB TAIL
+line ^O:A:I:1:N:2$
+line ^O:B:I:2:N:2$
+end
+probe getopts-index-ten
+command SET OPTIND 10; GETOPTS A O X X X X X X X X X -A; ECHO O:$O:I:$OPTIND:R:$?
+line ^O:A:I:11:R:0$
+end
+probe getopts-cleanup
+command UNSET OPTIND; UNSET OPTARG; UNSET O
+end

@@ -1,0 +1,32 @@
+probe vi-history-seed1
+command ECHO FIRST RED
+line ^FIRST RED$
+end
+probe vi-history-seed2
+command ECHO SECOND BLUE
+line ^SECOND BLUE$
+end
+probe vi-history-seed3
+command ECHO THIRD RED
+line ^THIRD RED$
+end
+probe vi-history-draft
+command ECHO DRAFTkkjj
+line ^DRAFT$
+end
+probe vi-history-older
+command /REDn
+line ^FIRST RED$
+end
+probe vi-history-newer
+command ?BLUE
+line ^SECOND BLUE$
+end
+probe vi-history-no-match
+command ECHO KEEP/NOMATCH
+line ^KEEP$
+end
+probe vi-history-prefix
+command !ECHO
+line ^KEEP$
+end

@@ -2,13 +2,15 @@
 """Audit successive real PDP-6 Type-551 search observations.
 
 Only read actual SIMH core examinations, the matching fixed KCORE map,
-the linked TAPE DXR and the original tape/clock source. Do not infer
+the linked TAPE MRES package and the original tape/clock source. Do not infer
 restoration success or unobserved completion of the RBN search.
 """
 import re
-import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+from mres_package_v124 import read_mres
 
 WORD_MASK = (1 << 36) - 1
 
@@ -27,22 +29,16 @@ def memory_samples(text, address):
     return [int(w, 8) for w in re.findall(pattern, text)]
 
 
-def load_tape_image(path, dxrcheck):
-    proc = subprocess.run([dxrcheck, "-d", path], text=True,
-                          capture_output=True, check=True)
-    header = re.search(
-        r"\bimage=([0-7]+)\s+bss=([0-7]+)\b", proc.stdout)
-    if not header:
-        raise ValueError("linked tape DXR lacks image/BSS header")
-    words = {int(a, 8): int(w, 8) for a, w in re.findall(
-        r"(?m)^IMAGE\s+([0-7]{6})\s+([0-7]{12})$", proc.stdout)}
+def load_tape_image(path):
+    image, bss, unused_bitmap, unused_exports = read_mres(path)
+    words = dict(enumerate(image))
     if (words.get(0o343) != 0o561200761740 or
             words.get(0o405) != 0o561100761740):
         raise ValueError("both compiled DECtape timeout rearms must be 120s")
-    return int(header.group(1), 8), int(header.group(2), 8)
+    return len(image), bss
 
 
-def audit(kmap, tape_dxr, tape_src, clock_src, trace_path, dxrcheck):
+def audit(kmap, tape_package, tape_src, clock_src, trace_path):
     sym = source_symbols(kmap)
     for name in ("storage_state", "storage_count", "clk_tick_count"):
         if name not in sym:
@@ -55,7 +51,7 @@ def audit(kmap, tape_dxr, tape_src, clock_src, trace_path, dxrcheck):
     if "Step expired, PC:" not in text:
         raise ValueError("SIMH timed execution did not reach a step limit")
 
-    image, bss = load_tape_image(tape_dxr, dxrcheck)
+    image, bss = load_tape_image(tape_package)
     if (image, bss) != (0o607, 0o17):
         raise ValueError("physical tape BSS offset/size changed")
     base = 0o30431 + image
@@ -131,15 +127,15 @@ def audit(kmap, tape_dxr, tape_src, clock_src, trace_path, dxrcheck):
 
 
 def main():
-    if len(sys.argv) != 7:
+    if len(sys.argv) != 6:
         raise ValueError(
-            "usage: audit-timer-v1618.py KCORE.map TAPE.dxr "
-            "TAPE.s STORAGE_ROUTER.s TRACE.clean DXRCHECK")
+            "usage: audit-timer-v1618.py KCORE.map TAPE.dobj "
+            "TAPE.s STORAGE_ROUTER.s TRACE.clean")
     audit(*sys.argv[1:])
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+    except (ValueError, OSError) as exc:
         raise SystemExit("FAIL v1618 timer audit: " + str(exc))

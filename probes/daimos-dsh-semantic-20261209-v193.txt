@@ -1,0 +1,66 @@
+probe semantic-fixture-present
+command CHECK /SCRATCH/V193-ALPHA; ECHO A:$?; CHECK /SCRATCH/V193-DIR; ECHO D:$?; CHECK /SCRATCH/V193-DATA; ECHO F:$?
+line ^A:0$
+line ^D:0$
+line ^F:0$
+end
+probe semantic-file
+command CAT /SCRATCH/V193-AL	
+line ^V193-DATA-ONE$
+end
+probe semantic-repeat
+command CAT /SCRATCH/V193-AL	 /SCRATCH/V193-BE	
+line ^V193-DATA-ONE$
+line ^V193-DATA-TWO$
+end
+probe semantic-quoted-open
+command CAT "/SCRATCH/V193-AL	"
+line ^V193-DATA-ONE$
+end
+probe semantic-quoted-closed
+command CAT "/SCRATCH/V193-BE"	
+line ^V193-DATA-TWO$
+end
+probe semantic-escaped
+command CAT /SCRATCH/V193-\AL	
+line ^V193-DATA-ONE$
+end
+probe semantic-string-no-completion
+command ECHO /SCRATCH/V193-AL	
+line ^/SCRATCH/V193-AL$
+end
+probe semantic-positional
+command GREP "V193-DATA" /SCRATCH/V193-BE	
+line ^V193-DATA-TWO$
+end
+probe semantic-option
+command SED -	 S/V193-DATA/SED193/P /SCRATCH/V193-AL	
+line ^SED193-ONE$
+end
+probe semantic-command
+command WHICH ECH	
+contains /SYSTEM/EXEC/ECHO
+end
+probe semantic-segment
+command ECHO BEFORE193; ECH	 AFTER193
+line ^BEFORE193$
+line ^AFTER193$
+end
+probe semantic-redirect
+command ECHO REDIR193 > /SCRATCH/V193-AL	; CAT /SCRATCH/V193-ALPHA
+line ^REDIR193$
+end
+probe semantic-dir-only
+command RMDIR /SCRATCH/V193-D	; CHECK /SCRATCH/V193-DIR; ECHO DIR:$?
+line ^DIR:1$
+not_contains RMDIR:
+end
+probe semantic-unknown-metadata
+command HEAD /SCRATCH/V193-BE	
+line ^V193-DATA-TWO$
+end
+probe semantic-options-before-operand
+command RM -R -F -- /SCRATCH/V193-DA	; CHECK /SCRATCH/V193-DATA; ECHO RM:$?
+line ^RM:1$
+not_contains RM: /SCRATCH
+end

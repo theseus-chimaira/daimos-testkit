@@ -1,0 +1,55 @@
+probe vi-history-seed1
+command ECHO FIRST RED
+line ^FIRST RED$
+end
+probe vi-history-seed2
+command ECHO SECOND BLUE
+line ^SECOND BLUE$
+end
+probe vi-history-seed3
+command ECHO THIRD RED
+line ^THIRD RED$
+end
+probe vi-history-draft
+command ECHO DRAFTkkjj
+line ^DRAFT$
+end
+probe vi-history-older
+command /REDn
+terminal dsh-redraw
+line ^FIRST RED$
+end
+probe vi-history-newer
+command ?BLUE
+terminal dsh-redraw
+line ^SECOND BLUE$
+end
+probe vi-history-no-match
+command ECHO KEEP/NOMATCH
+terminal dsh-redraw
+line ^KEEP$
+end
+probe vi-history-prefix
+command !ECHO
+line ^KEEP$
+end
+probe undo-replace
+command ECHO ORIGINAL0rZu
+line ^ORIGINAL$
+end
+probe undo-change
+command ECHO OLD TEXTbcwNEWu
+line ^OLD TEXT$
+end
+probe undo-insert
+command ECHO AA-MOREu
+line ^A$
+end
+probe undo-range
+command ECHO RANGE0Du
+line ^RANGE$
+end
+probe undo-history-reset
+command ECHO UNEXECUTEDku
+line ^RANGE$
+end

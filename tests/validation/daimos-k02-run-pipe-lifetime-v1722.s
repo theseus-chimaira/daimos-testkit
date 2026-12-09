@@ -79,7 +79,7 @@ check_child_map:
         jrst    fail_4
 
         movei   1,child_uarea+026
-        pushj   17,pipe_add_refs
+        pushj   17,file_commit_refs_v142
         move    1,pipe_obj+3
         camn    1,[3,,2]
         jrst    check_false_tsfs

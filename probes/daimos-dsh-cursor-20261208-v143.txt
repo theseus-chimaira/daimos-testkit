@@ -1,0 +1,124 @@
+probe redir-two-files
+command /CONFIG/V137W > /CONFIG/V143OUT 2> /CONFIG/V143ERR
+not_line ^OUT$
+not_line ^ERR$
+end
+probe redir-only-out
+command CAT /CONFIG/V143OUT
+line ^OUT$
+not_line ^ERR$
+end
+probe redir-only-err
+command CAT /CONFIG/V143ERR
+line ^ERR$
+not_line ^OUT$
+end
+probe redir-merge
+command /CONFIG/V137W > /CONFIG/V143OUT 2>&1
+not_line ^OUT$
+not_line ^ERR$
+end
+probe redir-merge-content
+command CAT /CONFIG/V143OUT
+line ^OUT$
+line ^ERR$
+end
+probe redir-order
+command /CONFIG/V137W 2>&1 > /CONFIG/V143OUT
+line ^ERR$
+not_line ^OUT$
+end
+probe redir-order-content
+command CAT /CONFIG/V143OUT
+line ^OUT$
+not_line ^ERR$
+end
+probe redir-output-to-error
+command /CONFIG/V137W 2> /CONFIG/V143ERR 1>&2
+not_line ^OUT$
+not_line ^ERR$
+end
+probe redir-output-to-error-content
+command CAT /CONFIG/V143ERR
+line ^OUT$
+line ^ERR$
+end
+probe redir-append-merge
+command /CONFIG/V137W >> /CONFIG/V143OUT 2>&1
+not_line ^OUT$
+not_line ^ERR$
+end
+probe redir-append-merge-content
+command CAT /CONFIG/V143OUT
+line ^OUT$
+line ^ERR$
+end
+probe redir-pipe-merge
+command /CONFIG/V137W 2>&1 ! CAT
+line ^OUT$
+line ^ERR$
+end
+probe redir-pipe-order
+command /CONFIG/V137W 2>&1 > /CONFIG/V143OUT ! CAT
+line ^ERR$
+not_line ^OUT$
+end
+probe redir-pipe-order-content
+command CAT /CONFIG/V143OUT
+line ^OUT$
+not_line ^ERR$
+end
+probe redir-function-def
+command DEF F DO ECHO FIRST; /CONFIG/V137W 2>&1; ECHO LAST DONE
+end
+probe redir-function
+command F > /CONFIG/V143OUT
+not_line ^FIRST$
+not_line ^OUT$
+not_line ^ERR$
+not_line ^LAST$
+end
+probe redir-function-content
+command CAT /CONFIG/V143OUT
+line ^FIRST$
+line ^OUT$
+line ^ERR$
+line ^LAST$
+end
+probe redir-function-read-def
+command DEF F DO READ A; READ B; ECHO $A:$B DONE
+end
+probe redir-function-read
+command F < /CONFIG/V143OUT
+line ^FIRST:OUT$
+end
+probe redir-builtin-merge-def
+command DEF H DO WHENCE SET; GETOPTS A O -Q DONE
+end
+probe redir-builtin-merge
+command OPTIND=1; H > /CONFIG/V143OUT 2>&1
+not_line ^BUILTIN SET$
+not_line ^GETOPTS: UNKNOWN OPTION: Q$
+end
+probe redir-builtin-merge-content
+command CAT /CONFIG/V143OUT
+line ^BUILTIN SET$
+line ^GETOPTS: UNKNOWN OPTION: Q$
+end
+probe redir-restore-failure
+command /CONFIG/V137W > /CONFIG/V143OUT 2> /MISSING/BAD; ECHO R:$?; /CONFIG/V137W
+line ^R:1$
+line ^OUT$
+line ^ERR$
+end
+probe redir-builtin-stderr
+command OPTIND=1; GETOPTS A O -Q 2> /CONFIG/V143ERR; CAT /CONFIG/V143ERR
+line ^GETOPTS: UNKNOWN OPTION: Q$
+end
+probe redir-notfound-stderr
+command /CONFIG/V143MISSING 2> /CONFIG/V143ERR; CAT /CONFIG/V143ERR
+line ^DSH: NOT FOUND: /CONFIG/V143MISSING$
+end
+probe redir-cleanup
+command RM /CONFIG/V143OUT; RM /CONFIG/V143ERR
+end

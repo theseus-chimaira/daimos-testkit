@@ -1,0 +1,101 @@
+--- a/system/kernel/proc/syscall.h
++++ b/system/kernel/proc/syscall.h
+@@ -27,6 +27,8 @@
+ #define SYS_TRUNCATE         054U
+ #define SYS_READ_WORDS       055U
+ #define SYS_WRITE_WORDS      056U
++/* Pipe-only WRITE_WORDS count modifier: return -1 on broken reader. */
++#define SYS_WRITE_PIPE_NOEVENT 01000000U
+ #define SYS_PROCINFO         057U
+ #define SYS_MEMINFO          060U
+ #define SYS_READCHAR         061U
+--- a/system/kernel/proc/syscall_dispatch_pdp6.s
++++ b/system/kernel/proc/syscall_dispatch_pdp6.s
+@@ -192,7 +192,13 @@
+         ; AC1 fd, AC2 buffer, AC3 word count.
+         move    6,1
+         move    7,3
++        ; Only LH=0 or explicit PIPE_NOEVENT (LH=1) is defined.
++        hlrz    5,7
++        caile   5,1
++        jrst    kret_neg1
+         jumpe   7,native_sys_write_words_zero
++        trnn    7,0777777
++        jrst    kret_neg1
+         move    1,6
+         pushj   17,file_find
+         jumpe   1,native_sys_write_words_mapped
+@@ -207,6 +213,8 @@
+         jrst    native_sys_write_words_mapped
+         jrst    native_sys_pipe_write_words
+ native_sys_write_words_mapped:
++        tlne    7,1
++        jrst    kret_neg1              ; modifier is pipe-only
+         move    1,2
+         pushj   17,native_sys_map_one
+         jumpe   1,%L137
+@@ -305,7 +313,7 @@
+         move    1,-012(17)
+         pushj   17,native_sys_map_one
+         jumpe   1,native_sys_pipe_write_bad
+-        move    5,-010(17)
++        hrrz    5,-010(17)
+         caile   5,010
+         movei   5,010
+         movei   2,-7(17)                ; kernel staging destination
+@@ -316,6 +324,7 @@
+         move    1,-011(17)
+         movei   2,-7(17)
+         move    3,5
++        hll     3,-010(17)              ; retain opt-in LH flag, not size
+         pushj   17,file_write_words
+ native_sys_pipe_write_done:
+         sub     17,kconst_13_13
+--- a/system/kernel/ipc/pipe.s
++++ b/system/kernel/ipc/pipe.s
+@@ -337,10 +337,11 @@
+         push    17,012
+         hrrz    010,1
+         move    011,3                   ; source
+-        hrrz    012,4                   ; requested words
++        move    012,4                   ; flag LH, requested words RH
+         jumpe   010,pipe_write_words_bad
+         jumpe   011,pipe_write_words_bad
+-        jumpe   012,pipe_write_words_zero
++        trnn    012,0777777
++        jrst    pipe_write_words_zero
+ pipe_write_words_retry:
+         hlrz    4,3(010)
+         jumpe   4,pipe_write_words_broken
+@@ -348,8 +349,9 @@
+         movei   6,010
+         sub     6,5                     ; free slots
+         jumpe   6,pipe_write_words_wait
+-        camle   6,012
+-        move    6,012                   ; transfer=min(free, request)
++        hrrz    7,012
++        camle   6,7
++        move    6,7                     ; transfer=min(free, request)
+         move    012,6                   ; preserved return count
+         hlrz    4,2(010)                ; head
+         move    2,4
+@@ -379,6 +381,8 @@
+         jumpl   1,pipe_write_words_bad
+         jrst    pipe_write_words_retry
+ pipe_write_words_broken:
++        tlne    012,1                   ; explicit control write: no PIPE event
++        jrst    pipe_write_words_bad
+         move    1,proc_current_slot
+         movei   2,7                     ; SYS_EVENT_PIPE
+         pushj   17,proc_event_apply
+--- a/userland/dsh/dsh_exec.c
++++ b/userland/dsh/dsh_exec.c
+@@ -3711,7 +3711,7 @@
+ {
+         int n;
+         while(words) {
+-                n=writing ? dsys_write_words(fd,p,words) :
++                n=writing ? dsys_write_words(fd,p,words|SYS_WRITE_PIPE_NOEVENT) :
+                     dsys_read_words(fd,p,words);
+                 if(n<=0 || (unsigned int)n>words) return -1;
+                 p+=n;words-=(unsigned int)n;

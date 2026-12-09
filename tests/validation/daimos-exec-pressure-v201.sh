@@ -62,7 +62,11 @@ if [ "$small_image" -eq 0 ]; then
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra \
         "$self/daimos-exec-pressure-pad-v201.c" -o "$obj/pad-v201"
     "$obj/pad-v201" "$obj/stage1.dxr" "$obj/stage1.padded.dxr"
-    "$PDP10_PREFIX/bin/d6lz" -x "$obj/stage1.padded.dxr" \
+    # Match the production block-only EXEC decoder (v1464+).
+    "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
+        "$DAIMOS_REPO/tools/host/d6block-v1452.c" \
+        "$DAIMOS_REPO/tools/host/d6block-codec-v1452.c" -o "$obj/d6block-v1464"
+    "$obj/d6block-v1464" -x "$obj/stage1.padded.dxr" \
         "$obj/stage1.large.dxr"
     stage1_dxr="$obj/stage1.large.dxr"
 fi

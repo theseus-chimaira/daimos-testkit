@@ -1,0 +1,80 @@
+probe redir-two-files
+command /CONFIG/V137W > /CONFIG/V137OUT 2> /CONFIG/V137ERR; CAT /CONFIG/V137OUT; CAT /CONFIG/V137ERR
+line ^OUT$
+line ^ERR$
+end
+probe redir-append
+command /CONFIG/V137W > /CONFIG/V137OUT 2>> /CONFIG/V137ERR; CAT /CONFIG/V137ERR
+line ^ERR$
+end
+probe redir-merge
+command /CONFIG/V137W > /CONFIG/V137OUT 2>&1; ECHO R:$?
+line ^DSH: DUPLICATION NEEDS SHARED FILE OFFSET$
+line ^R:1$
+not_line ^OUT$
+not_line ^ERR$
+end
+probe redir-order
+command /CONFIG/V137W 2>&1 > /CONFIG/V137OUT; CAT /CONFIG/V137OUT
+line ^ERR$
+line ^OUT$
+end
+probe redir-output-to-error
+command /CONFIG/V137W 2> /CONFIG/V137ERR 1>&2; ECHO R:$?
+line ^DSH: DUPLICATION NEEDS SHARED FILE OFFSET$
+line ^R:1$
+not_line ^OUT$
+not_line ^ERR$
+end
+probe redir-pipe-merge
+command /CONFIG/V137W 2>&1 ! CAT
+line ^OUT$
+line ^ERR$
+end
+probe redir-pipe-order
+command /CONFIG/V137W 2>&1 > /CONFIG/V137OUT ! CAT; CAT /CONFIG/V137OUT
+line ^ERR$
+line ^OUT$
+end
+probe redir-repeat
+command /CONFIG/V137W > /CONFIG/V137OUT > /CONFIG/V137ERR; CAT /CONFIG/V137OUT; CAT /CONFIG/V137ERR
+line ^OUT$
+line ^ERR$
+end
+probe redir-function-def
+command DEF F DO /CONFIG/V137W 2>&1 DONE
+end
+probe redir-function
+command F > /CONFIG/V137OUT; ECHO R:$?
+line ^DSH: DUPLICATION NEEDS SHARED FILE OFFSET$
+line ^R:1$
+end
+probe redir-restore-failure
+command /CONFIG/V137W > /CONFIG/V137OUT 2> /MISSING/BAD; ECHO R:$?; /CONFIG/V137W
+line ^R:1$
+line ^OUT$
+line ^ERR$
+end
+probe redir-quoted-digit
+command ECHO '2'> /CONFIG/V137OUT; CAT /CONFIG/V137OUT
+line ^2$
+end
+probe redir-cap
+command /CONFIG/V137W > /CONFIG/V137OUT 2>&1 1>&2 2>&1
+line ^DSH: SYNTAX$
+end
+probe redir-builtin-stdout
+command WHENCE GETOPTS > /CONFIG/V137OUT; CAT /CONFIG/V137OUT
+line ^BUILTIN GETOPTS$
+end
+probe redir-builtin-stderr
+command OPTIND=1; GETOPTS A O -Q 2> /CONFIG/V137ERR; CAT /CONFIG/V137ERR
+line ^GETOPTS: UNKNOWN OPTION: Q$
+end
+probe redir-notfound-stderr
+command /CONFIG/V137MISSING 2> /CONFIG/V137ERR; CAT /CONFIG/V137ERR
+line ^DSH: NOT FOUND: /CONFIG/V137MISSING$
+end
+probe redir-cleanup
+command RM /CONFIG/V137OUT; RM /CONFIG/V137ERR
+end

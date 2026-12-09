@@ -31,6 +31,9 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     sed -n '/^file_close_all:$/,/^; Shared bulk-word/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
+    printf '%s\n' '.globl file_cursor_drop_v142' '.globl file_commit_refs_v142'
+    sed -n '/^file_cursor_drop_v142:$/,$p' \
+        "$DAIMOS_REPO/system/kernel/fs/file_runtime.s"
 } > "$work/production.s"
 
 python3 - "$work/production.s" "$work/unsafe-no-refs.s" \

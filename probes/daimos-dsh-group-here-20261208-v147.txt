@@ -1,0 +1,35 @@
+probe group-here
+command BEGINCAT > /CONFIG/V147OUT << ENDHLITERAL $X ! CATENDHEND &
+end
+probe group-here-wait
+command WAIT; CAT /CONFIG/V147OUT
+line ^LITERAL [$]X ! CAT$
+end
+probe group-here-list
+command BEGINCAT > /CONFIG/V147OUT << ENDHFIRSTENDHECHO SECOND >> /CONFIG/V147OUTEND &
+end
+probe group-here-list-wait
+command WAIT; CAT /CONFIG/V147OUT
+line ^FIRST$
+line ^SECOND$
+end
+probe group-here-empty
+command BEGINCAT > /CONFIG/V147OUT << ENDHENDHEND &
+end
+probe group-here-empty-wait
+command WAIT; ECHO STATUS:$?; CAT /CONFIG/V147OUT
+line ^STATUS:0$
+not_line ^FIRST$
+not_line ^SECOND$
+end
+probe group-no-here
+command BEGIN ECHO ORIGINAL > /CONFIG/V147OUT END &
+end
+probe group-no-here-wait
+command WAIT; CAT /CONFIG/V147OUT
+line ^ORIGINAL$
+end
+probe group-here-clean
+command RM /CONFIG/V147OUT; ECHO ALIVE
+line ^ALIVE$
+end

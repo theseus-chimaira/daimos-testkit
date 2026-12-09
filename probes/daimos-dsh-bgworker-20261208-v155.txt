@@ -1,0 +1,54 @@
+probe bgworker-simple-def
+command DEF F DO ECHO LOCALBG > /CONFIG/V155OUT & WAIT DONE
+end
+probe bgworker-simple
+command F ! CAT
+line ^%1$
+end
+probe bgworker-simple-result
+command CAT /CONFIG/V155OUT
+line ^LOCALBG$
+end
+probe bgworker-pipeline-def
+command DEF F DO ECHO INNERPIPE ! CAT > /CONFIG/V155OUT & WAIT DONE
+end
+probe bgworker-pipeline
+command F ! CAT
+line ^%1$
+end
+probe bgworker-pipeline-result
+command CAT /CONFIG/V155OUT
+line ^INNERPIPE$
+end
+probe bgworker-status-def
+command DEF F DO FALSE & WAIT; ECHO STATUS:$? DONE
+end
+probe bgworker-status
+command F ! CAT
+line ^STATUS:1$
+end
+probe bgworker-variable
+command SET X PARENT
+end
+probe bgworker-isolation-def
+command DEF F DO SET X CHILD & WAIT; ECHO X:$X DONE
+end
+probe bgworker-isolation
+command F ! CAT
+line ^X:PARENT$
+end
+probe bgworker-snapshot-def
+command DEF F DO ECHO VALUE:$X > /CONFIG/V155OUT & WAIT DONE
+end
+probe bgworker-snapshot
+command F ! CAT
+line ^%1$
+end
+probe bgworker-snapshot-result
+command CAT /CONFIG/V155OUT
+line ^VALUE:PARENT$
+end
+probe bgworker-clean
+command RM /CONFIG/V155OUT; ECHO ALIVE
+line ^ALIVE$
+end

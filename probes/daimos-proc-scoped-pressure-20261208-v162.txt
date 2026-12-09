@@ -1,0 +1,10 @@
+probe scope-native
+command /CONFIG/V162W
+line ^SWAPPED [1-9][0-9]*$
+line ^SCOPE PASS$
+not_contains SCOPE FAIL
+end
+probe scope-parent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end

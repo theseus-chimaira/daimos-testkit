@@ -1,0 +1,25 @@
+probe nested-group-def
+command DEF F DO /CONFIG/V146W RELAY ! /CONFIG/V146W CHECK DONE
+end
+probe nested-group-first
+command /CONFIG/V146W SEND ! F; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe nested-group-def-pass
+command DEF F DO /CONFIG/V146W SEND ! /CONFIG/V146W CHECK DONE
+end
+probe nested-group-internal
+command TRUE ! F; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe nested-sleep-fail-def
+command DEF F DO /CONFIG/V146W SLEEP ! /CONFIG/V146MISSING; ECHO RECOVER:$? DONE
+end
+probe nested-sleep-fail
+command F ! CAT
+line ^RECOVER:127$
+end
+probe nested-group-after
+command ECHO ALIVE
+line ^ALIVE$
+end

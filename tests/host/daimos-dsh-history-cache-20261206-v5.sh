@@ -14,6 +14,6 @@ done
     -ffunction-sections -fdata-sections -Wl,--gc-sections \
     $incs -I"$PDP10_PREFIX/include" \
     "$base/daimos-dsh-history-cache-20261206-v5.c" \
-    "$DAIMOS_REPO/userland/dsh/dsh_s6.c" \
+    "$DAIMOS_REPO/userland/dsh/dsh_exec.c" "$DAIMOS_REPO/userland/dsh/dsh_s6.c" \
     "$DAIMOS_REPO/userland/libc/text.c" -o "$work/test"
 "$work/test"

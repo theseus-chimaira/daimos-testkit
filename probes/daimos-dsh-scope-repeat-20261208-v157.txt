@@ -1,0 +1,75 @@
+probe repeated-jobs-def
+command DEF F DO FALSE & TRUE & WAIT %1 DONE
+end
+probe repeated-jobs-01
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-02
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-03
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-04
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-05
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-06
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-07
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-08
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-09
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-10
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-11
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end
+probe repeated-jobs-12
+command TRUE ! F; ECHO STATUS:$?
+line ^%1$
+line ^%2$
+line ^STATUS:1$
+end

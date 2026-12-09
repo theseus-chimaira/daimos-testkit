@@ -40,7 +40,7 @@ port=$((34000 + ($$ % 11500)))
 sh "$testkit/tests/lib/daimos-simh-headless.sh" \
     "$work/noaux.ini" "$work/trace.ini" "$port" "$((port+13000))"
 python3 - "$boot/kcore.map" "$work/trace.ini" \
-    "$boot/kcore.dxr" "$PDP10_PREFIX/bin/dxrcheck" <<'PY'
+    "$boot/kcore.dxr" "$PDP10_PREFIX/bin/dxrcheck" "$testkit/tests/lib" <<'PY'
 from pathlib import Path
 import re,subprocess,sys,os
 sym={}
@@ -129,12 +129,11 @@ if return_after:
     print('v1616: deferred BRK return breakpoint %06o'%ret)
 if wait_tape:
     pc=0o30762
-    tape=Path(sys.argv[3]).parent/'tape-mres.dxr'
-    raw=subprocess.check_output([sys.argv[4],'-d',str(tape)],
-                                text=True)
-    match=re.search(r'(?m)^IMAGE\s+000331\s+([0-7]{12})$',raw)
-    assert match and int(match.group(1),8)==(
-        0o336000000000|sym['storage_count']), \
+    sys.path.insert(0,sys.argv[5])
+    from mres_package_v124 import read_mres
+    tape=Path(sys.argv[3]).parent/'tape-mres.dobj'
+    image,_,_,_=read_mres(tape)
+    assert image[0o331]==(0o336000000000|sym['storage_count']), \
         'tape MRES no longer matches the linked wait instruction'
     tail+='break %06o\nshow break\ncont\n'%pc
     print('v1617: deferred source-checked DECtape wait PC=%06o'%pc)
