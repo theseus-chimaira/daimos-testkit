@@ -4,10 +4,10 @@
 
 - [ ] Source-linked CAT S6REC host tests and native MAKE frame tests
   passed at v1814. The DSH image-limit dependency is maintained in
-  DAIMOS/DSHTODO.MD. Run current-source native MAKE options/goal tests
+  DAIMOS/TODO_USERSPACE.MD. Run current-source native MAKE options/goal tests
   and CAT long-record file/terminal tests in a booted 256K DAIMOS.
 
-Updated 2026-12-08 V104. Only unresolved OS-testkit work belongs here.
+Updated 2026-12-09 V105. Only unresolved OS-testkit work belongs here.
 Completed v1062-v1064 checkpoint notes are preserved in Git history;
 older verification observations are retained in `STATUS.MD` and the
 historical status archive. Do not treat a dated 2026-09-30 run as a
@@ -34,10 +34,8 @@ current complete regression result.
   then timed out in the auto-root all-media case. Recheck against the
   current DAIMOS revision before claiming this is still the blocker;
   do not raise timeout limits to hide a real fault.
-- [ ] Verify the remaining v72 startup-snapshot and optional SYSINFO/
-  48K MonitorFS stress cases only if their original interfaces are
-  reintroduced and independently validated. Do not restore obsolete
-  tests just to increase the test count.
+- Do not restore retired startup-snapshot or SYSINFO interfaces solely
+  to increase the test count. Qualify actual current MonitorFS interfaces.
 
 ## P1 - INIT configuration and runtime policies
 
@@ -74,11 +72,22 @@ v1/v2 snapshots are available through Git history.
   coverage but does not block v0.9 if DCS0/GE0 login is green.
 - [ ] Reconfirm the current DTFS persistence probe inventory before
   publishing numeric totals. DSH-specific test inventory is tracked
-  in DAIMOS/DSHTODO.MD.
+  in DAIMOS/TODO_USERSPACE.MD.
 - [ ] Keep README.MD for stable usage and ownership, STATUS.MD for the
   latest verified checks, and this file for open work. Preserve older
   detailed checkpoint history in its dated archive, not in the active
   README/TODO.
+
+## Per-utility acceptance
+
+- [ ] For every native utility, retain individually identifiable automated
+  regression coverage of the agreed interface, defaults, errors, native
+  word/record semantics, applicable I/O and permissions, and resource limits.
+  Reuse common drivers and existing accepted tests. Follow the individual
+  utility cycle in DAIMOS/TODO_USERSPACE.MD; no bulk parallel porting.
+- [ ] Qualify the final self-hosting release image using the external
+  testkit, including source/Makefile completeness and clean native rebuild.
+  Test code and host-only build tooling are not shipped in the image.
 
 ## Acceptance discipline
 
@@ -94,7 +103,7 @@ repos, with their tests in `pdp10-testkit`.
 - [ ] Keep V103 runtime pressure witness, exact V102 source/replay
   identities and actual no-reload observer; extend to full occupancy,
   native KCC, standard/tape and source-matched regular build. DSH
-  implementation/size gates owned by DAIMOS/DSHTODO.MD, not repeated here.
+  implementation/size gates owned by DAIMOS/TODO_USERSPACE.MD, not repeated here.
 - [ ] Fix the EDCORE v4 PS report parser for COMM containing spaces;
   use the V103 independent gate as the reference. Preserve the actual
   process identity and numeric columns; no weakened memory assertion.

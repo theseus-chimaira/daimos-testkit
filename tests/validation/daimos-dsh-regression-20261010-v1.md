@@ -1,7 +1,7 @@
 # DSH regression run, 2026-10-10 (v1)
 
 This is a test execution record, not a claim that the DSH conformance gate
-had passed at that revision. Active DSH tasks are in DAIMOS/DSHTODO.MD.
+had passed at that revision. Active DSH tasks are in DAIMOS/TODO_USERSPACE.MD.
 
 ## Environment
 
