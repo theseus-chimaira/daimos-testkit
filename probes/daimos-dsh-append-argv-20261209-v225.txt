@@ -1,0 +1,33 @@
+probe v225-prep
+command ECHO ONE > /CONFIG/V225A; ECHO TWO > /CONFIG/V225B
+end
+probe v225-glob-limit-21
+command ECHO /CONFIG/V225? X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+line ^(/CONFIG/V225A /CONFIG/V225B|/CONFIG/V225B /CONFIG/V225A) X X X X X X X X X X X X X X X X X X X X X$
+line ^RC:0$
+end
+probe v225-glob-limit-22
+command ECHO /CONFIG/V225? X X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+not_line ^/CONFIG/V225.*
+line ^RC:2$
+end
+probe v225-alias-prep
+command ALIAS "X225=ECHO P Q"
+end
+probe v225-alias-limit-21
+command X225 X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+line ^P Q X X X X X X X X X X X X X X X X X X X X X$
+line ^RC:0$
+end
+probe v225-alias-limit-22
+command X225 X X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+not_line ^P Q.*
+line ^RC:2$
+end
+probe v225-unmatched
+command ECHO /CONFIG/V225Z* '/CONFIG/V225?' /CONFIG/V225?
+line ^/CONFIG/V225Z[*] /CONFIG/V225[?] (/CONFIG/V225A /CONFIG/V225B|/CONFIG/V225B /CONFIG/V225A)$
+end
+probe v225-clean
+command UNALIAS X225; RM /CONFIG/V225A /CONFIG/V225B
+end

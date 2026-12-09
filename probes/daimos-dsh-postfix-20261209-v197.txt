@@ -1,0 +1,9 @@
+probe postfix-command-builtin-pipeline
+command COMMAND CD / ! CAT; ECHO RC:$?
+line ^RC:0$
+end
+probe postfix-vacant-function-lookup
+command WHENCE TRUE; WHENCE V197MISSING; ECHO RC:$?
+line ^/SYSTEM/EXEC/TRUE$
+line ^RC:127$
+end

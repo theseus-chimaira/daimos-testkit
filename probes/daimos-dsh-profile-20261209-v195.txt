@@ -1,0 +1,47 @@
+probe minimal-set-pipe
+command SET X PROFILE; SET ! CAT
+line ^X=PROFILE$
+end
+probe minimal-alias-pipe
+command ALIAS A=TRUE; ALIAS ! CAT
+line ^A=TRUE$
+end
+probe minimal-worker-exit
+command ECHO DATA ! EXIT 7; ECHO RC:$?
+line ^RC:7$
+end
+probe minimal-function-def
+command DEF F DO ECHO $X-$1 DONE
+end
+probe minimal-function-pipe
+command F ARG ! CAT
+line ^PROFILE-ARG$
+end
+probe minimal-local-bg-def
+command DEF F DO TRUE & DONE
+end
+probe minimal-local-bg-refusal
+command F ! CAT
+end
+probe minimal-local-bg-status
+command ECHO DATA ! F; ECHO RC:$?
+line ^RC:126$
+end
+probe minimal-top-level-group
+command BEGIN ECHO GROUP > /CONFIG/V195OUT END &
+end
+probe minimal-top-level-group-wait
+command WAIT; CAT /CONFIG/V195OUT
+line ^GROUP$
+end
+probe minimal-nested-group
+command BEGIN TRUE & END &
+end
+probe minimal-nested-group-wait
+command WAIT; ECHO RC:$?
+line ^RC:126$
+end
+probe minimal-clean
+command RM /CONFIG/V195OUT; ECHO ALIVE
+line ^ALIVE$
+end

@@ -1,0 +1,173 @@
+--- a/userland/dsh/dsh_exec.c
++++ b/userland/dsh/dsh_exec.c
+@@ -987,77 +987,81 @@
+ 
+ /* All records are validated by the expansion or worker admission path. */
+ static int
+-dsh_exec_replace(struct dsh_state *,unsigned int,kword_t **,struct dsh_s6 *);
+-static int dsh_whence(struct dsh_state *,unsigned int,kword_t **);
+-
+-static int
+-dsh_umask_v212(unsigned int argc,kword_t **argv)
++dsh_builtin_counted(struct dsh_state *st, unsigned int argc,
++    kword_t **argv, int builtin)
+ {
+-        unsigned int mask;
+-        if (argc == 1U) {
+-                int old = dsys_umask(0U);
+-                if (old < 0)
++        unsigned int mask, code;
++        if (builtin == DSH_BI_EXIT) {
++                if (argc > 2U)
++                        return 2;
++                code = st->status;
++                if (argc == 2U && dsh_parse_uint(argv[1], 0U, &code) != 0)
++                        return 2;
++                st->exit_requested = 1U;
++                st->exit_status = code & 0377U;
++                return 0;
++        }
++        if (builtin == DSH_BI_CD) {
++                if (argc != 2U || dsys_chdir(argv[1]) != 0)
+                         return 1;
+-                (void)dsys_umask((unsigned int)old);
+-                return u_put_octal(1, (kword_t)old, 3U) != 0 ||
+-                    u_crlf(1) != 0;
++                return 0;
+         }
+-        if (argc != 2U || dsh_parse_octal(argv[1], &mask) != 0)
+-                return 2;
+-        return dsys_umask(mask & 0777U) < 0;
+-}
++        if (builtin == DSH_BI_UMASK) {
++                if (argc == 1U) {
++                        int old = dsys_umask(0U);
++                        if (old < 0)
++                                return 1;
++                        (void)dsys_umask((unsigned int)old);
++                        return u_put_octal(1, (kword_t)old, 3U) != 0 ||
++                            u_crlf(1) != 0;
++                }
++                if (argc != 2U || dsh_parse_octal(argv[1], &mask) != 0)
++                        return 2;
++                return dsys_umask(mask & 0777U) < 0;
++        }
++        if (builtin == DSH_BI_SHIFT) {
++                unsigned int count;
+ 
+-/* Shared numeric admission and native builtin dispatch. The V212
+- * resident micro-operation variants cost more than this native path. */
+-static int
+-dsh_operations_v212(struct dsh_state *st,unsigned int argc,
+-    kword_t **argv,int builtin,struct dsh_s6 *name)
+-{
+-        unsigned int code;
+-        switch(builtin) {
+-        case DSH_BI_EXIT: case DSH_BI_RETURN: case DSH_BI_SHIFT:
+-        case DSH_BI_BREAK: case DSH_BI_CONTINUE:
+-                if(argc>2U || (builtin==DSH_BI_RETURN && !st->call_depth))
++                if (argc > 2U)
+                         return 2;
+-                code=(builtin==DSH_BI_EXIT || builtin==DSH_BI_RETURN)?
+-                    st->status:1U;
+-                if(argc==2U && dsh_parse_uint(argv[1],0U,&code)) return 2;
+-                if(builtin==DSH_BI_EXIT) {
+-                        st->exit_requested=1;
+-                        st->exit_status=code&0377U;
+-                        return 0;
++                count = 1U;
++                if (argc == 2U && dsh_parse_uint(argv[1], 0U, &count) != 0)
++                        return 2;
++                if (count > st->argc)
++                        return 1;
++                if (count != 0U) {
++                        st->counted_args += count;
++                        st->argc -= count;
+                 }
+-                if(builtin==DSH_BI_RETURN) {
+-                        st->return_requested=1;
+-                        st->return_status=code&0377U;
+-                        return (int)st->return_status;
+-                }
+-                if(builtin==DSH_BI_SHIFT) {
+-                        if(code>st->argc) return 1;
+-                        if(code) {st->counted_args+=code;st->argc-=code;}
+-                        return 0;
+-                }
+-                if(!code || code>dsh_loop_depth) return 2;
+-                dsh_loop_request=builtin==DSH_BI_BREAK?(int)code:-(int)code;
+                 return 0;
+-        case DSH_BI_CD: return argc!=2U || dsys_chdir(argv[1])!=0;
+-        case DSH_BI_UMASK: return dsh_umask_v212(argc,argv);
+-        case DSH_BI_UNSET: case DSH_BI_EXPORT:
+-        case DSH_BI_ALIAS: case DSH_BI_UNALIAS:
+-                return dsh_builtin_variables_v201(st,argc,argv,builtin);
+-        case DSH_BI_READ: return dsh_read_builtin(st,argc,argv);
+-        case DSH_BI_SOURCE: case DSH_BI_DOT: return dsh_builtin_source(st,argc,argv);
+-        case DSH_BI_JOBS: return dsh_builtin_jobs(st,argc);
+-        case DSH_BI_WAIT: return dsh_builtin_wait(st,argc,argv);
+-        case DSH_BI_FG: return dsh_builtin_fg(st,argc,argv);
+-        case DSH_BI_BG: return dsh_builtin_bg(st,argc,argv);
+-        case DSH_BI_EXEC: return dsh_exec_replace(st,argc,argv,name);
+-        case DSH_BI_WHENCE: return dsh_whence(st,argc,argv);
+-        case DSH_BI_GETOPTS: return dsh_getopts(st,argc,argv);
+-        case DSH_BI_TRAP: return dsh_trap_set(st,argc,argv);
+-        case DSH_BI_LOCAL: return dsh_local_set(st,argc,argv);
+-        default: return -1;
+         }
++        if (builtin == DSH_BI_BREAK || builtin == DSH_BI_CONTINUE) {
++                code = 1U;
++                if (argc > 2U || (argc == 2U && dsh_parse_uint(argv[1],0U,&code)) ||
++                    code == 0U || code > dsh_loop_depth)
++                        return 2;
++                dsh_loop_request = builtin == DSH_BI_BREAK ? (int)code : -(int)code;
++                return 0;
++        }
++        if (builtin == DSH_BI_RETURN) {
++                if (st->call_depth == 0U || argc > 2U)
++                        return 2;
++                code = st->status;
++                if (argc == 2U && dsh_parse_uint(argv[1], 0U, &code) != 0)
++                        return 2;
++                st->return_requested = 1U;
++                st->return_status = code & 0377U;
++                return (int)st->return_status;
++        }
++        if (builtin == DSH_BI_JOBS)
++                return dsh_builtin_jobs(st, argc);
++        if (builtin == DSH_BI_WAIT)
++                return dsh_builtin_wait(st, argc, argv);
++        if (builtin == DSH_BI_FG)
++                return dsh_builtin_fg(st, argc, argv);
++        if (builtin == DSH_BI_BG)
++                return dsh_builtin_bg(st, argc, argv);
++        return dsh_builtin_variables_v201(st,argc,argv,builtin);
+ }
+ 
+ static int
+@@ -2334,8 +2338,24 @@
+                 {
+                         if (fn != 0)
+                                 rc = dsh_exec_function(st, fn, argc, argv);
++                        else if (builtin == DSH_BI_EXEC)
++                                rc = dsh_exec_replace(st, argc, argv, &name);
++                        else if (builtin == DSH_BI_NONE)
++                                rc = -1;
++                        else if (builtin == DSH_BI_SOURCE || builtin == DSH_BI_DOT)
++                                rc = dsh_builtin_source(st, argc, argv);
++                        else if (builtin == DSH_BI_WHENCE)
++                                rc = dsh_whence(st, argc, argv);
++                        else if (builtin == DSH_BI_GETOPTS)
++                                rc = dsh_getopts(st, argc, argv);
++                        else if (builtin == DSH_BI_TRAP)
++                                rc = dsh_trap_set(st, argc, argv);
++                        else if (builtin == DSH_BI_LOCAL)
++                                rc = dsh_local_set(st, argc, argv);
++                        else if (builtin == DSH_BI_READ)
++                                rc = dsh_read_builtin(st, argc, argv);
+                         else
+-                                rc=dsh_operations_v212(st,argc,argv,builtin,&name);
++                                rc = dsh_builtin_counted(st, argc, argv, builtin);
+                 }
+                 rc = dsh_fd_status(st, rc);
+                 if (rc < 0)

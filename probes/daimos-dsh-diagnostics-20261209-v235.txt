@@ -1,0 +1,35 @@
+probe v235-syntax-line
+command ECHO >
+line ^DSH: SYNTAX$
+end
+probe v235-syntax-status
+command ECHO RC:$?
+line ^RC:2$
+end
+probe v235-syntax-c
+command DSH -C 'ECHO >'; ECHO RC:$?
+line ^DSH: SYNTAX$
+line ^RC:2$
+end
+probe v235-job-admit
+command BEGIN TRUE END &; BEGIN TRUE END &
+end
+probe v235-job-full
+command TRUE
+line ^DSH: JOB TABLE FULL$
+end
+probe v235-job-release
+command WAIT; TRUE; ECHO RC:$?
+line ^RC:0$
+end
+probe redir-builtin-stderr
+command OPTIND=1; GETOPTS A O -Q 2> /CONFIG/V137ERR; CAT /CONFIG/V137ERR
+line ^GETOPTS: UNKNOWN OPTION: Q$
+end
+probe redir-notfound-stderr
+command /CONFIG/V137MISSING 2> /CONFIG/V137ERR; CAT /CONFIG/V137ERR
+line ^DSH: NOT FOUND: /CONFIG/V137MISSING$
+end
+probe v235-clean
+command RM /CONFIG/V137ERR
+end

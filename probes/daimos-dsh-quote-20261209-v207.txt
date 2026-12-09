@@ -1,0 +1,47 @@
+probe quote-assignment
+command X='A B'; ECHO "$X"
+line ^A B$
+end
+probe quote-literal
+command ECHO '$X' "$X" \$X
+line ^[$]X A B [$]X$
+end
+probe quote-concat
+command ECHO PRE"$[X]"POST
+line ^PREA BPOST$
+end
+probe quote-case-active
+command CASE ABC IN WHEN A* DO ECHO MATCH WHEN * DO ECHO MISS ESAC
+line ^MATCH$
+end
+probe quote-case-literal
+command CASE ABC IN WHEN 'A*' DO ECHO WRONG WHEN * DO ECHO MISS ESAC
+line ^MISS$
+not_line ^WRONG$
+end
+probe quote-case-mixed
+command CASE ABC IN WHEN 'A'* DO ECHO MATCH WHEN * DO ECHO MISS ESAC
+line ^MATCH$
+end
+probe quote-case-escaped
+command CASE 'A*B' IN WHEN A\** DO ECHO MATCH WHEN * DO ECHO MISS ESAC
+line ^MATCH$
+end
+probe quote-glob-prep
+command ECHO ONE > /CONFIG/V207A; ECHO TWO > /CONFIG/V207B
+end
+probe quote-glob-active
+command ECHO /CONFIG/V207*
+line ^.*V207A.*V207B.*$|^.*V207B.*V207A.*$
+end
+probe quote-glob-mixed
+command ECHO '/CONFIG/V207'*
+line ^.*V207A.*V207B.*$|^.*V207B.*V207A.*$
+end
+probe quote-glob-literal
+command ECHO '/CONFIG/V207*'
+line ^/CONFIG/V207[*]$
+end
+probe quote-clean
+command RM /CONFIG/V207A /CONFIG/V207B; UNSET X
+end

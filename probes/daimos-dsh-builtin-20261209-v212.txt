@@ -1,0 +1,160 @@
+probe v64-export-existing
+command V64='A B'; EXPORT V64; DSH -C 'ECHO X"$[V64]"Y'
+line ^XA BY$
+end
+
+probe v64-export-assignment
+command EXPORT V64=CHILD; DSH -C 'ECHO $V64'
+line ^CHILD$
+end
+
+probe v64-export-empty-name
+command EXPORT =VALUE; ECHO STATUS:$?
+line ^STATUS:1$
+end
+
+probe v64-export-absent
+command UNSET V64; EXPORT V64; DSH -C 'ECHO X$[V64]Y'
+line ^XY$
+end
+
+probe v64-export-alias-arity
+command EXPORT A B; ECHO EXPORT:$?; ALIAS A B; ECHO ALIAS:$?
+line ^EXPORT:2$
+line ^ALIAS:2$
+end
+
+probe v64-alias-long-name
+command ALIAS V64=ECHO; V64 ALIASOK; UNALIAS V64
+line ^ALIASOK$
+end
+
+probe v64-unalias-arity
+command UNALIAS; ECHO STATUS:$?
+line ^STATUS:2$
+end
+
+probe v64-exit-default
+command DSH -C 'FALSE; EXIT'; ECHO STATUS:$?
+line ^STATUS:1$
+end
+
+probe v64-exit-mask
+command DSH -C 'EXIT 257'; ECHO STATUS:$?
+line ^STATUS:1$
+end
+
+probe v64-exit-invalid
+command DSH -C 'EXIT X; ECHO EXIT:$?'
+line ^EXIT:2$
+end
+
+probe v64-return-outside
+command RETURN; ECHO STATUS:$?
+line ^STATUS:2$
+end
+
+probe v64-return-mask
+command DEF F DO RETURN 257 DONE; F; ECHO STATUS:$?
+line ^STATUS:1$
+end
+
+probe v64-return-default
+command DEF F DO FALSE; RETURN DONE; F; ECHO STATUS:$?
+line ^STATUS:1$
+end
+
+probe v64-return-invalid
+command DEF F DO RETURN X; ECHO RET:$? DONE; F
+line ^RET:2$
+end
+
+probe v64-shift
+command DEF F DO SHIFT; ECHO $1:$# DONE; F A B C
+line ^B:2$
+end
+
+probe v64-shift-range
+command DEF F DO SHIFT 4; ECHO SHIFT:$?:$1 DONE; F A B
+line ^SHIFT:1:A$
+end
+
+probe v64-umask
+command UMASK 027; UMASK; UMASK 022
+line ^027$
+end
+
+probe v64-umask-invalid
+command UMASK 888; ECHO STATUS:$?
+line ^STATUS:2$
+end
+
+probe v64-job-invalid-selectors
+command WAIT X; ECHO WAIT:$?; FG X; ECHO FG:$?; BG X; ECHO BG:$?
+line ^WAIT:2$
+line ^FG:2$
+line ^BG:2$
+end
+
+probe v64-job-arity
+command WAIT 1 2; ECHO WAIT:$?; FG 1 2; ECHO FG:$?; BG 1 2; ECHO BG:$?
+line ^WAIT:2$
+line ^FG:2$
+line ^BG:2$
+end
+
+probe v64-job-absent
+command WAIT; ECHO WAIT:$?; FG; ECHO FG:$?; BG; ECHO BG:$?
+line ^WAIT:0$
+line ^FG:1$
+line ^BG:1$
+end
+
+probe v64-jobs-arity
+command JOBS A; ECHO STATUS:$?
+line ^STATUS:2$
+end
+
+probe v64-read-fixture
+command ECHO READOK > /CONFIG/V64READ
+end
+
+probe v64-read
+command READ V64 < /CONFIG/V64READ; ECHO $V64
+line ^READOK$
+end
+
+probe v64-read-cleanup
+command RM /CONFIG/V64READ; UNSET V64
+end
+
+probe v201-decimal-bound
+command DSH -C 'EXIT 327679'; ECHO RC:$?
+line ^RC:255$
+end
+
+probe v201-decimal-overflow
+command DSH -C 'EXIT 327680; ECHO RC:$?'
+line ^RC:2$
+end
+
+probe v201-decimal-leading-zeroes
+command DSH -C 'EXIT 000000000257'; ECHO RC:$?
+line ^RC:1$
+end
+
+probe v201-octal-bound
+command UMASK 0000; ECHO RC:$?; UMASK 777; UMASK; UMASK 022
+line ^RC:2$
+line ^777$
+end
+
+probe v201-job-selector
+command WAIT %0; ECHO RC:$?; WAIT %5; ECHO RC:$?; WAIT %; ECHO RC:$?
+line ^RC:2$
+end
+
+probe v201-direct-cd
+command CD /CONFIG; PWD; CD /
+line ^/CONFIG$
+end

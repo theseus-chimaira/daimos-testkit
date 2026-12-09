@@ -1,0 +1,76 @@
+probe v217-source-long
+command DSH /CONFIG/V217LONG; ECHO RC:$?
+line ^A{64} B{64}$
+line ^RC:0$
+end
+probe v217-source-valid
+command SOURCE /CONFIG/V217VALID; ECHO RC:$?
+line ^BEFORE$
+line ^INSIDE$
+line ^AFTER$
+line ^RC:0$
+end
+probe v217-source-bad
+command SOURCE /CONFIG/V217BAD; ECHO RC:$?
+not_line ^MUSTNOTRUN$
+line ^RC:2$
+end
+probe v217-source-lexbad
+command SOURCE /CONFIG/V217LEXBAD; ECHO RC:$?
+not_line ^MUSTNOTRUN$
+line ^RC:2$
+end
+probe v217-source-eof
+command SOURCE /CONFIG/V217EOF; ECHO RC:$?
+not_line ^MUSTNOTRUN$
+line ^RC:2$
+end
+probe v217-source-empty
+command SOURCE /CONFIG/V217EMPTY; ECHO RC:$?
+line ^RC:0$
+end
+probe v217-source-limit
+command SOURCE /CONFIG/V217LIMIT; ECHO RC:$?
+not_line ^MUSTNOTRUN$
+line ^RC:2$
+end
+probe v217-source-after-error
+command SOURCE /CONFIG/V217AFTER; ECHO RC:$?
+line ^OK$
+line ^RC:0$
+end
+probe v217-tty-begin
+command BEGIN
+prompt ^> $
+end
+probe v217-tty-body
+command ECHO TTYOK
+prompt ^> $
+not_line ^TTYOK$
+end
+probe v217-tty-blank
+command # COMMENT
+prompt ^> $
+end
+probe v217-tty-end
+command END
+line ^TTYOK$
+end
+probe v217-tty-invalid-begin
+command BEGIN
+prompt ^> $
+end
+probe v217-tty-invalid-body
+command ECHO MUSTNOTRUN; ECHO >
+prompt ^> $
+not_line ^MUSTNOTRUN$
+end
+probe v217-tty-invalid-end
+command END
+line ^DSH: SYNTAX$
+not_line ^MUSTNOTRUN$
+end
+probe v217-tty-recovered
+command ECHO RC:$?
+line ^RC:2$
+end

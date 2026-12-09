@@ -1,0 +1,258 @@
+/* Exercise the actual profile gates and V140 snapshot encoder. */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "dsh_exec.c"
+#include "dsh_interactive.h"
+#include "daimos-dsh-snapshot-reference-20261209-v208.h"
+
+static unsigned int lookups;
+static char prompt_text[8];
+int u_puts(int fd, const char *s)
+{
+        assert(fd == 1 && strlen(s) < sizeof(prompt_text));
+        strcpy(prompt_text, s);
+        return 0;
+}
+int dsh_var_at(const struct dsh_state *st, unsigned int slot,
+    struct dsh_s6 *name, struct dsh_s6 *value)
+{
+        const struct dsh_var *v=&st->vars[slot];
+        unsigned int i,n;
+        ++lookups;
+        if(!v->meta || (v->meta&DSH_VAR_HIDDEN)) return 0;
+        memset(name,0,sizeof(*name)); memset(value,0,sizeof(*value));
+        name->len=(v->meta>>DSH_VAR_NAME_SHIFT)&DSH_VAR_LENGTH_MASK;
+        value->len=(v->meta>>DSH_VAR_VALUE_SHIFT)&DSH_VAR_LENGTH_MASK;
+        n=(name->len+5U)/6U;
+        for(i=0U;i<n;++i) name->words[i]=v->payload[i];
+        for(i=0U;i<(value->len+5U)/6U;++i) value->words[i]=v->payload[n+i];
+        return (v->meta&DSH_VAR_EXPORTED)?2:1;
+}
+
+#define GUARD 012345670123UL
+union dsh_transient_v43 dsh_transient_v43;
+static kword_t wide[194], captured[192];
+static unsigned int allocated,allocs,frees,runs,refuse,mask=7U,probes;
+kword_t *dsh_heap_alloc(unsigned int n)
+{
+        ++allocs;
+        if(refuse) return 0;
+        assert(!allocated && n<=192U);
+        allocated=n; wide[0]=wide[n+1]=GUARD;
+        return wide+1;
+}
+void dsh_heap_free(kword_t *p)
+{
+        assert(p==wide+1 && allocated && wide[0]==GUARD &&
+            wide[allocated+1]==GUARD);
+        allocated=0; ++frees;
+}
+int dsys_dup2(int fd,int dst)
+{
+        assert(fd==dst && fd>=0 && fd<3);
+        ++probes;
+        return (mask&(1U<<fd))?fd:-1;
+}
+int dsys_run(struct sys_run_v2 *r)
+{
+        unsigned int n=r->version_words&0777777UL;
+        assert(n<=192U);
+        if(n<=DSH_RUN_LOCAL_WORDS)
+                assert((kword_t *)r==dsh_run_block && !allocated);
+        else assert((kword_t *)r==wide+1 && n==allocated);
+        memcpy(captured,r,n*sizeof(kword_t));
+        ++runs; return 23;
+}
+
+static unsigned int snapshot(struct dsh_state *st, int id,
+    kword_t **argv, unsigned int sections)
+{
+        kword_t words[192],ref[192];
+        struct dsh_pipe_writer w={words,14,192,192,0,0};
+        struct ref_pipe_writer r={ref,14U,0U,192U};
+        unsigned int used,i,cap,maps,oldruns,oldallocs,oldfrees,oldprobes;
+        int pid;
+        assert(dsh_snapshot_sections_v195(id)==sections);
+        lookups=0;
+        assert(!ref_pipe_snapshot(&r,st,1U,argv,sections,0,0U));
+        assert(lookups==((sections&DSH_SNAP_VAR)?DSH_MAX_VARS:0U));
+        used=r.base+r.count+(r.count+16U)/17U;
+        lookups=0;
+        assert(!dsh_pipe_snapshot(&w,st,1U,argv,sections,0,0U));
+        assert(!lookups && (unsigned int)w.used==used &&
+            (unsigned int)w.chunks==(r.count+16U)/17U);
+        assert(!memcmp(words+14U,ref+14U,(used-14U)*sizeof(kword_t)));
+        for(cap=0U;cap<=used;++cap) {
+                for(i=0U;i<192U;++i) words[i]=GUARD;
+                w.block=words;w.used=14;w.limit=192;w.capacity=(int)cap;
+                w.chunks=w.left=0;
+                assert(!dsh_pipe_snapshot(&w,st,1U,argv,sections,0,0U));
+                assert((unsigned int)w.used==used);
+                for(i=cap;i<192U;++i) assert(words[i]==GUARD);
+                for(i=14U;i+1U<cap && i<used;i+=18U) {
+                        unsigned int n=ref[i]/6U;
+                        if(n>cap-i-1U) n=cap-i-1U;
+                        assert(words[i]==n*6U);
+                        assert(!memcmp(words+i+1U,ref+i+1U,n*sizeof(kword_t)));
+                }
+        }
+        /* Exercise actual launch scratch/exact allocation and all FD masks. */
+        for(mask=0U;mask<8U;++mask) {
+                oldruns=runs;oldallocs=allocs;oldfrees=frees;oldprobes=probes;
+                maps=(mask&1U)+((mask>>1U)&1U)+(mask>>2U);
+                assert(!dsh_launch_pipeline_worker(st,1U,argv,SYS_RUN_PGRP_NEW,
+                    0U,&pid,id,0,0U));
+                assert(pid==23 && runs==oldruns+1U && probes==oldprobes+3U);
+                assert((captured[0]&0777777UL)==used+maps && captured[3]==maps);
+                assert(!memcmp(captured+14U,ref+14U,(used-14U)*sizeof(kword_t)));
+                assert(!allocated && allocs==oldallocs+(used+maps>DSH_RUN_LOCAL_WORDS));
+                assert(frees==oldfrees+(used+maps>DSH_RUN_LOCAL_WORDS));
+                if(used+maps>DSH_RUN_LOCAL_WORDS) {
+                        refuse=1U;
+                        assert(dsh_launch_pipeline_worker(st,1U,argv,SYS_RUN_PGRP_NEW,
+                            0U,&pid,id,0,0U)==DSH_ERROR);
+                        assert(!allocated && runs==oldruns+1U);
+                        refuse=0U;
+                }
+        }
+        mask=7U;
+        return r.count;
+}
+/* Compare the complete hard-limit range, including the last word
+ * before a new chunk header. Failed writes must not advance state. */
+static void writer_bounds(void)
+{
+        kword_t out[194],ref[194];
+        unsigned int limit,i;
+        for(limit=14U;limit<=192U;++limit) {
+                struct dsh_pipe_writer w={out+1,14,(int)limit,(int)limit,0,0};
+                struct ref_pipe_writer r={ref+1,14U,0U,limit};
+                int a,b;
+                for(i=0U;i<194U;++i) out[i]=ref[i]=GUARD;
+                for(i=0U;i<192U;++i) {
+                        a=dsh_pipe_put(&w,GUARD+i+1U);
+                        b=ref_pipe_put(&r,GUARD+i+1U);
+                        assert(a==b);
+                        assert((unsigned int)w.used==r.base+r.count+(r.count+16U)/17U);
+                        if(a) break;
+                }
+                assert(i<192U && !memcmp(out,ref,sizeof(out)));
+                assert(out[0]==GUARD && out[193]==GUARD);
+        }
+}
+
+static int lex(const char *text)
+{
+        struct dsh_line line;
+        kword_t data[DSH_LEX_MAX_TOKENS * 16U];
+        unsigned int i, n, words;
+        dsh_line_clear(&line);
+        for (i = 0U; text[i]; ++i)
+                line.words[i/6U] |= (kword_t)(text[i]-040) << (30U-6U*(i%6U));
+        line.len = i;
+        return dsh_lex_flat_v198(&line, DSH_LEX_MAX_TOKENS, &n, 0, data, &words);
+}
+int main(void)
+{
+        struct dsh_state st = {0};
+        kword_t alias[DSH_ALIAS_PAIR_WORDS];
+        struct dsh_s6 alias_name={0},alias_value={0};
+        kword_t body[5],payload[22];
+        struct dsh_s6 vn,vv;
+        unsigned int i,nl,vl,nw;
+        struct dsh_s6 pos, command, fname;
+        kword_t *argv[1];
+        unsigned int all, empty;
+        /* Hosted fixed strings have padding between len and words.
+         * The native record casts in this test require it to be zero. */
+        memset(&st,0,sizeof(st));
+        memset(&pos,0,sizeof(pos)); memset(&command,0,sizeof(command));
+        memset(&fname,0,sizeof(fname));
+        memset(&alias_name,0,sizeof(alias_name)); memset(&alias_value,0,sizeof(alias_value));
+        assert(!dsh_s6_from_text(&st.identity, "DSH"));
+        assert(!dsh_s6_from_text(&pos, "P"));
+        assert(!dsh_s6_from_text(&command, "SET"));
+        assert(!dsh_s6_from_text(&alias_name, "A"));
+        assert(!dsh_s6_from_text(&alias_value, "B"));
+        assert(!dsh_s6_from_text(&fname, "F"));
+        dsh_alias_store_v200(alias,&alias_name,&alias_value);
+        assert(alias[0]==1UL && dsh_alias_value_v200(alias)==alias+2U);
+        assert(dsh_s6_equal_record(&alias_name,alias));
+        assert(dsh_s6_equal_record(&alias_value,alias+2U));
+        assert(!dsh_s6_from_text(&vn,"X"));
+        assert(!dsh_s6_from_text(&vv,"VALUE"));
+        payload[0]=vn.words[0];payload[1]=vv.words[0];
+        st.vars[0].meta=DSH_VAR_EXPORTED|(1UL<<DSH_VAR_NAME_SHIFT)|
+            (5UL<<DSH_VAR_VALUE_SHIFT);
+        st.vars[0].payload=payload;
+        { static kword_t *posargs[1]; posargs[0]=(kword_t *)&pos; st.counted_args=posargs; }
+        st.argc = 1U; st.aliases[0] = alias;
+        argv[0] = (kword_t *)&command;
+        assert(dsh_record_copy(argv[0], body) == 2U);
+        body[0] |= (kword_t)DSH_T_WORD<<DSH_RECORD_TYPE_SHIFT;
+        body[2] = DSH_N_SIMPLE | (3UL<<5U) | (1UL<<15U) | (1UL<<20U);
+        assert(!pf62_validate(body, 3U));
+        assert(dsh_record_copy((const kword_t *)&fname, body+3U) == 2U);
+        dsh_functions[0].name = body+3U;
+        all = snapshot(&st, DSH_BI_NONE, argv, DSH_SNAP_ALL);
+        assert(snapshot(&st, DSH_BI_SOURCE, argv, DSH_SNAP_ALL) == all);
+        assert(snapshot(&st, DSH_BI_TRAP, argv, DSH_SNAP_ALL) == all);
+        assert(snapshot(&st, DSH_BI_EXEC, argv, DSH_SNAP_ALL) == all);
+        assert(snapshot(&st, DSH_BI_WHENCE, argv, DSH_SNAP_ALL) == all);
+#if DSH_MINIMAL_PROFILE
+        empty = snapshot(&st, DSH_BI_CD, argv, 0U);
+        assert(snapshot(&st, DSH_BI_UMASK, argv, 0U) == empty);
+        assert(snapshot(&st, DSH_BI_EXIT, argv, 0U) == empty);
+
+        assert(snapshot(&st, DSH_BI_READ, argv, DSH_SNAP_VAR) == empty+5U);
+        assert(snapshot(&st, DSH_BI_UNSET, argv, DSH_SNAP_VAR) == empty+5U);
+        assert(snapshot(&st, DSH_BI_EXPORT, argv, DSH_SNAP_VAR) == empty+5U);
+        assert(snapshot(&st, DSH_BI_SHIFT, argv, DSH_SNAP_POS) == empty+2U);
+        assert(snapshot(&st, DSH_BI_GETOPTS, argv, DSH_SNAP_VAR|DSH_SNAP_POS) == empty+7U);
+        assert(snapshot(&st, DSH_BI_ALIAS, argv, DSH_SNAP_ALIAS) == empty+4U);
+        assert(snapshot(&st, DSH_BI_UNALIAS, argv, DSH_SNAP_ALIAS) == empty+4U);
+        assert(all == empty+17U);
+        assert(lex("CAT << ENDH") == DSH_E_SYNTAX);
+        dsh_put_prompt(&st, 0U); assert(!strcmp(prompt_text, "# "));
+        dsh_put_prompt(&st, 1U); assert(!strcmp(prompt_text, "> "));
+#else
+        empty = all;
+        assert(snapshot(&st, DSH_BI_CD, argv, DSH_SNAP_ALL) == empty);
+
+        assert(snapshot(&st, DSH_BI_GETOPTS, argv, DSH_SNAP_ALL) == empty);
+        assert(!lex("CAT << ENDH"));
+#endif
+        assert(!lex("CAT < FILE ! SORT &"));
+        assert(!lex("ECHO '<<'"));
+        /* Full-length, empty, local and hidden payloads, chunk crossings. */
+        for(nl=1U;nl<=64U;nl+=7U) for(vl=0U;vl<=64U;vl+=8U) {
+                nw=(nl+5U)/6U;
+                for(i=0U;i<22U;++i) payload[i]=012345670123UL;
+                /* Canonical zero padding is part of the variable ABI. */
+                if(nl%6U) payload[nw-1U]&=0777777777777UL<<((6U-nl%6U)*6U);
+                if(vl%6U) payload[nw+(vl+5U)/6U-1U]&=0777777777777UL<<((6U-vl%6U)*6U);
+                st.vars[0].meta=((kword_t)nl<<DSH_VAR_NAME_SHIFT)|
+                    ((kword_t)vl<<DSH_VAR_VALUE_SHIFT)|DSH_VAR_LOCAL;
+                st.vars[63].meta=st.vars[0].meta|DSH_VAR_HIDDEN;
+                st.vars[63].payload=payload;
+                snapshot(&st,DSH_BI_NONE,argv,DSH_SNAP_ALL);
+                st.vars[0].meta|=DSH_VAR_EXPORTED;
+                snapshot(&st,DSH_BI_NONE,argv,DSH_SNAP_ALL);
+        }
+        /* Full state cannot bypass the 192-word atomic RUN admission. */
+        for(i=0U;i<DSH_MAX_VARS;++i) {
+                st.vars[i].meta=(64UL<<DSH_VAR_NAME_SHIFT)|(64UL<<DSH_VAR_VALUE_SHIFT);
+                st.vars[i].payload=payload;
+        }
+        {
+                unsigned int oldruns=runs,oldallocs=allocs;
+                int pid=-1;
+                assert(dsh_launch_pipeline_worker(&st,1U,argv,SYS_RUN_PGRP_NEW,
+                    0U,&pid,DSH_BI_NONE,0,0U)==DSH_ERROR);
+                assert(runs==oldruns && allocs==oldallocs && pid==-1 && !allocated);
+        }
+        writer_bounds();
+        printf("DSH profile %d: snapshot %u/%u words PASS\n", DSH_MINIMAL_PROFILE, empty, all);
+        return 0;
+}

@@ -1,0 +1,65 @@
+probe exec-usage
+command EXEC; ECHO A:$?; EXEC --; ECHO B:$?; EXEC -X; ECHO C:$?
+line ^A:2$
+line ^B:2$
+line ^C:2$
+end
+probe exec-query
+command WHENCE EXEC
+line ^BUILTIN EXEC$
+end
+probe exec-failed-interactive
+command EXEC /CONFIG/MISSING118; ECHO RC:$?
+line ^DSH: NOT FOUND: /CONFIG/MISSING118$
+line ^RC:127$
+end
+probe exec-export
+command EXPORT V118=VALUE; DSH -C 'EXEC /CONFIG/EXW118 $$ TOKEN'; ECHO RC:$?
+line ^EXECV118 PASS$
+line ^RC:0$
+end
+probe exec-status
+command DSH -C 'EXEC FALSE; ECHO BAD'; ECHO RC:$?
+line ^RC:1$
+not_line ^BAD$
+end
+probe exec-command-prefix
+command DSH -C 'COMMAND EXEC -- /CONFIG/EXW118 $$ TOKEN'; ECHO RC:$?
+line ^EXECV118 PASS$
+line ^RC:0$
+end
+probe exec-substitution
+command ECHO $(EXEC ECHO SUBST)
+line ^SUBST$
+end
+probe exec-source-redirect
+command DSH /CONFIG/EXOUT118; ECHO RC:$?; CAT /CONFIG/EXRESULT118
+line ^EXECV118 PASS$
+line ^RC:0$
+not_line ^BADOUTER$
+not_line ^BADINNER$
+end
+probe exec-failed-source
+command DSH /CONFIG/EXFAIL118; ECHO RC:$?
+line ^SURVIVED:127$
+line ^EXECV118 PASS$
+line ^RC:0$
+end
+probe exec-function-redirection
+command DSH /CONFIG/EXFUNC118; ECHO RC:$?; CAT /CONFIG/EXFRESULT118
+line ^EXECV118 PASS$
+line ^RC:0$
+not_line ^BADFUNC$
+end
+probe exec-pipeline-isolated
+command EXEC ECHO PIPEEXEC ! CAT; ECHO RC:$?
+line ^PIPEEXEC$
+line ^RC:0$
+end
+probe exec-found-not-runnable
+command ECHO BAD > /CONFIG/EXDATA118; EXEC /CONFIG/EXDATA118; ECHO RC:$?
+line ^RC:126$
+end
+probe exec-cleanup
+command RM /CONFIG/EXRESULT118 /CONFIG/EXFRESULT118 /CONFIG/EXDATA118 /CONFIG/EXEMPTY118; UNSET V118
+end

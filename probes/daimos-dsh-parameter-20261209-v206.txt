@@ -1,0 +1,89 @@
+probe param-default-unset
+command UNSET A; ECHO PRE$[A:-VALUE]POST; ECHO A:$A
+line ^PREVALUEPOST$
+line ^A:$
+end
+probe param-default-empty
+command A=''; ECHO $[A:-VALUE]; A=YES; ECHO $[A:-NO]
+line ^VALUE$
+line ^YES$
+end
+probe param-alternate
+command UNSET A; ECHO X$[A:+NO]X; A=YES; ECHO X$[A:+OK]X
+line ^XX$
+line ^XOKX$
+end
+probe param-assign
+command UNSET A; ECHO PRE$[A:=VALUE]POST; ECHO A:$A
+line ^PREVALUEPOST$
+line ^A:VALUE$
+end
+probe param-assign-existing
+command ECHO $[A:=NO]; ECHO A:$A
+line ^VALUE$
+line ^A:VALUE$
+end
+probe param-lazy-default
+command UNSET B; ECHO $[A:-$[B:=BAD]]; ECHO B:$B
+line ^VALUE$
+line ^B:$
+end
+probe param-lazy-alternate
+command UNSET A; ECHO X$[A:+$[B:=BAD]]X; ECHO B:$B
+line ^XX$
+line ^B:$
+end
+probe param-nested
+command ECHO $[A:-$[B:=YES]]; ECHO A:$A:B:$B
+line ^YES$
+line ^A::B:YES$
+end
+probe param-repeat-side-effects
+command UNSET A; ECHO $[A]$[A:=X] $[A]$[A:=X]; ECHO A:$A
+line ^X XX$
+line ^A:X$
+end
+probe param-expansion-error
+command UNSET A; ECHO BAD$[A:?REQUIRED] OR ECHO RC:$?
+line ^DSH: PARAMETER: A: REQUIRED$
+line ^RC:2$
+not_line ^BAD.*$
+end
+probe param-default-error
+command ECHO $[A:?] OR ECHO RC:$?
+line ^DSH: PARAMETER: A: UNSET OR EMPTY$
+line ^RC:2$
+end
+probe param-error-skipped
+command A=YES; ECHO $[A:?$[B:=NO]]; ECHO B:$B
+line ^YES$
+line ^B:YES$
+end
+probe param-literal-and-quoted
+command ECHO '$[A:=NO]' "$[A:+*]"
+line ^[$]\[A:=NO\] [*]$
+end
+probe param-escaped-delimiter
+command UNSET A; ECHO $[A:-X\]Y]
+line ^X\]Y$
+end
+probe param-optind-reset
+command OPTIND=1; GETOPTS AB O -AB; OPTIND=''; ECHO $[OPTIND:=1]
+line ^1$
+end
+probe param-optind-next
+command GETOPTS AB O -AB; ECHO O:$O:I:$OPTIND
+line ^O:A:I:1$
+end
+probe param-malformed
+command ECHO "$[A:!X]" OR ECHO A:$?; ECHO $[A:-X OR ECHO B:$?
+line ^A:2$
+line ^B:2$
+end
+probe param-nesting-limit
+command ECHO $[A:-$[B:-$[C:-$[D:-$[E:-X]]]]] OR ECHO RC:$?
+line ^RC:2$
+end
+probe param-cleanup
+command UNSET A; UNSET B; UNSET OPTIND; UNSET OPTARG; UNSET O
+end

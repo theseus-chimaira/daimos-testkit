@@ -1,0 +1,20 @@
+probe v211-path-absolute
+command /SYSTEM/EXEC/ECHO ABSOLUTE
+line ^ABSOLUTE$
+end
+probe v211-path-search
+command DSH -C 'PATH=/NOSUCH:/SYSTEM/EXEC/; ECHO SEARCHED'
+line ^SEARCHED$
+end
+probe v211-path-lookup
+command DSH -C 'PATH=/NOSUCH:/SYSTEM/EXEC; WHENCE ECHO'
+line ^/SYSTEM/EXEC/ECHO$
+end
+probe v211-path-empty
+command DSH -C 'PATH=; /SYSTEM/EXEC/ECHO ABSOLUTE'
+line ^ABSOLUTE$
+end
+probe v211-path-missing
+command DSH -C 'PATH=/NOSUCH; MISSING; /SYSTEM/EXEC/ECHO RC:$?'
+line ^RC:127$
+end

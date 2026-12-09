@@ -1,0 +1,142 @@
+probe read-file-create
+command ECHO FIRST > /CONFIG/V90READ; ECHO SECOND >> /CONFIG/V90READ; ECHO '' >> /CONFIG/V90READ
+end
+probe read-file-first
+command READ RV < /CONFIG/V90READ; ECHO STATUS:$?; ECHO VALUE:$RV
+line ^STATUS:0$
+line ^VALUE:FIRST$
+end
+probe read-multi-script-create
+command ECHO 'READ A; READ B; READ C' > /CONFIG/V90MULTI; ECHO 'D=KEEP; READ D; ECHO EOF:$?' >> /CONFIG/V90MULTI
+end
+probe read-multi-script-tail
+command ECHO 'ECHO A:$A; ECHO B:$B; ECHO C:$C; ECHO D:$D' >> /CONFIG/V90MULTI
+end
+probe read-file-three-and-eof
+command DSH /CONFIG/V90MULTI < /CONFIG/V90READ
+line ^EOF:1$
+line ^A:FIRST$
+line ^B:SECOND$
+line ^C:$
+line ^D:KEEP$
+end
+probe read-file-shared-create
+command ECHO 'READ R; ECHO DATA:$R' > /CONFIG/V90SCRIPT; ECHO PAYLOAD >> /CONFIG/V90SCRIPT; ECHO 'ECHO AFTER' >> /CONFIG/V90SCRIPT
+end
+probe read-file-shared-stdin
+command DSH < /CONFIG/V90SCRIPT
+line ^DATA:PAYLOAD$
+line ^AFTER$
+end
+probe read-pipe
+command CAT /CONFIG/V90READ ! DSH /CONFIG/V90MULTI
+line ^EOF:1$
+line ^A:FIRST$
+line ^B:SECOND$
+line ^C:$
+line ^D:KEEP$
+end
+probe read-pipe-shared-stdin
+command CAT /CONFIG/V90SCRIPT ! DSH
+line ^DATA:PAYLOAD$
+line ^AFTER$
+end
+probe read-max-create
+command ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > /CONFIG/V90LONG
+end
+probe read-overflow-create
+command ECHO AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA >> /CONFIG/V90LONG; ECHO LAST >> /CONFIG/V90LONG
+end
+probe read-long-script-create
+command ECHO 'READ A; B=KEEP; READ B; ECHO LONG:$?' > /CONFIG/V90CHECK; ECHO 'READ C; ECHO $A; ECHO B:$B; ECHO C:$C' >> /CONFIG/V90CHECK
+end
+probe read-max-overflow
+command DSH /CONFIG/V90CHECK < /CONFIG/V90LONG
+line ^LONG:1$
+line ^AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA$
+line ^B:KEEP$
+line ^C:LAST$
+end
+probe read-cleanup
+command RM /CONFIG/V90READ; RM /CONFIG/V90SCRIPT; RM /CONFIG/V90LONG; RM /CONFIG/V90MULTI; RM /CONFIG/V90CHECK; UNSET RV
+end
+probe read-terminal
+command READ TTYV; ECHO STATUS:$?; ECHO TTY:$TTYVabcxyz
+line ^STATUS:0$
+line ^TTY:ABCXYZ$
+end
+probe read-terminal-cleanup
+command UNSET TTYV
+end
+probe read-multi-create
+command ECHO '  ONE  TWO   THREE  FOUR  ' > /CONFIG/V136READ; ECHO ONLY >> /CONFIG/V136READ; ECHO '' >> /CONFIG/V136READ
+end
+probe read-multi-file
+command READ A B C < /CONFIG/V136READ; ECHO R:$?:A:$A:B:$B:C:$C
+line ^R:0:A:ONE:B:TWO:C:THREE  FOUR$
+end
+probe read-single-spaces
+command READ A < /CONFIG/V136READ; ECHO X$[A]X
+line ^X  ONE  TWO   THREE  FOUR  X$
+end
+probe read-multi-script-create
+command ECHO 'READ A 1BAD; ECHO BAD:$?; READ A B C; ECHO A:$A:B:$B:C:$C' > /CONFIG/V136SCRIPT
+end
+probe read-multi-script-tail
+command ECHO 'READ A B C; ECHO A:$A:B:$B:C:$C; READ A B; ECHO EMPTY:$?:$A:$B' >> /CONFIG/V136SCRIPT
+end
+probe read-multi-script-eof
+command ECHO 'A=KEEP; B=SAFE; READ A B; ECHO EOF:$?:$A:$B' >> /CONFIG/V136SCRIPT
+end
+probe read-multi-shared-file
+command DSH /CONFIG/V136SCRIPT < /CONFIG/V136READ
+line ^BAD:2$
+line ^A:ONE:B:TWO:C:THREE  FOUR$
+line ^A:ONLY:B::C:$
+line ^EMPTY:0::$
+line ^EOF:1:KEEP:SAFE$
+end
+probe read-multi-pipe
+command CAT /CONFIG/V136READ ! DSH /CONFIG/V136SCRIPT
+line ^BAD:2$
+line ^A:ONE:B:TWO:C:THREE  FOUR$
+line ^A:ONLY:B::C:$
+line ^EMPTY:0::$
+line ^EOF:1:KEEP:SAFE$
+end
+probe read-multi-four
+command READ A B C D < /CONFIG/V136READ; ECHO $A:$B:$C:$D
+line ^ONE:TWO:THREE:FOUR$
+end
+probe read-multi-raw
+command READ A B; ECHO R:$?:A:$A:B:$Babc def ghi
+line ^R:0:A:ABC:B:DEF GHI$
+end
+probe read-raw-partial-eof
+command READ A B; ECHO R:$?:A:$A:B:$B; READ C; ECHO NEXT:$CONE TWONEXT
+line ^R:1:A:ONE:B:TWO$
+line ^NEXT:NEXT$
+end
+probe read-raw-empty-eof
+command A=KEEP; READ A B; ECHO R:$?:A:$A; READ C; ECHO NEXT:$CNEXT
+line ^R:1:A:KEEP$
+line ^NEXT:NEXT$
+end
+probe read-cooked-partial-eof
+command DSH -C 'READ A B; ECHO R:$?:A:$A:B:$B; READ C; ECHO NEXT:$C'ONE TWONEXT
+line ^ONE TWOR:1:A:ONE:B:TWO$
+line ^NEXT:NEXT$
+end
+probe read-cooked-empty-eof
+command DSH -C 'A=KEEP; READ A B; ECHO R:$?:A:$A; READ C; ECHO NEXT:$C'NEXT
+line ^R:1:A:KEEP$
+line ^NEXT:NEXT$
+end
+probe read-raw-overflow
+command A=KEEP; READ A B; ECHO R:$?:A:$A; READ C; ECHO NEXT:$CXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXNEXT
+line ^R:1:A:KEEP$
+line ^NEXT:NEXT$
+end
+probe read-multi-cleanup
+command RM /CONFIG/V136READ; RM /CONFIG/V136SCRIPT; UNSET A; UNSET B; UNSET C; UNSET D
+end

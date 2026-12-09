@@ -1,0 +1,42 @@
+probe pipe-builtin
+command WHENCE EXPORT ! CAT
+line ^BUILTIN EXPORT$
+end
+probe pipe-function-define
+command DEF F DO ECHO $V-$1 DONE
+end
+probe pipe-function-state
+command V=PRIVATE; F ARG ! CAT
+line ^PRIVATE-ARG$
+end
+probe pipe-read-isolation
+command V=PARENT; ECHO CHILD ! READ V; ECHO $V
+line ^PARENT$
+end
+probe pipe-write-isolation
+command V=CHILD ! CAT; ECHO $V
+line ^PARENT$
+end
+probe pipe-exit-isolation
+command ECHO DATA ! EXIT 7; ECHO STATUS:$?
+line ^STATUS:7$
+end
+probe pipe-source-read
+command DEF G DO READ X; ECHO $X DONE
+end
+probe pipe-function-read
+command ECHO DATA ! G
+line ^DATA$
+end
+probe pipe-last-status
+command ECHO DATA ! FALSE; ECHO STATUS:$?
+line ^STATUS:1$
+end
+probe pipe-external-regression
+command ECHO EXTERNAL ! CAT ! CAT
+line ^EXTERNAL$
+end
+probe pipe-parent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end
