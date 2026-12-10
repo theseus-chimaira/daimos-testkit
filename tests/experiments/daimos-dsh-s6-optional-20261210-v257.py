@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Split optional SIXBIT helpers for existing whole-object reachability."""
+from pathlib import Path
+import shutil,sys
+src,dst=map(Path,sys.argv[1:3]);shutil.copytree(src,dst,symlinks=True)
+d=dst/'userland/dsh';p=d/'dsh_s6.c';s=p.read_text()
+a=s.index('int\ndsh_s6_copy(');b=s.index('/* Counted comparison',a);copy=s[a:b];s=s[:a]+s[b:]
+a=s.index('int\ndsh_s6_eq_text(');b=s.index('#ifndef DSH_NATIVE_S6',a);eq=s[a:b];s=s[:a]+s[b:];p.write_text(s)
+(d/'dsh_s6_text_v257.c').write_text('/* Optional text comparison; retained for callers in other profiles. */\n#include "dsh.h"\n\n'+eq.rstrip()+'\n')
+(d/'dsh_s6_copy_v257.c').write_text('/* Portable fixed-object copy; native GCC uses the same assembly leaf. */\n#include "dsh.h"\n\n'+copy.rstrip()+'\n')
+p=d/'dsh_s6_pdp6_v20.s';s=p.read_text();old='        .globl dsh_s6_copy\n';assert s.count(old)==1;s=s.replace(old,'');a=s.index('dsh_s6_copy:\n');b=s.index('; Counted-record transfers',a);copy=s[a:b].replace('s6_bad_v20','s6_copy_bad_v257').replace('s6_zero_v20','s6_copy_zero_v257');p.write_text(s[:a]+s[b:]);(d/'dsh_s6_copy_pdp6_v257.s').write_text('; Existing fixed-object copy, isolated for whole-object linking.\n        .text\n        .globl dsh_s6_copy\n'+copy+'s6_copy_bad_v257:\n        seto 1,\n        popj 17,\ns6_copy_zero_v257:\n        setz 1,\n        popj 17,\n')
+p=dst/'userland/Makefile';s=p.read_text();old='dsh/dsh_s6.c dsh/dsh_lex.c';assert s.count(old)==2;s=s.replace(old,'dsh/dsh_s6.c dsh/dsh_s6_text_v257.c dsh/dsh_lex.c');s=s.replace('CHECK_SRCS = ', 'CHECK_SRCS = dsh/dsh_s6_copy_v257.c ',1);old='DSH_C_OBJS = $(DSH_C_SRCS:%.c=$(USERLAND_BUILD)/dsh/%.dobj)';assert s.count(old)==1;s=s.replace(old,'ifneq ($(COMPILER),gcc)\nDSH_C_SRCS += dsh/dsh_s6_copy_v257.c\nendif\n'+old);old='dsh/dsh_s6_pdp6_v20.s dsh/dsh_env_encode';assert s.count(old)==1;s=s.replace(old,'dsh/dsh_s6_pdp6_v20.s dsh/dsh_s6_copy_pdp6_v257.s dsh/dsh_env_encode');old='$(DSH_DXR): $(DSH_C_OBJS) $(DSH_S_OBJS) $(DSH_FOLD_PLAN)\n\t$(DLINK) --daimos-uuo-relax';assert s.count(old)==1;s=s.replace(old,'# Monolithic minimal image has only its CRT entry and symbolic imports.\n# Overlay and other profile links retain their existing policy.\nDSH_STRIP_V257 = $(if $(filter minimal,$(DSH_PROFILE)),--strip-unused)\n$(DSH_DXR): $(DSH_C_OBJS) $(DSH_S_OBJS) $(DSH_FOLD_PLAN) Makefile\n\t$(DLINK) $(DSH_STRIP_V257) --daimos-uuo-relax');p.write_text(s)
