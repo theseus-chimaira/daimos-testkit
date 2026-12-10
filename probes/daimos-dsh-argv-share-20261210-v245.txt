@@ -1,0 +1,113 @@
+probe shared-argv-variable-snapshot
+command V=ABCDEFGHIJKLM; DEF F DO V=CHANGED; ECHO $1 $2 DONE; F $V $V
+line ^ABCDEFGHIJKLM ABCDEFGHIJKLM$
+end
+probe shared-argv-shift
+command DEF F DO SHIFT; ECHO $1:$# DONE; F ABCDEFGHIJKLM ABCDEFGHIJKLM
+line ^ABCDEFGHIJKLM:1$
+end
+probe shared-argv-alias-command
+command ALIAS LONGCOMMAND=ECHO; LONGCOMMAND LONGCOMMAND LONGCOMMAND
+line ^LONGCOMMAND LONGCOMMAND$
+end
+probe shared-argv-alias-clean
+command UNALIAS LONGCOMMAND
+end
+probe shared-argv-glob-setup
+command ECHO OK > /CONFIG/SHAREARGV
+end
+probe shared-argv-different-mask
+command ECHO /CONFIG/SHAREAR* '/CONFIG/SHAREAR*' '/CONFIG/SHAREAR*'
+line ^/CONFIG/SHAREARGV /CONFIG/SHAREAR[*] /CONFIG/SHAREAR[*]$
+end
+probe shared-argv-two-globs
+command ECHO /CONFIG/SHAREAR* /CONFIG/SHAREAR*
+line ^/CONFIG/SHAREARGV /CONFIG/SHAREARGV$
+end
+probe shared-argv-glob-clean
+command RM /CONFIG/SHAREARGV
+end
+probe shared-argv-substitution
+command ECHO ABCDEFGHIJKLM ABCDEFGHIJKLM $(ECHO SUBST) ABCDEFGHIJKLM ABCDEFGHIJKLM
+line ^ABCDEFGHIJKLM ABCDEFGHIJKLM SUBST ABCDEFGHIJKLM ABCDEFGHIJKLM$
+end
+probe v225-prep
+command ECHO ONE > /CONFIG/V225A; ECHO TWO > /CONFIG/V225B
+end
+probe v225-glob-limit-21
+command ECHO /CONFIG/V225? X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+line ^(/CONFIG/V225A /CONFIG/V225B|/CONFIG/V225B /CONFIG/V225A) X X X X X X X X X X X X X X X X X X X X X$
+line ^RC:0$
+end
+probe v225-glob-limit-22
+command ECHO /CONFIG/V225? X X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+not_line ^/CONFIG/V225.*
+line ^RC:2$
+end
+probe v225-alias-prep
+command ALIAS "X225=ECHO P Q"
+end
+probe v225-alias-limit-21
+command X225 X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+line ^P Q X X X X X X X X X X X X X X X X X X X X X$
+line ^RC:0$
+end
+probe v225-alias-limit-22
+command X225 X X X X X X X X X X X X X X X X X X X X X X; ECHO RC:$?
+not_line ^P Q.*
+line ^RC:2$
+end
+probe v225-unmatched
+command ECHO /CONFIG/V225Z* '/CONFIG/V225?' /CONFIG/V225?
+line ^/CONFIG/V225Z[*] /CONFIG/V225[?] (/CONFIG/V225A /CONFIG/V225B|/CONFIG/V225B /CONFIG/V225A)$
+end
+probe v225-clean
+command UNALIAS X225; RM /CONFIG/V225A /CONFIG/V225B
+end
+probe quote-assignment
+command X='A B'; ECHO "$X"
+line ^A B$
+end
+probe quote-literal
+command ECHO '$X' "$X" \$X
+line ^[$]X A B [$]X$
+end
+probe quote-concat
+command ECHO PRE"$[X]"POST
+line ^PREA BPOST$
+end
+probe quote-case-active
+command CASE ABC IN WHEN A* DO ECHO MATCH WHEN * DO ECHO MISS ESAC
+line ^MATCH$
+end
+probe quote-case-literal
+command CASE ABC IN WHEN 'A*' DO ECHO WRONG WHEN * DO ECHO MISS ESAC
+line ^MISS$
+not_line ^WRONG$
+end
+probe quote-case-mixed
+command CASE ABC IN WHEN 'A'* DO ECHO MATCH WHEN * DO ECHO MISS ESAC
+line ^MATCH$
+end
+probe quote-case-escaped
+command CASE 'A*B' IN WHEN A\** DO ECHO MATCH WHEN * DO ECHO MISS ESAC
+line ^MATCH$
+end
+probe quote-glob-prep
+command ECHO ONE > /CONFIG/V207A; ECHO TWO > /CONFIG/V207B
+end
+probe quote-glob-active
+command ECHO /CONFIG/V207*
+line ^.*V207A.*V207B.*$|^.*V207B.*V207A.*$
+end
+probe quote-glob-mixed
+command ECHO '/CONFIG/V207'*
+line ^.*V207A.*V207B.*$|^.*V207B.*V207A.*$
+end
+probe quote-glob-literal
+command ECHO '/CONFIG/V207*'
+line ^/CONFIG/V207[*]$
+end
+probe quote-clean
+command RM /CONFIG/V207A /CONFIG/V207B; UNSET X
+end
