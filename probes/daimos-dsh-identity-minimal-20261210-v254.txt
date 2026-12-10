@@ -1,0 +1,72 @@
+probe positional-c
+command DSH -C 'DEF F DO ECHO F:$0:$1:$# DONE; F X; ECHO O:$0:$1:$#' OUTER
+line ^F:DSH:X:1$
+line ^O:DSH:OUTER:1$
+end
+probe positional-script-create
+command ECHO 'DEF G DO SHIFT; ECHO G:$0:$1:$# DONE' > /CONFIG/P93; ECHO 'DEF F DO G I J; ECHO B:$0:$1:$# DONE' >> /CONFIG/P93
+end
+probe positional-script-tail
+command ECHO 'F A B; ECHO O:$0:$1:$#' >> /CONFIG/P93
+end
+probe positional-nested-shift
+command DSH /CONFIG/P93 OUTER TAIL
+line ^G:/CONFIG/P93:J:1$
+line ^B:/CONFIG/P93:A:2$
+line ^O:/CONFIG/P93:OUTER:2$
+end
+probe positional-source-create
+command ECHO 'ECHO S:$0:$1:$#; SHIFT; ECHO T:$1:$#' > /CONFIG/S93
+end
+probe positional-source-caller
+command ECHO 'DEF F DO SOURCE /CONFIG/S93 I J; ECHO F:$0:$1:$# DONE' > /CONFIG/F93; ECHO 'F A B; ECHO O:$0:$1:$#' >> /CONFIG/F93
+end
+probe positional-source-frame
+command DSH /CONFIG/F93 OUTER
+line ^S:/CONFIG/F93:I:2$
+line ^T:J:1$
+line ^F:/CONFIG/F93:A:2$
+line ^O:/CONFIG/F93:OUTER:1$
+end
+probe positional-return
+command DSH -C 'DEF F DO SHIFT; RETURN 7 DONE; F A B; ECHO R:$?:$0:$1:$#' O
+line ^R:7:DSH:O:1$
+end
+probe v219-trap-name
+command WHENCE TRAP
+line ^BUILTIN TRAP$
+end
+probe v219-no-async-traps
+command TRAP INT -; ECHO R:$?; TRAP TERM -; ECHO R:$?; TRAP HUP -; ECHO R:$?
+line ^R:2$
+end
+probe trap-exit-script
+command ECHO 'DEF F DO ECHO EXIT:$? DONE; TRAP EXIT F; EXIT 7' > /CONFIG/V132EXIT
+end
+probe trap-exit-run
+command DSH /CONFIG/V132EXIT; ECHO R:$?
+line ^EXIT:7$
+line ^R:7$
+end
+probe trap-exit-override
+command ECHO 'DEF F DO EXIT 9 DONE; TRAP EXIT F; EXIT 7' > /CONFIG/V132EXIT
+end
+probe trap-exit-override-run
+command DSH /CONFIG/V132EXIT; ECHO R:$?
+line ^R:9$
+end
+probe trap-eof
+command ECHO 'DEF F DO ECHO EOF:$? DONE; TRAP EXIT F; TRUE' > /CONFIG/V132EXIT
+end
+probe trap-eof-run
+command DSH /CONFIG/V132EXIT; ECHO R:$?
+line ^EOF:0$
+line ^R:0$
+end
+probe trap-cleanup
+command RM /CONFIG/V132EXIT
+end
+
+probe positional-cleanup-v254
+command RM /CONFIG/P93; RM /CONFIG/S93; RM /CONFIG/F93
+end
