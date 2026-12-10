@@ -1,0 +1,34 @@
+probe v256-leading-empty
+command DSH -C 'CD /SYSTEM/EXEC; PATH=:/NOSUCH; TRUE; /SYSTEM/EXEC/ECHO RC:$?'
+line ^RC:0$
+end
+probe v256-trailing-empty
+command DSH -C 'CD /SYSTEM/EXEC; PATH=/NOSUCH:; TRUE; /SYSTEM/EXEC/ECHO RC:$?'
+line ^RC:0$
+end
+probe v256-middle-empty
+command DSH -C 'CD /SYSTEM/EXEC; PATH=/NOSUCH::/ALSONOT; TRUE'; ECHO RC:$?
+line ^RC:0$
+end
+probe v256-empty-value
+command DSH -C 'CD /SYSTEM/EXEC; PATH=; TRUE; /SYSTEM/EXEC/ECHO RC:$?'
+line ^RC:0$
+end
+probe v256-unset-value
+command DSH -C 'CD /SYSTEM/EXEC; UNSET PATH; TRUE; /SYSTEM/EXEC/ECHO RC:$?'
+line ^RC:127$
+end
+probe v256-absolute-without-path
+command DSH -C 'UNSET PATH; /SYSTEM/EXEC/TRUE; /SYSTEM/EXEC/ECHO RC:$?'
+line ^RC:0$
+end
+probe v256-path-overflow-setup
+command ECHO 'PATH=/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' > /CONFIG/V256PATH; ECHO LONGCOMMAND >> /CONFIG/V256PATH
+end
+probe v256-path-overflow
+command DSH /CONFIG/V256PATH; ECHO RC:$?
+line ^RC:2$
+end
+probe v256-path-overflow-cleanup
+command RM /CONFIG/V256PATH
+end
