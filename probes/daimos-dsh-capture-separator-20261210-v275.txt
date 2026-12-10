@@ -1,0 +1,14 @@
+probe capture275-prepare
+command ECHO A > /CONFIG/V275CAP; ECHO >> /CONFIG/V275CAP; ECHO B >> /CONFIG/V275CAP
+end
+probe capture275-multiple
+command ECHO $(CAT /CONFIG/V275CAP)
+line ^A  B$
+end
+probe capture275-empty
+command ECHO > /CONFIG/V275CAP; ECHO X $(CAT /CONFIG/V275CAP) Y
+line ^X  Y$
+end
+probe capture275-clean
+command RM /CONFIG/V275CAP
+end
