@@ -8,12 +8,20 @@ testkit=$(CDPATH= cd -- "$(dirname "$0")/../../.." && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-pure-rollback-v1395.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 src="$DAIMOS_REPO/system/kernel"
+# Exercise the identical RAW failure cases with the optional zero-tail
+# branches compiled in as well as with the original RAW-only build.
+zero_flags=
+case "${PURE_ZERO_TAIL_TEST_V9:-0}" in
+    0) ;;
+    1) zero_flags=-DDAIMOS_PURE_ZERO_TAIL_V20261211_5=1 ;;
+    *) echo "invalid PURE_ZERO_TAIL_TEST_V9" >&2; exit 1 ;;
+esac
 include="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$testkit/tests/validation/pure-ram-lifecycle-v1377 -I$testkit/tests/validation/pure-ram-registryfree-v1379 -I$testkit/tests/validation/pure-ram-inplace-v1381 -I$testkit/tests/validation/pure-ram-prefix-v1384"
 for spec in 'proc_pure_ram_v1381 DAIMOS_SWAPLESS_PURE_RAM_V1381' 'proc_pure_restore_v1384 DAIMOS_SWAPLESS_PREFIX_V1384'; do
     set -- $spec
     if [ "$1" = proc_pure_ram_v1381 ]; then
         "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
-            -D"$2"=1 -Dmm_unpin=mm_unpin_fault_v1395 \
+            $zero_flags -D"$2"=1 -Dmm_unpin=mm_unpin_fault_v1395 \
             -Dmm_pure_rebase_pinned_v1381=mm_pure_rebase_fault_v1397 \
             $include -S "$src/proc/$1.c" -o "$work/$1.s"
     else
@@ -22,7 +30,7 @@ for spec in 'proc_pure_ram_v1381 DAIMOS_SWAPLESS_PURE_RAM_V1381' 'proc_pure_rest
     fi
 done
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
-    -DDAIMOS_PURE_FULL_V1391=1 \
+    $zero_flags -DDAIMOS_PURE_FULL_V1391=1 \
     -Dmm_unpin=mm_unpin_fault_v1395 -Dmm_free=mm_free_fault_v1395 \
     $include -S "$src/proc/proc_pure_ram_restore_v1391.c" \
     -o "$work/proc-pure-restore-v1395.s"

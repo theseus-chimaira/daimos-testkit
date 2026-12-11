@@ -1,0 +1,1168 @@
+{
+  "configuration": "AAP PDP-6 48KW, TSFS 3 members, strict swapless, zero-tail opt-in",
+  "qualification": "DROP only; PRESS exit status and reload not captured",
+  "inputs_sha256": {
+    "boot/kcore.dxr": "307f9417317a0f359c85694ea33a702e1173b0959e32d8b2e81372ba570917f0",
+    "boot/kinit.dxr": "393f863a26c33c156bad3ec9b70dbc8076bd424c9e7a841f4097b6395b9bb995",
+    "boot/pure-mres-v1612.dxr": "dbe85381226d60db56b6b52a9e51e51189101ecc8640bc216dedad1e8a1c5e2d",
+    "pressure-root-v17/pressure-v17.dxr": "b58eca1d3432b87b54e22a1a40b1944926f77870147eb0c4b2069ac9e97950dd"
+  },
+  "snapshots": [
+    {
+      "label": "login",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 43008,
+          "words": 4096,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "shell",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-00",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 45056,
+          "words": 2048,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-01",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 44032,
+          "words": 3072,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-02",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 43008,
+          "words": 4096,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-03",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 25600,
+          "words": 5120,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-04",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 24576,
+          "words": 6144,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-05",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 23552,
+          "words": 7168,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-06",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 22528,
+          "words": 8192,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-07",
+      "vm_base": 47104,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 0,
+      "zero_tail": false,
+      "owners": [
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1
+        }
+      ],
+      "private_words": 2048,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19395,
+          "words": 129,
+          "type": 3,
+          "owner": 6,
+          "pins": 0
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 20229,
+          "words": 328,
+          "type": 3,
+          "owner": 515,
+          "pins": 0
+        },
+        {
+          "base": 20557,
+          "words": 21,
+          "type": 3,
+          "owner": 1024,
+          "pins": 0
+        },
+        {
+          "base": 21504,
+          "words": 9216,
+          "type": 1,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        },
+        {
+          "base": 47104,
+          "words": 2048,
+          "type": 1,
+          "owner": 1,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 0
+    },
+    {
+      "label": "pressure-step-08",
+      "vm_base": 0,
+      "vm_words": 2048,
+      "state": 3,
+      "transition": false,
+      "mode": 2,
+      "zero_tail": true,
+      "owners": [],
+      "private_words": 0,
+      "all_extents": [
+        {
+          "base": 18975,
+          "words": 128,
+          "type": 3,
+          "owner": 10,
+          "pins": 0
+        },
+        {
+          "base": 19103,
+          "words": 36,
+          "type": 3,
+          "owner": 16,
+          "pins": 0
+        },
+        {
+          "base": 19139,
+          "words": 256,
+          "type": 3,
+          "owner": 2,
+          "pins": 1
+        },
+        {
+          "base": 19524,
+          "words": 36,
+          "type": 3,
+          "owner": 3,
+          "pins": 0
+        },
+        {
+          "base": 19560,
+          "words": 13,
+          "type": 3,
+          "owner": 4,
+          "pins": 0
+        },
+        {
+          "base": 19573,
+          "words": 328,
+          "type": 3,
+          "owner": 513,
+          "pins": 0
+        },
+        {
+          "base": 19901,
+          "words": 328,
+          "type": 3,
+          "owner": 514,
+          "pins": 0
+        },
+        {
+          "base": 30720,
+          "words": 12288,
+          "type": 1,
+          "owner": 2,
+          "pins": 0
+        }
+      ],
+      "uarea": 19573,
+      "backing": 499122187
+    }
+  ]
+}

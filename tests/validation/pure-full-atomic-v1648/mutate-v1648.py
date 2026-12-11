@@ -16,9 +16,11 @@ def main():
     source = Path(sys.argv[1]).read_text(encoding="ascii")
     kind = sys.argv[2]
     if kind == "overlay":
-        before = ("        fs_copy_words(PRAM_PTR(source), PRAM_PTR(target + skip),\n"
-                  "            (unsigned int)raw);")
-        after = "        /* TEST MUTANT: omit authoritative writable suffix. */"
+        # The shared zero/nonzero-tail branch indents the RAW overlay.
+        # Match the unique statement, not its surrounding indentation.
+        before = ("fs_copy_words(PRAM_PTR(source), PRAM_PTR(target + skip),\n"
+                  "                    (unsigned int)raw);")
+        after = "/* TEST MUTANT: omit authoritative writable suffix. */ (void)raw;"
     elif kind == "target-free":
         before = ("        if (mm_free(target, MM_TYPE_PROCESS, slot) != MM_OK)\n"
                   "                rc = MM_ERR_BUSY;")

@@ -8,29 +8,25 @@
 
 static unsigned int present;
 static unsigned int calls;
-static const char *path_seen;
-static int fail_pack;
+static char path_seen[32];
 static int fail_stat;
 static int invalid_type;
 
-int
-u_s6_pack(kword_t *dst, unsigned int words, const char *src)
-{
-        if (dst == 0 || words != U_PATH_WORDS || src == 0 || fail_pack)
-                return -1;
-        dst[0] = 0;
-        path_seen = src;
-        return 0;
-}
 
 int
 dsys_stat(kword_t *path, struct vfs_stat *st)
 {
-        unsigned int bit;
+        unsigned int bit, i;
 
         ++calls;
-        if (path == 0 || st == 0 || path_seen == 0 || fail_stat)
+        if (path == 0 || st == 0 || fail_stat)
                 return -1;
+        if (path[0] >= sizeof(path_seen))
+                return -1;
+        for (i = 0U; i < path[0]; ++i)
+                path_seen[i] = (char)(((path[1U+i/6U] >>
+                    (30U-6U*(i%6U))) & 077UL) + 040);
+        path_seen[i] = 0;
         bit = 0U;
         if (strcmp(path_seen, "/DEV/CTY0") == 0)
                 bit = 1U;
@@ -55,10 +51,10 @@ check(unsigned int tty, unsigned int expected, const char *path)
         unsigned int before;
 
         before = calls;
-        if ((unsigned int)init_tty_input_present_v23c(tty) != expected)
+        if ((unsigned int)init_tty_input_present_v20261211_3(tty) != expected)
                 return -1;
         if (tty <= SYS_TTY_ID_MAX) {
-                if (calls != before + (fail_pack ? 0U : 1U) ||
+                if (calls != before + 1U ||
                     strcmp(path_seen, path) != 0)
                         return -1;
         } else if (calls != before)
@@ -94,9 +90,6 @@ main(void)
         if (check(0U, 0U, "/DEV/CTY0") != 0)
                 return 5;
         invalid_type = 0;
-        fail_pack = 1;
-        if (check(0U, 0U, "/DEV/CTY0") != 0)
-                return 6;
         puts("init-tty-presence-v23c: PASS (CTY/DCS/GE, missing hardware, invalid type and syscall failures)");
         return 0;
 }
