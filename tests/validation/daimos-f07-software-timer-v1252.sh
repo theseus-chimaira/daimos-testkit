@@ -15,7 +15,7 @@ printf '\n        .text\n        .globl proc_sched_resched_choose\n' \
     >> "$work/prod.s"
 sed -n '/^proc_sched_resched_choose:$/,/^; Called once per qualified line-clock PI6/p' \
     "$src" | sed '$d' >> "$work/prod.s"
-sed -n '/^proc_runq_add:$/,/^proc_runq_remove:$/p' "$src" | sed '$d' \
+sed -n '/^proc_runq_add:$/,/^\/\*\*$/p' "$src" | sed '$d' \
     >> "$work/prod.s"
 sed -n '/^proc_timer_service:$/,/^proc_swap_victim:$/p' "$src" | sed '$d' \
     >> "$work/prod.s"

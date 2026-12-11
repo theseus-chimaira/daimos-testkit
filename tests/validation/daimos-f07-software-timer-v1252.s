@@ -8,6 +8,7 @@ main:
         movem   1,proc_table
         movei   1,2
         movem   1,proc_high_slot
+        movem   1,proc_slots
         setzm   proc_runq_head
         setzm   resched_calls_v1252
         setzm   timer_due_at_select_v1252
@@ -95,12 +96,17 @@ __test_exit: .block 1
 proc_table: .block 1
         .globl proc_high_slot
 proc_high_slot: .block 1
+        .globl proc_slots,file_table
+proc_slots: .block 1
+file_table: .block 1
         .globl proc_runq_head
 proc_runq_head: .block 1
         .globl proc_timer_clock
 proc_timer_clock: .block 1
         .globl proc_timer_next
 proc_timer_next: .block 1
+        .globl proc_sched_kick
+proc_sched_kick: .block 1
 resched_calls_v1252: .block 1
 timer_due_at_select_v1252: .block 1
 process_words_v1252: .block 6

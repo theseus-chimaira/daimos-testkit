@@ -72,6 +72,10 @@ finish_v1:
         cono    0004,010000
         move    1,error_v1
         popj    17,
+        .globl proc_sched_resched_current
+proc_sched_resched_current:
+        aos error_v1
+        popj 17,
 proc_fatal_close_current_v879:
         aos     error_v1
         jrst    finish_v1
