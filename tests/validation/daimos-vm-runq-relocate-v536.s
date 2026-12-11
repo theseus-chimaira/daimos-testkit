@@ -101,3 +101,13 @@ proc_slots: .block 1
 proc_runq_head: .block 1
 .globl __test_exit
 __test_exit: .block 1
+
+; V348: shared unlink leaf references the event-wait control base.
+; Unused by this fixture (ordinary unlink mode).
+        .globl file_table
+file_table: .block 1
+
+; V349 shared queue leaf references timer state in timer mode.
+        .globl proc_timer_clock,proc_timer_next
+proc_timer_clock: .block 1
+proc_timer_next: .block 1

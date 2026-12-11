@@ -30,7 +30,7 @@ s = s.replace('        cain 2,012\n        cono 0004,04004\n', '        cain 2,0
 PY
 # The actual pre-fix prologue is the negative control. Supply only the
 # otherwise undefined state symbol, not a simulated implementation.
-git -C "$DAIMOS_REPO" show HEAD:system/kernel/core/kcore_pi_pdp6.s > "$work/baseline-v1.s"
+git -C "${DAIMOS_HISTORY_REPO:-$DAIMOS_REPO}" show eeb62a99d455769476f8cc82d4bc774c2e0a337a:system/kernel/core/kcore_pi_pdp6.s > "$work/baseline-v1.s"
 printf '\n.bss\n.globl mach_stack_state_v1\nmach_stack_state_v1: .block 1\n' >> "$work/baseline-v1.s"
 run() {
     cpu=$1 name=$2 test=$3 pi=$4

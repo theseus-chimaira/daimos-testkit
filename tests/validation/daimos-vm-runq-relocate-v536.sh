@@ -10,8 +10,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 {
  printf '%s\n' '.text' '.globl vm_extent_move' '.globl fs_move_words' \
-   '.globl proc_runq_add' '.globl proc_runq_remove' \
-   '.equ PROC_STATE_LH_MASK,0700000' '.equ PROC_STATE_RUN,0200000'
+   '.globl proc_runq_add' '.globl proc_runq_remove'
+ # Queue state constants come from the production source, not a local copy.
+ sed -n '/^[[:space:]]*\.equ[[:space:]]*PROC_/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s"
  sed -n '/^vm_extent_move:/,/^\/\*\*/p' "$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s" | sed '$d'
  sed -n '/^proc_runq_add:/,/^\/\*\*/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
  sed -n '/^fs_copy_words:/,/^        \.globl  fs_zero_words/p' "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
