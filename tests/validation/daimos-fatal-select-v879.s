@@ -3,7 +3,7 @@
 main:
  movei 17,__stack-1
  hrli 17,-0400
- move 1,[010000,,0]     ; v925 fixture: saved user return
+ movei 1,01000          ; v120: valid saved executive PC
  movem 1,__uarea+020
  ; A process with no VM or swap record still has a live kernel stack.
  pushj 17,proc_sched_resched_select
@@ -39,7 +39,8 @@ check_empty:
  jumpe 1,check_invalid_rt
  jrst fail_6
 check_invalid_rt:
- skipn proc_sched_cursor
+ move 1,proc_sched_cursor
+ trnn 1,0400             ; invalid RT VM_NONE may not request swap
  jrst setup_real_swap
  jrst fail_7
 setup_real_swap:

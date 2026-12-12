@@ -24,7 +24,7 @@ mkdir -p "$WORK"
 # Root-path acceptance needs one reliable interactive terminal, not the
 # separate multi-terminal stress matrix.  Keeping only DCS0 also avoids
 # pointless concurrent DECtape seeks while LOGIN is first loaded from TSFS.
-printf '%s\n' '1:RESPAWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
+printf '%s\n' '1:RESPWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
 cat > "$PROBES" <<'EOF'
 probe root-class-login
 command ECHO ROOTCLASSOK

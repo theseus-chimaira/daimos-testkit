@@ -24,8 +24,7 @@ source = ('.text\n.globl proc_swap_backing_busy\n'
           '.equ PROC_SWAP_TEXT_SHIFT,026\n'
           '.equ PROC_SWAP_TEXT_MASK,037777\n'
           + swap[start:] + '\n.bss\n.globl proc_exec_resv_head_v1933\nproc_exec_resv_head_v1933: .block 1\n')
-assert source.count('proc_swap_backing_stable_v1563:') == 1
-assert source.count('proc_swap_mount_stable_v1563:') == 1
+assert source.count('proc_owner_stable_v20261210_11:') == 1
 
 def vnode(mount, index=0o12345):
     return ((5 << 30) | ((mount * 64 + 2) << 18) | index)
@@ -40,10 +39,10 @@ def sched(state, fifth=0):
 cases = []
 def case(label, mode, arg, mount=1, state=1, fifth=0,
          has_uarea=0, vm=0, cred=0, text=0o700,
-         saved=0, expected=1):
+         saved=0, expected=1, missing=0):
     fields = [mode, arg, sched(state, fifth), has_uarea, vm,
-              cred, record(mount, text), saved, expected]
-    assert len(fields) == 9
+              cred, record(mount, text), saved, expected, missing]
+    assert len(fields) == 10
     cases.append((label, fields))
 
 # Mode 0 checks physical public mount owners. In-flight SIDL must count
@@ -99,6 +98,16 @@ case('SRUN swapped saved PURE vnode protected', 1, vnode(1),
 case('SRUN incorrect vnode index not busy', 1, vnode(1, 0o23456),
      state=2, has_uarea=1, vm=0o2345, expected=0)
 
+# Preserve the old asymmetry when the staged record table is absent.
+case('missing SIDL records block any mount query', 0, 17, missing=1)
+case('missing SIDL records block matching node fifth bit', 1, vnode(1), missing=1)
+case('missing SIDL records do not block other node fifth bit', 1, vnode(17), missing=1, expected=0)
+case('invalid mount id is not aliased to a valid mount', 0, 33, mount=1, expected=0)
+case('SRUN high vnode protected', 1, vnode(26), mount=26,
+     state=2, has_uarea=1, vm=0o2345, cred=1)
+case('SRUN high vnode with wrong bit rejected', 1, vnode(26), mount=26,
+     state=2, has_uarea=1, vm=0o2345, cred=0, expected=0)
+
 lines = ['.data\n.globl cases_v1563\n.globl case_count_v1563\n',
          '.equ case_count_v1563,0%o\n' % len(cases),
          'cases_v1563:\n']
@@ -110,24 +119,27 @@ for label, values in cases:
 (work / 'cases-v1563.s').write_text(''.join(lines))
 (work / 'source-v1563.s').write_text(source)
 mutants = (
-    ('skip-staging-mount-owner',
-     'caie    3,0100000              ; PROC_SIDL',
-     'caie    3,0200000              ; wrong state'),
-    ('ignore-staging-mount-high-bit',
-     'andi    4,1                     ; SIDL RH fifth mount-slot bit',
-     'setz    4,                      ; lost staged bit'),
-    ('skip-staging-backing-owner',
-     'caie    2,0100000              ; PROC_SIDL',
-     'caie    2,0200000              ; wrong state'),
-    ('ignore-staging-backing-high-bit',
-     'hrrz    3,2(13)\n        andi    3,1',
-     'hrrz    3,2(13)\n        setz    3,'),
-    ('ignore-mount-pure-text',
-     'jumpe   3,proc_swap_mount_busy_next',
-     'jumpn   3,proc_swap_mount_busy_next'),
+    ('skip-staging-owner',
+     'caie    1,1                    ; PROC_SIDL',
+     'caie    1,2                    ; wrong state'),
+    ('ignore-staging-high-bit',
+     'ldb     3,[POINT 1,2(2),35]     ; staged fifth bit',
+     'setz    3,                     ; lost staged bit'),
+    ('ignore-stable-high-bit',
+     'ldb     3,[POINT 1,066(1),8]    ; credential fifth bit',
+     'setz    3,                     ; lost credential bit'),
+    ('ignore-node-staging-fifth',
+     'jumpl   5,proc_owner_staged_v20261210_11',
+     'jrst    proc_owner_staged_v20261210_11'),
+    ('ignore-pure-text',
+     'jumpe   2,proc_owner_next_v20261210_11',
+     'jumpn   2,proc_owner_next_v20261210_11'),
     ('ignore-swapped-saved-backing',
-     'jumpe   3,proc_swap_mount_saved_v961',
-     'jumpn   3,proc_swap_mount_saved_v961'),
+     'jumpe   2,proc_owner_saved_v20261210_11',
+     'jumpn   2,proc_owner_saved_v20261210_11'),
+    ('missing-table-fail-open',
+     'skipn   1,proc_swap_records\n        jrst    proc_owner_busy_v20261210_11',
+     'skipn   1,proc_swap_records\n        jrst    proc_owner_next_v20261210_11'),
 )
 for label, old, new in mutants:
     assert source.count(old) == 1, (label, source.count(old))
@@ -140,7 +152,7 @@ PY
 run_case() {
     label=$1
     source=$2
-    "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
+    "$PDP10_PREFIX/bin/p10run" --machine "${V1563_MACHINE:-pdp6}" --mode deposit \
         --exec-mode step --start 1000 --step-limit 380000 --timeout 18 \
         --workdir "$work/run-$label" --name "dtfs-pure-$label-v1563" \
         --expect '__test_exit=0' \
@@ -154,9 +166,9 @@ if ! run_case baseline "$work/source-v1563.s"; then
     exit 1
 fi
 echo 'PASS v1563: native resident, SIDL, swapped PURE guards'
-for mutant in skip-staging-mount-owner ignore-staging-mount-high-bit \
-    skip-staging-backing-owner ignore-staging-backing-high-bit \
-    ignore-mount-pure-text ignore-swapped-saved-backing; do
+for mutant in skip-staging-owner ignore-staging-high-bit \
+    ignore-stable-high-bit ignore-node-staging-fifth ignore-pure-text \
+    ignore-swapped-saved-backing missing-table-fail-open; do
     if run_case "$mutant" "$work/mutant-$mutant-v1563.s"; then
         echo "FAIL v1563: accepted unsafe mutation: $mutant" >&2
         exit 1

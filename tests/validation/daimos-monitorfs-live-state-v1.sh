@@ -39,7 +39,7 @@ cleanup()
 }
 trap cleanup EXIT HUP INT TERM
 mkdir -p "$run"
-printf '%s\n' '1:RESPAWN:/SYSTEM/EXEC/LOGIN' > "$inittab"
+printf '%s\n' '1:RESPWN:/SYSTEM/EXEC/LOGIN' > "$inittab"
 
 log_size()
 {

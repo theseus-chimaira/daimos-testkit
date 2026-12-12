@@ -27,7 +27,7 @@ printf '%s\n' 'V1371 PHASE 2: stage the actual Makefile full-distribution depend
 # The auxiliary Makefile is parsed AFTER the production Makefile. A
 # command-line --eval rule is too early to expand its file variables.
 cat > "$work/stage-full-v1371.mk" <<'EOF'
-stage-full-v1371: $(KCC_SOURCE_STAMP) $(SYSTEM_MANUALS) $(ASMUTILS_SOURCE_S6REC) $(DAS_NATIVE_DRIVER) $(DAS_NATIVE_PHASE1) $(DAS_NATIVE_PHASE2) $(SYSTEM_CONFIG_S6REC)
+stage-full-v1371: $(KCC_SOURCE_STAMP) $(SYSTEM_MANUALS) $(SYSTEM_LIBRARY_COMMAND_DXRS) $(DAS_NATIVE_DRIVER) $(DAS_NATIVE_PHASE1) $(DAS_NATIVE_PHASE2) $(SYSTEM_CONFIG_S6REC)
 EOF
 if ! make -C "$repo/system/boot/pdp6" \
     -f Makefile -f "$work/stage-full-v1371.mk" \

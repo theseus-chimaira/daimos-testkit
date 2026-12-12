@@ -33,7 +33,7 @@ assert 'hrrz    6,5' in event
     '.equ PROC_WAIT_INTR_LH,060000\n'
     '.equ PROC_WAIT_LH_MASK,060000\n'
     '.equ PROC_STATE_LH_MASK,0700000\n'
-    '.equ PROC_STATE_SLEEP,0300000\n'
+    '.equ PROC_STATE_SLEEP,0300000\n.equ PROC_STATE_STOP,0600000\n'
     '.globl fs_provider_reg_call\n.globl fs_memfs_service_jump\n'
     '.globl fs_dtfs_service_jump\n.globl fs_d6fs_service_jump\n'
     '.globl fs_tsfs_service_jump\nfs_provider_reg_call:' + gate +

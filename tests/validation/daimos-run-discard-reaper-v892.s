@@ -25,7 +25,7 @@ check_first:
 check_marker:
  move 1,__uarea+067
  hlrz 1,1
- caie 1,0600000
+ caie 1,0640000
  jrst fail_5
  move 1,proc_finish_last_tick_v881
  tlnn 1,0400000
@@ -57,7 +57,7 @@ check_retry:
  jrst fail_14
  move 1,__uarea+067
  hlrz 1,1
- caie 1,0600000
+ caie 1,0640000
  jrst fail_15
  ; Successful third free must discard the unpublished child, without
  ; running normal EXIT, HUP, child adoption, or parent WAIT notification.

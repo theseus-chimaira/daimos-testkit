@@ -10,7 +10,7 @@ merge, fetch, force checkout, deletion or push side effects.
 
 2026-11-19 source audit PASS: 91 local, 89 remote, no unique tip,
 four dirty of fifteen attached worktrees. The matching signed-off
-snapshot is in DAIMOS `design/daimos-branch-consolidation-v1677.md`
+snapshot is in DAIMOS `archived historical report (V1677)`
 and exact refs in `design/daimos-branch-ref-inventory-v1677.tsv`.
 This is an inventory gate only; local and remote branch cleanup must
 wait until the actual PURE mainline merge and all fault/boot tests pass.

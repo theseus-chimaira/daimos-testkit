@@ -44,7 +44,7 @@ find_src = section(
 )
 busy_src = section(
     file, "file_mount_busy_v1523:\n",
-    "; int file_close_all(void)"
+    "file_close_mask_v117:"
 )
 source = (".text\n.globl vfs_dtfs_discard_slot_v1531\n"
           ".globl vfs_dtfs_poisoned_slot_v1531\n"
@@ -52,14 +52,16 @@ source = (".text\n.globl vfs_dtfs_discard_slot_v1531\n"
           ".globl file_mount_busy_v1523\n"
           ".globl file_find\n.globl file_node_from_fd\n"
           + vfs_src + "\n" + fd_src + "\n"
-          + drop_src + "\n" + find_src + "\n" + busy_src)
+          + drop_src + "\n" + find_src + "\n" + busy_src.split("        .globl  file_close_mask_v117",1)[0]
+          + "\n" + section(file, "file_cursor_drop_v142:\n", "; Child table is provisional")
+          + "\nmm_free: halt .\n")
 (out / "production-v1531.s").write_text(source)
 mutants = (
     ("skip-initial-owner",
-     "pushj   17,vfs_unmount_owner_check_v1523",
+     "pushj   17,vfs_dtfs_owner_aux_v20261210_15",
      "pushj   17,kret_zero"),
     ("skip-final-owner",
-     "pushj   17,vfs_unmount_owner_check_v1523",
+     "pushj   17,vfs_dtfs_owner_aux_v20261210_15",
      "pushj   17,kret_zero", -1),
     ("skip-provider-verify",
      "pushj   17,fs_provider_reg_call",

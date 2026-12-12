@@ -119,7 +119,7 @@ folded MRES relink changes DXR text from octal 003620 to
 003746: **+86 decimal optional MRES words**, unchanged
 two-word package BSS, no added fixed KCORE or per-mount data
 words. See DAIMOS
-`design/kcore-dtfs-mounted-identity-v1522.md`.
+`archived historical report (V1522)`.
 
 ## Still not accepted
 

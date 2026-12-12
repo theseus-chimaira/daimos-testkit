@@ -887,7 +887,7 @@ and combined descriptor pressure qualification.
 
 The fresh PDP-6 256K KCC/DSK/D6FS guest reached the expected `KWP` HALT within the original 900-second limit: 18 additional RUN children admitted, true disk swap under 24 live user slots, requester-only physical OOM, held provider lease and gateway contention, every child terminated and individually reaped. The v1150/v1159 owner/protected-slot probes and v1203/v1205/v1207 independent MM/process/swap/stack verifiers PASS. The original provider error is zero. Batch TERM v1262 queues the same 18 TERM events before the 18 normal WAIT/status/teardown checks. Provider mode v1264 and protected mode v1263 retain strict expectations in standalone tests; their native mutant controls PASS.
 
-Evidence `$TMPDIR/daimos-f07-v1264-acceptance-r1.tar.gz`, SHA256 `0fc008be42997a81138f4513d603bb828a0a978903ef60d1c761dd08e2068fea`. The passed guest was built from DAIMOS b6db5372 with uncommitted experimental v1208/v1211 swap edits; it is NOT a clean production-tree qualification. F07 still requires the 64-slot/high-descriptor combined matrix. F07/E13/F11 stay OPEN, 59/64 OOM gates, production requester OOM OFF. See `pdp10-doc/KERNEL/OOM-F07-24PROCESS-SWAP-CLEANUP-V1264.MD`.
+Evidence `$TMPDIR/daimos-f07-v1264-acceptance-r1.tar.gz`, SHA256 `0fc008be42997a81138f4513d603bb828a0a978903ef60d1c761dd08e2068fea`. The passed guest was built from DAIMOS b6db5372 with uncommitted experimental v1208/v1211 swap edits; it is NOT a clean production-tree qualification. F07 still requires the 64-slot/high-descriptor combined matrix. F07/E13/F11 stay OPEN, 59/64 OOM gates, production requester OOM OFF. See `archived historical report (V1264)`.
 
 ## 2026-11-06 v1253: 18-child guest PID scheduling trace (F07 OPEN)
 
@@ -1364,7 +1364,7 @@ Evidence: Linux `$HOME/tmp/daimos-f04-cause-evidence-v1184.tar.gz`
 SHA256 `5c12dce02fe1877a47c19afa9e9339e1a466a39f79526d1960617a048ee69096`.
 F04 is CLOSED for ordinary writable RUN/EXEC/BRK. F09 is also
 recorded as a separate complete operator document in
-`pdp10-doc/KERNEL/OOM-FAIL-CLOSED-RECOVERY-V1185.MD`; it
+`archived historical report (V1185)`; it
 expressly does not promise bounded completion of a dead provider.
 DAIMOS mandatory checklist 54/65; production OOM OFF.
 
@@ -2175,7 +2175,7 @@ checked baseline is **32/65 mandatory and 2/8 optional XIP**;
 33 mandatory requirements remain OPEN (31 pre-enable blockers;
 F12/F13 are necessarily performed after signoff). The canonical explanation
 and release conditions are in
-`pdp10-doc/KERNEL/OOM-ENABLEMENT-CHECKLIST-V1123.MD`.
+`archived historical report (V1123)`.
 
 The new `daimos-oom-scope-v1123.py` is a source-only guard proving
 that production OOM is still default-OFF and ordinary RUN/EXEC

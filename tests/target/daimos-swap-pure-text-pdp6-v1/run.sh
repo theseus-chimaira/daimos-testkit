@@ -65,6 +65,9 @@ compile_swap()
         cat "$kernel/proc/proc_swap_entry_v481.s" \
             "$kernel/proc/proc_pure_backing_pdp6.s" \
             "$kernel/proc/proc_storage_runtime_v30.s"
+        if test -f "$kernel/proc/proc_swap_reload_v20261210_3.s"; then
+            cat "$kernel/proc/proc_swap_reload_v20261210_3.s"
+        fi
         # Keep the real read-only verifier used by the C detach path.
         printf '.text\n.globl backstore_verify_allocated_v795\n'
         sed -n '/^backstore_verify_allocated_v795:$/,/^; int backstore_extend(first,old_blocks,new_blocks)/p' \

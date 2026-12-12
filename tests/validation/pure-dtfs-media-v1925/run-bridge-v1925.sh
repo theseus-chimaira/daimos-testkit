@@ -38,7 +38,7 @@ done
     printf '.equ PROC_SWAP_TEXT_SHIFT,026\n'
     printf '.equ PROC_SWAP_TEXT_MASK,037777\n'
     printf '.equ PROC_SWAP_MOUNT_SHIFT,022\n'
-    sed -n '/^proc_swap_unpack_backing:$/,/^proc_swap_reload_pure:$/p' \
+    sed -n '/^proc_swap_unpack_backing:$/,/^proc_swap_reload_pure:$\|^; PURE disk reload is implemented/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pure_backing_pdp6.s" |
         sed '$d'
 } > "$work/unpack-backing-v1390.s"

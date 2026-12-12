@@ -16,8 +16,9 @@ assert "storage_clock_drm_jump:\n        jrst storage_clock_noop\n" in clock
 assert clock.index("storage_clock_dsk_jump:") < clock.index(
     "storage_clock_drm_jump:")
 assert '#define DRM_X_WATCHDOG            3U' in minit
-assert 'storage_patch_jump(&storage_clock_drm_jump,' in minit
-assert 'minit_export(name, base, DRM_X_WATCHDOG)' in minit
+assert (('storage_patch_jump(&storage_clock_drm_jump,' in minit and
+         'minit_export(name, base, DRM_X_WATCHDOG)' in minit) or
+        'minit_bind_v20261210_3(name, base, DRM_X_WATCHDOG, &storage_clock_drm_jump);' in minit)
 assert "-X drm236_watchdog_tick_v1079" in boot
 
 # Countdown is packed into the existing active-request word, not a

@@ -37,6 +37,8 @@ static kword_t backstore_init;
 static kword_t backstore_alloc;
 static kword_t backstore_free;
 static kword_t backstore_verify_allocated_v795;
+static kword_t backstore_read_jump_v20261210_8;
+static kword_t backstore_write_jump_v20261210_8;
 
 static int discover_result_v1613;
 static kword_t discover_blocks_v1613;
@@ -109,7 +111,7 @@ static unsigned int
 minit_export(kword_t name, unsigned int base, unsigned int index)
 {
     (void)name;
-    if (base != 05000U || index > 7U)
+    if (base != 05000U || index > 9U)
         return 0U;
     return 07000U + index;
 }

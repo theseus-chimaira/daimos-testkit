@@ -24,6 +24,8 @@ header = ('.text\n.equ PROC_WORDS,3\n'
           '.equ PROC_FINALIZE_OFFSET,067\n'
           '.equ PROC_FINALIZE_MARK_LH,0400000\n'
           '.equ PROC_FINALIZE_PREVM_LH,0100000\n'
+          '.equ PROC_FINISH_ARMED_LH_V1763,040000\n'
+          '.equ PROC_SWAP_RETRY_LH,040000\n'
           '.equ PROC_TIMER_CLOCK_MASK,0377777\n'
           '.globl proc_finish_service_v881\n'
           '.globl proc_finish_mark_pending_v892\n'
@@ -54,6 +56,7 @@ unsafe_idle = idle.replace(
     '        pushj   17,proc_finish_service_v881', 1)
 assert not preserves_pending_during_scan(unsafe_idle)
 assert 'proc_finish_backoff_advance_v885' in idle
+text += '\n.text\nproc_swap_service_one: halt .\n'
 (work / 'leaf.s').write_text(text)
 
 mutants = {

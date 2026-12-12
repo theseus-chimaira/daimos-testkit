@@ -39,13 +39,13 @@ good = ('        move    4,EXEC_R_NEW_SWAP(17)\n'
         '        movem   4,(3)\n'
         '        hlrz    3,(16)\n'
         '        move    4,EXEC_R_NEW_EXT(17)\n'
-        '        dpb     4,[POINT 4,PROC_CRED_OFFSET(3),8]\n'
+        '        dpb     4,[POINT 5,PROC_CRED_OFFSET(3),8]\n'
         '        pushj   17,vm_space_destroy\n')
 bad = ('        move    4,EXEC_R_OLD_SWAP(17)\n'
        '        movem   4,(3)\n'
        '        hlrz    3,(16)\n'
         '        move    4,EXEC_R_NEW_EXT(17)\n'
-        '        dpb     4,[POINT 4,PROC_CRED_OFFSET(3),8]\n'
+        '        dpb     4,[POINT 5,PROC_CRED_OFFSET(3),8]\n'
         '        pushj   17,vm_space_destroy\n')
 assert source.count(good) == 1
 Path(sys.argv[2]).write_text(source.replace(good, bad, 1))

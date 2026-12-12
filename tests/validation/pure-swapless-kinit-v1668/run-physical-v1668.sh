@@ -29,7 +29,7 @@ if [ -z "${V1668_BOOT_BUILD:-}" ]; then
         ROOT=tape BOOT=dtc BOOT_PROFILE=lowmem COMPILER=gcc \
         BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
         TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
-        DAIMOS_PURE_MRES_ENABLED=1 DAIMOS_PBM_V1667=0 \
+        DAIMOS_PURE_MRES_ENABLED=1 \
         DAIMOS_SWAPLESS_ONLY_V1668=1 \
         BUILD="$boot" PDP10_PREFIX="$PDP10_PREFIX" \
         > "$work/build.log" 2>&1 || {

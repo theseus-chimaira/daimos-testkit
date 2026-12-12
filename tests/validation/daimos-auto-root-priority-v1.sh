@@ -34,24 +34,24 @@ mkdir -p "$WORK"
 # matrix does.  The harness and INITTAB must agree about that contract:
 # launch LOGIN and supply --login ROOT below.  Running DSH directly would
 # bypass authentication, while LOGIN without --login leaves DSH unreachable.
-printf '%s\n' '1:RESPAWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
+printf '%s\n' '1:RESPWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
 cat > "$SYSTEM_DISK" <<'EOT'
 # DAIMOS SYSTEM POLICY V1
 # ROOTCLASS DISK
 SWAP = AUTO
-LOGSTORE = AUTO
+LOG = AUTO
 EOT
 cat > "$SYSTEM_TAPE" <<'EOT'
 # DAIMOS SYSTEM POLICY V1
 # ROOTCLASS TAPE
 SWAP = AUTO
-LOGSTORE = AUTO
+LOG = AUTO
 EOT
 cat > "$SYSTEM_DRUM" <<'EOT'
 # DAIMOS SYSTEM POLICY V1
 # ROOTCLASS DRUM
 SWAP = AUTO
-LOGSTORE = AUTO
+LOG = AUTO
 EOT
 
 dcs_port=$((23000 + ($$ % 1000)))

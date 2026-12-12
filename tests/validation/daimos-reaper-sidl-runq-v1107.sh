@@ -26,6 +26,8 @@ header = ('.text\n'
           '.equ PROC_FINALIZE_OFFSET,067\n'
           '.equ PROC_FINALIZE_MARK_LH,0400000\n'
           '.equ PROC_FINALIZE_PREVM_LH,0100000\n'
+          '.equ PROC_FINISH_ARMED_LH_V1763,040000\n'
+          '.equ PROC_SWAP_RETRY_LH,040000\n'
           '.globl proc_finish_service_v881\n')
 good = ('''        move    4,2(2)
         hlrz    5,4
@@ -42,6 +44,7 @@ bad = ('''        move    4,2(2)
         caie    5,0100000
         jrst    proc_finish_service_next_v881''')
 assert leaf.count(good) == 1
+header += 'proc_swap_service_one: halt .\n'
 (work / 'leaf.s').write_text(header + leaf)
 (work / 'unsafe-runq-bit.s').write_text(
     header + leaf.replace(good, bad, 1))

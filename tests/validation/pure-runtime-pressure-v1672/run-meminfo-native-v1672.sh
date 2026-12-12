@@ -9,6 +9,14 @@ export PDP10_PREFIX TMPDIR
 mkdir -p "$TMPDIR"
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 kit=$(CDPATH= cd -- "$here/../../.." && pwd)
+# V16 uses physical MM descriptors rather than VM sentinel arithmetic.
+# Retain the historical test for older sources; use current native tests
+# for physical accounting and the unchanged logical PROCINFO contract.
+if grep -q '^sys_meminfo_mm_loop_v20261212_16:' \
+    "$DAIMOS_REPO/system/kernel/proc/syscall_info.s"; then
+    sh "$here/../meminfo-physical-v20261212-16/run-v16.sh"
+    exec sh "$here/../daimos-procinfo-brk-20261208-v107.sh"
+fi
 work=$(mktemp -d "$TMPDIR/daimos-v1672-meminfo-native.XXXXXX")
 keep=${KEEP_TEST:-0}
 trap 'if [ "$keep" = 1 ]; then echo "v1672 native evidence: $work"; else rm -rf "$work"; fi' EXIT HUP INT TERM
@@ -17,7 +25,7 @@ python3 - "$DAIMOS_REPO/system/kernel/proc/syscall_info.s" "$work" <<'PY'
 from pathlib import Path
 import sys
 
-source=Path(sys.argv[1]).read_text(encoding='ascii')
+source=Path(sys.argv[1]).with_name('syscall_procinfo_v20261211_32.s').read_text(encoding='ascii')+Path(sys.argv[1]).read_text(encoding='ascii')
 work=Path(sys.argv[2])
 anchor='        movem   6,2(2)                 ; logical scheduler state\n'
 last='        movem   6,3(2)                 ; logical user words\n'

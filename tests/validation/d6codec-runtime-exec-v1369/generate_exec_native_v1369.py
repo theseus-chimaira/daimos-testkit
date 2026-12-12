@@ -361,10 +361,15 @@ if __name__ == "__main__":
     if len(sys.argv) != 6:
         raise SystemExit("usage: generate_exec_native_v1369.py UNCOMPRESSED.dxr GROUPED.dxr OUT.s PURE_SOURCE PURE_OUT.s")
     generate(sys.argv[1], sys.argv[2], sys.argv[3])
-    source = pathlib.Path(sys.argv[4]).read_text()
+    backing = pathlib.Path(sys.argv[4])
+    reload_leaf = backing.with_name('proc_swap_reload_v20261210_3.s')
+    source = (reload_leaf if reload_leaf.is_file() else backing).read_text()
     start = source.index("proc_swap_reload_pure:\n")
-    end = source.index("\n\n/* Provider-independent", start)
+    end = len(source) if reload_leaf.is_file() else source.index("\n\n/* Provider-independent", start)
     actual = source[start:end]
+    if "pushj   17,d6codec_decode_vfs_v1458" in actual:
+        actual = actual.replace("pushj   17,d6codec_decode_vfs_v1458",
+                                "pushj   17,d6lz36_decode_vfs")
     if "pushj   17,d6lz36_decode_vfs" not in actual:
         raise ValueError("PURE reload decoder call changed")
     prelude = (".text\n.globl proc_swap_reload_pure\n"

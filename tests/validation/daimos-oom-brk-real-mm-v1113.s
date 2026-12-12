@@ -16,7 +16,7 @@ main:
         movem   1,mm_extents+1
         move    1,[02000,,04000]
         movem   1,mm_extents+2
-        move    1,[3,,3]
+        move    1,[1,,3]              ; inactive process, eligible for compaction
         movem   1,mm_extents+3
         move    1,[02000,,010000]
         movem   1,mm_extents+4
@@ -130,6 +130,15 @@ done_v1113:
         jrst    4,0
 
 ; Standalone native test-only leaf observers, never linked into KCORE.
+        ; This fixture models ordinary process-owned MM, not MEMFS XIP.
+        .globl fs_provider_reg_call
+fs_provider_reg_call:
+        caie    6,031
+        halt    .
+        caie    7,4
+        halt    .
+        seto    1,
+        popj    17,
         .globl proc_swap_reclaim
 proc_swap_reclaim:
         aos     __reclaim_calls_v1113

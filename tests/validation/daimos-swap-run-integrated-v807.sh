@@ -13,8 +13,8 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
  sed -n '/^proc_swap_exchange_mm_v779:$/,/^; int proc_swap_exchange_prepare_ram_v780/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_pure_v785:$/,/^; int proc_swap_exchange_records_v786/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
- sed -n '/^mm_process_transfer_pinned:$/,/^; int mm_process_shrink_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
- sed -n '/^mm_process_shrink_pinned:$/,/^; int mm_process_grow_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
+ sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
+ printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
  sed -n '/^mm_pin_adjust:$/,/^        .bss/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
  sed -n '/^backstore_free:$/,/^        \.bss/p' "$DAIMOS_REPO/system/kernel/storage/backstore.s" | sed '$d'
 } > "$work/leaves.s"

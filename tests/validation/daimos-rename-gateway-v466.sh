@@ -18,7 +18,7 @@ mkdir -p "$work"
 } > "$work/rename.s"
 {
   printf '%s\n' '.text' '.globl native_sys_two_paths'
-  awk '/^native_sys_two_paths:$/ {copy=1} /^%L90:$/ {copy=0} copy {print}' \
+  awk '/^native_sys_two_paths:$/ {copy=1} /^; AC6 selects a fixed kernel leaf/ {copy=0} copy {print}' \
     "$DAIMOS_REPO/system/kernel/proc/syscall_dispatch_pdp6.s"
 } > "$work/mapper.s"
 {

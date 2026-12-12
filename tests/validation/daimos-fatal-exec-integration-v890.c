@@ -56,7 +56,7 @@ exec_self_v890(void)
                 block[i] = 0UL;
         req = (struct sys_exec_v1 *)block;
         req->version_words =
-            SYS_RUN_HEADER(SYS_EXEC_VERSION_1, EXEC_BLOCK_WORDS);
+            SYS_RUN_HEADER(SYS_EXEC_VERSION_2, EXEC_BLOCK_WORDS);
         req->argc = 0UL;
         req->envc = 0UL;
         for (i = 0U; i < RUN_PATH_WORDS; ++i)

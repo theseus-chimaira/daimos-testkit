@@ -1,4 +1,4 @@
-/* Native EXEC V2 regression. The original process must survive all rejected
+/* Native canonical EXEC regression. The original process must survive all rejected
  * blocks, then replace itself without inheriting the selected FILE entries. */
 #include "u.h"
 #include "daimos-exec-malformed-v190.h"
@@ -66,7 +66,7 @@ int main(int argc, kword_t **argv, kword_t **envp)
         off = append(block, off, id);
         u_uint_s6(id, (kword_t)dsys_procctl(SYS_PROCCTL_GETPGRP, 0U));
         off = append(block, off, id);
-        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_1, off);
+        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, off);
         req->argc = 4U;
         req->envc = 0U;
         if (!malformed_v190_check(block, off, path_words) || verify_fds(0))

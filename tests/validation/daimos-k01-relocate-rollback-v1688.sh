@@ -11,7 +11,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 src="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
 {
     printf '%s\n' '.text' '.globl mm_move_extent' '.equ MM_ALLOC_HIGH,1' '.equ MM_TYPE_PROCESS,1'
-    sed -n '/^mm_delete:$/,/^; AC1=base\. Return/p' "$src" | sed '$d'
+    sed -n '/^mm_delete:$/,/^; int mm_is_pinned/p' "$src" | sed '$d'
     sed -n '/^mm_move_extent:$/,/^; int mm_compact(words, alignment)/p' "$src" | sed '$d'
 } > "$work/production.s"
 python3 - "$self/daimos-mm-relocation-v531.s" "$work/fixture.s" <<'PY'
@@ -75,14 +75,14 @@ old = '''        move    1,010
         pushj   17,mm_extent_insert
         ; Failure here means the source owner was removed from MM.
         ; Neither fragmentation nor a retry may be reported safely.
-        jumpn   1,mm_move_rollback_lost_v1690
+        jumpn   1,mm_move_rollback_fatal_v1745
         skipn   (17)'''
 new = '''        move    1,010
         movei   2,-5(17)
         setz    1,
         ; Failure here means the source owner was removed from MM.
         ; Neither fragmentation nor a retry may be reported safely.
-        jumpn   1,mm_move_rollback_lost_v1690
+        jumpn   1,mm_move_rollback_fatal_v1745
         skipn   (17)'''
 assert src.count(old) == 1
 Path(sys.argv[2]).write_text(src.replace(old, new, 1))

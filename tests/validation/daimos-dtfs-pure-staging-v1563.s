@@ -34,7 +34,19 @@ case_cred_done_v1563:
         movem   1,records_v1563+1
         move    1,7(010)               ; swapped saved backing
         movem   1,uarea_v1563+0506
+        movei   1,records_v1563
+        skipe   011(010)               ; absent record table case
+        setz    1,
+        movem   1,proc_swap_records
         move    1,1(010)               ; mount ID or executable vnode
+        move    0,[012345670123]
+        move    4,[076543210765]
+        move    5,[055555555555]
+        move    6,[022222222222]
+        move    7,[011111111111]
+        move    012,[012345012345]
+        move    013,[065432065432]
+        move    014,[077770000777]
         skipn   (010)
         jrst    case_mount_v1563
         pushj   17,proc_swap_backing_busy
@@ -42,6 +54,22 @@ case_cred_done_v1563:
 case_mount_v1563:
         pushj   17,proc_swap_mount_busy
 case_return_v1563:
+        came    0,[012345670123]
+        jrst    case_bad_v1563
+        came    4,[076543210765]
+        jrst    case_bad_v1563
+        came    5,[055555555555]
+        jrst    case_bad_v1563
+        came    6,[022222222222]
+        jrst    case_bad_v1563
+        came    7,[011111111111]
+        jrst    case_bad_v1563
+        came    012,[012345012345]
+        jrst    case_bad_v1563
+        came    013,[065432065432]
+        jrst    case_bad_v1563
+        came    014,[077770000777]
+        jrst    case_bad_v1563
         came    1,010(010)             ; expected status
         jrst    case_bad_status_v1563
         move    1,records_v1563+1
@@ -50,7 +78,7 @@ case_return_v1563:
         move    1,procs_v1563+5
         came    1,2(010)
         jrst    case_bad_v1563
-        addi    010,011                ; nine case words (octal 011)
+        addi    010,012                ; ten case words
         sojg    011,case_next_v1563
         setz    1,
         popj    17,

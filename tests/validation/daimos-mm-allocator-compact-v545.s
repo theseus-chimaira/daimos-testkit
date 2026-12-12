@@ -2,6 +2,8 @@
 .text
 .globl main
 main:
+        cono 0004,02026           ; PI3/5/6 enabled
+        cono 0004,000200          ; global PI enabled
         movei   1,2
         movem   1,proc_slots
         movei 1,6
@@ -53,7 +55,9 @@ main:
         pushj 17,mm_alloc_aligned
         sub 17,[2,,2]
         jumpn 1,return_rc
-        skipg pi_calls            ; real compactor must move an extent
+        coni 0004,1
+        andi 1,0226
+        caie 1,0226              ; preserve PI3/5/6 and global gate
         jrst bad1
         move 1,new_base
         caie 1,012000

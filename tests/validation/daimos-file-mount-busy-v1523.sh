@@ -23,7 +23,7 @@ end_marker = '; Validate a zero-based, currently published non-root DTFS'
 assert end_marker in vfs[start:], 'v1531 source boundary missing'
 vfs_unmount = vfs[start:vfs.index(end_marker, start)]
 busy = file[file.index('file_mount_busy_v1523:\n'):
-            file.index('; int file_close_all(void)', file.index(
+            file.index('/* Close selected live descriptors', file.index(
                 'file_mount_busy_v1523:\n'))]
 required = (
     'pushj   17,vfs_unmount_owner_check_v1523',
@@ -35,10 +35,10 @@ required = (
     'pushj   17,vfs_mount_retire_slot')
 for anchor in required:
     assert anchor in vfs_unmount, anchor
-for anchor in ('move    013,proc_high_slot',
-               'trnn    2,0400000',
-               'move    4,025(3)',
-               'movei   6,026(3)',
+for anchor in ('move    3,proc_high_slot',
+               'trnn    4,0400000',
+               'skipn   5,025(4)',
+               'movei   6,026(4)',
                'movei   7,020'):
     assert anchor in busy, anchor
 
@@ -51,11 +51,11 @@ mutations = (
      'pushj   17,file_mount_busy_v1523',
      'pushj   17,kret_zero'),
     ('ignore-remote-process',
-     'move    013,proc_high_slot',
-     'movei   013,2'),
+     'move    3,proc_high_slot',
+     'movei   3,2'),
     ('ignore-cwd',
-     'move    4,025(3)',
-     'setz    4,'),
+     'skipn   5,025(4)',
+     'jrst    file_mount_busy_fd_setup_v1523'),
     ('ignore-last-fd',
      'movei   7,020                  ; FILE_NFILE, 16 entries',
      'movei   7,017                  ; FILE_NFILE, 16 entries'),

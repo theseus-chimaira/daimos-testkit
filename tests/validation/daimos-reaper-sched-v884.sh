@@ -13,6 +13,10 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s"
     sed -n '/^proc_sched_resched_select:$/,/^\/\*\*$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.text\n.globl kret_zero\n.globl kret_one\n.globl kret_neg1\n'
+    sed -n '/^kret_zero:$/,/^kret_busy:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
+    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+        "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 300000 --timeout 20 \

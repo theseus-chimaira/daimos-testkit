@@ -24,7 +24,7 @@ main:
         jrst    v1098_fail1
 v1098_first_clock:
         move    0,__uarea+067
-        camn    0,[0500000,,0333]
+        camn    0,[0540000,,0333]
         jrst    v1098_keep_backoff
         jrst    v1098_fail2
 
@@ -58,7 +58,7 @@ v1098_new_owner:
         jrst    v1098_fail4
 v1098_new_owner_marker:
         move    0,__uarea+067
-        camn    0,[0400000,,012345]
+        camn    0,[0440000,,012345]
         jrst    v1098_stale_epoch
         jrst    v1098_fail5
 

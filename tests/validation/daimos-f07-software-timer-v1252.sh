@@ -17,7 +17,7 @@ sed -n '/^proc_sched_resched_choose:$/,/^; Called once per qualified line-clock 
     "$src" | sed '$d' >> "$work/prod.s"
 sed -n '/^proc_runq_add:$/,/^\/\*\*$/p' "$src" | sed '$d' \
     >> "$work/prod.s"
-sed -n '/^proc_timer_service:$/,/^proc_swap_victim:$/p' "$src" | sed '$d' \
+sed -n '/^proc_timer_service:$/,/^; Swap-out victim selection/p' "$src" | sed '$d' \
     >> "$work/prod.s"
 
 python3 - "$work/prod.s" "$work/old.s" <<'PY'

@@ -19,7 +19,8 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
  sed -n '/^proc_swap_skip_words:$/,/^\.if PROC_SWAP_VERIFY_PURE/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^backstore_verify_allocated_v795:$/,/^; int backstore_extend(first,old_blocks,new_blocks)/p' "$DAIMOS_REPO/system/kernel/storage/backstore.s" | sed '$d'
  sed -n '/^backstore_extend:$/,/^; void backstore_free(kword_t first, kword_t blocks)/p' "$DAIMOS_REPO/system/kernel/storage/backstore.s" | sed '$d'
- sed -n '/^mm_process_verify_pinned_v792:$/,/^; Only a process extent pinned exactly once/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
+ sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
+ printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
  sed -n '/^proc_swap_exchange_commit_v789:$/,/^; int proc_swap_exchange_run_v790/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_mm_v779:$/,/^; int proc_swap_exchange_prepare_ram_v780/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_pure_v785:$/,/^; int proc_swap_exchange_records_v786/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
@@ -27,13 +28,17 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
  sed -n '/^proc_swap_exchange_stage_v784:$/,/^; int proc_swap_exchange_pure_v785/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_prepare_ram_v780:$/,/^proc_swap_skip_words:$/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
- sed -n '/^mm_process_transfer_pinned:$/,/^; int mm_process_shrink_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
- sed -n '/^mm_process_shrink_pinned:$/,/^; int mm_process_grow_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
  sed -n '/^mm_pin_adjust:$/,/^        .bss/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
  sed -n '/^backstore_free:$/,/^        \.bss/p' "$DAIMOS_REPO/system/kernel/storage/backstore.s" | sed '$d'
  sed -n '/^blockset_direct_configure:$/,/^blockset_tail_blocks:$/p' "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
  sed -n '/^fs_zero_words:$/,/^        \.globl  fs_zero_block_workspace/p' "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
  sed -n '/^proc_swap_unpack_backing:$/,/^; Transient executable backing reservation/p' "$DAIMOS_REPO/system/kernel/proc/proc_pure_backing_pdp6.s" | sed '$d'
+ if test -f "$DAIMOS_REPO/system/kernel/proc/proc_storage_exchange_v20261210_2.s"; then
+     cat "$DAIMOS_REPO/system/kernel/proc/proc_storage_exchange_v20261210_2.s"
+ fi
+ if test -f "$DAIMOS_REPO/system/kernel/proc/proc_swap_reload_v20261210_3.s"; then
+     cat "$DAIMOS_REPO/system/kernel/proc/proc_swap_reload_v20261210_3.s"
+ fi
 } > "$work/leaves.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step --start 1000 --step-limit 200000 --timeout 20 --workdir "$work/run" --name run-integrated-v818 --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" "$work/leaves.s" "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime_v30.s" "$self/daimos-swap-run-integrated-v818.s" > "$work/log" 2>&1 || { tail -35 "$work/log" >&2; exit 1; }
 echo 'v818: native PDP-6 metadata commit integration PASS'

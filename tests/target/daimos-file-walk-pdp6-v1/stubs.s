@@ -36,3 +36,12 @@ pipe_fifo_open:
 pipe_add_ref:
 pipe_fifo_detach:
         popj    17,
+
+; The mock namespace contains only provider 1. No disk/tape mounts.
+        .data
+        .globl vfs_mount_limit
+        .globl vfs_mount_root_base
+        .globl dtfs_media_base
+vfs_mount_limit: .word 0
+vfs_mount_root_base: .word 0
+dtfs_media_base: .word 0

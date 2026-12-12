@@ -24,3 +24,12 @@ The actual MM rebase/claim/commit/release assembly is linked; the
 allocation, pin/unpin, free, loader and PI operations are controlled
 fixtures. This gate does not prove managed-arena table integrity or
 physical PI6 acceptance. The existing terminal v1920 gate is separate.
+
+## 2026-12-12 RAW regression maintenance
+
+The existing RAW-only mutation anchors now follow the current
+RESTORE_SCAN_V8/source_mask spelling and the optional zero-tail label.
+The native fixture still leaves zero-tail disabled. All six FULL reply
+cases, five geometry cases and seven negative mutations pass with the
+original expected assertion codes on SIMH 65e27fdb. No kernel changes
+or new assertions. This is not a physical LOGIN DROP/RESTORE witness.

@@ -21,7 +21,7 @@ int file_parent_path(const kword_t *path, vnode_t *dir, struct vfs_name *name)
         return 0;
 }
 
-int file_parent_write_access_v367(vnode_t dir)
+int file_check_access(vnode_t dir, unsigned int need)
 {
         (void)dir;
         ++checks;

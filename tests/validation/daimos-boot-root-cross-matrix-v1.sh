@@ -23,7 +23,7 @@ mkdir -p "$WORK"
 
 # The DSK row is permanently covered by daimos-root-class-matrix-v1.  This
 # test exercises every remaining supported independent boot/root pair.
-printf '%s\n' '1:RESPAWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
+printf '%s\n' '1:RESPWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
 cat > "$PROBES" <<'EOF'
 probe cross-root-login
 command ECHO CROSSROOTOK

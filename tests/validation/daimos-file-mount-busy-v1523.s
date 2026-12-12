@@ -24,6 +24,7 @@
         .globl fs_provider_reg_call
         .globl file_unlock_mount
         .globl kret_zero
+        .globl kret_one
         .globl kret_neg1
         .globl __test_exit
 
@@ -218,6 +219,9 @@ file_unlock_mount:
         jrst    kret_neg1
         aos     unlock_count_v1523
         jrst    kret_zero
+kret_one:
+        movei   1,1
+        popj    17,
 kret_zero:
         setz    1,
         popj    17,

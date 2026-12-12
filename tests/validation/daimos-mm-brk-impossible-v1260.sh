@@ -11,6 +11,8 @@ vm="$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s"
 mm="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
 {
     printf '.text\n.globl vm_space_brk_current\n.globl mm_arena_fits_v1260\n'
+    sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
+    sed -n '/^vm_xip_owns_v20261210_18:$/,/^\/\*\* @brief Program the PDP-6 APR/p' "$vm" | sed '$d'
     sed -n '/^vm_space_brk_current:$/,/^vm_space_create:$/p' "$vm" | sed '$d'
     sed -n '/^mm_arena_fits_v1260:$/,/^; int mm_alloc_aligned(words/p' "$mm" | sed '$d'
 } > "$work/brk.s"

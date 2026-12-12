@@ -12,7 +12,7 @@ build="$work/build"
 bin="$build/tools/host"
 
 make -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
-printf '0:RESPAWN:/SYSTEM/EXEC/LOGIN\n' > "$work/inittab"
+printf '0:RESPWN:/SYSTEM/EXEC/LOGIN\n' > "$work/inittab"
 printf '0\n' > "$work/boot.words"
 
 "$bin/mkdsk" -n 1 -m clean -p "$work/boot.words" -o "$work/disk" \

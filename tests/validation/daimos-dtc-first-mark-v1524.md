@@ -64,4 +64,4 @@ publication, no command error, and retirement.
 The remaining genuine DTC-selected root, secondary
 mounted-DTFS FILE/cwd/dirty error/return/replacement
 guest matrix is OPEN. See
-`DAIMOS/design/kcore-dtc-first-mark-v1524.md`.
+`archived historical report (V1524)`.

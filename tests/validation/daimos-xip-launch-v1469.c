@@ -887,7 +887,7 @@ xip_exec_v1469(unsigned int argc)
         for (i = 0U; i < XIP_EXEC_ARG_WORDS_V1469; ++i)
                 words[i] = 0UL;
         block = (struct sys_exec_v1 *)words;
-        block->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_1,
+        block->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
             argc ? XIP_EXEC_ARG_WORDS_V1469 : XIP_EXEC_WORDS_V1469);
         block->argc = argc;
         block->envc = 0UL;

@@ -24,6 +24,14 @@ for name in proc_storage_runtime_v30.s proc_pure_backing_pdp6.s; do
     ln -s "$DAIMOS_REPO/system/kernel/proc/$name" \
         "$work/old/system/kernel/proc/$name"
 done
+if test -f "$DAIMOS_REPO/system/kernel/proc/proc_storage_exchange_v20261210_2.s"; then
+    ln -s "$DAIMOS_REPO/system/kernel/proc/proc_storage_exchange_v20261210_2.s" \
+        "$work/old/system/kernel/proc/proc_storage_exchange_v20261210_2.s"
+fi
+if test -f "$DAIMOS_REPO/system/kernel/proc/proc_swap_reload_v20261210_3.s"; then
+    ln -s "$DAIMOS_REPO/system/kernel/proc/proc_swap_reload_v20261210_3.s" \
+        "$work/old/system/kernel/proc/proc_swap_reload_v20261210_3.s"
+fi
 git -C "$DAIMOS_REPO" show \
     856e2e89:system/kernel/proc/proc_swap_pdp6.s \
     > "$work/old/system/kernel/proc/proc_swap_pdp6.s"

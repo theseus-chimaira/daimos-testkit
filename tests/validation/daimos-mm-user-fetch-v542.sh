@@ -17,6 +17,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
  sed -n '/^vm_extent_move:/,/^\/\*\*/p' "$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s" | sed '$d'
  sed -n '/^fs_copy_words:/,/^        \.globl  fs_zero_words/p' "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
  sed -n '/^proc_runq_add:/,/^\/\*\*/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+ sed -n '/^        \.globl  kret_restore6_v20261211_34$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
  printf '%s\n' '.data' '.globl kconst_6_6' 'kconst_6_6: .word 6,,6'
 } > "$work/production.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step --start 1000 \

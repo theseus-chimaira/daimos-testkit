@@ -13,7 +13,7 @@ src="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
     printf '%s\n' '.text' '.equ MM_TYPE_PROCESS,1' \
         '.equ MM_PIN_FIELD,03770000000' '.equ MM_PIN_ONE,010000000' \
         '.globl mm_process_grow_pinned'
-    sed -n '/^mm_process_grow_pinned:$/,/^; AC1=base, AC2=+1\/\-1/p' "$src" | sed '$d'
+    sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$src" | sed '$d'
 } > "$work/production.s"
 run()
 {

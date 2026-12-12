@@ -17,5 +17,6 @@ done
     "$@" -I"$DAIMOS_REPO/userland/libc" -I"$PDP10_PREFIX/include" \
     -o "$work/test-v369" "$here/test-v369.c" \
     "$DAIMOS_REPO/userland/libc/cat_stream_v1814.c" \
+    "$DAIMOS_REPO/userland/libc/cat-copy-line-v20261212-3.c" \
     "$DAIMOS_REPO/userland/libc/text.c" "$DAIMOS_REPO/userland/libc/u.c"
 "$work/test-v369"

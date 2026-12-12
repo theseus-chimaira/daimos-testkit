@@ -282,6 +282,10 @@ daimos_test_swap_commit_done_v1107:
     # Use the installed SWAP MRES through the original KCORE gateway.
     # Force selection of job2 only in this isolated test; proc_swap_out
     # still enforces actual admission, writes backing and frees VM.
+    victim_path = path.with_name('proc_swap_victim_v20261210_2.s')
+    fixed_source = source
+    if victim_path.is_file():
+        source = victim_path.read_text()
     patch('''proc_swap_victim:
         add     17,kconst_7_7''',
           '''proc_swap_victim:
@@ -292,6 +296,9 @@ daimos_test_swap_commit_done_v1107:
         popj    17,
 daimos_test_swap_select_normal_v1107:
         add     17,kconst_7_7''')
+    if victim_path.is_file():
+        victim_path.write_text(source)
+        source = fixed_source
 # Negative control restores pre-v905 handling in this isolated image.
 if sys.argv[2]=='1':
     old='''        ; A previous HUP may have committed its fatal exit but deferred

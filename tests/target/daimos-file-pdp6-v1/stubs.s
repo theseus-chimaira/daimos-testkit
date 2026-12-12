@@ -1,5 +1,5 @@
-; Link-only stubs for FILE entry points outside file_component.
-; The test executes the production file_runtime.s component scanner only.
+; Controlled VFS and device boundaries for the production FILE tests.
+; Unused provider and allocator operations must not silently succeed.
         .data
         .globl  file_table
 file_table:             .word 0
@@ -34,8 +34,6 @@ file_parent_path:
 vfs_parent_name:
 vfs_create:
 vfs_readdir:
-vfs_readchar:
-vfs_writechar:
 vfs_symlink:
 vfs_rename:
 vfs_mkdir:
@@ -43,7 +41,6 @@ vfs_mkfifo:
 vfs_lookup:
 vfs_unlink:
 vfs_truncate:
-vfs_stat:
 file_lookup_path:
 lpt_putchar:
         seto    1,
@@ -116,3 +113,75 @@ file_test_write_node:   .block 1
 file_test_write_off:    .block 1
 file_test_write_buf:    .block 1
 file_test_write_count:  .block 1
+
+        .text
+        .globl vfs_dtfs_poisoned_slot_v1531
+        .globl mm_alloc
+        .globl mm_free
+        .globl proc_wait_event_intr
+        .globl proc_wakeup_event
+        .globl pipe_add_refs
+vfs_dtfs_poisoned_slot_v1531:
+mm_alloc:
+mm_free:
+proc_wait_event_intr:
+proc_wakeup_event:
+pipe_add_refs:
+        halt    .
+
+; Character provider uses the same witness words as bulk I/O. A mode
+; of 1 transfers a character, 0 returns EOF, -1 returns failure.
+vfs_readchar:
+        movem   1,file_test_read_node
+        movem   2,file_test_read_off
+        movem   3,file_test_read_buf
+        move    1,file_test_char_mode_v20261210_16
+        jumpg   1,file_test_read_ok_v20261210_16
+        popj    17,
+file_test_read_ok_v20261210_16:
+        movei   4,0123
+        movem   4,(3)
+        popj    17,
+vfs_writechar:
+        movem   1,file_test_write_node
+        movem   2,file_test_write_off
+        movem   3,file_test_write_buf
+        move    1,file_test_char_mode_v20261210_16
+        jumpl   1,file_test_write_done_v20261210_16
+        setz    1,
+file_test_write_done_v20261210_16:
+        popj    17,
+        .data
+        .globl file_test_char_mode_v20261210_16
+file_test_char_mode_v20261210_16: .word 1
+        .globl vfs_mount_root_base
+vfs_mount_root_base: .word 0
+        .globl vfs_mount_limit
+vfs_mount_limit: .word 0
+        .globl dtfs_media_base
+dtfs_media_base: .word 0
+        .globl proc_high_slot
+proc_high_slot: .word 0
+
+        .text
+vfs_stat:
+        move    1,file_test_stat_result_v27
+        jumpn   1,file_test_stat_done_v27
+        movei   3,2
+        movem   3,(2)
+        move    3,file_test_stat_mode_v27
+        movem   3,1(2)
+        setzm   2(2)
+        setzm   3(2)
+        movei   3,0157
+        movem   3,4(2)
+        movei   3,0312
+        movem   3,5(2)
+        setzm   6(2)
+file_test_stat_done_v27:
+        popj    17,
+        .data
+        .globl file_test_stat_result_v27
+        .globl file_test_stat_mode_v27
+file_test_stat_result_v27: .word -1
+file_test_stat_mode_v27: .word 0750

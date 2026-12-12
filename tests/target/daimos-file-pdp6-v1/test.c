@@ -13,6 +13,7 @@ extern kword_t file_test_write_node;
 extern kword_t file_test_write_off;
 extern kword_t file_test_write_buf;
 extern kword_t file_test_write_count;
+extern int file_test_char_mode_v20261210_16;
 
 kword_t daimos_file_pdp6_result;
 
@@ -203,5 +204,70 @@ daimos_file_pdp6_test(void)
         if (file_read_words(1, wordbuf, 4U) != -1 ||
             table[1].offset != 014UL)
                 return 25;
+        /* Character I/O must share admission without changing either
+         * offset semantics or the full-width provider arguments. */
+        if (file_readchar(0) != 0123 || table[0].offset != 010UL ||
+            file_test_read_node != vnode || file_test_read_off != 7UL ||
+            file_writechar(0, 0123) != -1 || table[0].offset != 010UL)
+                return 26;
+        if (file_writechar(1, 0765) != 0 || table[1].offset != 015UL ||
+            file_test_write_node != vnode || file_test_write_off != 014UL ||
+            file_test_write_buf != 0765UL || file_readchar(1) != -1)
+                return 27;
+        file_test_char_mode_v20261210_16 = 0;
+        if (file_readchar(0) != -2 || table[0].offset != 010UL)
+                return 28;
+        file_test_char_mode_v20261210_16 = -1;
+        if (file_readchar(0) != -1 || file_writechar(1, 0) != -1 ||
+            table[0].offset != 010UL || table[1].offset != 015UL)
+                return 29;
+        table[0].node_meta = vnode | FILE_META_READ | FILE_META_DIR;
+        if (file_readchar(0) != -1 || file_read_words(0, wordbuf, 4) != -1 ||
+            table[0].offset != 010UL)
+                return 30;
+        table[0].node_meta |= FILE_META_REGULAR;
+        file_test_char_mode_v20261210_16 = 1;
+        if (file_readchar(0) != 0123 || table[0].offset != 011UL ||
+            file_readchar(-1) != -1 || file_writechar(16, 1) != -1)
+                return 31;
+        /* Shared free-slot search: full table refuses without publication;
+         * after a hole appears, both NEW and DUP choose the first hole. */
+        {
+                unsigned int i;
+                for (i = 0; i < 16; ++i) {
+                        table[i].node_meta = vnode | FILE_META_READ;
+                        table[i].offset = i;
+                }
+                if (file_dup(0) != -1 || file_new_fd(vnode, FILE_O_READ, 0) != -1)
+                        return 32;
+                table[15].node_meta = 0;
+                if (file_dup(2) != 15 || table[15].offset != 2)
+                        return 33;
+                table[7].node_meta = 0;
+                if (file_new_fd(vnode, FILE_O_READ, 0) != 7 || table[7].offset != 0)
+                        return 34;
+        }
+        /* Actual FILE admission; only the STAT provider is controlled. */
+        {
+                extern kword_t proc_table, proc_current_slot;
+                extern kword_t file_test_stat_result_v27, file_test_stat_mode_v27;
+                static kword_t procs[6], uarea[070];
+                proc_table = (kword_t)(unsigned long)procs;
+                proc_current_slot = 1;
+                procs[3] = ((kword_t)(unsigned long)uarea << 18) | 0400000UL;
+                uarea[066] = (0157UL << 18) | 0312UL;
+                if (file_check_access(vnode, 3) != -2) return 35;
+                file_test_stat_result_v27 = 0;
+                if (file_check_access(vnode, 7) != 0) return 36;
+                if (file_check_access(vnode, 8) != -1) return 37;
+                file_test_stat_mode_v27 = 0550;
+                if (file_check_access(vnode, 2) != -3) return 38;
+                uarea[066] = (0156UL << 18) | 0312UL;
+                if (file_check_access(vnode, 5) != 0 || file_check_access(vnode, 2) != -3) return 39;
+                uarea[066] = (0156UL << 18) | 0311UL;
+                if (file_check_access(vnode, 1) != -3) return 40;
+                uarea[066] = 0311UL;
+                if (file_check_access(vnode, 7) != 0) return 41;
+        }
         return 0;
 }

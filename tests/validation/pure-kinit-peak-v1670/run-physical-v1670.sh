@@ -42,7 +42,7 @@ for variant in general strict; do
             ROOT=tape BOOT=dtc BOOT_PROFILE=lowmem COMPILER=gcc \
             BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
             TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
-            DAIMOS_PURE_MRES_ENABLED=1 DAIMOS_PBM_V1667=0 \
+            DAIMOS_PURE_MRES_ENABLED=1 \
             DAIMOS_SWAPLESS_ONLY_V1668="$swapless" \
             > "$work/$variant-build.log" 2>&1 || {
             tail -70 "$work/$variant-build.log" >&2; keep=1; exit 1;

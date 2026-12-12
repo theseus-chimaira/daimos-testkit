@@ -14,8 +14,8 @@ mm="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
         '.equ MM_PIN_FIELD,03770000000' '.equ MM_PIN_ONE,010000000' \
         '.globl mm_process_verify_pinned_v792'
     sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
-    sed -n '/^mm_process_verify_pinned_v792:$/,/^; Only a process extent pinned exactly once/p' \
-        "$mm" | sed '$d'
+    sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
+    printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
 } > "$work/base.s"
 python3 - "$work/base.s" "$work/production.s" "$work/unsafe.s" <<'PY'
 from pathlib import Path

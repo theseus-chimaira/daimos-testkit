@@ -25,7 +25,8 @@ cases = (
 )
 for kind, start, end, fixture_name in cases:
     assert mm.count(start) == 1
-    fragment = start + mm.split(start, 1)[1].split(end, 1)[0]
+    fragment = mm.split('mm_process_verify_pinned_v792:',1)[1].split('; AC1=base, AC2=+1/-1',1)[0]
+    fragment = 'mm_process_verify_pinned_v792:' + fragment
     assert '        cono    0004,000400\n' in fragment
     if kind == 'transfer':
         anchor = '        movem   4,mm_extents+1(1)\n'
@@ -63,6 +64,8 @@ mutation_safe_v1699:
               '.equ MM_TYPE_PROCESS,1\n'
               '.equ MM_PIN_FIELD,03770000000\n'
               '.equ MM_PIN_ONE,010000000\n')
+    if kind != 'grow':
+        header += '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
     (work / (kind + '-production.s')).write_text(header + fragment)
     unsafe = fragment.replace('        cono    0004,000400\n',
                               '        move    0,0  ; PI remains enabled\n', 1)

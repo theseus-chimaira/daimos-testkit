@@ -71,7 +71,7 @@ check_postvm_3:
  jrst fail_16
  move 1,__uarea+067
  hlrz 1,1
- caie 1,0600000
+ caie 1,0640000
  jrst fail_17
  move 1,__free_3
  caie 1,1

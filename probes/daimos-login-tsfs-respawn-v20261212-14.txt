@@ -1,0 +1,6 @@
+# CTY ROOT has already entered DSH via the standard runtime harness.
+probe login-respawn-v20261212-14
+command EXIT
+prompt ^LOGIN: $
+contains LOGIN:
+end

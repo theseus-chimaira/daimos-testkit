@@ -27,8 +27,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     # The current GETTEARDOWN implementation also classifies PREVM.
     grep '^[[:space:]]*\.equ[[:space:]]*PROC_FINALIZE_PREVM_LH,' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s"
-    sed -n '/^proc_control_getteardown_v886:$/,/^proc_control_getpgrp:$/p' \
-        "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf 'proc_control_getteardown_v886:\n'
+    sed -n '/^mfs_teardown_query_v20261210_24:$/,$p' \
+        "$DAIMOS_REPO/system/kernel/fs/monitorfs_teardown_v20261210_24.s"
 } > "$work/leaf.s"
 printf '.text\n' >> "$work/leaf.s"
 sed -n '/^        \.globl mach_pi_disable$/,$p' \

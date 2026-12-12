@@ -15,10 +15,6 @@ from pathlib import Path
 
 KNOWN_NOTES = {
     ('boot/tsfs_boot.h', 'Identifer truncated: "tsfs_boot_selected_unit_mask_v2"'),
-    ('proc/proc_packed_v1.h',
-     'Identifer truncated: "proc_packed_evict_transaction_v"'),
-    ('proc/proc_packed_v1.h',
-     'Identifer truncated: "proc_packed_restore_transaction"'),
     ('proc/proc_storage_map_v28.h',
      'Identifer truncated: "PROC_STORAGE_MAP_SLOTS_PER_WORD"'),
     ('das.c', 'Parameter "msg" not used'),

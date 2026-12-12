@@ -42,7 +42,7 @@ int dsys_exec(struct sys_exec_v1 *p)
         if(!n) return -1;
         words+=n;
     }
-    if(p->version_words!=SYS_RUN_HEADER(SYS_EXEC_VERSION_1,words)) bad=1;
+    if(p->version_words!=SYS_RUN_HEADER(SYS_EXEC_VERSION_2,words)) bad=1;
     return -1;
 }
 size_t strlen(char *s)

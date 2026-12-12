@@ -19,6 +19,15 @@ proc_source=${PROC_SOURCE_V1081:-$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s}
     printf '.equ PROC_WAIT_LH_MASK,060000\n'
     sed -n '/^proc_finish_slot:$/,/^proc_slot_discard:$/p' \
         "$proc_source" | sed '$d'
+    printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_CLOCK_MASK,0377777\n'
+    printf '.equ PROC_FINISH_ARMED_LH_V1763,040000\n.equ PROC_SWAP_RETRY_LH,040000\n'
+    sed -n '/^proc_parent_waitable_v1768:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
+    sed -n '/^proc_slot_ptr:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.text\nproc_scope_drain_v152: halt .\nproc_swap_service_one: halt .\n'
+    sed -n '/^kret_zero:$/,/^kret_neg1:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
+    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+        "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/leaf.s"
 # Reuse the well-tested v881 MM/VM/HUP fixture, overriding only its
 # TTY oracle to refuse the first call before VM teardown.

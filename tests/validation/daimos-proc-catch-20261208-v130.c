@@ -43,7 +43,7 @@ static int execnext(int pending)
         kword_t b[32];struct sys_exec_v1 *r=(struct sys_exec_v1 *)b;
         unsigned int n=append(b,SYS_EXEC_V1_FIXED_WORDS,"/CONFIG/EVBAD0");
         n=append(b,n,"EVV130");n=append(b,n,"NEXT");
-        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION_1,n);r->argc=2;r->envc=0;
+        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION_2,n);r->argc=2;r->envc=0;
         CHECK(mask(ALL)==0,40);
         CHECK(dsys_exec(r)==-1 && mask(SYS_EVENTMASK_QUERY)==ALL,41);
         (void)append(b,SYS_EXEC_V1_FIXED_WORDS,"/CONFIG/EVV130");

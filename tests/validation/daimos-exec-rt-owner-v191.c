@@ -37,7 +37,7 @@ replace_with(const char *path)
         path_words = 1U +
             ((unsigned int)words[SYS_EXEC_V1_FIXED_WORDS] + 5U) / 6U;
         req = (struct sys_exec_v1 *)words;
-        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_1,
+        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
             SYS_EXEC_V1_FIXED_WORDS + path_words);
         req->argc = 0UL;
         req->envc = 0UL;

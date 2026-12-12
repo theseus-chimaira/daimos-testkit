@@ -23,11 +23,12 @@ main(void)
         vfs_mount_target_base = (kword_t)(unsigned long)test_mount_targets;
         vfs_mount_root_base = (kword_t)(unsigned long)test_mount_roots;
 
-        /* The STAT stub stores all six vfs_stat words.  These calls therefore
+        /* The STAT stub stores all seven vfs_stat words.  These calls therefore
          * detect a local frame that overlaps the PUSHJ return word. */
         root = VFS_NODE_NONE;
-        if (vfs_mount(TEST_NODE, TEST_PROVIDER, TEST_KIND_DIR, 0U,
-            VFS_MOUNT_RW, &root) != 0 || root == VFS_NODE_NONE)
+        if (vfs_mount(TEST_NODE, TEST_PROVIDER, TEST_KIND_DIR, 0123456U,
+            VFS_MOUNT_RW, &root) != 0 ||
+            root != (TEST_NODE - 2U + (1UL << 24) + 0123456U))
                 return 1;
 
         ch = 0U;

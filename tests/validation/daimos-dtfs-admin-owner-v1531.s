@@ -24,6 +24,7 @@
         .globl proc_high_slot
         .globl __test_exit
         .globl kret_zero
+        .globl kret_one
         .globl kret_neg1
         .globl kconst_2_2
         .globl kconst_1_1
@@ -291,6 +292,9 @@ file_unlock_mount:
         jrst    kret_zero
 vfs_sync:
         jrst    kret_neg1               ; poisoned media never syncs
+kret_one:
+        movei   1,1
+        popj    17,
 kret_zero:
         setz    1,
         popj    17,

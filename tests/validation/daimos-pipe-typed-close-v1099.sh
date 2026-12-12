@@ -11,6 +11,9 @@ trap 'if [ "${KEEP_TEST:-0}" != 1 ]; then rm -rf "$work"; else echo "v1099 work:
 {
     printf '.text\n.globl file_close_entry_v865\n'
     # Keep DTFS administrative-abandon outside this PIPE-only leaf test.
+    printf '.globl file_cursor_drop_v142\n'
+    sed -n '/^file_cursor_drop_v142:$/,/^; Child table is provisional/p' \
+        "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     sed -n '/^file_close_entry_v865:$/,/^; Root explicitly abandons/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     printf '.globl pipe_fifo_unlink_object\n'

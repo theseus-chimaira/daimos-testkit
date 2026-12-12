@@ -45,8 +45,9 @@ PATH="$PDP10_PREFIX/bin:$PATH" \
         PROC_BOOT_USERS=1 >/dev/null
 boot="$build/system/boot/pdp6"
 
-python3 - "$build/userland/login.dxr" "$build/userland/login.d6lz.dxr" \
-    "$build/userland/dsh.dxr" "$build/userland/dsh.d6lz.dxr" <<'PYCOMP'
+# V20261211.37: the production D6CODEC block packager replaced D6LZ36.
+python3 - "$build/userland/login.dxr" "$build/userland/login.block.dxr" \
+    "$build/userland/dsh.dxr" "$build/userland/dsh.block.dxr" <<'PYCOMP'
 import os, struct, sys
 F_COMPRESSED = 0o100000
 pairs = ((sys.argv[1], sys.argv[2], 'LOGIN'),

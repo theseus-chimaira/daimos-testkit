@@ -79,21 +79,15 @@ done
 
 rootmake="$DAIMOS_REPO/system/boot/pdp6"
 for options in 'tape 1 1 only' 'tape 1 0 both' \
-    'auto 1 0 both' 'disk 1 0 disk' 'drum 1 0 disk' \
-    'tape 1 1 only-bitmap'; do
+    'auto 1 0 both' 'disk 1 0 disk' 'drum 1 0 disk'; do
     set -- $options
     root=$1
     pure=$2
     strict=$3
     expect=$4
-    bitmap=0
-    if [ "$expect" = only-bitmap ]; then
-        bitmap=1
-        expect=only
-    fi
     image=$(make -s -C "$rootmake" ROOT="$root" \
         DAIMOS_PURE_MRES_ENABLED="$pure" \
-        DAIMOS_SWAPLESS_ONLY_V1668="$strict" DAIMOS_PBM_V1667="$bitmap" \
+        DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
         --eval='print-v1668: ; @printf "%s\n" "$(MRES_PACKAGE_OBJS)"' \
         print-v1668)
     case "$image" in
@@ -118,7 +112,7 @@ for options in 'tape 1 1 only' 'tape 1 0 both' \
         echo "FAIL v1668: ROOT=$root strict=$strict found=$found" >&2
         exit 1
     fi
-    echo "v1668: ROOT=$root strict=$strict bitmap=$bitmap $found PASS"
+    echo "v1668: ROOT=$root strict=$strict $found PASS"
 done
 
 for options in 'auto 1 1' 'disk 1 1' 'drum 1 1' \

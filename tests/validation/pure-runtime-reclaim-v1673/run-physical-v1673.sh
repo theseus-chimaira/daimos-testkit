@@ -107,7 +107,7 @@ for variant in general strict; do
             ROOT=tape BOOT=dtc BOOT_PROFILE=lowmem COMPILER="${V1673_KERNEL_COMPILER:-gcc}" \
             BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
             TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
-            DAIMOS_PURE_MRES_ENABLED=1 DAIMOS_PBM_V1667=0 \
+            DAIMOS_PURE_MRES_ENABLED=1 \
             DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
             SYSTEM_INIT_DXR="$fixture/v1673-test-init.dxr" \
             SYSTEM_MOUNTALL_DXR="$fixture/v1673-test-sleep.dxr" \

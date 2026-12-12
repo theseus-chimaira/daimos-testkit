@@ -17,9 +17,8 @@ awk '/^[[:space:]]*\.equ[[:space:]]/ {print}' "$src" > "$work/timer.s"
 printf '\n        .text\n' >> "$work/timer.s"
 
 # Exercise the production bodies themselves, not a reimplementation.
-awk '/^proc_runq_add:$/ {copy=1} /^proc_runq_remove:$/ {copy=0} copy {print}' \
-    "$src" >> "$work/timer.s"
-awk '/^proc_timer_service:$/ {copy=1} /^proc_swap_victim:$/ {copy=0} copy {print}' \
+sed -n '/^proc_runq_add:$/,/^\/\*\*$/p' "$src" | sed '$d' >> "$work/timer.s"
+awk '/^proc_timer_service:$/ {copy=1} /^; Swap-out victim selection/ {copy=0} copy {print}' \
     "$src" >> "$work/timer.s"
 
 # The production scheduler shares this stack-adjustment constant with KCORE.
@@ -39,6 +38,7 @@ main:
         ; slot 2 at 0110 becomes the next frontier.
         movei   1,4
         movem   1,proc_high_slot
+        movem   1,proc_slots
         setzm   proc_runq_head
         move    1,[0200000,,0100]
         movem   1,proc_timer_next
@@ -84,6 +84,7 @@ timer_n4:
         ; Deadlines 0377777, 0 and 1 are due; deadline 2 remains future.
         movei   1,5
         movem   1,proc_high_slot
+        movem   1,proc_slots
         setzm   proc_runq_head
         move    1,[0200000,,0377776]
         movem   1,proc_timer_next
@@ -149,6 +150,10 @@ __test_exit:
 proc_table:
         .block 1
 proc_high_slot:
+        .block 1
+proc_slots:
+        .block 1
+file_table:
         .block 1
 proc_current_slot:
         .block 1

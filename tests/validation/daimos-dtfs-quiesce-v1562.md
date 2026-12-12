@@ -51,4 +51,4 @@ physical DTVOL2/DIRTY-to-CLEAN marker is sent to the controller,
 and no real media-generation/exchange or partial-write/cold-boot
 test is claimed. The production v1555 V2 READ-ONLY veto remains.
 P0-B is still OPEN; see
-`DAIMOS/design/kcore-dtfs-quiesce-v1562.md`.
+`archived historical report (V1562)`.

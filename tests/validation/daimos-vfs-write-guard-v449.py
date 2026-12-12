@@ -10,7 +10,7 @@ w = s[s.index('vfs_write_words:\n'):s.index('.globl  vfs_sync')]
 for name, body, opcode in (('truncate', t, '13'), ('write', w, '16')):
     if not re.search(r'movei\s+6,' + opcode, body):
         raise SystemExit('FAIL: ' + name + ' opcode')
-if 'jrst    vfs_write_guard_v449' not in t:
+if 'jrst    vfs_write_frame_v20261211_26' not in t:
     raise SystemExit('FAIL: TRUNCATE missing shared guard')
 if not re.search(r'vfs_write_guard_v449:\s+pushj\s+17,vfs_readonly.*?'
                  r'pushj\s+17,proc_swap_backing_busy.*?'

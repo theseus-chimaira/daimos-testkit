@@ -8,6 +8,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-group-term-v944.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
+    printf '.equ PROC_FINALIZE_PREVM_LH,0100000\n'
     printf '.text\n.globl proc_finish_slot\n.globl proc_finish_service_v881\n'
     printf '.equ PROC_WORDS,3\n.equ PROC_TRANSITION_RH,0200000\n'
     printf '.equ PROC_STATE_LH_MASK,0700000\n.equ PROC_WAIT_EVENT_LH,020000\n.equ PROC_WAIT_LH_MASK,060000\n'

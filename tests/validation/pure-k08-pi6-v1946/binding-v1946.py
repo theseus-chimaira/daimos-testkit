@@ -6,8 +6,14 @@ import re
 import runpy
 import shutil
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'lib'))
+from mres_package_v124 import read_mres
+
+PROVIDER_FILES = ('dtfs-mres.map', 'dtfs-mres.dobj',
+                  'tape-mres.map', 'tape-mres.dobj')
 prior = runpy.run_path(str(HERE.parent/'pure-k07-full-v1941/replay-v1941.py'))
 symbols = prior['symbols']
 MASK = 0o777777
@@ -24,7 +30,7 @@ def prepare(build, work):
     original = Path(os.environ['V1946_PROVIDER_BUILD']).resolve()
     for name in ('kcore.dxr','kinit.lowmem.words','pure-mres-v1612.dxr'):
         assert digest(original/name)==digest(build/name), name
-    names=('dtfs-mres.map','dtfs-mres.dxr','tape-mres.map','tape-mres.dxr')
+    names=PROVIDER_FILES
     for name in names:
         shutil.copyfile(original/name,work/name)
     (work/'provider.sha256').write_text(''.join(digest(work/n)+'  '+n+'\n'
@@ -36,7 +42,7 @@ def prepare(build, work):
 def read(build,work,prefix):
     hashes=dict((name,d) for d,name in (line.split() for line in
                 (work/'provider.sha256').read_text().splitlines()))
-    assert set(hashes)=={'dtfs-mres.map','dtfs-mres.dxr','tape-mres.map','tape-mres.dxr'}
+    assert set(hashes)==set(PROVIDER_FILES)
     for name,d in hashes.items():
         assert digest(work/name)==d
     origin,packaged=(work/'provider-origin.txt').read_text().splitlines()
@@ -47,9 +53,9 @@ def read(build,work,prefix):
         match=re.search(r'image=([0-7]+) bss=([0-7]+)',h)
         assert match
         return int(match.group(1),8)
-    return (symbols(work/'dtfs-mres.map'),image(work/'dtfs-mres.dxr'),
+    return (symbols(work/'dtfs-mres.map'),len(read_mres(work/'dtfs-mres.dobj')[0]),
             image(build/'pure-mres-v1612.dxr'),
-            symbols(work/'tape-mres.map'),image(work/'tape-mres.dxr'))
+            symbols(work/'tape-mres.map'),len(read_mres(work/'tape-mres.dobj')[0]))
 
 
 def classify(pc,d,s,base,provider):
@@ -63,7 +69,8 @@ def classify(pc,d,s,base,provider):
     assert dt+provider_words<=base or base+pure_words<=dt
     # Device I/O runs on the same slot-0 continuation. The actual
     # interrupt can be in the tape driver, not only the loader or VFS.
-    bindings=(('sys_dtc_read_block_jump','dtc_read_block',0o260740),
+    dtc_entry = ('tape_sys_dtc_read_block', 0o254000) if 'tape_sys_dtc_read_block' in tape else ('dtc_read_block', 0o260740)
+    bindings=(('sys_dtc_read_block_jump',*dtc_entry),
               ('storage_pi_tape_jump','tape_pi_handler',0o254000),
               ('storage_dct_tape_jump','tape_dct_handler',0o254000),
               ('storage_clock_tape_jump','tape_watchdog_tick_v1089',0o260740))

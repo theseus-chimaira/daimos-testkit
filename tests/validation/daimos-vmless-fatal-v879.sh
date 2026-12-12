@@ -33,6 +33,8 @@ EQU
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
     sed -n '/^proc_restore_kernel_tail:$/,/^proc_restore_idle:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.text\n.globl kret_zero\n.globl kret_one\n.globl kret_neg1\n'
+    sed -n '/^kret_zero:$/,/^kret_busy:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 300000 --timeout 20 \

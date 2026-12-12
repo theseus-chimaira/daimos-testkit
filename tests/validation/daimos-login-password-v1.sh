@@ -30,7 +30,7 @@ trap cleanup EXIT HUP INT TERM
 mkdir -p "$work"
 
 cat >"$inittab" <<'EOT'
-0:RESPAWN:/SYSTEM/EXEC/LOGIN
+0:RESPWN:/SYSTEM/EXEC/LOGIN
 EOT
 cat >"$passwd" <<'EOT'
 TEST:SECRET:1:1:/TEMP:/SYSTEM/EXEC/DSH

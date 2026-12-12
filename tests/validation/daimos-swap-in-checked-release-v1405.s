@@ -115,6 +115,22 @@ mm_pin:
         aos     __pins_v1405
         setz    1,
         popj    17,
+        .globl mm_process_verify_pinned_v792
+mm_process_verify_pinned_v792:
+        caie    1,0306000             ; physical base returned by fixture
+        jrst    verify_bad_v1405
+        caie    2,2                   ; expected incoming owner
+        jrst    verify_bad_v1405
+        caie    3,02000               ; expected aligned image length
+        jrst    verify_bad_v1405
+        move    1,__pins_v1405
+        caie    1,1
+        jrst    verify_bad_v1405
+        setz    1,
+        popj    17,
+verify_bad_v1405:
+        seto    1,
+        popj    17,
         .globl mm_unpin
 mm_unpin:
         sos     __pins_v1405

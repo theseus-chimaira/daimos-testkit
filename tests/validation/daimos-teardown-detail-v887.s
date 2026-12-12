@@ -15,7 +15,7 @@ check_invalid:
  jrst check_unknown
  jrst fail_2
 check_unknown:
- movei 2,01002
+ movei 2,02002
  pushj 17,proc_control_getteardown_v886
  camn 1,[-1]
  jrst file_empty

@@ -43,7 +43,7 @@ main(void)
         for (i = 0U; i < path_words; ++i)
                 exec_block[total++] = path_dsh[i];
         exec = (struct sys_exec_v1 *)exec_block;
-        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_1, total);
+        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, total);
         exec->argc = 1UL;
         exec->envc = 0UL;
         if (!malformed_v190_check(exec_block, total, path_words))

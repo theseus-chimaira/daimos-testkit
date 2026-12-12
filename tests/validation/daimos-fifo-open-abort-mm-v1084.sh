@@ -19,6 +19,9 @@ fi
     printf '.globl file_open\n.globl file_new_fd\n.globl file_close_entry_v865\n'
     sed -n '/^file_open:$/,/^; kword_t vfs_current_owner/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
+    printf '.globl file_cursor_drop_v142\n'
+    sed -n '/^file_cursor_drop_v142:$/,/^; Child table is provisional/p' \
+        "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     sed -n '/^file_close_entry_v865:$/,/^; Root explicitly abandons/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     sed -n '/^file_new_fd:$/,/^; kword_t file_seek(int fd/p' \

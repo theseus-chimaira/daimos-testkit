@@ -226,14 +226,24 @@ test_parse_v3(void)
 }
 
 /* Drive the exact SYSTEM reader, using real S6REC decoding. */
-static kword_t policy_words_v3[128];
+static kword_t policy_words_v3[256];
 static unsigned int policy_used_v3, policy_pos_v3, policy_mask_v3;
 static unsigned int policy_calls_v3;
 static int policy_missing_v3;
+static int inittab_fixture_v20261212_18;
 
 int
 dsys_stat(kword_t *path, struct vfs_stat *st)
 {
+        if (inittab_fixture_v20261212_18) {
+                if (path[0] == inittab_path_v2[0]) {
+                        st->type = VFS_TYPE_REG;
+                        return 0;
+                }
+                assert(path[0] == cty_path_v2[0] || path[0] == ge_path_v2[0]);
+                st->type = VFS_TYPE_CHAR;
+                return 0;
+        }
         assert(path[0] == system_path_v2[0] &&
             path[1] == system_path_v2[1] && path[2] == system_path_v2[2] &&
             path[3] == system_path_v2[3]);
@@ -286,7 +296,7 @@ add_policy_v3(const char *text)
         unsigned int i, words;
         assert(u_s6_pack(line, INIT_LINE_WORDS+1U, text) == 0);
         words = (unsigned int)(line[0]+5U)/6U;
-        assert(policy_used_v3+words+1U <= 128U);
+        assert(policy_used_v3+words+1U <= sizeof(policy_words_v3)/sizeof(policy_words_v3[0]));
         policy_words_v3[policy_used_v3++] = (1UL<<30) | line[0];
         for (i = 1U; i <= words; ++i)
                 policy_words_v3[policy_used_v3++] = line[i];
@@ -318,6 +328,43 @@ test_policy_v3(void)
         policy_missing_v3 = 1;
         assert(load_system_policy() == 0 && policy_calls_v3 == 1U);
         assert(policy_mask_v3 == (SYS_STORAGECTL_SWAP|SYS_STORAGECTL_LOGSTORE));
+}
+
+/* Fill the entire eight-entry lifetime table, including maximum paths.
+ * The ninth record must not extend the table; malformed records do not
+ * occupy a service slot. */
+static void
+test_full_table_v20261212_18(void)
+{
+        char path[SYS_RUN_PATH_MAX_CHARS + 1U];
+        char line[INIT_LINE_MAX + 1U];
+        kword_t expected[U_PATH_WORDS];
+        unsigned int i, j;
+
+        path[0] = '/';
+        for (i = 1U; i < SYS_RUN_PATH_MAX_CHARS; ++i)
+                path[i] = 'X';
+        path[i] = 0;
+        assert(u_s6_pack(expected, U_PATH_WORDS, path) == 0);
+        policy_used_v3 = 0;
+        add_policy_v3("MALFORMED");
+        for (i = 0; i < INIT_MAX_ENTRIES; ++i) {
+                assert(snprintf(line, sizeof(line), "%u:RESPWN:%s:NATIVE", i, path)
+                    < (int)sizeof(line));
+                add_policy_v3(line);
+        }
+        add_policy_v3("0:ONCE:/X");
+        inittab_fixture_v20261212_18 = 1;
+        assert(load_inittab() == 0);
+        inittab_fixture_v20261212_18 = 0;
+        assert(init_count == INIT_MAX_ENTRIES);
+        for (i = 0; i < INIT_MAX_ENTRIES; ++i) {
+                assert(init_entries[i].tty == i && init_entries[i].pid == 0U);
+                assert(init_entries[i].action == INIT_RESPWN);
+                assert(init_entries[i].output_sink == SYS_TTY_SINK_NATIVE);
+                for (j = 0; j < U_PATH_WORDS; ++j)
+                        assert(init_entries[i].path[j] == expected[j]);
+        }
 }
 #endif
 
@@ -396,8 +443,11 @@ main(void)
         run_steps(once_steps, sizeof(once_steps) / sizeof(once_steps[0]));
         assert(init_pids_v4[0] == -1 && init_pids_v4[1] == -1);
 #else
+        struct init_entry entries_v20261212_18[INIT_MAX_ENTRIES];
+        init_entries = entries_v20261212_18;
         test_parse_v3();
         test_policy_v3();
+        test_full_table_v20261212_18();
         init_count = 2;
         entry(0, INIT_RESPWN);
         entry(1, INIT_ONCE);

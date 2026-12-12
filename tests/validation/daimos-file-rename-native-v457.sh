@@ -17,6 +17,11 @@ mkdir -p "$work"
 kconst_14_14: .word 014,,014
 .globl file_rename
 ASM
+  sed -n '/^file_parent_mutation_v20261211_27:$/,/^; int file_symlink/p' \
+    "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
+  printf '.globl file_symlink\n.globl file_mkdir\n.globl file_mkfifo\nkconst_6_6: .word 6,,6\nkret_neg1: seto 1,\n popj 17,\n'
+  sed -n '/^file_symlink:$/,/^; int file_rename/p' "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
+  sed -n '/^file_mkdir:$/,/^; int file_unlink/p' "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
   awk '/^file_rename:$/ {copy=1} /^; int file_chdir/ {copy=0} copy {print}' \
     "$DAIMOS_REPO/system/kernel/fs/file_runtime.s"
 } > "$work/rename.s"

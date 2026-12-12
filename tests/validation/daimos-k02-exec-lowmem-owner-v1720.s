@@ -342,7 +342,7 @@ proc_current_slot: .word 1
 proc_rt_owner: .word 0
         .globl swap_states
 swap_states: .block 2
-launch: .word 1,,5
+launch: .word 2,,5
         .word 0
         .word 0
         .word 1

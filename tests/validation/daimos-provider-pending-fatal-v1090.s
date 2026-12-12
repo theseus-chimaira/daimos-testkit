@@ -124,7 +124,7 @@ other_not_woken_v1090:
         jrst    fail_v1090
 
 stopped_v1090:
-        ; Job-control STOP retains its private wait continuation.
+        ; Default-fatal TERM releases job STOP; a provider waiter must unwind.
         movei   0,3
         movem   0,stage_v1090
         setzm   target_ctl_v1090
@@ -133,12 +133,11 @@ stopped_v1090:
         movem   0,target_desc_v1090+2
         pushj   17,send_term_v1090
         jumpn   1,fail_v1090
-        skipn   runq_count_v1090
-        jrst    stopped_not_woken_v1090
+        move    0,runq_count_v1090
+        caie    0,1
         jrst    fail_v1090
-stopped_not_woken_v1090:
         move    0,target_desc_v1090+2
-        camn    0,[0620000,,fs_provider_wait_event_v917]
+        camn    0,[0200000,,0]
         jrst    interrupted_v1090
         jrst    fail_v1090
 
@@ -164,7 +163,7 @@ interrupted_woken_v1261:
         jrst    fail_v1090
 
 child_wait_v1090:
-        ; WAIT_CHILD cannot be woken even with the same synthetic RH.
+        ; Default-fatal TERM wakes WAIT_CHILD so its private frame can unwind.
         movei   0,5
         movem   0,stage_v1090
         setzm   target_ctl_v1090
@@ -174,12 +173,11 @@ child_wait_v1090:
         movem   0,target_desc_v1090+2
         pushj   17,send_term_v1090
         jumpn   1,fail_v1090
-        skipn   runq_count_v1090
-        jrst    child_not_woken_v1090
+        move    0,runq_count_v1090
+        caie    0,1
         jrst    fail_v1090
-child_not_woken_v1090:
         move    0,target_desc_v1090+2
-        camn    0,[0340000,,fs_provider_wait_event_v917]
+        camn    0,[0200000,,0]
         jrst    free_fatal_close_v1090
         jrst    fail_v1090
 
@@ -206,6 +204,33 @@ free_fatal_close_v1090:
         jrst    success_v1090
         jrst    fail_v1090
 success_v1090:
+        ; Caught TERM alone permits free lease, but cannot hide PIPE or
+        ; another pending uncaught event. Exercise actual credential bits.
+        movei   0,7
+        movem   0,stage_v1090
+        movsi   0,04
+        movem   0,target_ctl_v1090
+        movei   0,2
+        dpb     0,[POINT 3,target_cred_v26,3]
+        pushj   17,args_v1090
+        pushj   17,fs_provider_reg_call
+        caie    1,012345
+        jrst    fail_v1090
+        movei   0,1
+        iorm    0,target_ctl_v1090
+        pushj   17,args_v1090
+        pushj   17,fs_provider_reg_call
+        came    1,[-5]
+        jrst    fail_v1090
+        movsi   0,06
+        movem   0,target_ctl_v1090
+        pushj   17,args_v1090
+        pushj   17,fs_provider_reg_call
+        came    1,[-5]
+        jrst    fail_v1090
+        move    0,service_count_v1090
+        caie    0,2
+        jrst    fail_v1090
         setz    1,
         popj    17,
 fail_v1090:
@@ -273,6 +298,8 @@ target_uarea_v1090: .block 024
 target_ctl_v1090: .word 0
 target_pad_v1090: .word 0
 target_fds_v1090: .word 0
+        .block 066-027
+target_cred_v26: .word 0
 other_event_word_v1090: .word 0
 original_sp_v1090: .word 0
 service_count_v1090: .word 0
@@ -282,3 +309,14 @@ runq_count_v1090: .word 0
 stage_v1090: .word 0
         .bss
 __test_exit: .block 1
+
+        .text
+        .globl proc_exec_reserve_v1933
+        .globl vfs_readonly
+        .globl proc_swap_backing_busy
+; This fixture tests ordinary dispatch only; reservation or mutation
+; admission is outside the modeled request set and must never execute.
+proc_exec_reserve_v1933:
+vfs_readonly:
+proc_swap_backing_busy:
+        halt .

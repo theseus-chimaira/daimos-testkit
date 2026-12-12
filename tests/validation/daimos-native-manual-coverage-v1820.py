@@ -65,7 +65,7 @@ def main():
     values = variables(text)
     public = set()
     for name in ("COMMAND_PROGRAMS", "UTILITY_MISC_PROGRAMS",
-                 "UTILITY_TEXT_PROGRAMS", "UTILITY_DOC_PROGRAMS"):
+                 "UTILITY_TEXT_PROGRAMS", "UTILITY_DOC_PROGRAMS", "NATIVE_TOOL_PROGRAMS"):
         public |= names(name, values)
 
     build = re.search(r"(?m)^build:\s*(.*)$", text)
@@ -98,18 +98,14 @@ def main():
     assert '-f "/SYSTEM/EXEC/MKSWAP:' not in boot, \
         "unimplemented native MKSWAP advertised as installed"
 
-    optional = user / "optional/asmutils"
-    install = (optional / "Makefile").read_text(encoding="ascii")
-    installed = set(re.findall(
-        r"\$\(CP\)\s+([A-Z0-9.]+)\s+\$\(EXEC\)/[A-Z0-9.]+", install))
-    assert installed, "no optional native assembler programs found"
-    for name in sorted(installed):
-        validate(checker, optional / "manual" / (name + ".SIXMD"), name)
-
+    assert not (user / "optional/asmutils").exists(), "obsolete ASMUTILS package"
+    native = names("NATIVE_TOOL_PROGRAMS", values)
+    boot_values = variables(boot)
+    assert names("SYSTEM_NATIVE_TOOL_NAMES", boot_values) == native
+    assert not re.search(r"ASMUTILS_SOURCE|/OPTION/BASE/SOURCE/ASMUTILS", boot)
     print("daimos-native-manual-coverage-v1820: PASS "
-          "(%d public manuals, %d private native helpers, "
-          "%d optional native manuals; MKSWAP planned)" %
-          (len(documented), len(private), len(installed)))
+          "(%d public manuals, %d private helpers, %d native tools; MKSWAP planned)" %
+          (len(documented), len(private), len(native)))
 
 
 if __name__ == "__main__":

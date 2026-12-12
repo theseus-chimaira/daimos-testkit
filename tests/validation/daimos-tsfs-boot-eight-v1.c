@@ -14,6 +14,10 @@
 #define TD_CHECKSUM 6U
 #define TD_FIRST_ENTRY 7U
 
+/* Production KINIT owns this transient workspace. This fixture links
+ * only the TSFS consumer, not D6FS or the full boot image. */
+kword_t kinit_block_scratch_v20261210_1[0200];
+
 static kword_t media[8][6][0200];
 static kword_t captured_handoff[TSFS_BOOT_HANDOFF_V1928];
 static unsigned int logical_to_unit[8] = { 4U, 1U, 6U, 2U, 5U, 3U, 0U, 7U };

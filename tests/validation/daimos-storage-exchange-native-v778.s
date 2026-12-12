@@ -38,6 +38,9 @@ check_unchanged:
 pass:
         setz 1,
         jrst finish
+fail_mode_v20261210_18:
+        movei 1,010
+        jrst finish
 failsecond:
         movei 1,7
         jrst finish
@@ -55,8 +58,9 @@ finish:
         .data
         .globl proc_storage_runtime_v29
 proc_storage_runtime_v29: .word __modes
-        .word 4
+        .word 024
 __modes: .word 021
+        .word 016
         .bss
         .globl __test_exit
 __test_exit: .block 1

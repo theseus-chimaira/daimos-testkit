@@ -11,17 +11,23 @@ mkdir -p "$work"
   -I"$DAIMOS_REPO/system/kernel/core" -I"$DAIMOS_REPO/system/kernel/fs" \
   -I"$DAIMOS_REPO/system/kernel/storage" \
   -S "$self/daimos-vfs-symlink-native-v448.c" -o "$work/test.s"
-sed -n '/^[[:space:]]*\.globl mfsdev_lookup/,$p' \
-  "$self/daimos-vfs-stat-frame-stubs-v1.s" > "$work/dependencies.s"
+# Link the actual tested leaves, not unrelated provider lifetime paths.
+k="$DAIMOS_REPO/system/kernel"
+{
+    printf '.text\n.globl vfs_create_op\n.globl vfs_readonly\n'
+    sed -n '/^        \.globl  vfs_create$/,/^        \.globl  vfs_name_valid$/p' "$k/fs/vfs.s" | sed '$d'
+    sed -n '/^        \.globl  vfs_unlink$/,/^        \.globl  vfs_sync$/p' "$k/fs/vfs.s" | sed '$d'
+    sed -n '/^vfs_readonly:$/,/^; int vfs_storage_release/p' "$k/fs/vfs.s" | sed '$d'
+    sed -n '/^vfs_mount_target_base:$/,$p' "$k/fs/vfs.s" | sed '1i .data\n.globl vfs_mount_target_base\n.globl vfs_mount_root_base\n.globl vfs_mount_limit'
+} > "$work/vfs.s"
 PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
   --start 1000 --step-limit 1000000 --timeout 15 \
   --workdir "$work/run" --name daimos-vfs-symlink-native-v448 \
   --expect __test_exit=0 \
   "$self/daimos-test-crt0-v1.s" "$work/test.s" \
-  "$DAIMOS_REPO/system/kernel/fs/vfs.s" \
+  "$work/vfs.s" \
   "$DAIMOS_REPO/system/kernel/drivers/device_state.s" \
   "$DAIMOS_REPO/system/kernel/core/ret.s" \
-  "$work/dependencies.s" \
   "$self/daimos-vfs-symlink-native-stubs-v448.s" >/dev/null
 printf '%s\n' 'daimos-vfs-symlink-native-v448: PASS'

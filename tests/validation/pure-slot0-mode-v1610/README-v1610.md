@@ -30,4 +30,4 @@ This test does not prove a complete production swapless
 wakeup or physical boot: the PACKED service deliberately
 defers until the real immutable-source and restore
 transaction are installed. See DAIMOS
-`design/kcore-p1e-slot0-mode-v1610.md`.
+`archived historical report (V1610)`.

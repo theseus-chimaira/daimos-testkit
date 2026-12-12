@@ -60,6 +60,10 @@ main:
         pushj   17,file_check_root
         jumpe   1,test_fail           ; UID is no longer root
 
+        pushj   17,vfs_current_owner
+        caie    1,0157312
+        jrst    test_fail
+
         ; Non-root may set its existing GID despite nonzero packed UMASK9.
         movei   1,012
         movei   2,0312

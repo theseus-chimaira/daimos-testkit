@@ -19,6 +19,8 @@ file="$DAIMOS_REPO/system/kernel/fs/file_runtime.s"
     sed -n '/^proc_control_getuid:/,/^proc_control_isatty:/p' "$proc" | sed '$d'
     sed -n '/^proc_control_umask:/,/^proc_control_tty_setfg:/p' "$proc" | sed '$d'
     sed -n '/^file_current_cred:/,/^; int file_open/p' "$file" | sed '$d'
+    printf '.globl vfs_current_owner\n'
+    sed -n '/^vfs_current_owner:$/,/^; int file_check_root/p' "$file" | sed '$d'
     sed -n '/^file_check_root:/,/^; int file_check_owner/p' "$file" | sed '$d'
 } > "$work/credential-leaves.s"
 

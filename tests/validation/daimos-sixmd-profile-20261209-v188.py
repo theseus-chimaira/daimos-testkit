@@ -2,7 +2,7 @@
 """Validate the live native SIXMD inventory and reject malformed declarations.
 
 Compile the source checker, rather than silently testing an older installed
-binary. Optional assembly and external source manuals use the same profile.
+binary. Native utilities and external source manuals use the same profile.
 """
 import os
 from pathlib import Path
@@ -25,11 +25,8 @@ def main():
                     str(root / 'userland/libhelp/sixmd-desc-v189.c'),
                     '-o', str(checker)], check=True)
     main_pages = sorted((root / 'userland/manual').glob('*.SIXMD'))
-    optional = root / 'userland/optional/asmutils'
-    opt_pages = sorted((optional / 'manual').glob('*.SIXMD'))
-    installed = set(re.findall(r'\$\(CP\)\s+([A-Z0-9.]+)\s+\$\(EXEC\)/',
-                               (optional / 'Makefile').read_text(encoding='ascii')))
-    assert {p.stem for p in opt_pages} == installed | {'ASMUTILS'}, 'stale/missing optional manual'
+    assert not (root / 'userland/optional/asmutils').exists()
+    opt_pages = []
     external = [das / 'DAS.SIXMD'] + [tools / (n + '.SIXMD') for n in ('DARC','DLINK','OBJDUMP')]
     for p in main_pages + opt_pages + external:
         subprocess.run([str(checker), str(p), p.stem], check=True)

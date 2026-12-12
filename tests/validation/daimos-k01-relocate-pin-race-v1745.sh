@@ -12,7 +12,7 @@ src="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
 {
     printf '%s\n' '.text' '.globl mm_move_extent' '.equ MM_ALLOC_HIGH,1' \
         '.equ MM_TYPE_PROCESS,1'
-    sed -n '/^mm_delete:$/,/^; AC1=base\. Return/p' "$src" | sed '$d'
+    sed -n '/^mm_delete:$/,/^; int mm_is_pinned/p' "$src" | sed '$d'
     sed -n '/^mm_move_extent:$/,/^; int mm_compact(words, alignment)/p' \
         "$src" | sed '$d'
 } > "$work/production.s"
@@ -164,7 +164,7 @@ for name, replacement in (
         ('unsafe-pi6', '        move    0,0\n')):
     (work / (name + '.s')).write_text(s.replace(anchor, replacement, 1))
 anchor = '        trne    1,000002\n        cono    0004,02002\n'
-assert s.count(anchor) == 2
+assert s.count(anchor) == 1
 (work / 'unsafe-restore.s').write_text(s.replace(
     anchor, '        move    0,0\n        move    0,0\n'))
 PY

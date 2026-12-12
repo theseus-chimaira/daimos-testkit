@@ -98,4 +98,4 @@ format have been introduced. DAIMOS VERSION
 remains 0.5; strict 32K KCORE is on HOLD.
 
 Primary source report:
-`DAIMOS/design/kcore-dtfs-physical-mount-v1525.md`.
+`archived historical report (V1525)`.

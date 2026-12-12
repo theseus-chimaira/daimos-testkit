@@ -95,7 +95,7 @@ an input and is never overwritten by the test runner.
 The isolated v1530 physical partial-write regression
 also PASSes with the same real KCORE and Type-551 code.
 
-See daimos-dtfs-isolated-media-v1530.md for the
+See archived historical report (V1530) for the
 test-image lifetime invariant and separate older
 v1526-v1528 regressions.
 

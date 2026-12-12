@@ -14,7 +14,7 @@ mkdir -p "$work"
 {
   printf '%s\n' '.text' '.globl vm_user_mapping_hold' \
     '.globl vm_user_mapping_release'
-  sed -n '/^vm_user_mapping_hold:$/,/^\/\*\* @brief Program the PDP-6 APR/p' \
+  sed -n '/^vm_user_mapping_hold:$/,/^; MEMFS provider queries share/p' \
     "$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s" | sed '$d'
 } > "$work/hold.s"
 PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \

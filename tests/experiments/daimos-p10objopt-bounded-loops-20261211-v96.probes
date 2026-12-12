@@ -1,0 +1,17 @@
+probe v96-read-multiple-def
+command DEF V96R DO READ A B C; ECHO A:$A; ECHO B:$B; ECHO C:$C DONE
+end
+probe v96-read-multiple
+command ECHO ONE TWO THREE FOUR ! V96R
+line ^A:ONE$
+line ^B:TWO$
+line ^C:THREE FOUR$
+end
+probe v96-read-invalid-name
+command ECHO DATA ! READ 9BAD; ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe v96-read-missing-name
+command ECHO DATA ! READ; ECHO STATUS:$?
+line ^STATUS:2$
+end

@@ -23,15 +23,16 @@ for name in ('proc_finish_slot','proc_finish_slot_owner_v932','proc_slot_discard
              'proc_uarea_release','proc_event_apply','proc_exit_current'):
     base+='.globl '+name+'\n'
 base+=s[s.index('proc_parent_waitable_v1768:'):s.index('proc_finish_service_v881:')]
+base+=s[s.index('proc_slot_ptr:'):s.index('/**',s.index('proc_slot_ptr:'))]
 base+=s[s.index('proc_slot_discard:'):s.index('proc_tty_release_session:')]
 base+=s[s.index('proc_event_apply:'):s.index('proc_event_nonfatal:')]
 base+=s[s.index('proc_exit_current:'):s.index('/**',s.index('proc_exit_release_failed:'))]
 base+=b[b.index('        .globl proc_exec_stack_busy_v1937'):b.index('; Release exactly this stack record')]
-base+='\n.bss\n.globl proc_exec_resv_head_v1933\nproc_exec_resv_head_v1933: .block 1\n'
+base+='\n.text\nproc_scope_drain_v152: halt .\n.bss\n.globl proc_exec_resv_head_v1933\nproc_exec_resv_head_v1933: .block 1\n'
 (work/'base.s').write_text(base)
 for name,old,new in [
- ('unsafe-finish','        pushj   17,proc_exec_stack_busy_v1937\n        jumpn   1,proc_finish_fail','        setz    1,'),
- ('unsafe-discard','        pushj   17,proc_exec_stack_busy_v1937\n        jumpn   1,proc_discard_fail','        setz    1,'),
+ ('unsafe-finish','        pushj   17,proc_cleanup_stack_v20261210_14\n        jumpn   1,proc_finish_fail','        setz    1,'),
+ ('unsafe-discard','        pushj   17,proc_cleanup_stack_v20261210_14\n        jumpn   1,proc_discard_fail','        setz    1,'),
  ('unsafe-mm','        pushj   17,proc_exec_stack_busy_v1937\n        move    5,1','        setz    1,\n        move    5,1'),
  ('unsafe-fatal','        pushj   17,proc_exec_stack_busy_v1937\n        jumpn   1,proc_event_fatal_other_defer_term_v926','        setz    1,'),
  ('unsafe-exit','        pushj   17,proc_exec_stack_busy_v1937\n        jumpn   1,proc_swap_storage_invariant_v30','        setz    1,'),

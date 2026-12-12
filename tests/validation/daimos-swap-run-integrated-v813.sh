@@ -16,7 +16,8 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
  sed -n '/^proc_swap_exchange_backing_v797:$/,/^; int proc_swap_exchange_preflight_v791/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_skip_words:$/,/^\.if PROC_SWAP_VERIFY_PURE/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^backstore_verify_allocated_v795:$/,/^; int backstore_extend(first,old_blocks,new_blocks)/p' "$DAIMOS_REPO/system/kernel/storage/backstore.s" | sed '$d'
- sed -n '/^mm_process_verify_pinned_v792:$/,/^; Only a process extent pinned exactly once/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
+ sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
+ printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
  sed -n '/^proc_swap_exchange_commit_v789:$/,/^; int proc_swap_exchange_run_v790/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_mm_v779:$/,/^; int proc_swap_exchange_prepare_ram_v780/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_pure_v785:$/,/^; int proc_swap_exchange_records_v786/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
@@ -24,8 +25,6 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
  sed -n '/^proc_swap_exchange_stage_v784:$/,/^; int proc_swap_exchange_pure_v785/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^proc_swap_exchange_prepare_ram_v780:$/,/^proc_swap_skip_words:$/p' "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" | sed '$d'
  sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
- sed -n '/^mm_process_transfer_pinned:$/,/^; int mm_process_shrink_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
- sed -n '/^mm_process_shrink_pinned:$/,/^; int mm_process_grow_pinned/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
  sed -n '/^mm_pin_adjust:$/,/^        .bss/p' "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
  sed -n '/^backstore_free:$/,/^        \.bss/p' "$DAIMOS_REPO/system/kernel/storage/backstore.s" | sed '$d'
 } > "$work/leaves.s"

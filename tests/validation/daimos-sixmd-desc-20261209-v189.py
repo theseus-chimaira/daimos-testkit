@@ -47,7 +47,7 @@ def expected(path):
 def main():
     root = Path(os.environ['DAIMOS_REPO']).resolve()
     work, tool = map(Path,sys.argv[1:])
-    sources = [root/'userland/manual',root/'userland/optional/asmutils/manual',
+    sources = [root/'userland/manual',
                Path(os.environ.get('DAS_REPO',str(root.parent/'das'))),
                Path(os.environ.get('DAIMOS_TOOLS_REPO',str(root.parent/'daimos-tools')))]
     corpus, stats, declined, total = [], collections.Counter(), [], 0

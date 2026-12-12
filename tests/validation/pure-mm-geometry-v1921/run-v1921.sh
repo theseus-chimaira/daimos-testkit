@@ -46,10 +46,10 @@ src, work=map(Path,sys.argv[1:])
 f=(src/'proc_pure_ram_restore_v1391.c').read_text()
 d=(src/'proc_pure_ram_v1381.c').read_text()
 checks={
-    'unsafe-source-pin': ('        if (proc_pure_full_owners_v1917(slot, source, raw, 0UL, words,\n            1U, 0U) != 1)\n                goto uncertain;\n        target = 0UL;', '        target = 0UL;'),
-    'unsafe-target-pin': ('        target_pinned = 1;\n        if (proc_pure_full_owners_v1917(slot, source, raw, target, words,\n            1U, 1U) != 3)\n                goto uncertain;', '        target_pinned = 1;'),
-    'unsafe-source-unpin': ('        target_pinned = 0;\n        if (proc_pure_full_owners_v1917(slot, source, raw, target, words,\n            1U, 0U) != 3)\n                goto uncertain;','        target_pinned = 0;'),
-    'unsafe-rollback-free': ('        if (proc_pure_full_owners_v1917(slot, source, raw, target, words,\n            source_uncertain ? 2U : (unsigned int)source_pinned, 0U) != 3)\n                goto uncertain;',''),
+    'unsafe-source-pin': ('        source_pinned = 1;\n        if (RESTORE_SCAN_V8(slot, source, raw, 0UL, words,\n            1U, 0U) != 1)\n                goto uncertain;', '        source_pinned = 1;'),
+    'unsafe-target-pin': ('        target_pinned = 1;\n        if (RESTORE_SCAN_V8(slot, source, raw, target, words,\n            source_mask, 1U) != (source_mask | 2U))\n                goto uncertain;', '        target_pinned = 1;'),
+    'unsafe-source-unpin': ('        target_pinned = 0;\n        if (RESTORE_SCAN_V8(slot, source, raw, target, words,\n            source_mask, 0U) != (source_mask | 2U))\n                goto uncertain;','        target_pinned = 0;'),
+    'unsafe-rollback-free': ('        if (RESTORE_SCAN_V8(slot, source, raw, target, words,\n            source_uncertain ? 2U : (unsigned int)source_pinned, 0U) != (source_mask | 2U))\n                goto uncertain;',''),
     'unsafe-free-success': ('        switch (pram_source_free_reply_v1839(slot, source, raw, target, words)) {', '        if (rc != MM_OK) switch (pram_source_free_reply_v1839(slot, source, raw, target, words)) {'),
     'unsafe-full-order': ('mm_pure_table_v1922() != MM_OK ||', ''),
 }

@@ -26,8 +26,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.equ PROC_FINALIZE_MARK_LH,0400000\n'
     sed -n '/^proc_uarea_release:$/,/^proc_tty_release_session:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    sed -n '/^proc_control_getteardown_v886:$/,/^proc_control_getpgrp:$/p' \
-        "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf 'proc_control_getteardown_v886:\n'
+    sed -n '/^mfs_teardown_query_v20261210_24:$/,$p' \
+        "$DAIMOS_REPO/system/kernel/fs/monitorfs_teardown_v20261210_24.s"
     printf '.equ PROC_FINALIZE_PREVM_LH,0100000\n'
     sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
 } > "$work/leaf.s"

@@ -26,4 +26,4 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         "$kernel/core/ret.s" \
         "$self/daimos-vfs-stat-frame-stubs-v1.s" >/dev/null
 
-printf '%s\n' 'daimos-vfs-stat-frame-v1: PASS (six-word STAT locals preserve return stack)'
+printf '%s\n' 'daimos-vfs-stat-frame-v1: PASS (seven-word STAT locals preserve return stack)'

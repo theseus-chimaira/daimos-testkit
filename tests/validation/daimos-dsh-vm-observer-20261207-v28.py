@@ -17,12 +17,40 @@ def read_map(p):
     return {n: int(v, 8) for n, v in
             (l.split() for l in p.read_text().splitlines())}
 
+def plain_pair_v20261212_2(mp, image, symbol):
+    """Use two immutable, unrelocated TEXT words in an ordinary DXR.
+
+    This is an observation binding, not an executable admission check.
+    The caller must select a discriminating symbol and matched fixture.
+    """
+    words = [v for v, in struct.iter_unpack('<Q', image.read_bytes())]
+    size = words[1] >> 18
+    text = words[2] >> 18
+    if (words[0] >> 18 != 0o447062 or
+            not 0 < (words[2] & 0o777777) <= 1024 or
+            len(words) != 3 + size + (size + 35) // 36):
+        raise ValueError('expected plain DXR: ' + str(image))
+    address = read_map(mp)[symbol]
+    start = address - 0o20
+    if start < 0 or start + 1 >= text:
+        raise ValueError('symbol outside TEXT: ' + symbol)
+    bitmap = words[3+size:]
+    for i in range(start, min(start + 80, text - 1)):
+        if all(words[3+j] and not (bitmap[j//36] & (1 << (35-j%36)))
+               for j in (i, i+1)):
+            return (i+0o20, words[3+i], words[4+i])
+    raise ValueError('no immutable word pair: ' + symbol)
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("sims", "kernel-map", "work"):
         p.add_argument("--"+name, type=Path, required=True)
-    p.add_argument("--pair", nargs=2, action="append", type=Path, required=True, metavar=("MAP", "BUNDLE"))
+    p.add_argument("--pair", nargs=2, action="append", type=Path, default=[], metavar=("MAP", "BUNDLE"))
+    p.add_argument("--plain-dxr", nargs=3, action="append", default=[],
+                   metavar=("MAP", "DXR", "SYMBOL"))
     p.add_argument("--proc-header", type=Path, required=True)
+    p.add_argument("--canonical-stack-v1", action="store_true",
+                   help="decode canonical DXR packed startup reservation in BRK floor")
     a = p.parse_args()
     header = a.proc_header.read_text()
     def constant(name):
@@ -38,6 +66,10 @@ def main():
     for mp, bundle in a.pair:
         magic, ident = struct.unpack("<2Q", bundle.read_bytes()[:16])
         pairs.append((read_map(mp)["das_overlay_manifest_v1"], magic, ident))
+    for mp, image, symbol in a.plain_dxr:
+        pairs.append(plain_pair_v20261212_2(Path(mp), Path(image), symbol))
+    if not pairs:
+        p.error('supply --pair or --plain-dxr')
     assert len(set(pairs)) == len(pairs)
     (a.work/"pairs.txt").write_text("\n".join(str(x) for x in pairs)+"\n")
     source = a.sims / "PDP10/kx10_cpu.c"
@@ -52,7 +84,7 @@ def main():
 struct das_obs_slot_v2 {
     unsigned long long count;
     unsigned high, initial, size, peak, bad, active, high_pc, vm_peak, variant;
-    unsigned brk_peak, brk_floor, brk_bad;
+    unsigned brk_peak, brk_floor, brk_bad, stack_span;
 };
 static struct das_obs_slot_v2 observations[256];
 static unsigned concurrent_peak;
@@ -110,15 +142,23 @@ static void das_obs_brk_v28(unsigned slot, unsigned words)
     uint64 meta = M[table+3U*slot];
     unsigned u = (meta >> 18) & RMASK;
     uint64 b;
-    unsigned floor, brk;
+    unsigned floor, brk, span = 1024U;
     if (!(meta & UAREA_FLAG) || !u || u+BRK_OFFSET >= MEMSIZE)
         goto bad;
     b = M[u+BRK_OFFSET];
     floor = (b >> 18) & RMASK;
+    if (CANONICAL_STACK_V1) {
+        unsigned code = floor & 1023U;
+        floor &= ~1023U;
+        span = 2U * code;
+    }
     brk = b & RMASK;
-    if (floor != o->size || brk < floor || brk > words ||
+    if (span > floor || span < 128U ||
+        (o->stack_span && o->stack_span != span) ||
+        floor != o->size || brk < floor || brk > words ||
         ((brk+1023U)&~1023U) != words)
         goto bad;
+    o->stack_span = span;
     o->brk_floor = floor;
     if (brk > o->brk_peak) {
         o->brk_peak = brk;
@@ -133,6 +173,7 @@ bad:
         fflush(stdout);
     }
     o->brk_bad = 1U;
+    o->bad = 1U;
 }
 
 static void das_obs_instruction_v1(void)
@@ -170,7 +211,7 @@ static void das_obs_instruction_v1(void)
         das_obs_brk_v28(slot, words);
         /* The initial VM end is the fixed stack boundary. BRK can
          * increase the current VM extent without increasing stack reserve. */
-        if (sp < o->size-1025U || sp >= o->size) {
+        if (!o->stack_span || sp+1U < o->size-o->stack_span || sp >= o->size) {
             if (!o->bad) {
                 printf("\nDASOBS STACK RANGE slot=%u pc=%o sp=%u vm=%u\n",
                        slot,kx10_pc,sp,words);
@@ -193,8 +234,8 @@ static void das_obs_instruction_v1(void)
     o = &observations[slot];
     das_obs_mm_v1(slot);
     if (kx10_pc == EXIT_PC) {
-        printf("\nDSHEND variant=%u slot=%u initial_vm=%u vm_peak=%u own_peak=%u sp_initial=%u sp_max=%u insn=%llu bad=%u high_pc=%o\n",
-               o->variant,slot,o->size,o->vm_peak,o->peak,o->initial,o->high,o->count,o->bad,o->high_pc);
+        printf("\nDSHEND variant=%u slot=%u initial_vm=%u vm_peak=%u own_peak=%u sp_initial=%u sp_max=%u insn=%llu bad=%u high_pc=%o span=%u\n",
+               o->variant,slot,o->size,o->vm_peak,o->peak,o->initial,o->high,o->count,o->bad,o->high_pc,o->stack_span);
         fflush(stdout);
         o->active = 0;
     }
@@ -209,6 +250,7 @@ static void das_obs_instruction_v1(void)
         "MM_COUNT": m["mm_extent_count"], "MM_EXTENTS": m["mm_extents"],
         "EXIT_PC": m["proc_exit_current"],
         "UAREA_FLAG": uarea_flag, "BRK_OFFSET": brk_offset,
+        "CANONICAL_STACK_V1": int(a.canonical_stack_v1),
     }
     helper = helper.replace("PAIR_TABLE", "\n".join("    {0%oU,0%oULL,0%oULL}," % x for x in pairs))
     for key, value in replace.items():

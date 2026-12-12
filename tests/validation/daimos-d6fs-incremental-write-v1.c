@@ -78,7 +78,7 @@ main(int argc, kword_t **argv)
         (void)argc;
         (void)argv;
         if (u_s6_pack(cwd_path, U_PATH_WORDS,
-            "/OPTION/BASE/SOURCE/ASMUTILS") != 0 ||
+            "/SYSTEM/MANUAL") != 0 ||
             dsys_chdir(cwd_path) != 0 ||
             u_s6_pack(scratch_path[0], U_PATH_WORDS, "PROBE.DSY") != 0 ||
             u_s6_pack(scratch_path[1], U_PATH_WORDS, "PROBE.DLT") != 0 ||

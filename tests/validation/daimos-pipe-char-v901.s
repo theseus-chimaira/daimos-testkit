@@ -68,8 +68,46 @@ check_device:
  movei 3,0101
  pushj 17,vfs_writechar
  camn 1,[-3]
- jrst pass
+ jrst ring_v22
  jrst fail_11
+ring_v22:
+ ; Cross the ring boundary with a full-width opaque payload.
+ move 1,[6,,0]
+ movem 1,__pipe+2
+ move 1,[1,,1]
+ movem 1,__pipe+3
+ move 1,[070001,,__pipe]
+ setz 2,
+ movei 3,ring_src_v22
+ movei 4,4
+ pushj 17,pipe_write_words
+ caie 1,4
+ jrst fail_ring_v22
+ move 1,__pipe+2
+ came 1,[6,,4]
+ jrst fail_ring_v22
+ move 1,[070001,,__pipe]
+ setz 2,
+ movei 3,ring_dst_v22
+ movei 4,6
+ pushj 17,pipe_read_words
+ caie 1,4
+ jrst fail_ring_v22
+ move 1,__pipe+2
+ came 1,[2,,0]
+ jrst fail_ring_v22
+ movei 2,0
+ring_compare_v22:
+ move 1,ring_src_v22(2)
+ came 1,ring_dst_v22(2)
+ jrst fail_ring_v22
+ aoj 2,
+ caige 2,4
+ jrst ring_compare_v22
+ jrst pass
+fail_ring_v22:
+ movei 1,014
+ jrst done
 pass: setz 1,
  jrst done
 fail_1: movei 1,1
@@ -129,6 +167,11 @@ __pipe: .word 0
         .word 0
         .word 1,,1
         .block 012
+ring_src_v22: .word 012345670123
+ .word 076543210765
+ .word 0
+ .word -1
+ring_dst_v22: .block 4
 __ch: .word 0
 .bss
 __stack: .block 0400

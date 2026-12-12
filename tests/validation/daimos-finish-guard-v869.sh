@@ -21,6 +21,11 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     sed -n '/^proc_parent_waitable_v1768:$/,/^\/\*\*$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
     sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
+    printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_CLOCK_MASK,0377777\n'
+    sed -n '/^proc_slot_ptr:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    printf '.text\nproc_scope_drain_v152: halt .\nproc_swap_service_one: halt .\n'
+    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+        "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 20 \

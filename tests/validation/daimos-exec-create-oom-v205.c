@@ -51,7 +51,7 @@ exec_stage1_v205(void)
         for (i = 0U; i < SYS_EXEC_V1_FIXED_WORDS + 5U; ++i)
                 words[i] = 0UL;
         request = (struct sys_exec_v1 *)words;
-        request->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_1,
+        request->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
             SYS_EXEC_V1_FIXED_WORDS + 5U);
         request->argc = 0UL;
         request->envc = 0UL;

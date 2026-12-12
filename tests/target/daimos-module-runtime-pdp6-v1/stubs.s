@@ -32,6 +32,10 @@ pdp10_pi_level6_dispatch_jump: .block 1
 native_sys_putchar_call: .block 1
         .globl native_sys_getchar_call
 native_sys_getchar_call: .block 1
+        .globl native_sys_getchar_policy
+native_sys_getchar_policy: .block 1
+        .globl native_sys_putchar
+native_sys_putchar: .block 1
         .globl tty_write_s6rec_jump
 tty_write_s6rec_jump: .block 1
         .globl tty_read_s6rec_jump
@@ -88,6 +92,10 @@ sys_dtfs_format_jump: .block 1
 sys_dtfs_mount_jump: .block 1
         .globl fs_d6fs_service_jump
 fs_d6fs_service_jump: .block 1
+        .globl sys_d6fs_rawread_jump_v20261210_16
+sys_d6fs_rawread_jump_v20261210_16: .block 1
+        .globl sys_d6fs_mount_jump_v20261210_16
+sys_d6fs_mount_jump_v20261210_16: .block 1
         .globl fs_tsfs_service_jump
 fs_tsfs_service_jump: .block 1
         .globl memfs_reclaim_jump

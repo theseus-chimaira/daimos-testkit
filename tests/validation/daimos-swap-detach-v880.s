@@ -68,15 +68,6 @@ fail_8: movei 1,010
 done: movem 1,__test_exit
  jrst 4,0
 
-.globl proc_storage_expect_v30
-proc_storage_expect_v30:
- caie 2,1
- jrst storage_no
- setz 1,
- popj 17,
-storage_no:
- seto 1,
- popj 17,
 .globl proc_swap_detach
 proc_swap_detach:
  aos __detach_calls
@@ -98,6 +89,10 @@ mm_free:
 .data
 .globl kconst_2_2
 kconst_2_2: .word 2,,2
+.globl proc_storage_runtime_v29
+proc_storage_runtime_v29: .word __modes_v880
+ .word 4
+__modes_v880: .word 020 ; slot 2 DISK
 __descriptor:
  .word 0
  .word 04000,,0

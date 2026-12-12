@@ -189,3 +189,11 @@ __test_exit: .block 1
 proc_test_table: .block 011
 proc_test_uarea: .block 0510
 proc_test_vm: .block 012000
+
+; V17's optional physical mode references MM symbols; the legacy mode
+; must not read them. Retain the original five-word result fixture.
+        .bss
+        .globl mm_extent_count
+mm_extent_count: .block 1
+        .globl mm_extents
+mm_extents: .block 2

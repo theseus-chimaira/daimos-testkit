@@ -17,6 +17,7 @@ fs_provider_reg_call:
         movem   0,4(2)
         movei   0,034
         movem   0,5(2)
+        setzm   6(2)                   ; seventh word: mtime
         setz    1,
         popj    17,
 vfs_stat_frame_provider_fail:
@@ -86,3 +87,16 @@ tsfs_extent_media_base: .word 0
 proc_exec_reserve_v1933:
         seto    1,
         popj    17,
+
+        .globl mfs_lookup_overlay_v20261210_16
+        .globl mfs_readdir_overlay_v20261210_16
+        .globl mfs_parent_v20261210_16
+        .globl mfs_parent_name_v20261210_16
+mfs_lookup_overlay_v20261210_16:
+mfs_readdir_overlay_v20261210_16:
+mfs_parent_v20261210_16:
+mfs_parent_name_v20261210_16:
+        halt .                         ; outside STAT/RENAME fixture scope
+        .bss
+        .globl fs_namespace_epoch_v1936
+fs_namespace_epoch_v1936: .block 1

@@ -53,9 +53,11 @@ malformed_v190_check(kword_t *exec_words, unsigned int total,
         if (!malformed_v190_exec_word(exec, &exec->version_words,
                 SYS_RUN_HEADER(3U, total)) ||
             !malformed_v190_exec_word(exec, &exec->version_words,
-                SYS_RUN_HEADER(SYS_EXEC_VERSION_1, 4U)) ||
+                SYS_RUN_HEADER(1U, total)) ||
             !malformed_v190_exec_word(exec, &exec->version_words,
-                SYS_RUN_HEADER(SYS_EXEC_VERSION_1, 0777777U)) ||
+                SYS_RUN_HEADER(SYS_EXEC_VERSION_2, 4U)) ||
+            !malformed_v190_exec_word(exec, &exec->version_words,
+                SYS_RUN_HEADER(SYS_EXEC_VERSION_2, 0777777U)) ||
             !malformed_v190_exec_word(exec, &exec->argc,
                 MALFORMED_V190_LEFT_HALF_BIT) ||
             !malformed_v190_exec_word(exec, &exec->argc, 021UL) ||
@@ -78,7 +80,7 @@ malformed_v190_check(kword_t *exec_words, unsigned int total,
                 &exec_words[SYS_EXEC_V1_FIXED_WORDS + path_words],
                 0146UL) ||
             !malformed_v190_exec_word(exec, &exec->version_words,
-                SYS_RUN_HEADER(SYS_EXEC_VERSION_1, total - 1U)))
+                SYS_RUN_HEADER(SYS_EXEC_VERSION_2, total - 1U)))
                 return 0;
 
         /* RUN V2 uses a six-word header, one valid counted path and no

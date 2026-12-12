@@ -75,7 +75,7 @@ exec_self(void)
         for (i = 0U; i < EXEC_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
         exec = (struct sys_exec_v1 *)block;
-        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_1,
+        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
             EXEC_BLOCK_WORDS);
         exec->argc = 1UL;
         exec->envc = 0UL;

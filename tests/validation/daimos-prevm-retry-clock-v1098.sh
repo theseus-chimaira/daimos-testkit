@@ -19,6 +19,8 @@ assert src.count(start) == 1 and src.count(end) == 1
 leaf = src.split(start, 1)[1].split(end, 1)[0]
 header = ('.text\n.equ PROC_FINALIZE_OFFSET,067\n'
           '.equ PROC_FINALIZE_MARK_LH,0400000\n'
+          '.equ PROC_FINISH_ARMED_LH_V1763,040000\n'
+          '.equ PROC_SWAP_RETRY_LH,040000\n'
           '.equ PROC_TIMER_CLOCK_MASK,0377777\n'
           '.globl proc_finish_mark_pending_v892\n'
           'proc_finish_mark_pending_v892:')

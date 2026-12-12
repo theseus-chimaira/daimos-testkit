@@ -23,6 +23,7 @@ def section(source, first, last):
     return first + source.split(first, 1)[1].split(last, 1)[0]
 
 mm_code = (section(mm, 'mm_extent_insert:\n', '\n; AC1=base.') +
+           section(mm, 'mm_find_base:\n', '\n; int mm_is_pinned') +
            section(mm, 'mm_find_fit:\n',
                    '\n; int mm_alloc_aligned_noreclaim') +
            section(mm, 'mm_alloc_aligned_noreclaim:\n',
@@ -36,7 +37,7 @@ mm_code = (section(mm, 'mm_extent_insert:\n', '\n; AC1=base.') +
            section(mm, 'mm_arena_fits_v1260:\n',
                    '\n; int mm_alloc_aligned(words,align,type,owner,preference,basep)\nmm_alloc_aligned:') +
            section(mm, 'mm_alloc_aligned:\n', '\n; int mm_free('))
-vm_code = section(vm, 'vm_space_brk_current:\n',
+vm_code = section(vm, 'vm_xip_owns_v20261210_18:\n', '\n/** @brief Program the PDP-6 APR') + section(vm, 'vm_space_brk_current:\n',
                   '\n/**\n * @brief Allocate and clear one aligned')
 sc_code = section(sc, 'native_sys_brk:\n', '\n; Root may rebind')
 off = '.equ    PROC_OOM_BRK_ENABLED_V1000,0'
@@ -53,7 +54,7 @@ header = ('.text\n.globl native_sys_brk\n.globl vm_space_brk_current\n'
           '.globl mm_find_fit\n.globl mm_compact\n'
           '.globl mm_arena_fits_v1260\n'
           '.equ MM_TYPE_PROCESS,1\n.equ MM_ALLOC_LOW,0\n'
-          '.equ MM_ERR_FRAGMENTED,-2\n.equ MM_TYPE_KERNEL_DYNAMIC,3\n'
+          '.equ MM_ERR_FRAGMENTED,-2\n.equ MM_ERR_DESCRIPTORS,-3\n.equ MM_TYPE_KERNEL_DYNAMIC,3\n'
           '.equ PROC_NO_SLOT,0400\n.equ VM_EXTENT_ALIGN_WORDS,02000\n')
 body = header + mm_code + vm_code + sc_code
 (work / 'production.s').write_text(body)

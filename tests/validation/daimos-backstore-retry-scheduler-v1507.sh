@@ -43,7 +43,9 @@ selection = leaf(sched, "proc_select_runnable_pdp6:\n",
 clock = leaf(sched, "proc_sched_pi_tick:\n",
              "\nproc_sched_timer_done:\n")
 clock += "\nproc_sched_timer_done:\n        popj    17,\n"
-production = "\n".join((swap, "\n".join(equates), ".globl proc_select_runnable_pdp6",
+ret = Path(sys.argv[1]).parent.parent / 'core/ret.s'
+one = '.globl kret_one\n' + leaf(ret.read_text(), 'kret_one:\n', '\n/**')
+production = "\n".join((swap, one, "\n".join(equates), ".globl proc_select_runnable_pdp6",
                         ".globl proc_sched_pi_tick", selection, clock))
 (work / "production-v1507.s").write_text(production)
 
@@ -55,6 +57,22 @@ fixture = fixture.replace(old, old + "        .word 03,,010\n", 1)
 old = "        .word 0200000000000\n__mode_v1405:"
 assert fixture.count(old) == 1
 fixture = fixture.replace(old, "        .word 0200000000000\n        .block 3\n__mode_v1405:", 1)
+# The second owner is independently DISK. It has invalid executable
+# backing and must fail before allocation/read, not at a stub which
+# incorrectly recognizes only slot 2. Keep publication restricted to 2.
+old = "        aos     __expect_calls_v1405\n        caie    1,2\n"
+assert fixture.count(old) == 1
+fixture = fixture.replace(old, "        aos     __expect_calls_v1405\n"
+                          "        cain    1,3\n"
+                          "        jrst    expect_slot3_v1507\n"
+                          "        caie    1,2\n", 1)
+old = "        .globl proc_storage_publish_v30\n"
+assert fixture.count(old) == 1
+fixture = fixture.replace(old, "expect_slot3_v1507:\n"
+                          "        caie    2,1\n"
+                          "        jrst    store_fail_v1405\n"
+                          "        setz    1,\n"
+                          "        popj    17,\n" + old, 1)
 # The driver is appended by the shell to keep the assembler fixture in
 # the same unit as its private labels.
 (work / "fixture-v1507.s").write_text(fixture)
@@ -111,12 +129,12 @@ changes = {
         "        movem   3,PROC_FINALIZE_OFFSET(4)\n",
         "        setzm   PROC_FINALIZE_OFFSET(4)\n"),
     "no-normal-gate": (
-        "        caige   3,PROC_SWAP_RETRY_TICKS\n"
-        "        jrst    proc_select_next\n",
-        "        jrst    proc_select_score\n"
-        "        jrst    proc_select_next\n"),
+        "        pushj   17,proc_select_retry_v20261210_13\n"
+        "        jumpe   1,proc_select_next\n",
+        "        jrst    proc_select_score\n"),
     "no-rt-gate": (
-        "        jrst    proc_select_rt_retry_v1507\n",
+        "        pushj   17,proc_select_retry_v20261210_13\n"
+        "        jumpe   1,proc_select_runq_start\n",
         "        jrst    proc_select_rt_swap\n"),
 }
 for name, (old, new) in changes.items():

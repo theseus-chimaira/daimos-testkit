@@ -19,9 +19,13 @@ if [ "${V1666_SKIP_BASELINE:-0}" != 1 ]; then
     echo 'v1666: original RAW terminal v1609 native and mutant PASS'
 fi
 
-"$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs \
-    -S "$src/proc/vm_pdp6_swap.c" -o "$work/kcore-detach.s" \
-    >"$work/kcore-build.log" 2>&1
+if test -f "$src/proc/proc_swap_resident_v20261210_1.s"; then
+    cp "$src/proc/proc_swap_resident_v20261210_1.s" "$work/kcore-detach.s"
+else
+    "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs \
+        -S "$src/proc/vm_pdp6_swap.c" -o "$work/kcore-detach.s" \
+        >"$work/kcore-build.log" 2>&1
+fi
 
 python3 - "$kit/tests/validation/pure-ram-teardown-v1609/test-native-v1609.c" \
     "$here/test-native-v1666.c" "$src/proc/proc_swap_pdp6.s" \

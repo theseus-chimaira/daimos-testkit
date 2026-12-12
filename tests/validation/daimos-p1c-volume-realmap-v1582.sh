@@ -26,7 +26,10 @@ fatal = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
 first = 'blockset_direct_configure:\n'
 last = 'blockset_tail_blocks:\n'
 assert gateway.count(first) == gateway.count(last) == 1
-bridge = gateway[gateway.index(first):gateway.index(last)]
+sys.path.insert(0, str(tests.parent/'lib'))
+from backing_source_v20261210_8 import backing_source
+bridge = backing_source(repo/'system/kernel', configuration=True)
+check_opcode = 'skipe' if 'skipe   backstore_blocks_used' in bridge else 'skipn'
 leaf = 'kcore_critical_device_lost_v1515:\n'
 assert fatal.count(leaf) == 1
 halt = fatal[fatal.index(leaf):]
@@ -58,8 +61,8 @@ mutants = (
      'popj    17,', 'drm-middle-fatal'),
     ('bypass-mapper-failure', 'jumpl   1,blockset_direct_tail_done',
      'jrst    device_block_transfer', 'mapper-missing-fatal'),
-    ('lose-disabled-owner', 'skipn   backstore_blocks_used',
-     'skipn   test_dummy_zero_v1582', 'disabled-owned-fatal'),
+    ('lose-disabled-owner', check_opcode+'   backstore_blocks_used',
+     check_opcode+'   test_dummy_zero_v1582', 'disabled-owned-fatal'),
     ('wrong-buffer-stride', 'addi    010,0200',
      'addi    010,0100', 'dsk-three-read'),
 )

@@ -14,6 +14,7 @@ vm="$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s"
     sed -n '/^vm_extent_move:$/,/^\/\*\*/p' "$vm" | sed '$d'
     sed -n '/^fs_copy_words:$/,/^        \.globl  fs_zero_words/p' \
         "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
+    sed -n '/^        \.globl  kret_restore6_v20261211_34$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
     printf '%s\n' '.data' '.globl kconst_6_6' 'kconst_6_6: .word 6,,6'
 } > "$work/production.s"
 grep -q '^vm_extent_move_base_ok_v1687:' "$work/production.s"

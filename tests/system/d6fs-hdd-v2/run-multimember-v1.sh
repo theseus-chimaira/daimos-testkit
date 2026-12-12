@@ -32,7 +32,7 @@ cleanup()
 }
 trap cleanup 0 1 2 3 15
 mkdir -p "$WORK" "$REPORT_DIR" "$BUILD_ROOT/tools"
-printf '%s\n' '1:RESPAWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
+printf '%s\n' '1:RESPWN:/SYSTEM/EXEC/LOGIN' > "$INITTAB"
 "$S6TEXT" --encode "$INITTAB" "$INITTAB_S6REC"
 "$S6TEXT" --encode "$DAIMOS_REPO/userland/config/passwd" "$PASSWD_S6REC"
 

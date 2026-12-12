@@ -54,11 +54,7 @@ for part in init next; do
         "$cc" -std=c99 -Os $incs -S "$self/daimos-exec-replace-v1-$part.c" \
             -o "$user/$part.s"
         "$das" -F -C -O "$user/$part.dobj" "$user/$part.s"
-        mutable_opt=
-        if [ "${DAIMOS_EXEC_MUTABLE_MARK_V1976:-}" = "$part" ]; then
-                mutable_opt=--compressible-mutable
-        fi
-        "$dlink" $mutable_opt -b 020 -o "$user/$part.dxr" -M "$user/$part.map" \
+        "$dlink" -b 020 -o "$user/$part.dxr" -M "$user/$part.map" \
             "$user/crt0.dobj" "$user/syscall.dobj" "$user/u.dobj" \
             "$user/$part.dobj" "$libgcc"
 done

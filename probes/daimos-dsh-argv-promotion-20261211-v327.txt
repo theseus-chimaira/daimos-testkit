@@ -1,0 +1,32 @@
+# The raw command fits four pointers, its expanded vector does not.
+probe argv327-alias-define
+command ALIAS "V327=ECHO A B C D E"
+end
+probe argv327-alias-promote
+command V327 F
+line ^A B C D E F$
+end
+probe argv327-alias-shift
+command V327 "G H"
+line ^A B C D E G H$
+end
+probe argv327-alias-clean
+command UNALIAS V327
+end
+probe argv327-glob-create
+command MKDIR /CONFIG/G327; ECHO A > /CONFIG/G327/A; ECHO B > /CONFIG/G327/B; ECHO C > /CONFIG/G327/C
+end
+probe argv327-glob-create-more
+command ECHO D > /CONFIG/G327/D; ECHO E > /CONFIG/G327/E
+end
+probe argv327-glob-promote
+command ECHO /CONFIG/G327/*
+contains /CONFIG/G327/A
+contains /CONFIG/G327/B
+contains /CONFIG/G327/C
+contains /CONFIG/G327/D
+contains /CONFIG/G327/E
+end
+probe argv327-glob-clean
+command RM /CONFIG/G327/A /CONFIG/G327/B /CONFIG/G327/C /CONFIG/G327/D /CONFIG/G327/E; RMDIR /CONFIG/G327
+end

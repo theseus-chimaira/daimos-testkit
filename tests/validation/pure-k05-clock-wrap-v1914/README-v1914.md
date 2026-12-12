@@ -124,7 +124,7 @@ Accepted SHA256:
 Physical evidence:
 `$TMPDIR/daimos-k05-clock-wrap-v1914-physical-v1/`.
 DAIMOS design:
-`design/kcore-k05-clock-wrap-v1914.md`.
+`archived historical report (V1914)`.
 Permanent documentation:
 `pdp10-doc/KERNEL/PURE-K05-CLOCK-WRAP-V1914.MD`.
 

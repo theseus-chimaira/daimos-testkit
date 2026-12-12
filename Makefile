@@ -28,12 +28,38 @@ test-d6codec-host-reference-v1824:
 	 TMPDIR='$(TMPDIR)' HOST_CC='$(HOST_CC)' \
 	 sh tests/validation/d6codec-host-reference-v1824/run-v1824.sh
 
-.PHONY: test-kcore-pure-bitmap-probe-v1659
 .PHONY: test-pure-stop-foreign-negatives-v1815
 test-pure-stop-foreign-negatives-v1815:
 	@V1815_EVIDENCE_ROOT="$${V1815_EVIDENCE_ROOT:?set preserved v1682 evidence}" \
 	 TMPDIR="$(TMPDIR)" \
 	 sh tests/validation/pure-stop-foreign-v1682/replay-negatives-v1815.sh
+
+.PHONY: test-cmp-v20261212-1 test-cmp-native-v20261212-1
+test-cmp-v20261212-1: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' HOST_CC='$(HOST_CC)' \
+	 sh tests/host/cmp-v20261212-1/run-host-v20261212-1.sh
+
+test-cmp-native-v20261212-1: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/cmp-v20261212-1/run-native-v20261212-1.sh
+
+.PHONY: test-cat-v20261212-1 test-cat-native-v20261212-1 test-cat-profile-v20261212-2
+test-cat-v20261212-1: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 HOST_CC='$(HOST_CC)' \
+	 sh tests/host/cat-v20261212-1/run-host-v20261212-1.sh
+
+test-cat-native-v20261212-1: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/cat-v20261212-1/run-native-v20261212-1.sh
+
+test-cat-profile-v20261212-2: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/cat-v20261212-1/run-profile-v20261212-2.sh
 
 .PHONY: test-cat-make-consolidation-v1814
 test-cat-make-consolidation-v1814: check-prefix
@@ -58,11 +84,6 @@ test-toolchain-extern-expiry-simh-v1812: check-prefix
 	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
 	 HOST_CC='$(HOST_CC)' \
 	 sh tests/host/toolchain-extern-expiry-v1812/real-simh-v1812.sh
-
-test-kcore-pure-bitmap-probe-v1659: check-prefix
-	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/pure-bitmap-probe-v1659/run-v1659.sh
 
 .PHONY: test-kcore-pure-mm-owner-v1658
 test-kcore-pure-mm-owner-v1658: check-prefix
@@ -3150,12 +3171,6 @@ test-pure-k05-midfull-pi6-audit-v1848:
 	 V1848_WORK="$${V1848_WORK:?completed physical FULL PI6 trace required}" \
 	 sh tests/validation/pure-k05-midfull-pi6-v1848/audit-v1848.sh
 
-# Optional mode3 shares v1612 readiness, but is NOT production-accepted.
-.PHONY: test-pure-k05-mode3-compat-native-v1808
-test-pure-k05-mode3-compat-native-v1808:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS v1808 integration source required}" \
-	 sh tests/validation/pure-mres-bitmap-v1667/run-service-v1667.sh
-
 # v1805: physical default-OFF PDP-6 disk-root smoke (requires built image).
 .PHONY: test-pure-integration-dsk-smoke-v1805
 test-pure-integration-dsk-smoke-v1805:
@@ -3449,180 +3464,14 @@ test-k17-pi2-v1974:
 	            "$$work/chain-$$mode" "$$((port+mode))" "$$mode"; \
 	    done
 
-.PHONY: test-pure-mutable-admission-v1976
-test-pure-mutable-admission-v1976:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-mutable-admission-v1976/run-v1976.sh
-	@python3 tests/validation/pure-mutable-admission-v1976/run-host-v1976.py
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-provider-identity-v1924/run-run-v1924.sh
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-exec-handover-v1934/run-v1934.sh
-
-.PHONY: test-pure-bitmap-directory-v1977 test-dlink-rh18-v1977
-test-pure-bitmap-directory-v1977:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-directory-v1977/run-v1977.sh
-
+.PHONY: test-dlink-rh18-v1977
 test-dlink-rh18-v1977:
 	@sh tests/validation/dlink-rh18-v1977/run-v1977.sh
 
-.PHONY: test-pure-bitmap-prefix-v1978
-test-pure-bitmap-prefix-v1978:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-prefix-v1978/run-v1978.sh
-
-.PHONY: test-pure-bitmap-commit-v1979
-test-pure-bitmap-commit-v1979:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-commit-v1979/run-v1979.sh
-
-.PHONY: test-pure-bitmap-full-v1980
-test-pure-bitmap-full-v1980:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-full-v1980/run-v1980.sh
-
-.PHONY: test-pure-bitmap-service-v1981
-test-pure-bitmap-service-v1981:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-service-v1981/run-v1981.sh
-
-.PHONY: test-pure-bitmap-terminal-v1982
-test-pure-bitmap-terminal-v1982:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-terminal-v1982/run-v1982.sh
-
-.PHONY: test-pure-directory-package-v1983
-test-pure-directory-package-v1983:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-directory-package-v1983/run-build-v1983.sh
-
-.PHONY: test-pure-bitmap-placement-v1985
-test-pure-bitmap-placement-v1985:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-bitmap-placement-v1985/run-v1985.sh
-
-.PHONY: test-pure-directory-selector-v1986
-test-pure-directory-selector-v1986:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    PURE_SCHED_V1986=1 sh tests/validation/pure-bitmap-service-v1981/run-v1981.sh
-
-.PHONY: test-pure-directory-lifecycle-build-v1987 test-pure-directory-lifecycle-physical-v1987 test-pure-directory-lifecycle-audit-v1987
-test-pure-directory-lifecycle-build-v1987:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    V1987_BASE_BUILD="$${V1987_BASE_BUILD:?accepted v1985 build required}" \
-	    sh tests/validation/pure-directory-lifecycle-v1987/prepare-v1987.sh
-
-test-pure-directory-lifecycle-physical-v1987:
-	@python3 tests/validation/pure-directory-lifecycle-v1987/replay-v1987.py \
-	    "$${V1987_BUILD:?source-built v1987 fixture required}" \
-	    "$${V1987_WORK:?new unique work directory required}" \
-	    "$${PDP10_PREFIX:-$$HOME/cross}" --core 64 --timeout 1150
-
-test-pure-directory-lifecycle-audit-v1987:
-	@python3 tests/validation/pure-directory-lifecycle-v1987/verify-v1987.py \
-	    "$${V1987_BUILD:?v1987 build required}" "$${V1987_WORK:?v1987 work required}" \
-	    "$${V1987_BASE_BUILD:?accepted v1985 build required}"
-	@python3 tests/validation/pure-directory-lifecycle-v1987/test-trace-v1987.py \
-	    "$${V1987_BUILD:?v1987 build required}" "$${V1987_WORK:?v1987 work required}" \
-	    "$${V1987_BASE_BUILD:?accepted v1985 build required}"
-
-.PHONY: test-pure-directory-prevm-physical-v1988 test-pure-directory-prevm-audit-v1988
-test-pure-directory-prevm-physical-v1988:
-	@python3 tests/validation/pure-directory-prevm-v1988/replay-v1988.py \
-	    "$${V1987_BUILD:?source-built v1987 fixture required}" \
-	    "$${V1988_WORK:?new unique work directory required}" \
-	    "$${PDP10_PREFIX:-$$HOME/cross}" --core 64 --timeout 1150
-test-pure-directory-prevm-audit-v1988:
-	@python3 tests/validation/pure-directory-prevm-v1988/verify-v1988.py \
-	    "$${V1987_BUILD:?v1987 build required}" "$${V1988_WORK:?v1988 work required}" \
-	    "$${V1987_BASE_BUILD:?accepted v1985 build required}"
-	@python3 tests/validation/pure-directory-prevm-v1988/test-trace-v1988.py \
-	    "$${V1987_BUILD:?v1987 build required}" "$${V1988_WORK:?v1988 work required}" \
-	    "$${V1987_BASE_BUILD:?accepted v1985 build required}"
-
-.PHONY: test-pure-directory-prevm-native-v1988
-test-pure-directory-prevm-native-v1988:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    PURE_PREVM_V1988=1 sh tests/validation/pure-bitmap-placement-v1985/run-v1985.sh
-
-.PHONY: test-pure-directory-recovery-v1989
-test-pure-directory-recovery-v1989:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    PURE_FULL_ESCROW_V1989=1 sh tests/validation/pure-bitmap-placement-v1985/run-v1985.sh
-
-.PHONY: test-pure-directory-idle-v1990
-test-pure-directory-idle-v1990:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    PURE_IDLE_RECOVER_V1990=1 sh tests/validation/pure-bitmap-placement-v1985/run-v1985.sh
-
-.PHONY: test-pure-directory-idle-package-v1990
-test-pure-directory-idle-package-v1990:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-directory-idle-v1990/run-build-v1990.sh
-
-.PHONY: test-pure-directory-full-build-v1991 test-pure-directory-full-physical-v1991 test-pure-directory-full-audit-v1991
-test-pure-directory-full-build-v1991:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    V1987_BUILD="$${V1987_BUILD:?accepted v1987 lifecycle build required}" \
-	    sh tests/validation/pure-directory-physical-v1991/prepare-v1991.sh
-
-test-pure-directory-full-physical-v1991:
-	@python3 tests/validation/pure-directory-physical-v1991/replay-v1991.py \
-	    "$${V1991_BUILD:?source-built v1991 image required}" \
-	    "$${V1991_WORK:?new unique work directory required}" \
-	    "$${PDP10_PREFIX:-$$HOME/cross}" --core 64 --timeout 1150
-
-test-pure-directory-full-audit-v1991:
-	@python3 tests/validation/pure-directory-physical-v1991/verify-v1991.py \
-	    "$${V1991_BUILD:?v1991 build required}" "$${V1991_WORK:?v1991 work required}" \
-	    "$${V1987_BUILD:?accepted v1987 lifecycle build required}"
-	@python3 tests/validation/pure-directory-physical-v1991/test-trace-v1991.py \
-	    "$${V1991_BUILD:?v1991 build required}" "$${V1991_WORK:?v1991 work required}" \
-	    "$${V1987_BUILD:?accepted v1987 lifecycle build required}"
-
-.PHONY: test-pure-directory-full-build-v1992 test-pure-directory-full-physical-v1992 test-pure-directory-full-audit-v1992
-test-pure-directory-full-build-v1992:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-directory-physical-v1992/prepare-v1992.sh
-
-test-pure-directory-full-physical-v1992:
-	@python3 tests/validation/pure-directory-physical-v1992/replay-v1992.py \
-	    "$${V1992_BUILD:?source-built v1992 image required}" \
-	    "$${V1992_WORK:?new unique work directory required}" \
-	    "$${PDP10_PREFIX:-$$HOME/cross}" --core 64 --timeout 1150
-
-test-pure-directory-full-audit-v1992:
-	@python3 tests/validation/pure-directory-physical-v1992/verify-v1992.py \
-	    "$${V1992_BUILD:?v1992 build required}" "$${V1992_WORK:?v1992 work required}"
-	@python3 tests/validation/pure-directory-physical-v1992/test-trace-v1992.py \
-	    "$${V1992_BUILD:?v1992 build required}" "$${V1992_WORK:?v1992 work required}"
-
-.PHONY: test-pure-directory-dirty-drop-v1993
-test-pure-directory-dirty-drop-v1993:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    PURE_DIRTY_DROP_V1993=1 sh tests/validation/pure-bitmap-placement-v1985/run-v1985.sh
-
-.PHONY: test-pure-directory-dirty-package-v1993
-test-pure-directory-dirty-package-v1993:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-directory-dirty-drop-v1993/run-build-v1993.sh
-
-.PHONY: test-pure-directory-dirty-build-v1994 test-pure-directory-dirty-physical-v1994 test-pure-directory-dirty-audit-v1994
-test-pure-directory-dirty-build-v1994:
-	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	    sh tests/validation/pure-directory-physical-v1994/prepare-v1994.sh
-
-test-pure-directory-dirty-physical-v1994:
-	@python3 tests/validation/pure-directory-physical-v1994/replay-v1994.py \
-	    "$${V1994_BUILD:?v1994 build required}" "$${V1994_WORK:?unique work directory required}" \
-	    "$${PDP10_PREFIX:-$$HOME/cross}" --core 64 --timeout 1150
-
-test-pure-directory-dirty-audit-v1994:
-	@python3 tests/validation/pure-directory-physical-v1994/verify-v1994.py \
-	    "$${V1994_BUILD:?v1994 build required}" "$${V1994_WORK:?v1994 work required}"
-	@python3 tests/validation/pure-directory-physical-v1994/test-trace-v1994.py \
-	    "$${V1994_BUILD:?v1994 build required}" "$${V1994_WORK:?v1994 work required}"
+.PHONY: test-no-mutable-compression-v20261210_9
+test-no-mutable-compression-v20261210_9: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	    sh tests/validation/no-mutable-compression-v20261210_9/run-v20261210_9.sh
 
 .PHONY: test-daimos-gcc-static-libgcc-v102
 test-daimos-gcc-static-libgcc-v102: check-prefix
@@ -3638,3 +3487,33 @@ test-daimos-float-libc-v107: check-prefix
 test-daimos-primary-compiler-v326: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	    TMPDIR='$(TMPDIR)' MAKE='$(MAKE)' sh tests/validation/daimos-primary-compiler-v326.sh
+
+.PHONY: test-daimos-badmap-staging-v20261210_3
+test-daimos-badmap-staging-v20261210_3:
+	@TMPDIR="$(TMPDIR)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
+	    sh tests/validation/daimos-badmap-staging-v20261210_3.sh
+
+.PHONY: test-daimos-minit-bindings-v20261210_4
+test-daimos-minit-bindings-v20261210_4:
+	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
+	    sh tests/validation/daimos-minit-bindings-v20261210_4.sh
+
+.PHONY: test-daimos-swap-reload-v20261210_4
+test-daimos-swap-reload-v20261210_4: check-prefix
+	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
+	    sh tests/validation/daimos-swap-reload-v20261210_4.sh
+
+.PHONY: test-daimos-kinit-overlap-boot-v20261210_5
+test-daimos-kinit-overlap-boot-v20261210_5: check-prefix
+	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
+	    sh tests/validation/daimos-kinit-overlap-boot-v20261210_5.sh
+
+.PHONY: test-daimos-tty-drain-v20261210_6
+test-daimos-tty-drain-v20261210_6: check-prefix
+	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" DAIMOS_TTY_LOWMEM_V20261210_6=1 \
+	    sh tests/validation/daimos-tty-s6rec-input-v1.sh
+
+.PHONY: test-daimos-optional-syscall-mres-v20261210_7
+test-daimos-optional-syscall-mres-v20261210_7: check-prefix
+	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
+	    sh tests/validation/daimos-optional-syscall-mres-v20261210_7.sh

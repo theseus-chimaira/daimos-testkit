@@ -80,7 +80,7 @@ parts = [
     leaf(mm, 'mm_alloc_aligned:\n', '\n; int mm_free(base'),
     leaf(mm, 'mm_free:\n', '\n; int mm_process_transfer'),
     leaf(mm, 'mm_process_verify_pinned_v792:\n',
-         '\n; Only a process extent pinned exactly once'),
+         '\n; AC1=base, AC2=+1/-1'),
     leaf(mm, 'mm_pin_adjust:\n', '\n        .bss\n'),
     leaf(swap, 'proc_swap_skip_words:\n', '\n.if PROC_SWAP_VERIFY_PURE'),
     incoming,
@@ -94,6 +94,7 @@ parts = [
     '.globl proc_sched_pi_tick\n' +
     leaf(sched, 'proc_sched_pi_tick:\n', '\nproc_sched_timer_done:\n') +
     '\nproc_sched_timer_done:\n        popj    17,',
+    '.globl kret_one\n' + leaf((root / 'core/ret.s').read_text(), 'kret_one:\n', '\n/**'),
     '.globl proc_select_rt_normal_swap_v879\n' +
     leaf(sched, 'proc_select_rt_normal_swap_v879:\n',
          '\nproc_select_runq_start:\n') +
@@ -162,9 +163,8 @@ mutants = (
      'backstore_free:\n        jrst    backstore_free_return\n'
      '        push    17,1'),
     ('no-storage-publication',
-     'proc_storage_publish_v30:\n        caile   3,2',
-     'proc_storage_publish_v30:\n        setz    1,\n'
-     '        popj    17,\n        caile   3,2'),
+     '        xorm    3,(4)',
+     '        move    3,3'),
 )
 for name, old, new in mutants:
     assert production.count(old) == 1, 'production mutation anchor: ' + name

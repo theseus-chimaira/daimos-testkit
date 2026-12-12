@@ -13,6 +13,10 @@ src="$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s"
     printf '.text\n.globl proc_sched_resched_select\n'
     sed -n '/^        \.equ    PROC_WORDS,3$/,/^        \.text$/p' "$src"
     sed -n '/^proc_sched_resched_select:$/,/^\/\*\*$/p' "$src" | sed '$d'
+    printf '.text\n.globl kret_zero\n.globl kret_one\n.globl kret_neg1\n'
+    sed -n '/^kret_zero:$/,/^kret_busy:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
+    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+        "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/selector.s"
 
 python3 - "$work/selector.s" "$work/selector-old.s" <<'PY'
@@ -26,15 +30,17 @@ if 'addi    2,0400\n' not in source[start:end]:
 Path(sys.argv[2]).write_text(source[:start] +
                               'proc_select_rank_locality_v1256:\n' +
                               source[end:])
-guard = ('''        trnn    3,0400000
-        jrst    proc_select_rank_disk_v1257
-        hlrz    3,3
-        jumpe   3,proc_select_rank_disk_v1257
+guard = ('''        trnn    2,0400000
+        jrst    kret_one
+        hlrz    2,2
+        jumpe   2,kret_one
+        move    2,PROC_FDCTL_OFFSET(2)
 ''')
 if source.count(guard) != 1:
-    raise SystemExit('v1257: the stable-u-area guard is missing')
+    raise SystemExit('v1257: shared stable-u-area guard is missing')
 Path(sys.argv[2]).with_name('selector-no-guard.s').write_text(
-    source.replace(guard, '        hlrz    3,3\n', 1))
+    source.replace(guard, '        hlrz    2,2\n        move    2,PROC_FDCTL_OFFSET(2)\n', 1))
+
 PY
 
 run_case()

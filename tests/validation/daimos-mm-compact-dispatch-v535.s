@@ -72,6 +72,8 @@ mm_move_extent:
 .bss
 .globl mm_extent_count
 .globl mm_extents
+        .globl proc_current_slot
+proc_current_slot: .block 1
 mm_extent_count: .block 1
 mm_extents: .block 010
 fit_calls: .block 1

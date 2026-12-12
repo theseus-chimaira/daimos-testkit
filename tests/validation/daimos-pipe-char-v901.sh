@@ -19,12 +19,10 @@ if [ "${DAIMOS_V901_NEGATIVE:-0}" = 1 ]; then
 fi
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
-    printf '.text\n.globl vfs_readchar\n.globl vfs_writechar\n'
+    printf '.text\n.globl vfs_readchar\n.globl vfs_writechar\n.globl pipe_read_words\n.globl pipe_write_words\n'
     sed -n '/^vfs_readchar:$/,/^; Compact 36-bit policy/p' \
         "$source_file" | sed '$d'
-    sed -n '/^pipe_read_words:$/,/^; int pipe_write_words/p' \
-        "$DAIMOS_REPO/system/kernel/ipc/pipe.s" | sed '$d'
-    sed -n '/^pipe_write_words:$/,/^[[:space:]]*\.globl[[:space:]]*pipe_add_ref/p' \
+    sed -n '/^pipe_read_words:$/,/^[[:space:]]*\.globl[[:space:]]*pipe_add_ref/p' \
         "$DAIMOS_REPO/system/kernel/ipc/pipe.s" | sed '$d'
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \

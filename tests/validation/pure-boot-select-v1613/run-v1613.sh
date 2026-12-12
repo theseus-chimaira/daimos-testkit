@@ -20,6 +20,10 @@ end = '\n/** Register a resident PI handler'
 assert src.count(begin) == 1 and src.count(end) == 1
 entry = src.split(begin, 1)[1].split(end, 1)[0]
 unit = begin + entry
+helper_begin = 'static void\nminit_bind_v20261210_3('
+helper_end = '\nextern kword_t proc_swap_reclaim;'
+helper = helper_begin + src.split(helper_begin,1)[1].split(helper_end,1)[0] + '\n'
+unit = helper + unit
 Path(sys.argv[2]).write_text(unit + '\n')
 old = 'if (auxstore_boot_discover() != 0 ||\n'
 new = 'if (auxstore_boot_discover() == 0 &&\n'

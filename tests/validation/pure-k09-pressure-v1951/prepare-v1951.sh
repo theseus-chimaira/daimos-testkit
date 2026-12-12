@@ -53,7 +53,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" -j4 image BUILD="$b" \
     ROOT=tape BOOT=dtc BOOT_PROFILE=lowmem COMPILER=kcc \
     BOOT_CORE_WORDS="$words" SIMH_CPU_KWORDS="$core" \
     TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 DAIMOS_PURE_MRES_ENABLED=1 \
-    DAIMOS_PBM_V1667=0 DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
+    DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
     SYSTEM_INIT_DXR="$u/init.dxr" >"$work/build.log" 2>&1
 sh "$kit/tests/diagnostics/pure-full-restore-v1638/prepare-media-v1638.sh" "$work" "$b"
 echo "KCC $core $variant $children-child build=$b"

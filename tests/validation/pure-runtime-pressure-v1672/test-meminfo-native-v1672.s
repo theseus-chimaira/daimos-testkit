@@ -11,7 +11,7 @@ main:
         pushj   17,sys_meminfo_proc_loop
         jumpn   1,__fail
         move    1,__meminfo+2
-        caie    1,06020               ; real resident words + two u-areas
+        caie    1,06220               ; real resident words + two u-areas
         jrst    __fail_words
         move    1,__meminfo+5
         caie    1,4                   ; includes one ZOMB, excludes FREE

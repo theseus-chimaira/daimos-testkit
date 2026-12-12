@@ -1,0 +1,36 @@
+probe v97-over-budget-definition
+command DEF V96R DO READ A B C; ECHO A:$A; ECHO B:$B; ECHO C:$C DONE
+end
+probe v97-over-budget-status
+command ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe v97-over-budget-not-published
+command WHENCE V96R OR ECHO STATUS:$?
+line ^STATUS:127$
+end
+probe v97-existing-function-preserved
+command ECHO DATA ! G
+line ^DATA$
+end
+probe v97-replace-function-within-budget
+command DEF G DO READ A B C; ECHO A:$A; ECHO B:$B; ECHO C:$C DONE
+end
+probe v97-replacement-status
+command ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe v97-read-multiple
+command ECHO ONE TWO THREE FOUR ! G
+line ^A:ONE$
+line ^B:TWO$
+line ^C:THREE FOUR$
+end
+probe v97-read-invalid-name
+command ECHO DATA ! READ 9BAD; ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe v97-read-missing-name
+command ECHO DATA ! READ; ECHO STATUS:$?
+line ^STATUS:2$
+end

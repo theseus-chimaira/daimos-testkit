@@ -442,7 +442,7 @@ proc_current_ptr: .word process_desc
 proc_swap_records: .word swap_states
         .globl proc_rt_owner
 proc_rt_owner: .word 0
-launch: .word 1,,5
+launch: .word 2,,5
         .word 0
         .word 0
         .word 1

@@ -19,11 +19,14 @@ proc = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
 start = 'backstore_read:\n'
 end = 'blockset_tail_blocks:\n'
 assert fs.count(start) == 1 and fs.count(end) == 1
-body = fs[fs.index(start):fs.index(end)]
+sys.path.insert(0, str(tests.parent/'lib'))
+from backing_source_v20261210_8 import backing_source
+body = backing_source(repo/'system/kernel')
+check_opcode = 'skipe' if 'skipe   backstore_enabled' in body else 'skipn'
 leaf = proc[proc.index('kcore_critical_device_lost_v1515:\n'):]
 assert body.count('jumpe   1,blockset_direct_tail_return_v1541') == 1
-assert body.count('skipn   backstore_enabled') == 1
-assert body.count('skipn   backstore_blocks_used') == 1
+assert body.count(check_opcode+'   backstore_enabled') == 1
+assert body.count(check_opcode+'   backstore_blocks_used') == 1
 assert body.count('movei   1,2') >= 1
 assert body.count('jrst    kcore_critical_device_lost_v1515') == 1
 assert leaf.count('halt    .') == 3
@@ -39,10 +42,10 @@ mutations = (
      'popj    17,'),
     ('wrong-reason', 'movei   1,2\n        jrst    kcore_critical_device_lost_v1515',
      'movei   1,1\n        jrst    kcore_critical_device_lost_v1515'),
-    ('ignore-enable', 'skipn   backstore_enabled',
-     'skipn   test_force_enabled_v1541'),
-    ('ignore-owners', 'skipn   backstore_blocks_used',
-     'skipn   test_force_zero_v1541'),
+    ('ignore-enable', check_opcode+'   backstore_enabled',
+     check_opcode+'   test_force_enabled_v1541'),
+    ('ignore-owners', check_opcode+'   backstore_blocks_used',
+     check_opcode+'   test_force_zero_v1541'),
     ('halt-success', 'jumpe   1,blockset_direct_tail_return_v1541',
      'jumpn   1,blockset_direct_tail_return_v1541'),
     ('miss-mapped-failure', 'jumpl   1,blockset_direct_tail_done',

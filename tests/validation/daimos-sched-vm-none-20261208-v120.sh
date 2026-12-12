@@ -11,6 +11,8 @@ src=$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s
     printf '.text\n.globl proc_sched_resched_select\n'
     sed -n '/^        \.equ    PROC_WORDS,3$/,/^        \.text$/p' "$src"
     sed -n '/^proc_sched_resched_select:$/,/^\/\*\*$/p' "$src" | sed '$d'
+    printf '.text\n.globl kret_zero\n.globl kret_one\n.globl kret_neg1\n'
+    sed -n '/^kret_zero:$/,/^kret_busy:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
 } > "$w/selector.s"
 python3 - "$w" <<'PY'
 from pathlib import Path

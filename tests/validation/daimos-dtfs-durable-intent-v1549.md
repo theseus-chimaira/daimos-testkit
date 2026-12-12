@@ -54,4 +54,4 @@ probe and provider update, provider-serialized raw RBN0 mark and
 readback with separate 128-word scratch storage, a final owner-safe
 clean unmount seal, compatibility/migration policy, native mutations,
 and actual v1529 partial Type-551 physical full-guest cold-reboot
-tests. See `DAIMOS/design/kcore-dtfs-durable-intent-v1549.md`.
+tests. See `archived historical report (V1549)`.

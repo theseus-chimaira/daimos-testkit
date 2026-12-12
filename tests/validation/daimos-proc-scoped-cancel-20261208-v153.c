@@ -28,7 +28,7 @@ static int exec_mid(void)
         kword_t arg[3];unsigned int pos=SYS_EXEC_V1_FIXED_WORDS;
         pos=record(pos,self);(void)u_s6_pack(arg,3,"V152");pos=record(pos,arg);
         (void)u_s6_pack(arg,3,"MID");pos=record(pos,arg);
-        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION_1,pos);
+        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION_2,pos);
         r->argc=2;r->envc=0;
         return dsys_exec(r);
 }

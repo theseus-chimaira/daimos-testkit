@@ -56,4 +56,4 @@ mount, cwd denial, post-close retirement and surviving
 independent root in the guest transcript.
 
 Full source status and remaining work:
-`DAIMOS/design/kcore-file-mount-lifetime-v1523.md`.
+`archived historical report (V1523)`.

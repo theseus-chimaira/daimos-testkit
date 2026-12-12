@@ -10,6 +10,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 {
     printf '%s\n' '.text' '.globl vm_extent_move' '.globl fs_move_words'
     sed -n '/^vm_extent_move:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s" | sed '$d'
+    sed -n '/^        \.globl  kret_restore6_v20261211_34$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
     printf '%s\n' '.data' '.globl kconst_6_6' 'kconst_6_6: .word 6,,6'
 } > "$work/production.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \

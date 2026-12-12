@@ -140,6 +140,8 @@ vfs_mount_retire_slot:
 vfs_dtfs_quiesce_end_v1562:
         ; v1560-only fixture: the zero flag must bypass this service.
         jrst    kret_neg1
+        .globl fs_provider_reg_call
+fs_provider_reg_call: halt .
 kret_zero:
         setz    1,
         popj    17,
@@ -150,6 +152,10 @@ kret_neg1:
         .data
         .globl cases_v1560
         .globl case_count_v1560
+        .globl kconst_1_1
+        .globl dtfs_media_base
+kconst_1_1: .word 1,,1
+dtfs_media_base: .word 0
 kconst_2_2: .word 0000002000002
 kconst_3_3: .word 3,,3
 vfs_mount_target_base: .word target_v1560

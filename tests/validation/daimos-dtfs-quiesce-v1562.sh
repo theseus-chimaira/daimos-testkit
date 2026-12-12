@@ -152,6 +152,11 @@ case('missing media cannot end', 2, media=(base | seal, 0),
 case('out-of-range end refused', 2, arg=2, media=(base | seal, 0),
      expected=-1)
 
+# Shared media lookup now checks the embedded public ID even on abort.
+case('wrong embedded mount ID cannot clear barrier', 2, roots=(r1,0),
+     media=(base|seal,0), expected=-1)
+case('D6FS wrong embedded ID cannot clear barrier', 2,
+     roots=(0o060201000000,0), media=(seal,0), expected=-1)
 lines = ['.data\n.globl cases_v1562\n.globl case_count_v1562\n',
          '.equ case_count_v1562,0%o\n' % len(cases),
          'cases_v1562:\n']
@@ -163,16 +168,16 @@ for label, values in cases:
 (work / 'cases-v1562.s').write_text(''.join(lines))
 
 mutants = (
-    ('allow-sealed-owner', 'trne    2,0020000', 'trnn    2,0020000'),
-    ('allow-retired-owner', 'skipn   2,(5)', 'skipe   2,(5)'),
+    ('allow-sealed-owner', 'trne    3,0020000', 'trnn    3,0020000'),
+    ('allow-retired-owner', 'skipn   4,(2)', 'skipe   4,(2)'),
     ('ignore-retained-MM',
      'jumpn   1,vfs_dtfs_quiesce_bad_v1562',
      'jumpe   1,vfs_dtfs_quiesce_bad_v1562'),
     ('do-not-arm-barrier', 'tro     3,0020000\n        movem   3,(2)\n        movei   1,1', 'trz     3,0020000\n        movem   3,(2)\n        movei   1,1'),
     ('do-not-arm-d6fs', 'tro     3,0020000\n        movem   3,(2)\n        movei   1,2', 'trz     3,0020000\n        movem   3,(2)\n        movei   1,2'),
-    ('ignore-seal-on-end', 'trnn    4,0020000', 'trne    4,0020000'),
-    ('ignore-owner-on-end', 'came    4,2', 'came    4,4'),
-    ('leave-barrier-set', 'trz     4,0020000', 'tro     4,0020000'),
+    ('ignore-seal-on-end', 'trnn    3,0020000', 'trne    3,0020000'),
+    ('ignore-owner-on-end', 'came    4,-3(17)', 'came    4,4'),
+    ('leave-barrier-set', 'trz     3,0020000', 'tro     3,0020000'),
 )
 for label, old, new in mutants:
     assert source.count(old) == 1, (label, source.count(old))

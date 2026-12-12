@@ -41,7 +41,7 @@ v1102_success_retry:
  jrst v1102_fail_7
 v1102_check_clear:
  move 1,proc_finish_last_tick_v881
- camn 1,[0100,,02000]
+ cain 1,02000
  jrst v1102_final_advance
  jrst v1102_fail_8
 v1102_final_advance:
@@ -125,7 +125,7 @@ __ptable:
  .word -1
  .word 0400000,,0
 __uarea: .block 067
- .word 0400000,,01234
+ .word 0440000,,01234
 __calls: .word 0
 .bss
 __stack: .block 0400

@@ -275,7 +275,7 @@ dtfs_media_base: .word media
         .globl proc_rt_owner
 proc_rt_owner: .word 0
 expected_record: .word 000042012345
-launch: .word 1,,5
+launch: .word 2,,5
         .word 0
         .word 0
         .word 1

@@ -1,0 +1,36 @@
+# Exercise the current three-call contract, not obsolete job/argument limits.
+probe depth-def-c
+command DEF C DO ECHO DEEP:$1 DONE
+end
+probe depth-def-b
+command DEF B DO C $1 DONE
+end
+probe depth-def-a
+command DEF A DO B $1 DONE
+end
+probe depth-three
+command A ARG; ECHO STATUS:$?
+line ^DEEP:ARG$
+line ^STATUS:0$
+end
+probe depth-def-d
+command DEF D DO TRUE DONE
+end
+probe depth-def-c-next
+command DEF C DO D DONE
+end
+probe depth-four-refusal
+command A ARG; ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe depth-self-define
+command DEF A DO A DONE
+end
+probe depth-self-refusal
+command A; ECHO STATUS:$?
+line ^STATUS:2$
+end
+probe depth-parent-alive
+command ECHO ALIVE
+line ^ALIVE$
+end

@@ -1,3 +1,69 @@
+## 2026-12-12 - System consolidation V1
+
+Canonical minimal PDP-6 96KW image: seven live checks PASS; D6FS CLEAN.
+Canonical headers: 21 negative controls; 88 cross-backend regression cases
+PASS. EXEC V200 rollback 8/8; V1719 owner/rollback regression PASS.
+V16 physical MEMINFO: PDP-6 SIMH/AAP and KA10 SIMH PASS.
+Native KCC source compile/LS/HALT PASS. P10FOLD I/O skip and V35 selection,
+P10SUPER V291/V293 admission regressions PASS. No comprehensive replay of
+all retained historical suites. Evidence HOME/tmp/system-consolidation-20261212-v1.oeaTCHgz.
+
+## 2026-12-12 V20261212-3: compact CAT/CMP stream builds PASS
+
+Same matched 96KW PDP-6 GCC kernel/V385 DSH. CMP host38/38 and native
+44/44; CAT host26 command/edge cases plus112 alignment cases, legacy
+V1814 and V369 sink lifetime PASS, native26/26 per compiler, profile
+19/19. All guest disks CLEAN; exact expected output words. Observer
+signatures matched only their intended images among111 plain DXRs.
+GCC CMP/CAT image974/982, BSS25/24, VM2048; KCC1298/1319 BSS24/24,
+VM3072. No heap growth. CMP equal1320 words13757/17308 samples;
+CAT GCC raw/6/NE3557/11566/132191, KCC3829/14900/165499.
+Existing native/profile drivers reused with V3 DXRs; no new kernel or
+observer changes. Evidence HOME/tmp/stream-opt-v20261212-3.eJ573U.
+
+## 2026-12-12 V20261212-2: CMP native word comparison PASS
+
+Host CMP36/36, existing native tools23/23, GCC and KCC native CMP19/19
+each on matched 96KW PDP-6 fixture; complete guest suite44/44 CLEAN.
+Shared unsigned numeric parser extraction gives14/14 byte-identical
+affected native DXRs. V28 read-only observer: old/GCC/KCC logical
+VM2048/3072/4096, stack118/149/154, heap growth0; equal1320-word
+comparison15364/17478/21624 sampled user instructions. Initial V1
+GCC/KCC20365/28722 improved by bounded signed countdown in V2.
+Tests in tests/host/cmp-v20261212-1 and tests/validation/cmp-v20261212-1.
+Owner-associated transient extra4096 words not attributed to CMP RAM.
+
+## 2026-12-12 V20261212-2: CAT resource profile PASS
+
+Matched 96KW PDP-6 SIMH fixture, old GCC and new GCC/KCC CAT. All
+19 probes pass, including seven exact output word comparisons and
+cleanup; CLEAN shutdown. V28 read-only observer extended for ordinary
+DXR2 word-pair binding. Peak logical VM3072 GCC/4096 KCC, stack
+135/143 maximum for new builds, no heap growth or invalid samples.
+Raw GCC3567 vs old12387 sampled user instructions. Initial profile
+filled the 4096-word MEMFS; corrected driver removes each result.
+Instruction count is not elapsed time. Owner-associated peak includes
+unattributed extra4096 words, documented separately. Reproduce with
+test-cat-profile-v20261212-2 and explicit matched fixture/images/observer.
+
+## 2026-12-12 V20261212-1: CAT native word/S6REC PASS
+
+New source-linked host CAT command suite passes 21/21 cases; the original
+V1814 streaming groups also pass. GCC and KCC CAT DXRs pass validation
+and each passes 21/21 focused PDP-6 SIMH guest probes on the qualified
+GCC kernel/V385 DSH fixture, with exact raw and formatted word comparisons,
+actual DSH pipeline, 1000-character record, error redirection and CLEAN
+D6FS shutdown. The fixture name CATV1 is not an installed alias. Run
+test-cat-v20261212-1 and test-cat-native-v20261212-1 (explicit CAT_DXR,
+CAT_FIXTURE_BUILD, CAT_DSH_DXR). Resource profile completed in V2 above.
+
+## V20261210.10: retired mutable-memory compression fixtures
+
+Compression-only suites and their active registrations are removed.
+The V9 legacy TX2 compatibility check remains; RAW PURE, disk swap,
+D6 file/boot codecs and generic stack diagnostics remain independent.
+Historical comparison experiments require matching older revisions.
+
 # DAIMOS testkit - current verified status
 
 ## 2026-12-01: standalone phase-suite ownership corrected
@@ -189,3 +255,6 @@ corrections only; no D6FS/DTFS native runtime result was rerun.
 PDP10's independent historical-source crosswalk and Markdown path
 audit are described in
 `../pdp10-testkit/docs/PDP10-HISTORICAL-DOC-PATH-AUDIT-20261117-v1.md`.
+
+Consolidated OS evidence: [OS acceptance](tests/validation/OS-ACCEPTANCE-RESULTS-V15.MD).
+Historical reports are preserved in the local pre-consolidation Git archive.

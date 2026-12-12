@@ -31,7 +31,9 @@ read = part(fs, 'd6fs_reader_get_block:\n',
 note = fs[fs.index('d6fs_note_failure_v1929:'):fs.index('; AC1=reader; physically read')]
 restore = part(fs, 'd6fs_restore3:\n',
                '        .globl  d6fs_reader_commit_cache\n')
-storage = part(swap, 'backstore_read:\n', 'blockset_tail_blocks:\n')
+sys.path.insert(0, str(tests.parent/'lib'))
+from backing_source_v20261210_8 import backing_source
+storage = backing_source(repo/'system/kernel')
 gate = proc[proc.index('kcore_root_fs_io_failure_v1538:\n'):]
 assert read.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
 assert storage.count('jrst    kcore_critical_device_lost_v1515') == 1
@@ -120,7 +122,7 @@ mutations = (
      'kcore_root_fs_io_halt_v1538:\n        movei   1,2',
      'root-first-device'),
     ('swap-ignores-owned',
-     'skipn   backstore_blocks_used',
+     ('skipe' if 'skipe   backstore_blocks_used' in storage else 'skipn')+'   backstore_blocks_used',
      'skipn   test_force_zero_v1546',
      'swap-disabled-owned'),
     ('swap-bypasses-mapper-failure',

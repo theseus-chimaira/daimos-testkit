@@ -91,7 +91,7 @@ mutants = (
      'vfs_unmount_after_prepare:\n',
      'vfs_unmount_after_prepare:\n        jrst    vfs_unmount_aux_done_v1560\n'),
     ('do-not-block-new-owner',
-     'trne    2,0020000', 'trnn    2,0020000'),
+     'trne    3,0020000', 'trnn    3,0020000'),
 )
 # The owner helper lives in the same VFS code segment. The current test
 # catches a missing barrier both at the write-side acquisition and the

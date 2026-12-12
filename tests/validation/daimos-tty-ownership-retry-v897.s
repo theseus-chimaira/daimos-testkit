@@ -186,6 +186,10 @@ kret_zero: setz 1,
 .globl proc_tty_records
 proc_tty_records: .word 040000000000
                   .block 024
+        .globl proc_current_slot
+        .globl proc_current_ptr
+proc_current_slot: .word 1
+proc_current_ptr: .word __proc
 __proc: .word __uarea,,1
 __uarea: .block 024
          .word 010                   ; session 1 in FDCTL bits 3..10

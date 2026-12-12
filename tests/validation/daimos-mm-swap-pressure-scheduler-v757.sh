@@ -22,7 +22,8 @@ assert 'jumpn   1,proc_swap_service_failed' in swap
 assert 'pop     17,1\n        movem   1,proc_sched_cursor\n        jrst    kret_zero' in swap
 assert 'movem   1,proc_swap_pressure_ticks' in swap
 assert 'sos     proc_swap_pressure_ticks' in sched
-assert sched.count('skipn   proc_swap_pressure_ticks') >= 2
+assert sched.count('skipn   proc_swap_pressure_ticks') == 1
+assert sched.count('pushj   17,proc_select_retry_v20261210_13') == 2
 assert 'proc_select_rt_swap:' in sched
 PY
 echo 'v757: scheduler pressure branches and PDP-6 assembler PASS; native runtime still pending'

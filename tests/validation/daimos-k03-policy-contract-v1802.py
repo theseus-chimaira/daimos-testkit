@@ -50,7 +50,9 @@ def main():
     root = Path(os.environ.get('DAIMOS_REPO',
                                str(Path.home() / 'git' / 'DAIMOS')))
     dispatch = (root / 'system/kernel/proc/syscall_dispatch_pdp6.s').read_text()
-    process = (root / 'system/kernel/proc/proc_pdp6.s').read_text()
+    proc = root / 'system/kernel/proc'
+    victim = proc / 'proc_swap_victim_v20261210_2.s'
+    process = (victim if victim.is_file() else proc / 'proc_pdp6.s').read_text()
     assert not errors(dispatch, process), errors(dispatch, process)
     mutants = (
         (dispatch.replace('PROC_OOM_BRK_ENABLED_V1000,1',

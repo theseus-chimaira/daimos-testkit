@@ -25,6 +25,7 @@ incs="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules 
     sed -n '/^vm_space_destroy:$/,/^\/\*\*$/p' \
         "$src/proc/vm_pdp6.s" | sed '$d'
 } > "$work/vm-leaf-v1609.s"
+sed -n '/^vm_xip_owns_v20261210_18:$/,/^\/\*\* @brief Program the PDP-6 APR/p' "$src/proc/vm_pdp6.s" | sed '$d' >> "$work/vm-leaf-v1609.s"
 {
     printf '.equ PROC_SWAP_TEXT_SHIFT,026\n'
     printf '.equ PROC_SWAP_TEXT_MASK,037777\n'

@@ -27,13 +27,13 @@ def guard(source, output, mutation):
         ".equ PROC_SWAP_TEXT_MASK,037777\n"
     )
     if mutation == "mount":
-        before = "        jumpe   3,proc_swap_mount_busy_next"
-        after = "        jumpn   3,proc_swap_mount_busy_next"
+        before = "        jumpe   2,proc_owner_next_v20261210_11"
+        after = "        jumpn   2,proc_owner_next_v20261210_11"
     elif mutation == "backing":
-        before = ("        camn    1,10\n"
-                  "        jrst    proc_swap_backing_is_busy")
-        after = ("        came    1,10\n"
-                 "        jrst    proc_swap_backing_is_busy")
+        before = ("        camn    1,4\n"
+                  "        jrst    proc_owner_busy_v20261210_11")
+        after = ("        came    1,4\n"
+                 "        jrst    proc_owner_busy_v20261210_11")
     elif mutation == "none":
         before = after = ""
     else:

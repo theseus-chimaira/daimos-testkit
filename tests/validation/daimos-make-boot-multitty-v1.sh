@@ -180,27 +180,18 @@ wait_new "$dcs_out" '/SYSTEM/EXEC/LS' "$start" || \
 wait_new "$dcs_out" '/SYSTEM/EXEC/SED' "$start" || \
         fail_logs 'WHICH SED did not report public system path'
 
-# The optional assembler utilities ship as native-buildable source.  Their
-# MAKEFILE must be usable entirely inside DAIMOS with the installed MAKE/DAS
-# toolchain, and INSTALL must create ordinary /OPTION/BASE/EXEC programs.
+# Former optional utilities are installed as regular native C commands.
 start=`log_size "$dcs_out"`
-send_slow 4 'ls /option/base/source/asmutils'
-for source in MAKEFILE ARGS.S BASE.S S6REC.S; do
-        wait_new "$dcs_out" "F $source" "$start" || \
-                fail_logs "ASMUTILS source tree is missing $source"
+send_slow 4 'which args rev crc'
+for command in ARGS REV CRC; do
+        wait_new "$dcs_out" "/SYSTEM/EXEC/$command" "$start" || \
+                fail_logs "native $command is missing from /SYSTEM/EXEC"
 done
-wait_new "$dcs_out" '# ' "$start" || \
-        fail_logs 'DSH prompt did not return after ASMUTILS source listing'
-
 start=`log_size "$dcs_out"`
-send_slow 4 'make -c /option/base/source/asmutils install'
-wait_new "$dcs_out" '# ' "$start" 6000 || \
-        fail_logs 'native ASMUTILS MAKE INSTALL did not complete'
-
-start=`log_size "$dcs_out"`
-send_slow 4 'which args'
-wait_new "$dcs_out" '/OPTION/BASE/EXEC/ARGS' "$start" || \
-        fail_logs 'native ASMUTILS install did not create /OPTION/BASE/EXEC/ARGS'
+send_slow 4 'args A B'
+wait_new "$dcs_out" '1: A' "$start" || fail_logs 'native ARGS output missing'
+wait_new "$dcs_out" '2: B' "$start" || fail_logs 'native ARGS output missing'
+wait_new "$dcs_out" '# ' "$start" || fail_logs 'DSH prompt did not return after ARGS'
 
 # Ambiguous path completion follows the conventional two-TAB interaction:
 # the first TAB preserves the unresolved prefix, the second prints all

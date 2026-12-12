@@ -55,7 +55,7 @@ int dsys_exec(struct sys_exec_v1 *e)
     char s[103];
     unsigned i;
     ++execs;
-    if(e->argc!=10 || e->envc || (e->version_words>>18)!=SYS_EXEC_VERSION_1)
+    if(e->argc!=10 || e->envc || (e->version_words>>18)!=SYS_EXEC_VERSION_2)
         failure=1;
     for(i=0;i<11;++i) {
         p+=unpack(p,s);

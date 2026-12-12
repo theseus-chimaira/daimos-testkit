@@ -27,10 +27,12 @@ case_v1665(unsigned int root, int discovery, kword_t blocks,
     backstore_alloc = 0UL;
     backstore_free = 0UL;
     backstore_verify_allocated_v795 = 0UL;
+    backstore_read_jump_v20261210_8 = 0UL;
+    backstore_write_jump_v20261210_8 = 0UL;
 
     proc_swap_minit_v481();
 
-    expected_patches = expected_pure ? 3U : expected_disk ? 8U : 0U;
+    expected_patches = expected_pure ? 3U : expected_disk ? 10U : 0U;
     if (discover_calls_v1613 != expected_probe ||
         pure_installs_v1613 != expected_pure ||
         disk_installs_v1613 != expected_disk ||
@@ -44,7 +46,9 @@ case_v1665(unsigned int root, int discovery, kword_t blocks,
         (expected_disk && (proc_swap_reclaim != 07000UL ||
             proc_swap_service_one != 07001UL ||
             backstore_verify_allocated_v795 != 07006UL ||
-            proc_swap_term_v1666 != 07007UL)) ||
+            proc_swap_term_v1666 != 07007UL ||
+            backstore_read_jump_v20261210_8 != 07010UL ||
+            backstore_write_jump_v20261210_8 != 07011UL)) ||
         (!expected_pure && !expected_disk &&
             (proc_swap_reclaim || proc_swap_service_one ||
              proc_swap_term_v1666))) {

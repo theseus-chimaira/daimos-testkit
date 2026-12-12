@@ -41,11 +41,9 @@ new = ('        trnn    1,04                  ; skip wait when fatal-close is se
        '        jrst    fs_provider_lock_sleep_v915')
 assert source.count(old) == 1, 'v1088 negative control anchor'
 Path(sys.argv[2]).write_text(source.replace(old, new, 1))
-self_old = ('        came    0,proc_current_slot\n'
-            '        jrst    fs_provider_lock_foreign_v1078\n'
+self_old = ('        camn    0,proc_current_slot\n'
             '        jrst    fs_provider_lock_refuse_v917')
-self_new = ('        came    0,proc_current_slot\n'
-            '        jrst    fs_provider_lock_foreign_v1078\n'
+self_new = ('        camn    0,proc_current_slot\n'
             '        jrst    fs_provider_lock_sleep_v915')
 assert source.count(self_old) == 1, 'v1088 recursive negative control anchor'
 Path(sys.argv[3]).write_text(source.replace(self_old, self_new, 1))

@@ -49,6 +49,10 @@ end='\n/** Register a resident PI handler'
 if src.count(begin)!=1 or src.count(end)!=1:
     raise SystemExit('v1665 source-linked SWAP MINIT extraction drift')
 part=begin+src.split(begin,1)[1].split(end,1)[0]
+helper_begin = 'static void\nminit_bind_v20261210_3('
+helper_end = '\nextern kword_t proc_swap_reclaim;'
+helper = helper_begin + src.split(helper_begin,1)[1].split(helper_end,1)[0] + '\n'
+part = helper + part
 Path(sys.argv[3]).write_text(part+'\n',encoding='ascii')
 old='if (root == KINIT_ROOT_DTC) {'
 if part.count(old)!=1:

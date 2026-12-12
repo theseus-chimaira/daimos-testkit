@@ -1,0 +1,55 @@
+/* Native regression for the source-bound conversion reductions. */
+extern unsigned int __fixunssfsi(float);
+extern unsigned long long __fixunssfdi(float);
+extern double __floatsidf(int);
+extern double __floatunsidf(unsigned int);
+extern float __floatdisf(long long);
+extern float __floatundisf(unsigned long long);
+extern int __cmpdf2(double,double);
+unsigned long __test_exit;
+static volatile float f_v65;
+static volatile double a_v65,b_v65;
+static volatile int i_v65;
+static volatile unsigned int u_v65;
+static volatile long long x_v65;
+static volatile unsigned long long y_v65;
+int main(void)
+{
+        f_v65=0.0f;
+        if(__fixunssfsi(f_v65)!=0U || __fixunssfdi(f_v65)!=0ULL) return 1;
+        f_v65=0.75f;
+        if(__fixunssfsi(f_v65)!=0U || __fixunssfdi(f_v65)!=0ULL) return 2;
+        f_v65=17.75f;
+        if(__fixunssfsi(f_v65)!=17U || __fixunssfdi(f_v65)!=17ULL) return 3;
+        f_v65=34359738368.0f;
+        if(__fixunssfsi(f_v65)!=34359738368UL || __fixunssfdi(f_v65)!=34359738368ULL) return 4;
+        f_v65=1099511627776.0f;
+        if(__fixunssfdi(f_v65)!=1099511627776ULL) return 5;
+        i_v65=0;u_v65=0;
+        if(__floatsidf(i_v65)!=0.0 || __floatunsidf(u_v65)!=0.0) return 6;
+        i_v65=-1;
+        if(__floatsidf(i_v65)!=-1.0) return 7;
+        i_v65=-134217729L;
+        if(__floatsidf(i_v65)!=-134217729.0) return 8;
+        i_v65=-134217728L;
+        if(__floatsidf(i_v65)!=-134217728.0) return 9;
+        i_v65=(-34359738367L-1L);
+        if(__floatsidf(i_v65)!=-34359738368.0) return 10;
+        i_v65=34359738367L;u_v65=0777777777777UL;
+        if(__floatsidf(i_v65)!=34359738367.0 || __floatunsidf(u_v65)!=68719476735.0) return 11;
+        x_v65=134217729LL;y_v65=134217731ULL;
+        if(__floatdisf(x_v65)!=134217728.0f || __floatundisf(y_v65)!=134217732.0f) return 12;
+        x_v65=-134217731LL;
+        if(__floatdisf(x_v65)!=-134217732.0f) return 13;
+        x_v65=0;y_v65=0;
+        if(__floatdisf(x_v65)!=0.0f || __floatundisf(y_v65)!=0.0f) return 14;
+        y_v65=1099511627776ULL;
+        if(__floatundisf(y_v65)!=1099511627776.0f) return 15;
+        a_v65=1.0;b_v65=1.000000000931322574615478515625;
+        if(__cmpdf2(a_v65,b_v65)>=0 || __cmpdf2(b_v65,a_v65)<=0 || __cmpdf2(a_v65,a_v65)!=0) return 16;
+        a_v65=-1.0;b_v65=-1.000000000931322574615478515625;
+        if(__cmpdf2(a_v65,b_v65)<=0 || __cmpdf2(b_v65,a_v65)>=0 || __cmpdf2(b_v65,b_v65)!=0) return 17;
+        a_v65=-3.0;b_v65=2.0;
+        if(__cmpdf2(a_v65,b_v65)>=0 || __cmpdf2(b_v65,a_v65)<=0) return 18;
+        return 0;
+}

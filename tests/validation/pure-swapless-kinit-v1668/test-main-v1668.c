@@ -46,6 +46,8 @@ reset_v1668(unsigned int root, int discovered, kword_t blocks)
         backstore_alloc = 0UL;
         backstore_free = 0UL;
         backstore_verify_allocated_v795 = 0UL;
+    backstore_read_jump_v20261210_8 = 0UL;
+    backstore_write_jump_v20261210_8 = 0UL;
 }
 
 static int
@@ -66,7 +68,8 @@ check_v1668(unsigned int expected_pure, unsigned int expected_fatal,
                 proc_swap_service_one || proc_swap_term_v1666)) ||
             backstore_bitmap_words || backstore_init ||
             backstore_alloc || backstore_free ||
-            backstore_verify_allocated_v795) {
+            backstore_verify_allocated_v795 ||
+            backstore_read_jump_v20261210_8 || backstore_write_jump_v20261210_8) {
                 fprintf(stderr,
                     "FAIL v1668: root=%u discovered=%d blocks=%lu "
                     "pure=%u disk=%u fatal=%u probe=%u post=%u "

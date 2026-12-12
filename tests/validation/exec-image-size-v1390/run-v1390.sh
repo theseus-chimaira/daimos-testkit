@@ -26,8 +26,12 @@ python3 "$testkit/tests/validation/exec-image-cutover-v1388/make-candidate-v1388
     printf '.text\n'
     printf '.equ EXEC_DXR_F_COMPRESSED,0100000\n'
     printf '.equ EXEC_USER_ORIGIN,020\n'
-    sed -n '/^proc_swap_reload_pure:$/,/^\/\* Provider-independent backing immutability guards/p' \
-        "$loader/proc_pure_backing_pdp6.s" | sed '$d'
+    if test -f "$loader/proc_swap_reload_v20261210_3.s"; then
+        cat "$loader/proc_swap_reload_v20261210_3.s"
+    else
+        sed -n '/^proc_swap_reload_pure:$/,/^\/\* Provider-independent backing immutability guards/p' \
+            "$loader/proc_pure_backing_pdp6.s" | sed '$d'
+    fi
 } > "$work/full-old-v1390.s"
 "$as" -C -O "$work/full-old.dobj" "$work/full-old-v1390.s"
 

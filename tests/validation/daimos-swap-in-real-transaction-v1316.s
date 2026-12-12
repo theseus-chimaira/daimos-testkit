@@ -460,6 +460,10 @@ backstore_enabled: .word 1
         .globl proc_swap_blocks_used
 proc_swap_blocks_used: .word 010
 __backing_bits_v1316: .word 0776
+        ; The transaction executes on slot zero, as the real swap service
+        ; requires. MM now checks that owner explicitly before reclaim.
+        .globl proc_current_slot
+proc_current_slot: .word 0
         .globl proc_storage_runtime_v29
 proc_storage_runtime_v29: .word __storage_modes_v1316
         .word 4
