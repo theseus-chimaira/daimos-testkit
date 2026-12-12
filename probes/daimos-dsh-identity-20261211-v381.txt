@@ -1,0 +1,24 @@
+probe identity-script-create
+command ECHO 'ECHO ID:$0; ECHO POS:$1' > /CONFIG/V381ID; ECHO RC:$?
+line ^RC:0$
+end
+probe identity-script-append
+command ECHO 'DEF IDF DO ECHO WORKER:$0 DONE; IDF ! CAT' >> /CONFIG/V381ID; ECHO RC:$?
+line ^RC:0$
+end
+probe identity-script-append2
+command ECHO 'ECHO AGAIN:$0' >> /CONFIG/V381ID; ECHO RC:$?
+line ^RC:0$
+end
+probe identity-script-worker
+command DSH /CONFIG/V381ID ARG; ECHO RC:$?
+line ^ID:/CONFIG/V381ID$
+line ^POS:ARG$
+line ^WORKER:/CONFIG/V381ID$
+line ^AGAIN:/CONFIG/V381ID$
+line ^RC:0$
+end
+probe identity-script-clean
+command RM /CONFIG/V381ID; ECHO RC:$?
+line ^RC:0$
+end
