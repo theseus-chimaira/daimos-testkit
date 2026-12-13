@@ -1,0 +1,38 @@
+probe cat-stack-metadata
+command DXRINFO /SYSTEM/EXEC/CAT
+line ^STACK 000127$
+end
+probe cmp-stack-metadata
+command DXRINFO /SYSTEM/EXEC/CMP
+line ^STACK 000141$
+end
+probe cmp-equal
+command CMP /SYSTEM/EXEC/CAT /SYSTEM/EXEC/CAT; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe cat-pipe
+command ECHO TEST ! CAT -6
+line ^TEST$
+end
+probe memstat-present
+command MEMSTAT; ECHO STATUS:$?
+contains TOTAL
+line ^STATUS:0$
+end
+probe make-reject-j
+command MAKE -J2; ECHO STATUS:$?
+contains UNKNOWN OPTION
+line ^STATUS:2$
+end
+probe external-true
+command TRUE; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe logical-vm
+command PS
+line ^[0-9]+ [0-9]+ [0-9]+ [0-9]+ .*PS[ ]*$
+end
+probe orderly-halt
+command HALT
+terminal eof
+end

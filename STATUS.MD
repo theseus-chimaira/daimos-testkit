@@ -1,3 +1,13 @@
+## 2026-12-13 - Consolidated main actual make boot V1
+
+Fresh GCC V2214 full PDP-6 96KW and lowmem KA10 64KW minimal DSH images.
+Actual make boot via existing PTY/DCS harness, 9/9 per CPU. HEADLESS
+scope generation corrected; no test-only simulator INI rewrite. CAT/CMP
+stack 86/95 PDP-6, 87/97 KA10; both DSH logical VM 12288. HALT and
+postflight D6FS CLEAN on both. Evidence HOME/tmp/
+daimos-release-v20261213-1.Kxut2G. Versioned probes retained below
+in tests/validation/daimos-main-boot-20261213-v1.
+
 ## 2026-12-13 - Host source parity V2 and system checks
 
 35 shared host sources and three SIXMD library sources match. Host
