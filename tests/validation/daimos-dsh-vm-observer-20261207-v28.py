@@ -153,7 +153,7 @@ static void das_obs_brk_v28(unsigned slot, unsigned words)
         span = 2U * code;
     }
     brk = b & RMASK;
-    if (span > floor || span < 128U ||
+    if (span > floor || span == 0U ||
         (o->stack_span && o->stack_span != span) ||
         floor != o->size || brk < floor || brk > words ||
         ((brk+1023U)&~1023U) != words)

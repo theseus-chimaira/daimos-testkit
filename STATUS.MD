@@ -1,3 +1,16 @@
+## 2026-12-13 - Host source parity V2 and system checks
+
+35 shared host sources and three SIXMD library sources match. Host
+SIXMD 88 descriptors, 105 lookups, 35 profile controls; native decoder
+and bundle 8/8 (GCC/KCC SIMH/AAP). DSH semantic host PASS. Staged host
+install transfer and 88 P10RUN backend cases PASS. Fresh PDP-6 96KW
+minimal GCC image, seven DCS probes including automatic CAT/CMP stack
+fields, D6FS CLEAN. PROCINFO canonical packed BRK fixture including short
+span: PDP-6 SIMH/AAP and KA10 SIMH, old-code negative control PASS.
+KA10 KCC DSH links after restoring shared output and memset helpers,
+full image rejected by shell limit (19667 > 15360 words). No full
+KA10 boot claimed. Evidence HOME/tmp/host-runner-sync-v20261213-1.a44ohy.
+
 ## 2026-12-12 - System consolidation V1
 
 Canonical minimal PDP-6 96KW image: seven live checks PASS; D6FS CLEAN.

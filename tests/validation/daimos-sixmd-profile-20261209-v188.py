@@ -21,7 +21,8 @@ def main():
     print('SIXMD evidence:', work, flush=True)
     checker = work / 'sixmd-check-v188'
     subprocess.run([os.environ.get('HOST_CC', 'cc'), '-std=c99', '-O2', '-Wall',
-                    '-Wextra', '-Werror', str(root / 'tools/host/sixmd-check.c'),
+                    '-Wextra', '-Werror', '-I'+str(root / 'userland/libhelp'),
+                    str(root / 'tools/host/sixmd-check.c'),
                     str(root / 'userland/libhelp/sixmd-desc-v189.c'),
                     '-o', str(checker)], check=True)
     main_pages = sorted((root / 'userland/manual').glob('*.SIXMD'))

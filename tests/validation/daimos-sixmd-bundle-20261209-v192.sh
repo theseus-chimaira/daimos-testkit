@@ -9,7 +9,7 @@ base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 source=${SIXMD_SOURCE_V192:-$DAIMOS_REPO}; lib="$source/userland/libhelp"
 incs="-I$DAIMOS_REPO/userland/libc -I$w -I$lib -I$PDP10_PREFIX/include"
 for d in "$DAIMOS_REPO/system/kernel/"*; do [ ! -d "$d" ] || incs="$incs -I$d"; done
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror "$source/tools/host/sixmd-check.c" "$lib/sixmd-desc-v189.c" -o "$w/check"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$lib" "$source/tools/host/sixmd-check.c" "$lib/sixmd-desc-v189.c" -o "$w/check"
 python3 "$base/daimos-sixmd-bundle-20261209-v192.py" "$w" "$w/check"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror $incs "$base/daimos-sixmd-bundle-20261209-v192.c" "$lib/sixmd-desc-v189.c" "$lib/sixmd-bundle-v192.c" -o "$w/host"
 "$w/host"

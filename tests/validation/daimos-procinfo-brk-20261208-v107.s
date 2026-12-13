@@ -18,7 +18,7 @@ main:
         movsi 1,0300000           ; SLEEP
         movem 1,proc_test_table+010
         movei 1,04000
-        hrli 1,04000
+        hrli 1,05000          ; floor 04000 + reservation/2 (01000)
         movem 1,proc_test_uarea+0507
         move 1,[1,,0]
         movem 1,proc_test_vm+02000
@@ -39,7 +39,7 @@ main:
         hrli 1,012000
         movem 1,proc_test_table+7
         movei 1,011023
-        hrli 1,04000
+        hrli 1,05000          ; floor 04000 + reservation/2 (01000)
         movem 1,proc_test_uarea+0507
         pushj 17,check_info
         ; Shrink after grow (still larger than the initial floor).
@@ -48,9 +48,29 @@ main:
         hrli 1,06000
         movem 1,proc_test_table+7
         movei 1,04001
-        hrli 1,04000
+        hrli 1,05000          ; floor 04000 + reservation/2 (01000)
         movem 1,proc_test_uarea+0507
         pushj 17,check_info
+        ; A smaller canonical reservation: floor 04000, span 0400.
+        ; The argv record now starts at 03402, regardless of grown VM.
+        aos __test_case
+        movei 1,04001
+        hrli 1,04200
+        movem 1,proc_test_uarea+0507
+        move 1,[1,,0]
+        movem 1,proc_test_vm+03400
+        movei 1,03402
+        movem 1,proc_test_vm+03401
+        movei 1,013
+        movem 1,proc_test_vm+03402
+        move 1,path_word1
+        movem 1,proc_test_vm+03403
+        move 1,path_word2
+        movem 1,proc_test_vm+03404
+        pushj 17,check_info
+        movei 1,04001
+        hrli 1,05000
+        movem 1,proc_test_uarea+0507
         ; Invalid metadata: pointer below argv table, pointer at end,
         ; high-half pointer, record crossing initial end, excessive len,
         ; invalid argc/envc, empty basename, unavailable/transition owner.

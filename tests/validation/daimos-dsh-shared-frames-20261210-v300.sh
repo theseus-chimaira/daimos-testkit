@@ -7,7 +7,7 @@ mkdir -p "$TMPDIR"
 w=$(mktemp -d "$TMPDIR/dsh-shared-frames-v300.XXXXXX")
 echo "V300 frame evidence: $w"
 k=${PDP10_TESTKIT:-$HOME/git/pdp10-testkit}
-share=${P10FRAME_V300:-$HOME/git/daimos-tools/research/p10super-v300/frame-share-v300.py}
+share=${P10FRAME_V300:-${DAIMOS_REPO:-$HOME/git/DAIMOS}/tools/host/p10frame-share-v300.py}
 gcc=$PDP10_PREFIX/bin/pdp10-dec-none-gcc
 cp "$k/tests/semantic/regression/gcc-pdp6-pop-frame-v132.c" "$w/original.c"
 python3 - "$w" "$k" <<'PY'

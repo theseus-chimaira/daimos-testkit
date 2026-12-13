@@ -9,7 +9,7 @@ base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 # The private candidate can be tested before source integration.
 source=${SIXMD_SOURCE_V189:-$DAIMOS_REPO}
 lib="$source/userland/libhelp"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror "$source/tools/host/sixmd-check.c" "$lib/sixmd-desc-v189.c" -o "$w/check"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$lib" "$source/tools/host/sixmd-check.c" "$lib/sixmd-desc-v189.c" -o "$w/check"
 python3 "$base/daimos-sixmd-desc-20261209-v189.py" "$w" "$w/check"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$w" -I"$lib" "$base/daimos-sixmd-desc-20261209-v189.c" "$lib/sixmd-desc-v189.c" -o "$w/host"
 "$w/host"
