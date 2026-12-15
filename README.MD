@@ -56,7 +56,7 @@ export DAIMOS_REPO="$HOME/git/DAIMOS"
 export PDP10_TESTKIT_REPO="$HOME/git/pdp10-testkit"
 export TMPDIR="${TMPDIR:-$HOME/tmp}"
 mkdir -p "$TMPDIR"
-make test-testkit-scope-v1
+make test-testkit-scope
 make test-daimos-migrated-os-host
 ```
 
@@ -65,6 +65,10 @@ compiler matrix sweep. The shared boundary audit currently fails
 after source/test consolidation; see the current blockers in
 pdp10-testkit/TODO.md. Do not treat the original migration pass as
 a current pass. The second runs eight bounded OS helper tests.
+`make test-daimos-native-kcc-host` checks the native source stager
+24-character filename boundary and guest/host KCC phase membership
+and compile definitions. These are bounded host checks, not guest
+self-host qualification.
 The original recursive `RM -R` OS assertions have the explicit target
 `test-daimos-rm-recursive-os-20261117-v1`; native KCC Makefile suffix
 and CLEAN assertions moved to `pdp10-testkit/misc/kcc-host/`.

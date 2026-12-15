@@ -15,11 +15,17 @@
   path assertions using an unannotated shell function and checks the
   STRING refusal separately. Full maximum-pressure, timing, history
   and other compiler/CPU configurations remain open.
-- Existing cross-repository boundary audit fails with 51 issues
-  (16 missing relocated paths, 34 unregistered native files and one
-  changed fixture). Review canonical names, source ownership and
-  original assertions jointly with pdp10-testkit. Keep static fixture
-  and dispatcher PASS distinct from an execution result.
+- Existing cross-repository boundary audit fails with 20 unregistered
+  native KCC files (2026-12-15). The relocated path and changed fixture
+  issues are resolved. Four checkpoint-specific native KCC recovery
+  scripts (archive, FCB, filename and generation-2 resume) are retired;
+  their original source is in Git. Eight older DLINK checkpoint replay
+  variants are also retired; retain the final replay until the four
+  capacity assertions and exact KCPP comparison are qualified against
+  current sources. The native KCC filename and phase-graph host checks
+  are registered and PASS. Full native self-host qualification
+  remains open. Review the remaining sources jointly with pdp10-testkit;
+  static fixture and dispatcher PASS are not guest execution evidence.
 - The serial regression runner resumes past old PASS rows and does
   not bind every external dependency or untracked source file into
   the checkpoint fingerprint. Record complete matched release inputs

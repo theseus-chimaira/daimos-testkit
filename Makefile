@@ -640,6 +640,7 @@ endif
 export COMPILER
 PDP10_TOOLS_BIN = $(PDP10_PREFIX)/bin
 DAIMOS_REPO ?= ../DAIMOS
+KCC_REPO ?= ../kcc
 DAS_REPO ?= ../das
 AAP_PDP6_REPO ?= ../pdp6
 SIMH_PDP6 ?= $(PDP10_PREFIX)/bin/pdp6
@@ -2080,10 +2081,14 @@ test-daimos-native-toolchain-run:
 test-daimos-native-toolchain-verify:
 	@python3 tools/test-native-toolchain-dispatch.py
 
-.PHONY: test-testkit-scope-v1 test-daimos-migrated-os-host
-test-testkit-scope-v1:
+.PHONY: test-testkit-scope test-daimos-migrated-os-host test-daimos-native-kcc-host
+test-testkit-scope:
 	@PDP10_TESTKIT_REPO='$(PDP10_TESTKIT_REPO)' \
-	 python3 '$(PDP10_TESTKIT_REPO)/tools/test-testkit-boundary.py'
+	 python3 '$(PDP10_TESTKIT_REPO)/tools/test-testkit-boundary.py' --require-cross
+
+test-daimos-native-kcc-host:
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' sh tests/validation/daimos-native-kcc-filename-limit.sh
+	@KCC_REPO='$(abspath $(KCC_REPO))' python3 tests/validation/daimos-native-kcc-phase-graph.py
 
 test-daimos-migrated-os-host:
 	@set -e; for test in \

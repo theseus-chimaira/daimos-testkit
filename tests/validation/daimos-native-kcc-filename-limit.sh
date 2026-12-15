@@ -4,7 +4,7 @@ set -eu
 : "${DAIMOS_REPO:?}"
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
-w=$(mktemp -d "$TMPDIR/daimos-kcc-filename-limit-v1.XXXXXX")
+w=$(mktemp -d "$TMPDIR/daimos-kcc-filename-limit.XXXXXX")
 trap 'rm -rf "$w"' EXIT HUP INT TERM
 mkdir "$w/source"
 touch "$w/source/cc.c" "$w/source/cc.h"

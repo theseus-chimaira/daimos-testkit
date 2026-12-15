@@ -45,8 +45,8 @@ retains recursive `RM -R` and obsolete assembler RM removal checks;
 KCC native `.S.DOBJ` suffix and `CLEAN` makefile checks now live in
 `pdp10-testkit/misc/kcc-host/`.
 
-`make test-testkit-scope-v1` invokes the authoritative versioned
-cross-repository static checker using `--require-cross`. Neither it
+`make test-testkit-scope` invokes the canonical cross-repository
+static checker with the sibling checkout required. Neither it
 nor the host-only checks invoke the full DAIMOS or compiler sweep.
 Dynamic OS script call-graph coverage remains a separate TODO.
 
