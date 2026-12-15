@@ -2102,6 +2102,13 @@ test-daimos-native-kcc-generation2: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	  sh tests/validation/daimos-native-kcc-generation2-gate.sh
 
+# Long-running, explicit two-generation native acceptance, never implicit.
+.PHONY: test-daimos-native-kcc-selfhost
+test-daimos-native-kcc-selfhost: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	  KCC_REPO='$(abspath $(KCC_REPO))' DAS_REPO='$(abspath $(DAS_REPO))' \
+	  sh tests/validation/daimos-native-kcc-selfhost-full256.sh
+
 test-daimos-migrated-os-host:
 	@set -e; for test in \
 	 test-aap-kernel-coverage.py \

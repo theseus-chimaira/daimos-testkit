@@ -71,17 +71,17 @@ args += ['-f', '/CONFIG/LINKTEST/KCPP.DXR:' + str(native) + ':644:binwords']
 args += ['-f', '/CONFIG/LINKTEST/HOST.DXR:' + str(fixtures / 'KCPP.DXR') + ':644:binwords']
 # Focused replay: change only the generator executable. Preserve the old
 # KIR and all other original boot files for a controlled comparison.
-if os.getenv('KGEN_REPLAY_DXR_V2'):
-    candidate = Path(os.environ['KGEN_REPLAY_DXR_V2']).resolve()
+if os.getenv('KGEN_REPLAY_DXR'):
+    candidate = Path(os.environ['KGEN_REPLAY_DXR']).resolve()
     run(['dxrcheck', str(candidate)])
     found = [i for i, x in enumerate(args) if x.startswith('/OPTION/BASE/LIBEXEC/KCC/KGEN:')]
     assert len(found) == 1
     args[found[0]] = '/OPTION/BASE/LIBEXEC/KCC/KGEN:' + str(candidate) + ':555:dxr'
 # Optional exact native KIR fixture for a focused generator replay.
-if os.getenv('KGEN_REPLAY_WORDS_V1'):
-    kir = Path(os.environ['KGEN_REPLAY_WORDS_V1']).resolve()
+if os.getenv('KGEN_REPLAY_WORDS'):
+    kir = Path(os.environ['KGEN_REPLAY_WORDS']).resolve()
     assert kir.is_file() and kir.stat().st_size % 8 == 0
-    args += ['-f', '/CONFIG/CCEVAL-V1.KIR:' + str(kir) + ':644:binwords']
+    args += ['-f', '/CONFIG/CCEVAL.KIR:' + str(kir) + ':644:binwords']
 run(args)
 run(['d6fsck', '-n', '4', '-d', str(boot / 'disk')])
 run(['logstore', '-n', '4', '-d', str(boot / 'disk'), '--init'])
@@ -99,5 +99,5 @@ assert 'set cpu 256k' in ini and not any(l.startswith('break ') for l in ini.spl
 syms = {a[0]: a[1] for l in (runtime / 'boot-stack269-v1/kcore.map').read_text().splitlines() if len(a := l.split()) >= 2}
 fields = ('mach_invalid_uuo_word','mach_invalid_uuo_pc','proc_current_slot','proc_current_ptr','mach_user_sp','mach_kernel_sp','mach_syscall_save','proc_stack_highwater','vm_pdp6_apr')
 ini = ini.replace('\ngo 020\nexit\n', '\ngo 020\nexamine FLAGS\nexamine 0-17\nexamine 40-41\n' + ''.join('examine ' + syms[k] + '\n' for k in fields) + 'exit\n')
-(boot / 'resume-build-v4.ini').write_text(ini)
+(boot / 'resume-build.ini').write_text(ini)
 print('RESUME_MEDIA_READY', flush=True)

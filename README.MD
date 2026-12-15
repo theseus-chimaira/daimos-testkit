@@ -74,6 +74,20 @@ qualification. `make test-daimos-native-kcc-generation2` is an explicit
 256K guest transition check using staged bootstrap DXRs, not a
 compiler self-build. It checks refusal with a missing phase, installation
 and exact comparison, then a MAKE dry-run using the new compiler path.
+
+`make test-daimos-native-kcc-selfhost` explicitly requests a fresh 256K
+two-generation native build with all five phase-image and 60 assembly
+comparisons. It reserves 2048 free FCBs using the source-built formatter.
+Set `KCC_SELFHOST_TIMEOUT` to change the per-build probe timeout. The
+historical preboot and stack-breakpoint diagnostic modes are not part
+of the canonical acceptance runner.
+
+The manual KGEN checkpoint replay now uses
+`tests/validation/daimos-native-kgen-cceval-replay.sh`. Provide
+`KGEN_REPLAY_WORDS` for the retained native KIR; optionally provide
+`KGEN_REPLAY_DXR` for a candidate generator. The original captured
+checkpoint layout and hash inputs remain required. These diagnostic
+helpers are not new default regression roots.
 The original recursive `RM -R` OS assertions have the explicit target
 `test-daimos-rm-recursive-os-20261117-v1`; native KCC Makefile suffix
 and CLEAN assertions moved to `pdp10-testkit/misc/kcc-host/`.

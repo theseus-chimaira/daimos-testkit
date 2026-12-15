@@ -12,7 +12,7 @@ trap 'echo "Evidence: $work"' EXIT
 for name in order-only-v1 reproducer-v1; do
     s6text --encode "$here/$name.mk" "$work/$name.s6"
 done
-python3 - "$repo/tests/validation/daimos-native-kcc-resume-assignment-v1.py" "$work/prepare-v1.py" <<'PY'
+python3 - "$repo/tests/validation/daimos-native-kcc-resume-assignment.py" "$work/prepare-v1.py" <<'PY'
 import sys
 from pathlib import Path
 s=Path(sys.argv[1]).read_text()
@@ -50,4 +50,4 @@ contains DLINK --DAIMOS-UUO-RELAX -B 020 -O BUILD/KGEN.DXR
 timeout 3600
 end
 EOF
-sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"
+sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"

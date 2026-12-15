@@ -158,5 +158,5 @@ assert 'set cpu 256k' in ini and not any(l.startswith('break ') for l in ini.spl
 syms = {a[0]: a[1] for l in (kernel / 'kcore.map').read_text().splitlines() if len(a := l.split()) >= 2}
 fields = ('mach_invalid_uuo_word','mach_invalid_uuo_pc','proc_current_slot','proc_current_ptr','mach_user_sp','mach_kernel_sp','mach_syscall_save','proc_stack_highwater','vm_pdp6_apr')
 ini = ini.replace('\ngo 020\nexit\n', '\ngo 020\nexamine FLAGS\nexamine 0-17\nexamine 40-41\n' + ''.join('examine ' + syms[k] + '\n' for k in fields) + 'exit\n')
-(boot / 'resume-assignment-v1.ini').write_text(ini)
+(boot / 'resume-assignment.ini').write_text(ini)
 print('RESUME_MEDIA_READY', flush=True)

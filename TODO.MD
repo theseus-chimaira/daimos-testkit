@@ -15,7 +15,7 @@
   path assertions using an unannotated shell function and checks the
   STRING refusal separately. Full maximum-pressure, timing, history
   and other compiler/CPU configurations remain open.
-- Existing cross-repository boundary audit fails with 10 unregistered
+- Existing cross-repository boundary audit fails with 5 unregistered
   native KCC files (2026-12-15). The relocated path and changed fixture
   issues are resolved. Four checkpoint-specific native KCC recovery
   scripts (archive, FCB, filename and generation-2 resume) are retired;
@@ -32,7 +32,15 @@
   missing KPARSE refusal and restoration. The positive install/CMP/MAKE
   transition was stopped by the consolidation session before completion;
   the final preservation probe was not reached. No complete transition
-  or native self-host qualification is claimed. Review the remaining sources jointly with pdp10-testkit;
+  or native self-host qualification is claimed. The two-generation
+  selfhost runners now share one fresh-media entry point, retaining
+  the formatter reserve and original acceptance probes. The historical
+  preboot and stack-breakpoint experiment remains recoverable from Git.
+  The two KGEN replay modes share one runner and media helper; six
+  assignment-recovery callers use the canonical helper path. Host
+  comparison checks passed; no new guest execution is claimed.
+  The remaining five diagnostics/replays are unchanged.
+  Review the remaining sources jointly with pdp10-testkit;
   static fixture and dispatcher PASS are not guest execution evidence.
 - The serial regression runner resumes past old PASS rows and does
   not bind every external dependency or untracked source file into
