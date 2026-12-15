@@ -2089,6 +2089,18 @@ test-testkit-scope:
 test-daimos-native-kcc-host:
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' sh tests/validation/daimos-native-kcc-filename-limit.sh
 	@KCC_REPO='$(abspath $(KCC_REPO))' python3 tests/validation/daimos-native-kcc-phase-graph.py
+	@set -e; tmp=$${TMPDIR:-$$HOME/tmp}; mkdir -p "$$tmp"; \
+	  work=$$(mktemp -d "$$tmp/kcc-probes.XXXXXX"); \
+	  trap 'rm -rf "$$work"' EXIT HUP INT TERM; \
+	  : > "$$work/probes"; \
+	  sh tests/validation/daimos-native-kcc-generation2-probes.sh "$$work/probes" 600; \
+	  python3 tests/validation/daimos-native-kcc-assembly-probes.py '$(abspath $(KCC_REPO))/daimos.mk' "$$work/probes"; \
+	  python3 tests/validation/daimos-native-kcc-probe-limits.py '$(abspath $(DAIMOS_REPO))' "$$work/probes"
+
+.PHONY: test-daimos-native-kcc-generation2
+test-daimos-native-kcc-generation2: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	  sh tests/validation/daimos-native-kcc-generation2-gate.sh
 
 test-daimos-migrated-os-host:
 	@set -e; for test in \

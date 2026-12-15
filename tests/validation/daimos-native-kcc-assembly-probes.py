@@ -48,7 +48,7 @@ def visit(target):
 visit('NATIVE')
 if not assemblies:
     raise ValueError('empty assembly inventory')
-if 'probe native-generation2-v1\n' not in args.probes.read_text():
+if 'probe native-generation2\n' not in args.probes.read_text():
     raise ValueError('generation-2 build must precede assembly comparisons')
 if 'probe native-generation2-asm-' in args.probes.read_text():
     raise ValueError('assembly probes already present')
@@ -60,7 +60,7 @@ with args.probes.open('a') as out:
                    + ' BUILD/' + name + '; ECHO STATUS:$?')
         if len(command) > 180:
             raise ValueError('native DSH command length: ' + command)
-        out.write('probe native-generation2-asm-' + name[:-2] + '-v1\n'
+        out.write('probe native-generation2-asm-' + name[:-2] + '\n'
                   + 'command ' + command + '\n'
                   + 'line ^STATUS:0$\ntimeout 600\nend\n')
 print('Assembly comparison inventory: %d files' % len(assemblies))

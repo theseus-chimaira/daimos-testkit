@@ -15,7 +15,7 @@
   path assertions using an unannotated shell function and checks the
   STRING refusal separately. Full maximum-pressure, timing, history
   and other compiler/CPU configurations remain open.
-- Existing cross-repository boundary audit fails with 20 unregistered
+- Existing cross-repository boundary audit fails with 10 unregistered
   native KCC files (2026-12-15). The relocated path and changed fixture
   issues are resolved. Four checkpoint-specific native KCC recovery
   scripts (archive, FCB, filename and generation-2 resume) are retired;
@@ -23,8 +23,16 @@
   variants are also retired; retain the final replay until the four
   capacity assertions and exact KCPP comparison are qualified against
   current sources. The native KCC filename and phase-graph host checks
-  are registered and PASS. Full native self-host qualification
-  remains open. Review the remaining sources jointly with pdp10-testkit;
+  are registered and PASS. Five further checkpoint-only recovery scripts
+  and the superseded one-generation selfhost runner were retired.
+  The canonical generation-2 transition and probe generators use
+  NAME=VALUE (SET is no longer a DSH builtin). All 60 assembly
+  comparisons remain; generated command bounds PASS.
+  Fresh 256K transition build and four guest probes passed, including
+  missing KPARSE refusal and restoration. The positive install/CMP/MAKE
+  transition was stopped by the consolidation session before completion;
+  the final preservation probe was not reached. No complete transition
+  or native self-host qualification is claimed. Review the remaining sources jointly with pdp10-testkit;
   static fixture and dispatcher PASS are not guest execution evidence.
 - The serial regression runner resumes past old PASS rows and does
   not bind every external dependency or untracked source file into

@@ -107,11 +107,11 @@ line ^F KOPT\\.DXR$
 timeout 60
 end
 EOF
-sh "$repo/tests/validation/daimos-native-kcc-generation2-probes-v1.sh" \
+sh "$repo/tests/validation/daimos-native-kcc-generation2-probes.sh" \
     "$work/probes" "$timeout"
 # Use the actual staged guest makefile, not a possibly changed checkout.
 s6text --decode "$work/boot/kcc-source/DAIMOS.MK" "$work/daimos-staged-v1.mk"
-python3 "$repo/tests/validation/daimos-native-kcc-assembly-probes-v1.py" \
+python3 "$repo/tests/validation/daimos-native-kcc-assembly-probes.py" \
     "$work/daimos-staged-v1.mk" "$work/probes" \
     > "$work/assembly-inventory.log"
 "$repo/tools/daimos-simh-harness.sh" \

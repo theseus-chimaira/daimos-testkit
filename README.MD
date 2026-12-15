@@ -67,8 +67,13 @@ pdp10-testkit/TODO.md. Do not treat the original migration pass as
 a current pass. The second runs eight bounded OS helper tests.
 `make test-daimos-native-kcc-host` checks the native source stager
 24-character filename boundary and guest/host KCC phase membership
-and compile definitions. These are bounded host checks, not guest
-self-host qualification.
+and compile definitions. It also generates the native generation-2
+probes, compares the complete assembly inventory and checks command
+limits. These are bounded host checks, not guest self-host
+qualification. `make test-daimos-native-kcc-generation2` is an explicit
+256K guest transition check using staged bootstrap DXRs, not a
+compiler self-build. It checks refusal with a missing phase, installation
+and exact comparison, then a MAKE dry-run using the new compiler path.
 The original recursive `RM -R` OS assertions have the explicit target
 `test-daimos-rm-recursive-os-20261117-v1`; native KCC Makefile suffix
 and CLEAN assertions moved to `pdp10-testkit/misc/kcc-host/`.
