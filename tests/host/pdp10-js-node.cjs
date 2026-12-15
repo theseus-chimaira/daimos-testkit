@@ -10,7 +10,7 @@ const root = path.resolve(process.argv[2] || path.join(process.env.HOME, "git/pd
 const { createMachine } = require(path.join(root, "node.js"));
 const tmp = process.env.TMPDIR || path.join(process.env.HOME, "tmp");
 fs.mkdirSync(tmp, { recursive: true });
-const dir = fs.mkdtempSync(path.join(tmp, "pdp10-js-node-v1-"));
+const dir = fs.mkdtempSync(path.join(tmp, "pdp10-js-node-"));
 
 async function until(predicate) {
     for (let i = 0; i < 500; i++) {
