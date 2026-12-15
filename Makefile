@@ -808,6 +808,19 @@ test-daimos-native-dlink-symbols: check-prefix
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 		tests/validation/native-dlink-symbols/run.sh
 
+# Includes the symbol-export cases; does not add a default regression root.
+.PHONY: test-daimos-native-dlink-capacity
+test-daimos-native-dlink-capacity: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		tests/validation/native-dlink-symbols/run.sh capacity
+
+.PHONY: test-ovlpack-core
+test-ovlpack-core: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		tests/validation/ovlpack-core/run.sh
+
 test-ovlhash: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		tests/validation/ovlhash/run.sh
@@ -2108,6 +2121,15 @@ test-daimos-native-kcc-selfhost: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	  KCC_REPO='$(abspath $(KCC_REPO))' DAS_REPO='$(abspath $(DAS_REPO))' \
 	  sh tests/validation/daimos-native-kcc-selfhost-full256.sh
+
+# Explicit native compiler diagnostics; not part of the default regression.
+NATIVE_KCC_DIAGNOSTICS = ccpp-diagnostic ccpp-exit-trace kpt-fatal kpt-replay
+NATIVE_KCC_DIAGNOSTIC_TARGETS = $(addprefix test-daimos-native-kcc-,$(NATIVE_KCC_DIAGNOSTICS))
+.PHONY: $(NATIVE_KCC_DIAGNOSTIC_TARGETS)
+$(NATIVE_KCC_DIAGNOSTIC_TARGETS): check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	  KCC_REPO='$(abspath $(KCC_REPO))' DAS_REPO='$(abspath $(DAS_REPO))' \
+	  sh tests/validation/$(patsubst test-%,%,$@).sh
 
 test-daimos-migrated-os-host:
 	@set -e; for test in \

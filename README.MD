@@ -61,10 +61,10 @@ make test-daimos-migrated-os-host
 ```
 
 The two commands above are **static/host-only**, not a guest-boot or
-compiler matrix sweep. The shared boundary audit currently fails
-after source/test consolidation; see the current blockers in
-pdp10-testkit/TODO.md. Do not treat the original migration pass as
-a current pass. The second runs eight bounded OS helper tests.
+compiler matrix sweep. The shared boundary audit currently passes with
+zero problems; see pdp10-testkit/TODO.md for remaining standalone
+script and manual-root blockers. The second runs eight bounded OS
+helper tests.
 `make test-daimos-native-kcc-host` checks the native source stager
 24-character filename boundary and guest/host KCC phase membership
 and compile definitions. It also generates the native generation-2
@@ -81,6 +81,28 @@ comparisons. It reserves 2048 free FCBs using the source-built formatter.
 Set `KCC_SELFHOST_TIMEOUT` to change the per-build probe timeout. The
 historical preboot and stack-breakpoint diagnostic modes are not part
 of the canonical acceptance runner.
+
+`make test-daimos-native-dlink-symbols` checks fixed-base symbol export
+and DOBJ re-import. `make test-daimos-native-dlink-capacity` uses the same
+private guest build and includes those checks plus 512/513 definitions,
+16/17 archives and the exact KCPP link from the nine retained inputs.
+The fixture is `tests/validation/native-dlink-symbols/kcpp-link-inputs.tar.gz`;
+no earlier boot image or external checkpoint is required. Neither target
+is an implicit default regression or a full native self-host test.
+
+The following explicit native KCC diagnostics are not default regression
+roots: `make test-daimos-native-kcc-ccpp-diagnostic`,
+`make test-daimos-native-kcc-ccpp-exit-trace`,
+`make test-daimos-native-kcc-kpt-fatal` and
+`make test-daimos-native-kcc-kpt-replay`. They use private build and disk
+paths. Select the bootstrap with `KCC_BOOT_BUILD`; it is required for
+both KPT tests. `KCC_CCPP_TIMEOUT` controls the CCPP phase timeout;
+`KCC_TRUNCATED_KPT` optionally supplies the original truncated native
+stream for the fatal-error test. KPT replay requires `KCC_REPLAY_KPT`
+and optionally selects `KCC_REPLAY_NORMAL_CHAIN` or
+`KCC_REPLAY_CHAIN_KPT`. These are explicit diagnostic modes, not a
+completed self-host qualification. The exit trace retains SIMH CTY
+transport for its stop instrumentation; the other three use DCS0.
 
 The manual KGEN checkpoint replay now uses
 `tests/validation/daimos-native-kgen-cceval-replay.sh`. Provide

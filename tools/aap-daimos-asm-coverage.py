@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PDP10 = Path(os.environ.get('PDP10_TESTKIT_REPO',
                             str(ROOT.parent/'pdp10-testkit')))
 SPEC = importlib.util.spec_from_file_location('kernel_inventory',
-                                               PDP10/'tools/aap-kernel-coverage-v1.py')
+                                               PDP10/'tools/aap-kernel-coverage.py')
 KERNEL = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(KERNEL)
 LABEL = re.compile(r'^(?:[a-z_.$%][\w.$%]*|[0-9]+):\s*', re.I)

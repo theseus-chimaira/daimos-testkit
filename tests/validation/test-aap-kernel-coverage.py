@@ -7,8 +7,8 @@ import os
 root = Path(__file__).resolve().parents[2]
 compiler_testkit = Path(os.environ.get('PDP10_TESTKIT_REPO',
                                        str(root.parent/'pdp10-testkit')))
-path = compiler_testkit / 'tools/aap-kernel-coverage-v1.py'
-spec = importlib.util.spec_from_file_location('aap_kernel_coverage_v1', path)
+path = compiler_testkit / 'tools/aap-kernel-coverage.py'
+spec = importlib.util.spec_from_file_location('aap_kernel_coverage', path)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 matched = module.verified_family_names()
@@ -21,4 +21,4 @@ for opcode in ('cono', 'coni', 'div'):
 counts, _ = module.source_counts()
 assert counts['pushj'] > 0 and counts['blt'] > 0
 assert sum(counts.values()) > 0
-print('AAP kernel static coverage evidence mapping v1: PASS')
+print('AAP kernel static coverage evidence mapping: PASS')

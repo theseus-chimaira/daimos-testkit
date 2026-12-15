@@ -15,14 +15,13 @@
   path assertions using an unannotated shell function and checks the
   STRING refusal separately. Full maximum-pressure, timing, history
   and other compiler/CPU configurations remain open.
-- Existing cross-repository boundary audit fails with 5 unregistered
-  native KCC files (2026-12-15). The relocated path and changed fixture
-  issues are resolved. Four checkpoint-specific native KCC recovery
+- Cross-repository boundary audit PASS, zero problems (2026-12-15).
+  Relocated path, changed fixture and native ownership issues are resolved. Four checkpoint-specific native KCC recovery
   scripts (archive, FCB, filename and generation-2 resume) are retired;
-  their original source is in Git. Eight older DLINK checkpoint replay
-  variants are also retired; retain the final replay until the four
-  capacity assertions and exact KCPP comparison are qualified against
-  current sources. The native KCC filename and phase-graph host checks
+  their original source is in Git. All nine DLINK checkpoint replay
+  variants are retired. The current DLINK capacity test retains the
+  four boundary assertions and exact KCPP comparison. The native KCC
+  filename and phase-graph host checks
   are registered and PASS. Five further checkpoint-only recovery scripts
   and the superseded one-generation selfhost runner were retired.
   The canonical generation-2 transition and probe generators use
@@ -39,9 +38,16 @@
   The two KGEN replay modes share one runner and media helper; six
   assignment-recovery callers use the canonical helper path. Host
   comparison checks passed; no new guest execution is claimed.
-  The remaining five diagnostics/replays are unchanged.
-  Review the remaining sources jointly with pdp10-testkit;
-  static fixture and dispatcher PASS are not guest execution evidence.
+  Four native KCC diagnostics now have canonical paths and explicit
+  Make targets. The KPT error-handling test passed nine guest probes
+  on a fresh isolated 256K PDP-6 using the retained staged bootstrap,
+  including the original truncated-stream input and orderly HALT;
+  D6FS CLEAN. The other three diagnostics passed host syntax and
+  probe-bound checks only. Fresh current-source native DLINK capacity
+  and symbol tests pass 14/14 probes, exact KCPP DXR (35195 words),
+  exact symbol artifacts and orderly HALT; D6FS CLEAN. The original
+  nine inputs and historical reference are retained as a test fixture.
+  Static ownership and dispatcher PASS are not guest execution evidence.
 - The serial regression runner resumes past old PASS rows and does
   not bind every external dependency or untracked source file into
   the checkpoint fingerprint. Record complete matched release inputs
