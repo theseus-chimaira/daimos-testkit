@@ -38,7 +38,7 @@ def read(kit, build, work):
     core_sha = "aa80ea2d98778298c13ae96de76c52815cfd40ad5486030e5056b436f85072f5"
     pure_sha = "2dd7b7f7340d5b1b9542a97d0e8aca8478ac32afc3c555f0ae1ab38d0cd39a6b"
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != core_sha or \
-            hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != pure_sha:
+            hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != pure_sha:
         raise ValueError("v1902 real PDP6 not exact linked KCORE/PURE recovery")
     base = runpy.run_path(str(kit / "tests/validation/"
                        "pure-k05-secondary-physical-v1845/prepare-v1845.py"))

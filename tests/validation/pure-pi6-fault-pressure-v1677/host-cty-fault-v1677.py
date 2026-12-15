@@ -176,7 +176,7 @@ def run(argv):
                 # The original two-bit mode map and three-word process
                 # descriptors are authoritative. Reading the MM owner
                 # kind alone would not establish a committed RAW swap.
-                storage = source_symbol(coremap, "proc_storage_runtime_v29")
+                storage = source_symbol(coremap, "proc_storage_runtime")
                 proc_ptr = examine_word(source_symbol(coremap, "proc_table"))
                 high = examine_word(source_symbol(coremap, "proc_high_slot"))
                 rec_ptr = examine_word(source_symbol(coremap, "proc_swap_records"))
@@ -215,7 +215,7 @@ def run(argv):
                         raise ValueError("v1677 PURE reclaim not installed")
                     target = patch & 0o777777
                     local = source_symbol(puremap,
-                        "proc_pure_mres_reclaim_v1612")
+                        "proc_pure_mres_reclaim")
                     count_offset = source_symbol(puremap,
                         "v1677_fault_return_count")
                     fault_address = target - local + count_offset

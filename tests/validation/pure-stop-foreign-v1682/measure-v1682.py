@@ -35,7 +35,7 @@ def main():
     words = views[1]["words"]
     addresses = {name: old.lookup(sys.argv[2], name)
                  for name in ("proc_table", "proc_high_slot",
-                              "proc_storage_runtime_v29")}
+                              "proc_storage_runtime")}
 
     def physical(addr):
         if addr not in words:
@@ -45,7 +45,7 @@ def main():
     table = physical(addresses["proc_table"])
     meta = physical(table + 2 * 3)
     sched = physical(table + 2 * 3 + 2)
-    mode_ptr = physical(addresses["proc_storage_runtime_v29"])
+    mode_ptr = physical(addresses["proc_storage_runtime"])
     mode = (physical(mode_ptr) >> 4) & 3
     state = (sched >> 33) & 7
     wait = (sched >> 18) & 0o60000

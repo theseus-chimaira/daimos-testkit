@@ -68,8 +68,8 @@ static int test_at(const struct dsh_state *st,unsigned int slot,
         unsigned int vl=(m>>DSH_VAR_VALUE_SHIFT)&DSH_VAR_LENGTH_MASK;
         if(!m || (m&DSH_VAR_HIDDEN)) return 0;
         dsh_s6_clear(n);dsh_s6_clear(v);
-        if(dsh_s6_append_words_v209(n,nl,p) ||
-            dsh_s6_append_words_v209(v,vl,p+(nl+5U)/6U)) return -1;
+        if(dsh_s6_append_words(n,nl,p) ||
+            dsh_s6_append_words(v,vl,p+(nl+5U)/6U)) return -1;
         return (m&DSH_VAR_EXPORTED)?2:1;
 }
 static const struct dsh_s6 *test_get(const struct dsh_state *st,
@@ -77,17 +77,17 @@ static const struct dsh_s6 *test_get(const struct dsh_state *st,
 {
         static struct dsh_s6 v;
         unsigned int len;
-        const kword_t *p=dsh_var_view_v209(st,n,&len);
+        const kword_t *p=dsh_var_view(st,n,&len);
         if(!p) return 0;
         dsh_s6_clear(&v);
-        if(dsh_s6_append_words_v209(&v,len,p)) return 0;
+        if(dsh_s6_append_words(&v,len,p)) return 0;
         return &v;
 }
 static int check(unsigned int slot, unsigned int exported)
 {
         kword_t meta = state.vars[slot].meta;
         unsigned int len;
-        const kword_t *view=dsh_var_view_v209(&state,&name,&len);
+        const kword_t *view=dsh_var_view(&state,&name,&len);
         if(view!=DSH_VAR_PAYLOAD(&state.vars[slot])+(name.len+5U)/6U ||
             len!=value.len) return 0;
         if (((meta >> DSH_VAR_NAME_SHIFT) & DSH_VAR_LENGTH_MASK) != name.len ||
@@ -129,13 +129,13 @@ static int local_check_v238(void)
                         }
                         valid=(c>='A' && c<='Z') || c=='_' ||
                             (i && c>='0' && c<='9');
-                        if(dsh_name_valid_v208((const kword_t *)&name)!=valid)
+                        if(dsh_name_valid((const kword_t *)&name)!=valid)
                                 return 20;
                 }
         fill(&name,0U,'A');
-        if(dsh_name_valid_v208((const kword_t *)&name))return 21;
+        if(dsh_name_valid((const kword_t *)&name))return 21;
         a[0]=65U;
-        if(dsh_name_valid_v208(a))return 22;
+        if(dsh_name_valid(a))return 22;
 
         /* Exact count records (including header-only empty value).
          * LOCAL must not borrow their storage after publishing. */

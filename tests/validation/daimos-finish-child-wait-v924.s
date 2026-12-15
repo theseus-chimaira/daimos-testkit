@@ -113,7 +113,7 @@ duplicate_refused:
  caie 1,1
  jrst fail_11
  ; Background slot-0 finalizer retries once, then commits.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,pending
  jrst fail_12
 pending:
@@ -122,7 +122,7 @@ pending:
  jrst fail_13
  skipn __parent_ran
  jrst fail_14
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,finished
  jrst fail_15
 finished:
@@ -153,7 +153,7 @@ finished:
  caie 1,4
  jrst fail_23
  ; A reaper revisit must not double free or re-notify the parent.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,no_duplicate
  jrst fail_24
 no_duplicate:
@@ -222,7 +222,7 @@ fail_29: movei 1,035
 done: movem 1,__test_exit
  jrst 4,0
 
-.globl file_close_all_at_v865
+.globl file_close_all_at
 .globl proc_event_nonfatal
 proc_event_nonfatal:
  seto 1,
@@ -231,7 +231,7 @@ proc_event_nonfatal:
 kret_neg1:
  seto 1,
  popj 17,
-file_close_all_at_v865:
+file_close_all_at:
  aos __close_calls
  setz 1,
  popj 17,
@@ -317,8 +317,8 @@ proc_current_slot: .word 1
 proc_rt_owner: .word 2
 .globl proc_sched_kick
 proc_sched_kick: .word 0
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 __ptable:
  .block 3
  .word __parent,,0400001

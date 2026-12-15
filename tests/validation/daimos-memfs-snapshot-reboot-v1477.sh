@@ -421,7 +421,7 @@ EOF
         timeout_v1477=300
         timeout_snapshot_v1585=--timeout-snapshot
     fi
-    "$self/../../tools/daimos-simh-harness-v6.sh" \
+    "$self/../../tools/daimos-simh-harness-snapshot.sh" \
         --daimos-repo "$DAIMOS_REPO" --dofile "$boot/boot.ini" \
         --pty-run "$work/guest/pty-run" --login ROOT \
         --probes "$work/boot-$n.probes" \

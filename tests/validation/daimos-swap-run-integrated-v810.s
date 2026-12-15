@@ -37,7 +37,7 @@ init_disk:
  caige 6,0600
  jrst init_disk
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  jumpn 1,fail_entry
  move 4,__prepare
  setz 6,
@@ -108,11 +108,11 @@ verify_pure:
  jumpn 1,fail
  movei 1,1
  movei 2,1
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  movei 1,2
  setz 2,
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  setz 1,
  jrst done
@@ -125,8 +125,8 @@ fail_ram: movei 1,4
 fail: movei 1,1
 done: movem 1,__test_exit
  jrst 4,0
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
 .data
 __run_req: .word __stage_req
@@ -189,8 +189,8 @@ __a_record: .word 01234
 __b_record: .word 010,,2
 .globl proc_swap_blocks_used
 proc_swap_blocks_used: .word 4
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes
  .word 4
 __modes: .word 020
 .bss
@@ -261,12 +261,12 @@ reload_fail:
  popj 17,
 
 .text
-.globl proc_swap_exchange_preflight_v791
-proc_swap_exchange_preflight_v791:
+.globl proc_swap_exchange_preflight
+proc_swap_exchange_preflight:
  setz 1,
  popj 17,
-.globl proc_swap_exchange_live_v794
-proc_swap_exchange_live_v794:
+.globl proc_swap_exchange_live
+proc_swap_exchange_live:
  setz 1,
  popj 17,
 

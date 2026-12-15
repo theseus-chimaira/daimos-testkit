@@ -47,7 +47,7 @@ fi
 # bitmap is not a fragmentation failure, descriptor exhaustion or
 # physical OOM. Actual owner/bitmap cleanup is checked at each gate.
 for target in \
-    test-daimos-mm-exhaustion-class-v1111 \
+    test-daimos-mm-exhaustion-class \
     test-daimos-oom-backstore-capacity-v1156 \
     test-daimos-oom-disk-full-v1156 \
     test-daimos-oom-disk-full-enabled-v1156 \

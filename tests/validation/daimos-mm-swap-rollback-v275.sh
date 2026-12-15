@@ -60,7 +60,7 @@ ge_port=$((45000 + ($$ % 10000)))
 # Each breakpoint resumes execution after a single examination.
 trace_ini="$boot/boot.swap-exits-v274.ini"
 sed '/^go 020$/,$d' "$boot/boot.headless.ini" > "$trace_ini"
-for sym in proc_swap_reclaim proc_swap_out proc_swap_victim proc_storage_expect_v30 backstore_alloc backstore_write mm_unpin backstore_free proc_storage_publish_v30 mm_free; do
+for sym in proc_swap_reclaim proc_swap_out proc_swap_victim proc_storage_expect backstore_alloc backstore_write mm_unpin backstore_free proc_storage_publish mm_free; do
     addr=$(awk -v s="$sym" '$1==s {print $2; exit}' "$boot/kcore.map")
     [ -n "$addr" ] || { echo "$tag: missing symbol $sym" >&2; exit 1; }
     printf 'break %s;examine %s;go\n' "$addr" "$addr" >> "$trace_ini"

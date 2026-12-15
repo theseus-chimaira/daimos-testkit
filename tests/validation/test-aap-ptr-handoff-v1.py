@@ -184,7 +184,7 @@ with tempfile.TemporaryDirectory(prefix='aap-ptr-handoff-v1.',dir=os.environ.get
             for address in (0o23771,0o24000):
                 print('MRES RUNTIME WORD %06o = %s'%(address,('%012o'%values[address]) if address in values else 'MISSING'))
             import importlib.util
-            spec=importlib.util.spec_from_file_location('linked_profile',ROOT/'tools/aap-linked-runtime-profile-v2.py')
+            spec=importlib.util.spec_from_file_location('linked_profile',ROOT/'tools/aap-linked-runtime-profile.py')
             linked_profile=importlib.util.module_from_spec(spec)
             spec.loader.exec_module(linked_profile)
             report=linked_profile.profile(w/'stage1-aap-v1.trace',

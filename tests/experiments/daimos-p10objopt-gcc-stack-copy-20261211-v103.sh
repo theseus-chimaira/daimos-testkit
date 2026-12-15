@@ -21,7 +21,7 @@ WRAPPER
  chmod +x "$out/gcc-v103"
  for cpu in pdp6 ka10; do
   "$out/gcc-v103" -std=gnu99 -Os -march="$cpu" -mcpu="$cpu" -S "$base/daimos-p10objopt-gcc-stack-copy-20261211-v103.c" -o "$out/fixture-$cpu.s"
-  p10run --machine "$cpu" --mode deposit --exec-mode go --step-limit 2000000 --timeout 45 --workdir "$out/fixture-$cpu" --name "p10objopt-v103-$tag-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$out/fixture-$cpu.s"
+  p10run --machine "$cpu" --mode deposit --exec-mode go --step-limit 2000000 --timeout 45 --workdir "$out/fixture-$cpu" --name "p10objopt-v103-$tag-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$out/fixture-$cpu.s"
  done
  # Extended-mode compile control only: no extended-mode runtime claim.
  "$out/gcc-v103" -std=gnu99 -Os -march=kl10 -mextended -S "$base/daimos-p10objopt-gcc-stack-copy-20261211-v103.c" -o "$out/fixture-kl10-extended.s"

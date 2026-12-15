@@ -18,8 +18,8 @@ fragment = source[start:end]
 if sys.argv[3] == '1':
     # Isolated old behavior: delivered HUP is retried while MM finalizes it.
     a = fragment.index('        ; A previous HUP may have committed')
-    b = fragment.index('proc_session_teardown_deliver_v905:\n', a)
-    fragment = fragment[:a] + fragment[b + len('proc_session_teardown_deliver_v905:\n'):]
+    b = fragment.index('proc_session_teardown_deliver:\n', a)
+    fragment = fragment[:a] + fragment[b + len('proc_session_teardown_deliver:\n'):]
 header = '''.text
 .globl proc_session_teardown
 .equ PROC_WORDS,3
@@ -33,7 +33,7 @@ PY
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 25 \
     --workdir "$work/run" --name session-hup-pending-v905 \
-    --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+    --expect __test_exit=0 "$self/daimos-test-crt0.s" \
     "$work/leaf.s" "$self/daimos-session-hup-pending-v905.s" \
     > "$work/log" 2>&1 || {
         tail -60 "$work/log" >&2

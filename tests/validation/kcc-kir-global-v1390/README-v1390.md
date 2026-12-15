@@ -15,7 +15,7 @@ Run from the daimos-testkit root:
 
     DAIMOS_REPO=/path/to/staged/DAIMOS \
       PDP10_PREFIX="$HOME/cross" \
-      sh tests/validation/kcc-kir-global-v1390/run-v1390.sh
+      sh tests/validation/kcc-kir-global-v1390/run.sh
 
 The script retains all logs and isolated mutable disk copies under
 `$TMPDIR/kcc-kir-global-v1390`. It refuses to overwrite previous evidence

@@ -1,6 +1,6 @@
 # v1362: native streamed current-DXR golden prefix matrix
 
-Test the isolated, assembler-only `d6codec_stream_v1361.s` decoder
+Test the isolated, assembler-only `d6codec_stream_bounded.s` decoder
 against five independently host-encoded, current-build DXR prefixes:
 KCORE, D6FS, MonitorFS, SWAP and tape. Each fixture contains up to
 128 original words. The complete grouped encoded prefixes are passed

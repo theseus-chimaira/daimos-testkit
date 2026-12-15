@@ -74,12 +74,12 @@ mm_free:
 backstore_free:
         aos __backing_freed
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         movei 1,3
         popj 17,
-        .globl proc_storage_publish_v30
-proc_storage_publish_v30:
+        .globl proc_storage_publish
+proc_storage_publish:
         movei 1,4
         popj 17,
         .bss

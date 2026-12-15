@@ -16,7 +16,7 @@ trap 'echo "v1945 build evidence: $w"' EXIT
 b="$w/build"
 mkdir -p "$b" "$w/user"
 grep -q "ijkccccccccdsuIE" "$seed/physical.clean"
-python3 "$kit/tests/validation/pure-k07-race-v1943/check-reel-v1944.py" "$seedbuild/media/dtc3-home-v22.tap" "$seed/media/dtc3.tap" "$seedbuild/../user/comp-v1638.dxr"
+python3 "$kit/tests/validation/pure-k07-race-v1943/check-reel-v1944.py" "$seedbuild/media/dtc3-home.tap" "$seed/media/dtc3.tap" "$seedbuild/../user/comp-v1638.dxr"
 python3 "$here/prepare-v1945.py" "$old/../user/init-v1941.c" "$w/user/init-v1945.c"
 cc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 das="$PDP10_PREFIX/bin/das"
@@ -34,7 +34,7 @@ cp "$old/../user/crt0.dobj" "$old/../user/syscall.dobj" "$w/user/"
 cp -a "$old/." "$b/"
 cp "$old/../user/init.dxr" "$w/user/base.dxr"
 cp "$seedbuild/../user/comp-v1638.dxr" "$w/user/comp-v1638.dxr"
-cp "$seed/media/dtc3.tap" "$b/media/dtc3-home-v22.tap"
+cp "$seed/media/dtc3.tap" "$b/media/dtc3-home.tap"
 python3 - "$old" "$w" "$b" <<'PY'
 from pathlib import Path
 import sys
@@ -47,12 +47,12 @@ s+='F /SYSTEM/BASE '+str(w/'user/base.dxr')+' 0555 0 0\n'
 (b/'tsfs-root.manifest').write_text(s)
 (b/'boot.ini').write_text((old/'boot.ini').read_text().replace(str(old)+'/',str(b)+'/'))
 PY
-"$b/mktsfs-v1461" -n 3 -i 1:1 -g 1 -m "$b/tsfs-root.manifest" -b "$b/kinit.lowmem.words" -o "$w/tsfs-v1945"
-"$b/tsfscheck-v1461" "$w/tsfs-v1945"0.dta "$w/tsfs-v1945"1.dta "$w/tsfs-v1945"2.dta
+"$b/mktsfs" -n 3 -i 1:1 -g 1 -m "$b/tsfs-root.manifest" -b "$b/kinit.lowmem.words" -o "$w/tsfs-v1945"
+"$b/tsfscheck" "$w/tsfs-v1945"0.dta "$w/tsfs-v1945"1.dta "$w/tsfs-v1945"2.dta
 for unit in 0 1 2; do cp "$w/tsfs-v1945$unit.dta" "$b/media/dtc$unit.tap"; done
-for n in kcore.dxr kinit.lowmem.words pure-mres-v1612.dxr; do cmp "$old/$n" "$b/$n"; done
+for n in kcore.dxr kinit.lowmem.words pure-mres.dxr; do cmp "$old/$n" "$b/$n"; done
 # Independently formatted foreign reel, not an altered original seal.
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/mkdtfs-v1945" "$DAIMOS_REPO/tools/host/mkdtfs.c"
-"$w/mkdtfs-v1945" --durable-v1550 -o "$b/media/foreign-v1945.tap"
+"$w/mkdtfs-v1945" --durable -o "$b/media/foreign-v1945.tap"
 python3 "$kit/tests/diagnostics/pure-quiesce-run-v1646/check-v2-v1647.py" "$b/media/foreign-v1945.tap"
 echo "V1945_BUILD=$b"

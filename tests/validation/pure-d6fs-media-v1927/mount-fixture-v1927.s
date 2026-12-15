@@ -3,7 +3,7 @@
         .text
         .globl fs_backing_read
         .globl bcache_invalidate_all
-        .globl proc_swap_storage_invariant_v30
+        .globl proc_swap_storage_invariant
 fs_backing_read:
         caie    2,021
         jrst    kret_neg1
@@ -15,11 +15,11 @@ fs_backing_read:
         popj    17,
 bcache_invalidate_all:
         popj    17,
-proc_swap_storage_invariant_v30:
+proc_swap_storage_invariant:
         jrst    kret_neg1
         .data
 super_fixture_v1927:
-        .word 044066263602
+        .word 0442646630002
         .word 012
         .word 0
         .word 012345670123
@@ -60,6 +60,6 @@ bcache_workspace_invalidate:
         popj    17,
 
         .text
-        .globl d6fs_discard_v1939
-d6fs_discard_v1939:
+        .globl d6fs_discard
+d6fs_discard:
         jrst    kret_neg1

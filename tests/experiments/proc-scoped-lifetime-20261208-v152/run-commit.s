@@ -1,7 +1,7 @@
 ; Actual candidate RUN publication tail linked below with observable hooks.
         .text
         .globl main
-        .globl file_commit_refs_v142
+        .globl file_commit_refs
         .globl proc_runq_add
         .globl proc_run_claimed_bad
         .globl proc_run_return
@@ -87,7 +87,7 @@ check_refuse:
         came 1,[0100024,,0]
         jrst fail7
         popj 17,
-file_commit_refs_v142:
+file_commit_refs:
         aos refs
         popj 17,
 proc_runq_add:

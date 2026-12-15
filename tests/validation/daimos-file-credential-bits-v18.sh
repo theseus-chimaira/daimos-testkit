@@ -28,7 +28,7 @@ file="$DAIMOS_REPO/system/kernel/fs/file_runtime.s"
     --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
     --workdir "$work/run" --name daimos-file-credential-bits-v18 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-file-credential-bits-v18.s" \
     "$work/credential-leaves.s" >/dev/null
 echo 'file-credential-bits-v18: PASS (compact UID/GID/UMASK, mount-extension word preserved)'

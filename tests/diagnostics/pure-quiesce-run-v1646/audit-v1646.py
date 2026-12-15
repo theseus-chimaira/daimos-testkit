@@ -70,8 +70,8 @@ def audit(kmap, plain, comp, trace, guest, original_guest):
 
     syms = old["symbols"](kmap)
     for symbol in ("vfs_quiesce_sleep_done_v1646", "proc_swap_attach",
-                   "vfs_dtfs_owner_admit_v1562",
-                   "vfs_dtfs_quiesce_begin_v1562", "proc_swap_records",
+                   "vfs_dtfs_owner_admit",
+                   "vfs_dtfs_quiesce_begin", "proc_swap_records",
                    "vfs_mount_policy", "vfs_namespace_root",
                    "clk_tick_count", "proc_timer_clock"):
         assert symbol in syms, "not compiled in KCORE: " + symbol

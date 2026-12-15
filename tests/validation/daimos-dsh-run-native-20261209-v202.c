@@ -7,7 +7,7 @@
 #define DSH_RUN_WORDS 192U
 #define DSH_REPLACE 3U
 static unsigned int dsh_owned_fds;
-#define DSH_NATIVE_RUN_V202 1
+#define DSH_NATIVE_RUN 1
 #include "run-builders-v202.inc"
 
 kword_t __test_exit;

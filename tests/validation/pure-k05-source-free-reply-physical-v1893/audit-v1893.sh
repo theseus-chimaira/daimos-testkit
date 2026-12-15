@@ -14,6 +14,6 @@ if orig.replace(b'\r',b'')!=(e/'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1893.py" "$kit" "$V1893_BUILD" "$V1893_WORK"
 python3 "$here/negative-v1893.py" "$kit" "$V1893_BUILD" "$V1893_WORK"
-sha256sum "$V1893_BUILD/kcore.dxr" "$V1893_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1893_BUILD/kcore.dxr" "$V1893_BUILD/pure-mres.dxr" \
     "$V1893_WORK/physical.clean"
 echo 'PASS v1893: real PACKED source freed despite fake -5; exact RESIDENT, all-child WAIT/HALT'

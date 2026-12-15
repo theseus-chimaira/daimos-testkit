@@ -96,7 +96,7 @@ owner_state_v1855(unsigned int rawpins, unsigned int targetpins)
             !PROC_TRANSITION(p) || VM_PDP6_BASE(p) ||
             u[PROC_SWAP_BACKING_OFFSET] != BACKING ||
             proc_swap_records[SLOT].state != BACKING ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) != 0 ||
             !check_suffix_v1384())
                 return 0;
         if (targetpins == NO_TARGET_V1855)
@@ -128,11 +128,11 @@ allocator_refusal_v1855(void)
         pin_hits_v1855 = 0U;
         bystander_hits_v1855 = 0U;
         create_bystander_v1855 = 0U;
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
         for (i = 0U; i < 2U; ++i) {
-                rc = proc_pure_ram_restore_v1391(SLOT,
+                rc = proc_pure_ram_restore(SLOT,
                     inject_second_pin_v1855);
                 if (rc != MM_ERR_NOMEM ||
                     alloc_hits_v1855 != i + 1U ||
@@ -141,7 +141,7 @@ allocator_refusal_v1855(void)
                     pi_disable_count_v1381 != pi_restore_count_v1381)
                         return 2;
         }
-        rc = proc_pure_ram_restore_v1391(SLOT,
+        rc = proc_pure_ram_restore(SLOT,
             inject_second_pin_v1855);
         if (rc != MM_OK || refuse_alloc_v1855 ||
             alloc_hits_v1855 != 3U || mm_extent_count != 1 ||
@@ -150,7 +150,7 @@ allocator_refusal_v1855(void)
             MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PROCESS ||
             MM_EXTENT_PINS(&mm_extents[0]) ||
             VM_PDP6_BASE(p) != RESTORE || PROC_TRANSITION(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             !check_suffix_v1384() || pi_depth_v1381 ||
             pi_disable_count_v1381 != pi_restore_count_v1381)
                 return 3;
@@ -166,18 +166,18 @@ allocator_foreign_source_v1917(void)
 
         reset_prefix_v1384();
         fault_kind_v1395 = 0U;
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
         replace_source_v1917 = 1U;
-        rc = proc_pure_ram_restore_v1391(SLOT, accept_payload_v1395);
+        rc = proc_pure_ram_restore(SLOT, accept_payload_v1395);
         replace_source_v1917 = 0U;
         if (rc != MM_ERR_BUSY || !PROC_TRANSITION(p) ||
             VM_PDP6_BASE(p) || mm_extent_count != 1 ||
             MM_EXTENT_OWNER(&mm_extents[0]) != SLOT + 1U ||
             MM_EXTENT_PINS(&mm_extents[0]) != 1U ||
             u[PROC_FINALIZE_OFFSET] !=
-                PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, 0UL) ||
+                PROC_PURE_FULL_ESCROW(SOURCE + OMIT, 0UL) ||
             pi_depth_v1381 || pi_disable_count_v1381 != pi_restore_count_v1381 ||
             !check_suffix_v1384())
                 return 2;
@@ -199,10 +199,10 @@ extra_pin_v1855(unsigned int kind)
         pin_hits_v1855 = 0U;
         bystander_hits_v1855 = 0U;
         create_bystander_v1855 = 1U;
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
-        rc = proc_pure_ram_restore_v1391(SLOT,
+        rc = proc_pure_ram_restore(SLOT,
             inject_second_pin_v1855);
         if (rc != MM_ERR_BUSY || pin_hits_v1855 != 1U ||
             bystander_hits_v1855 != 1U ||
@@ -218,7 +218,7 @@ extra_pin_v1855(unsigned int kind)
          * The service must not turn these into a runnable APR.
          */
         pin_kind_v1855 = 0U;
-        rc = proc_pure_ram_restore_v1391(SLOT,
+        rc = proc_pure_ram_restore(SLOT,
             inject_second_pin_v1855);
         if (rc != MM_ERR_INVAL || bystander_hits_v1855 != 1U ||
             mm_extents[0].meta != before_source ||
@@ -243,15 +243,15 @@ bystander_success_v1855(void)
         pin_hits_v1855 = 0U;
         bystander_hits_v1855 = 0U;
         create_bystander_v1855 = 1U;
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
-        rc = proc_pure_ram_restore_v1391(SLOT,
+        rc = proc_pure_ram_restore(SLOT,
             inject_second_pin_v1855);
         if (rc != MM_OK || !bystander_hits_v1855 ||
             pin_hits_v1855 || mm_extent_count != 2 ||
             VM_PDP6_BASE(p) != RESTORE || PROC_TRANSITION(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             MM_EXTENT_BASE(&mm_extents[0]) != RESTORE ||
             MM_EXTENT_WORDS(&mm_extents[0]) != WORDS ||
             MM_EXTENT_OWNER(&mm_extents[0]) != SLOT ||

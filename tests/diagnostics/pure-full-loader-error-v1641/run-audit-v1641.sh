@@ -12,10 +12,10 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/pure-full-loader-audit-v1641.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 build="$PURE_FULL_LOADER_BUILD_V1641"
-"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres-v1612.dxr" \
+"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres.dxr" \
     >"$work/mres.txt"
 python3 "$here/audit-v1641.py" "$build/kcore.map" \
-    "$build/pure-mres-v1612.map" "$work/mres.txt" \
+    "$build/pure-mres.map" "$work/mres.txt" \
     "$PURE_FULL_LOADER_TRACE_V1641" \
     "$build/../user/init-v1614.c" "$build/../user/init.dxr" \
     "$build/../user/comp-v1638.dxr" \
@@ -63,7 +63,7 @@ Path(sys.argv[4]).write_text(pre + first + part + last + post,
 PY
 for mutant in pinned-source false-success; do
     if python3 "$here/audit-v1641.py" "$build/kcore.map" \
-        "$build/pure-mres-v1612.map" "$work/mres.txt" \
+        "$build/pure-mres.map" "$work/mres.txt" \
         "$work/$mutant" "$build/../user/init-v1614.c" \
         "$build/../user/init.dxr" "$build/../user/comp-v1638.dxr" \
         "$build/../tsfs-root-v1638.manifest" \

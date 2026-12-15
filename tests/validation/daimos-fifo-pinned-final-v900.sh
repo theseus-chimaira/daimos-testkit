@@ -16,11 +16,11 @@ python3 - "$work/source/system/kernel/ipc/pipe.s" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1]);s=p.read_text()
-needle='''pipe_close_free_v870:
+needle='''pipe_close_free:
         move    1,010
         movei   2,3'''
 assert s.count(needle)==1
-hook='''pipe_close_free_v870:
+hook='''pipe_close_free:
         ; Test-only, record the first genuinely last-reference object.
         skipn   daimos_test_target_v900
         movem   010,daimos_test_target_v900

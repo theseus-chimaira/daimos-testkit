@@ -68,8 +68,8 @@ mm_free:
  aos __free_calls
  move 1,__fail_free
  popj 17,
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  aos __invariant_calls
  jrst @__resume
 .globl proc_swap_in_fail

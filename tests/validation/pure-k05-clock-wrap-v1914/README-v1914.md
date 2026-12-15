@@ -126,7 +126,7 @@ Physical evidence:
 DAIMOS design:
 `archived historical report (V1914)`.
 Permanent documentation:
-`pdp10-doc/KERNEL/PURE-K05-CLOCK-WRAP-V1914.MD`.
+`pdp10-doc/KERNEL/PURE-SCHEDULER-RECOVERY.MD#k05-clock-wrap`.
 
 **Scope:** one controlled near-wrap time rebase followed by
 real original PDP-6 PCLK PI6 ticks, idle resumes and three

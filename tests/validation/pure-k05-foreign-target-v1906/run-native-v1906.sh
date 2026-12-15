@@ -35,9 +35,9 @@ echo "v1906 actual KCC v1612 compiled base: $base"
 # rewritten. The test-only armer fills the existing u-area retry tag;
 # full-system KCORE arm/clock are verified by the physical controller.
 python3 - "$base/test-v1611.c" \
-    "$kit/tests/validation/pure-ram-inplace-v1381/test-native-v1381.c" \
+    "$kit/tests/validation/pure-ram-inplace/test-inplace.c" \
     "$here/test-native-v1906.c" \
-    "$work/test-native-v1381.c" "$work/test-native-v1906.c" <<'PYV1906'
+    "$work/test-inplace.c" "$work/test-native-v1906.c" <<'PYV1906'
 from pathlib import Path
 import sys
 
@@ -77,21 +77,21 @@ old=once(old,
     '        return 0;\n',
     '        ++pure_test_recover_arm_calls_v1902;\n'
     '        ((kword_t *)(unsigned long)uarea)[PROC_FINALIZE_OFFSET] =\n'
-    '            PROC_SWAP_RETRY_TAG_V1507;\n'
+    '            PROC_SWAP_RETRY_TAG;\n'
     '        return 0;\n')
 test=Path(sys.argv[3]).read_text('ascii')
 old=once(old,
-    '#include "test-native-v1381.c"',
+    '#include "test-inplace.c"',
     '#include "'+str(Path(sys.argv[4]).resolve())+'"')
 Path(sys.argv[5]).write_text(
     old+'\n'+test,encoding='ascii')
 PYV1906
 
-inc="-I$src/proc -I$src/mm -I$src/core -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$kit/tests/validation/pure-ram-lifecycle-v1377 -I$kit/tests/validation/pure-ram-registryfree-v1379 -I$kit/tests/validation/pure-ram-inplace-v1381"
+inc="-I$src/proc -I$src/mm -I$src/core -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$kit/tests/validation/pure-ram-lifecycle -I$kit/tests/validation/pure-ram-registryfree -I$kit/tests/validation/pure-ram-inplace"
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
     -DDAIMOS_TEST_PURE_SERVICE_V1612=1 \
-    -Dproc_pure_mres_reclaim_v1611=proc_pure_mres_reclaim_v1612 \
-    -Dproc_pure_mres_service_v1611=proc_pure_mres_service_v1612 \
+    -Dproc_pure_mres_reclaim_v1611=proc_pure_mres_reclaim \
+    -Dproc_pure_mres_service_v1611=proc_pure_mres_service \
     $inc -S "$work/test-native-v1906.c" -o "$work/test-native-v1906.s" \
     >"$work/test.compile.log" 2>&1 || {
         tail -85 "$work/test.compile.log" >&2
@@ -101,14 +101,14 @@ inc="-I$src/proc -I$src/mm -I$src/core -I$src/fs -I$src/storage -I$src/modules -
     --exec-mode go --start 1000 --timeout 60 \
     --workdir "$work/guest" --name daimos-k05-foreign-target-v1906 \
     --expect __test_exit=0 \
-    "$kit/tests/validation/daimos-test-crt0-v1.s" \
-    "$base/proc_pure_ram_v1381.s" \
-    "$base/proc_pure_restore_v1384.s" \
-    "$base/proc_pure_ram_restore_v1391.s" \
+    "$kit/tests/validation/daimos-test-crt0.s" \
+    "$base/proc_pure_ram.s" \
+    "$base/proc_pure_restore.s" \
+    "$base/proc_pure_ram_restore.s" \
     "$base/service-v1611.s" \
-    "$src/mm/mm_pure_rebase_v1381.s" \
-    "$src/mm/mm_pure_expand_v1384.s" \
-    "$src/proc/proc_storage_runtime_v30.s" \
+    "$src/mm/mm_pure_rebase.s" \
+    "$src/mm/mm_pure_expand.s" \
+    "$src/proc/proc_storage_runtime.s" \
     "$src/drivers/device_state.s" \
     "$work/test-native-v1906.s" >"$work/native.log" 2>&1 || {
         tail -85 "$work/native.log" >&2

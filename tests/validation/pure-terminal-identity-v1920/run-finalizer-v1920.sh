@@ -45,8 +45,8 @@ mm_free_return_v1920:
 p.write_text(s)
 p=work/'original-mm.s'; s=p.read_text(); assert s.count('mm_free:\n')==1
 p.write_text(s.replace('.globl mm_free\n','.globl mm_free_original_v1920\n').replace('mm_free:\n','mm_free_original_v1920:\n'))
-p=work/'original-finalizer.s'; s=p.read_text(); a='        ior     4,5\n        pushj   17,proc_finish_mark_pending_v892'; assert s.count(a)==1
-(work/'unsafe-finalizer.s').write_text(s.replace(a,'        pushj   17,proc_finish_mark_pending_v892'))
+p=work/'original-finalizer.s'; s=p.read_text(); a='        ior     4,5\n        pushj   17,proc_finish_mark_pending'; assert s.count(a)==1
+(work/'unsafe-finalizer.s').write_text(s.replace(a,'        pushj   17,proc_finish_mark_pending'))
 PY
 inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include"
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $inc -S "$src/proc/vm_pdp6_swap.c" -o "$work/detach.s" > "$work/compile.log" 2>&1
@@ -54,7 +54,7 @@ run_guest() {
     name=$1
     finalizer=$2
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step --start 1000 --step-limit 350000 --timeout 45 --workdir "$work/$name" --name "$name" --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" "$finalizer" "$work/original-vm-destroy.s" "$work/parent.s" "$work/pi.s" "$work/original-mm.s" "$work/original-pure-term.s" "$work/detach.s" "$src/mm/mm_pure_rebase_v1381.s" "$src/proc/proc_storage_runtime_v30.s" "$work/term-entry.s" "$work/test-fixture.s"
+        "$kit/tests/validation/daimos-test-crt0.s" "$finalizer" "$work/original-vm-destroy.s" "$work/parent.s" "$work/pi.s" "$work/original-mm.s" "$work/original-pure-term.s" "$work/detach.s" "$src/mm/mm_pure_rebase.s" "$src/proc/proc_storage_runtime.s" "$work/term-entry.s" "$work/test-fixture.s"
 }
 run_guest pure-terminal-finalizer-v1920 "$work/original-finalizer.s"
 if run_guest unsafe-escrow-v1920 "$work/unsafe-finalizer.s" > "$work/unsafe.log" 2>&1; then

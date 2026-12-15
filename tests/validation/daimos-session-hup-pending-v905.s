@@ -203,7 +203,7 @@ __test_exit: .block 1
 ; The v905 fixture has no allocated canonical TTY line. A successful
 ; idempotent reset is the only legitimate result at commit.
 .text
-.globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+.globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
  setz 1,
  popj 17,

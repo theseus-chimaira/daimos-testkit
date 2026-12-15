@@ -5,7 +5,7 @@ import subprocess
 import sys
 src=Path(sys.argv[1]).read_text()
 w=Path(sys.argv[2]);w.mkdir()
-a=src.index("static const das_word_t das_op_family_v18[]")
+a=src.index("static const das_word_t das_op_family[]")
 b=src.index("\n#endif",src.index("static int lookup_op_key5",a))
 code=src[a:b]
 def fn(name):

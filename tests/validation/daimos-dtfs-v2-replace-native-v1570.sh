@@ -16,7 +16,7 @@ fi
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
     -o "$work/mkdtfs-v1570" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 for variant in v2a v2b; do
-    "$work/mkdtfs-v1570" --durable-v1550 -o "$work/$variant.tap"
+    "$work/mkdtfs-v1570" --durable -o "$work/$variant.tap"
 done
 for variant in v1a v1b; do
     "$work/mkdtfs-v1570" -o "$work/$variant.tap"
@@ -51,8 +51,8 @@ v2b = record('v2b', 0)
 v1a = record('v1a', 0)
 v1b = record('v1b', 0)
 directory = record('v2b', 0o144)
-assert v2a[0] == v2b[0] == 0o446466575422
-assert v1a[0] == v1b[0] == 0o446466575421
+assert v2a[0] == v2b[0] == 0o446466575400
+assert v1a[0] == v1b[0] == 0o446451440000
 assert v2a[1:3] != v2b[1:3] and v1a[1:3] != v1b[1:3]
 
 
@@ -97,7 +97,7 @@ records = {'v2a':v2a, 'v2b':v2b, 'v1a':v1a, 'v1b':v1b,
            'v2low':changedlow, 'v2high':changedhigh,
            'v2same':sameid, 'dir':directory}
 
-v2media = 0o500003        # native, physical DTC3, FORMAT_V2, WR_UNCERTAIN
+v2media = 0o500003        # native, physical DTC3, FORMAT_DURABLE, WR_UNCERTAIN
 v1media = 0o400003        # old V1 poisoned volume
 cases = [
     ('different clean V2', 'v2b', 0, v2media, 'v2a', 0, 2, 1),
@@ -155,17 +155,17 @@ for desc,name,mode,status,original,ret,reads,flush in cases:
 runtime = (repo/'system/kernel/fs/dtfs_runtime.s').read_text()
 start = runtime.index('dtfs_verify_replacement_v1531:\n')
 replacement = runtime[start:runtime.index('        .data\ndtfs_mres_vector:',start)]
-start = runtime.index('dtfs_workspace_clear_v1558:\n')
+start = runtime.index('dtfs_workspace_clear:\n')
 clear = runtime[start:runtime.index('; Shared LEGACY native identity parser',start)]
-start = runtime.index('dtfs_identity_validate_v1522:\n')
+start = runtime.index('dtfs_identity_validate:\n')
 validator = runtime[start:runtime.index('dtfs_lookup:\n',start)]
-parser = (repo/'system/kernel/fs/dtfs_intent_validate_v1550.s').read_text()
+parser = (repo/'system/kernel/fs/dtfs_intent_validate.s').read_text()
 source = ('.text\n.globl dtfs_verify_replacement_v1531\n' +
           replacement + clear + validator + parser)
 assert 'dtfs_replace_identity_v1570:' in source
 
 mutants = [
-    ('bypass-V2-seal', 'pushj   17,dtfs_intent_validate_v1550',
+    ('bypass-V2-seal', 'pushj   17,dtfs_intent_validate',
      'setz    1,                      ; corrupt/dirty accepted'),
     ('skip-V2-clean',
      'jumpn   1,dtfs_replace_bad_v1531 ; DIRTY and corrupt forbidden',
@@ -181,7 +181,7 @@ mutants = [
      'came    4,fs_block_workspace+2 ; wrong same ID'),
     ('omit-directory-validation', 'came    1,[0446446632021]',
      'came    1,1'),
-    ('omit-directory-clear', 'pushj   17,dtfs_workspace_clear_v1558',
+    ('omit-directory-clear', 'pushj   17,dtfs_workspace_clear',
      'move    4,4                    ; stale native directory'),
     ('skip-physical-RBN0', 'pushj   17,dtfs_dtc_read_jump',
      'setz    1,                       ; skipped raw IO', -1),
@@ -208,7 +208,7 @@ run_case()
         --exec-mode step --start 1000 --step-limit 900000 --timeout 30 \
         --workdir "$work/run-$label" --name "dtfs-replace-$label-v1570" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-replace-raw-preflight-v1558.s" \
         "$work/cases-v1570.s" "$source" > "$work/$label.log" 2>&1
 }

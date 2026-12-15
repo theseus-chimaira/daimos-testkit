@@ -20,23 +20,23 @@
         .globl  test_raw_read_v1518
         .globl  test_raw_write_v1518
         .globl  __test_exit
-        .globl  dtfs_identity_revalidate_v1522
+        .globl  dtfs_identity_revalidate
         .globl  vfs_mount_root_base
         .globl  vfs_mount_limit
         .globl  vfs_mount_policy
-        .globl  vfs_mount_aux_base_v1560
-        .globl  dtfs_intent_first_write_v1553
+        .globl  vfs_mount_aux_base
+        .globl  dtfs_intent_first_write
 
 ; V1518 tests only the original physical-failure/clean-cache ABI.
 ; Its 128-word media stub does not implement v1522 DTVOL1; the separate
 ; v1522 native test exercises the genuine revalidation helper and flags.
-dtfs_identity_revalidate_v1522:
+dtfs_identity_revalidate:
         jrst    kret_zero
 
 ; The full original v1561 pre-write gate is linked by the fixture.
 ; This is a genuine V1 mounted source, so the production V2-only
 ; physical intent arm must NEVER be called. Refuse if it is reached.
-dtfs_intent_first_write_v1553:
+dtfs_intent_first_write:
         jrst    kret_neg1
 
 main:
@@ -232,7 +232,7 @@ dtfs_cache_mount: .word 0
 vfs_mount_root_base: .word roots_v1656
 vfs_mount_limit: .word 2
 vfs_mount_policy: .word 0
-vfs_mount_aux_base_v1560: .word 0
+vfs_mount_aux_base: .word 0
 roots_v1656:
         .word 0
         .word 050201000000       ; actual V1 secondary DTFS / DTC3

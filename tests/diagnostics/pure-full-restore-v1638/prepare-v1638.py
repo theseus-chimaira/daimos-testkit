@@ -26,9 +26,9 @@ def generate(source, v1637_generate):
     replacements = (
         (before, after),
         ("p14_spawn(int fd)", "p14_spawn(int fd, unsigned int compressed)"),
-        ("    struct sys_run_v2 *run = (struct sys_run_v2 *)block;\n"
+        ("    struct sys_run *run = (struct sys_run *)block;\n"
          "    unsigned int i;",
-         "    struct sys_run_v2 *run = (struct sys_run_v2 *)block;\n"
+         "    struct sys_run *run = (struct sys_run *)block;\n"
          "    kword_t *path = compressed ? p14_compressed_path : p14_path;\n"
          "    unsigned int i;"),
         ("        block[P14_PATH_OFF + i] = p14_path[i];\n"

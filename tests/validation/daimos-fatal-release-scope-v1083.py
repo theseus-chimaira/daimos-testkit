@@ -43,7 +43,7 @@ dpy = read('drivers/dpy_io.s')
 file_io = read('fs/file_runtime.s')
 tty_c = read('proc/proc.c')
 
-file_close = between(file_io, 'file_close_entry_v865:', '; int file_dup(')
+file_close = between(file_io, 'file_close_entry:', '; int file_dup(')
 pipe_close = between(pipe, 'pipe_close_ref:', '        .bss')
 tty_release = between(proc, 'proc_tty_release_session:',
                       '; Remove only trailing FREE')
@@ -64,7 +64,7 @@ dpy_stop = between(dpy, 'dpy_list_stop:',
 tty_reset = between(tty_c, 'proc_tty_line_reset(unsigned int tty)',
                     '/**\n * Attempt to retire a canonical input buffer')
 tty_checked = between(tty_c,
-                      'proc_tty_line_try_reset_v897(unsigned int tty)',
+                      'proc_tty_line_try_reset(unsigned int tty)',
                       '/** Change TTY input mode')
 
 for name, part in (('FILE', file_close), ('PIPE', pipe_close),
@@ -81,12 +81,12 @@ assert 'pushj   17,vfs_sync' in file_close
 assert 'dpy_close_words_call:' in file_close
 assert 'jumpn   1,file_close_done' in file_close
 assert 'pushj   17,mm_free' in pipe_close
-assert 'jumpn   011,pipe_close_publish_v870' in pipe_close
+assert 'jumpn   011,pipe_close_publish' in pipe_close
 assert pipe_close.index('pushj   17,mm_free') < pipe_close.index(
-    'pipe_close_publish_v870:')
+    'pipe_close_publish:')
 
-assert 'pushj   17,proc_tty_line_try_reset_v897' in tty_release
-assert 'jumpn   1,proc_tty_release_fail_v1081' in tty_release
+assert 'pushj   17,proc_tty_line_try_reset' in tty_release
+assert 'jumpn   1,proc_tty_release_fail' in tty_release
 assert 'pushj   17,mm_free' in uarea_release
 assert 'jumpn   1,proc_uarea_release_fail' in uarea_release
 
@@ -110,7 +110,7 @@ assert dpy_write.index('jumpe 011,dpy_list_stop') < dpy_write.index(
     'pushj 17,mm_alloc')
 assert 'pushj 17,mm_free' in dpy_stop
 assert 'movem 010,dpy_list_base' in dpy_stop
-assert 'proc_tty_line_try_reset_v897(tty)' in tty_reset
+assert 'proc_tty_line_try_reset(tty)' in tty_reset
 assert 'mm_free(base, MM_TYPE_KERNEL_DYNAMIC,' in tty_checked
 assert tty_checked.index('mm_free(base,') < tty_checked.index(
     'if (rc != MM_OK)') < tty_checked.index(

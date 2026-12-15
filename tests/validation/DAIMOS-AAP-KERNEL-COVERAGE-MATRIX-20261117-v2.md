@@ -136,7 +136,7 @@
 
 `python3 "$PDP10_TESTKIT_REPO/tools/aap-kernel-coverage-v1.py" "$DAIMOS_REPO"`
 
-`PDP10_TESTKIT_REPO="$PDP10_TESTKIT_REPO" python3 tests/validation/test-aap-kernel-coverage-v1.py`
+`PDP10_TESTKIT_REPO="$PDP10_TESTKIT_REPO" python3 tests/validation/test-aap-kernel-coverage.py`
 
 Keep compiled C instruction profiles and exact linked-image inventory separate until obtained from actual instrumented runs.
 

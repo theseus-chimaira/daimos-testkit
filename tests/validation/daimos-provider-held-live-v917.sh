@@ -51,9 +51,9 @@ daimos_test_hold_loop_v917:
 daimos_test_fs_normal_v917:
         ; The missing-service trampoline already returns -1 normally.''')
 patch('fs/fs_mres.s',
-      '''fs_provider_lock_sleep_v915:
-        movei   1,fs_provider_wait_event_v917''',
-      '''fs_provider_lock_sleep_v915:
+      '''fs_provider_lock_sleep:
+        movei   1,fs_provider_wait_event''',
+      '''fs_provider_lock_sleep:
         move    0,proc_current_slot
         caie    0,4                   ; child W, slot 4 only
         jrst    daimos_test_wait_other_v917
@@ -66,7 +66,7 @@ patch('fs/fs_mres.s',
         caie    0,4
         setom   daimos_test_error_v917
 daimos_test_wait_other_v917:
-        movei   1,fs_provider_wait_event_v917''')
+        movei   1,fs_provider_wait_event''')
 p = root / 'fs/fs_mres.s'
 p.write_text(p.read_text() + '''
         .bss

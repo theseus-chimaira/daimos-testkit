@@ -15,12 +15,12 @@
 
         .text
         .globl dtfs_test_physical_arm_v1566
-        .globl dtfs_intent_owned_arm_v1552
+        .globl dtfs_intent_owned_arm
         .globl vfs_mount_root_base
         .globl vfs_mount_limit
         .globl vfs_mount_policy
         .globl dtfs_media_base
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl tsfs_file_shape_base
         .globl tsfs_extent_media_base
 
@@ -68,7 +68,7 @@ dtfs_test_physical_arm_v1566:
         move    1,vfs_mount_policy
         trnn    1,2                     ; must START explicitly read-only
         jrst    test_arm_refuse_v1566
-        move    014,vfs_mount_aux_base_v1560
+        move    014,vfs_mount_aux_base
         jumpe   014,test_arm_refuse_v1566
         add     014,010
         skipn   (014)
@@ -90,7 +90,7 @@ test_arm_id_v1566:
         move    2,015                   ; saved high 36-bit ID
         move    3,016                   ; saved low 36-bit ID
         move    4,014                   ; exact MM-backed &aux[slot]
-        pushj   17,dtfs_intent_owned_arm_v1552
+        pushj   17,dtfs_intent_owned_arm
         jumpn   1,test_arm_refuse_v1566
 
         ; The real physical DIRTY write/readback and MM unpin/free

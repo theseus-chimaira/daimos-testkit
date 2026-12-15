@@ -19,7 +19,7 @@ int main(void)
 #endif
                 if((ch>='A' && ch<='Z') || ch=='_') want|=16;
                 if(ch>='0' && ch<='9') want|=32;
-                flags=dsh_charclass_v234(ch);
+                flags=dsh_charclass(ch);
                 if(flags!=want) return ch+2;
         }
         return 0;

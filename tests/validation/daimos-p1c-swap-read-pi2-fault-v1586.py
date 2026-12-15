@@ -57,7 +57,7 @@ daimos_v1584_dr_done_normal:
                          '        .globl daimos_v1586_fault_count\n'
                          '        .globl daimos_v1586_target_group\n' + source))
 
-    store = root / 'storage/backstore_entry_v484.s'
+    store = root / 'storage/backstore_entry.s'
     source = store.read_text()
     anchor = 'daimos_v1585_end_tick: .block 1\n'
     additions = ''

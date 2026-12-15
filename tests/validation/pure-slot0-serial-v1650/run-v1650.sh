@@ -21,7 +21,7 @@ run() {
         --exec-mode step --start 1000 --step-limit 200000 --timeout 20 \
         --workdir "$work/guest-$name" --name "pure-slot0-$name-v1650" \
         --expect __test_exit=0 \
-        "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+        "$testkit/tests/validation/daimos-test-crt0.s" \
         "$work/$name-v1650.s" \
         "$here/test-native-v1650.s" >"$work/run-$name.log" 2>&1
 }

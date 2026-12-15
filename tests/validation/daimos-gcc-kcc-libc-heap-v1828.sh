@@ -25,8 +25,8 @@ dlink="$PDP10_PREFIX/bin/dlink"
 stdio="$PDP10_PREFIX/lib/gcc-lib/pdp10-dec-none/3.2/freestanding"
 libgcc=$("$gcc" -print-libgcc-file-name)
 
-for file in "$stdio/libp10stdio-v2.a" \
-            "$stdio/libp10stdio-daimos-v1.a" \
+for file in "$stdio/libp10stdio-integer.a" \
+            "$stdio/libp10stdio-daimos.a" \
             "$PDP10_PREFIX/pdp10-dec-none/include/p10stdio-daimos-v1.h" \
             "$libgcc"; do
     test -f "$file" || { echo "missing real GCC stdio: $file" >&2; exit 2; }
@@ -53,15 +53,15 @@ done
     -o "$obj/gcc-kcc-libc-heap-v1828.dxr" \
     -M "$obj/gcc-kcc-libc-heap-v1828.map" \
     "$obj/crt0.dobj" "$obj/kcc-libc-heap-v1828.dobj" \
-    "$stdio/libp10stdio-daimos-v1.a" \
-    "$stdio/libp10stdio-v2.a" "$libc_build/libc/libc.a" "$libgcc"
+    "$stdio/libp10stdio-daimos.a" \
+    "$stdio/libp10stdio-integer.a" "$libc_build/libc/libc.a" "$libgcc"
 # A GCC heap client cannot resolve malloc without the KCC libc archive.
 # Reject accidental linkage through a compiler-owned or implicit libc.
 if "$dlink" --daimos-uuo-relax -b 020 \
     -o "$obj/no-kcc-libc-v1828.dxr" \
     "$obj/crt0.dobj" "$obj/kcc-libc-heap-v1828.dobj" \
-    "$stdio/libp10stdio-daimos-v1.a" \
-    "$stdio/libp10stdio-v2.a" "$libgcc" \
+    "$stdio/libp10stdio-daimos.a" \
+    "$stdio/libp10stdio-integer.a" "$libgcc" \
     >"$work/no-kcc-libc-v1828.log" 2>&1; then
     echo 'unexpected GCC heap link without KCC libc.a' >&2
     exit 1
@@ -75,7 +75,7 @@ for symbol in malloc free calloc realloc dsys_brk memcpy memset; do
 done
 
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-    "$base/../../tools/pty-run-v1.c"
+    "$base/../../tools/pty-run.c"
 cat >"$probes" <<'EOF_PROBES'
 probe daimos-gcc-kcc-libc-heap-v1828
 command /CONFIG/GCCHEAP; ECHO STATUS:$?
@@ -97,7 +97,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     exit 1
 }
 
-"$base/../../tools/daimos-simh-harness-v4.sh" \
+"$base/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$build/system/boot/pdp6/boot.ini" \
     --pty-run "$pty" --login ROOT --probes "$probes" \

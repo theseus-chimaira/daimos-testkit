@@ -13,7 +13,7 @@ int main(void)
                         for (i = 0; i < 14; ++i) words[i] = GUARD;
                         words[1] = 6U * cap;
                         for (i = 0; i < cap; ++i) words[i+2] = 0777777777777UL;
-                        u_s6_truncate_v297(words+1,len,cap);
+                        u_s6_truncate(words+1,len,cap);
                         if (words[0] != GUARD || words[1] != len) return 1;
                         for (i = 0; i < cap; ++i) {
                                 expect = 0;

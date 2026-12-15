@@ -8,7 +8,7 @@ main:
  ; Real owner-return helper consumes TERM exactly once before user mode.
  movsi 1,010
  iorm 1,__uarea+024
- pushj 17,proc_deferred_term_check_v926
+ pushj 17,proc_deferred_term_check
  move 1,__uarea+024
  tlnn 1,010
  jrst term_consumed_v926
@@ -17,7 +17,7 @@ term_consumed_v926:
  ; The second helper call must preserve ordinary caller register values.
  movei 2,012345
  movei 3,054321
- pushj 17,proc_deferred_term_check_v926
+ pushj 17,proc_deferred_term_check
  caie 2,012345
  jrst fail_14
  caie 3,054321
@@ -54,13 +54,13 @@ check_exit:
  trnn 1,04
  jrst fail_10
  ; Already-consumed TERM must not replay a second fatal cleanup.
- pushj 17,proc_deferred_term_check_v926
+ pushj 17,proc_deferred_term_check
  move 1,__close_calls
  caie 1,3
  jrst fail_14
  ; Second fatal cleanup without a close error must not yield at all.
  movei 1,012345
- pushj 17,proc_fatal_close_current_v879
+ pushj 17,proc_fatal_close_current
  move 1,__close_calls
  caie 1,4
  jrst fail_11
@@ -144,8 +144,8 @@ sleep_ret_bad:
  seto 1,
  popj 17,
 
-.globl file_close_all_at_v865
-file_close_all_at_v865:
+.globl file_close_all_at
+file_close_all_at:
  aos __event_closed
  setz 1,
  popj 17,

@@ -36,7 +36,7 @@ def fmt(v):
 for name in ('proc_current_slot', 'proc_current_ptr', 'proc_high_slot',
              'proc_slots', 'proc_table', 'proc_runq_head', 'proc_sched_cursor',
              'proc_sched_kick', 'proc_timer_clock', 'proc_stack_highwater',
-             'proc_exec_resv_head_v1933', 'mm_extent_count', 'mm_extent_capacity'):
+             'proc_exec_resv_head', 'mm_extent_count', 'mm_extent_capacity'):
     print(name, fmt(word(name)))
 base = word('proc_table')
 high = word('proc_high_slot')
@@ -65,7 +65,7 @@ for slot in range(1, high):
         print('  open FILE indices:', [i for i in range(16) if m[u + 0o26 + 2*i]])
     if vm != (1 << 36) - 1 and vm & mask:
         print('  vm extent:', extents.get(vm & mask))
-head = word('proc_exec_resv_head_v1933')
+head = word('proc_exec_resv_head')
 seen = set()
 while head:
     if head >= mask or head in seen:

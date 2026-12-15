@@ -13,7 +13,7 @@ for pair in pdp6:simh pdp6:aap ka10:simh; do
     p10run --machine "$machine" --emulator "$emu" --mode deposit \
         --exec-mode "$mode" --step-limit 15000000 --start 1000 --timeout 30 \
         --workdir "$w/$machine-$emu" --name meminfo-physical-v16 \
-        --expect __test_exit=0 "$here/../daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$here/../daimos-test-crt0.s" \
         "$DAIMOS_REPO/system/kernel/core/ret.s" \
         "$DAIMOS_REPO/system/kernel/proc/syscall_info.s" "$here/test-v16.s"
 done

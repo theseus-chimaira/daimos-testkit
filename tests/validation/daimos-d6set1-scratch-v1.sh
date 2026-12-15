@@ -40,7 +40,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -s -C "$DAIMOS_REPO/userland/libc" \
 "$dlink" -b 020 -o "$obj/test.dxr" -M "$obj/test.map" \
         "$obj/crt0.dobj" "$obj/syscall.dobj" "$obj/memcpy.dobj" "$obj/u.dobj" \
         "$obj/stdlib.dobj" "$obj/test.dobj" "$libgcc" "$libc_strings/libc/libc.a"
-${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -o "$pty" "$self/../../tools/pty-run-v1.c"
+${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -o "$pty" "$self/../../tools/pty-run.c"
 cat >"$probes" <<'PROBES'
 probe d6set1-mount
 command MOUNTS
@@ -69,7 +69,7 @@ for kind in ('disk', 'drum'):
     for unit in range(4):
         with (boot / kind / ('dsk%d.dsk' % unit)).open('rb') as image:
             words = struct.unpack('<128Q', image.read(1024))
-        assert words[6] == 0o442654636222, (kind, unit, 'D6FS layout')
+        assert words[6] == 0o442662575764, (kind, unit, 'D6FS layout')
         if kind == 'drum':
             assert words[0] == 0o416570636421, 'AUXSTORE marker'
             assert words[1] == 2, 'D6SET AUXSTORE version'
@@ -81,7 +81,7 @@ for kind in ('disk', 'drum'):
             assert words[0o12] == 0, 'unexpected root swap reservation'
             assert words[0o15] == 0, 'unexpected root LOGSTORE reservation'
 PYDESC
-"$self/../../tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" \
+"$self/../../tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" --pty-run "$pty" \
         --login ROOT --probes "$probes" --timeout 120 --boot-timeout 90 \
         --work-dir "$work/run" --markdown-report "$work/report.md"

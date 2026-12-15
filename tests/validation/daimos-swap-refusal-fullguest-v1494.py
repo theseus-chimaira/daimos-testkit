@@ -20,7 +20,7 @@ def replace_one(source, old, new):
 def inject(kernel):
     swap_path = kernel / 'proc/proc_swap_pdp6.s'
     back_path = kernel / 'storage/backstore.s'
-    entry_path = kernel / 'storage/backstore_entry_v484.s'
+    entry_path = kernel / 'storage/backstore_entry.s'
     swap = swap_path.read_text()
     back = back_path.read_text()
     entry = entry_path.read_text()
@@ -43,7 +43,7 @@ def inject(kernel):
     # witness executes after it; it never changes the fatal decision.
     # v1705: the v1507 failure epoch is recorded before the TERM event.
     # Instrument the post-epoch event boundary, preserving retry metadata.
-    old = ('proc_swap_service_failed_event_v1507:\n'
+    old = ('proc_swap_service_failed_event:\n'
            '        movei   2,SYS_EVENT_TERM\n'
            '        pushj   17,proc_event_apply\n'
            '        sub     17,kconst_1_1\n')
@@ -190,7 +190,7 @@ daimos_v1494_free_original:
     back = replace_one(back, old, new)
 
     # The MRES build deliberately strips backstore.s at the first .bss,
-    # using the fixed KCORE backstore_entry_v484.s as the shared ABI.
+    # using the fixed KCORE backstore_entry.s as the shared ABI.
     # Store all diagnostic words there, not in the movable source.
     entry += '\n; v1494 DISPOSABLE GUEST ONLY: fault evidence.\n        .bss\n'
     for label in ('armed', 'faults', 'free_calls', 'terms', 'repairs', 'errors',

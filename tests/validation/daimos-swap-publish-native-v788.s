@@ -9,7 +9,7 @@ main:
         move 1,[040000,,1]
         movem 1,__buarea+067
         movei 1,__req
-        pushj 17,proc_swap_exchange_publish_v788
+        pushj 17,proc_swap_exchange_publish
         jumpn 1,fail
         move 1,__order
         caie 1,012
@@ -34,16 +34,16 @@ mm_unpin:
         movem 4,__order
         setz 1,
         popj 17,
-        .globl proc_storage_exchange_modes_v778
-proc_storage_exchange_modes_v778:
+        .globl proc_storage_exchange_modes
+proc_storage_exchange_modes:
         move 4,__order
         imuli 4,010
         addi 4,2
         movem 4,__order
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __req:  .word __a

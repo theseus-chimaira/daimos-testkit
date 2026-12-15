@@ -31,5 +31,5 @@ cc=$PDP10_PREFIX/bin/pdp10-dec-none-gcc
 for src in "$base/daimos-dsh-env-split-test-20261209-v232.c" "$w/split.s.c"; do
  "$cc" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 $incs -S "$src" -o "$w/$(basename "$src" .c).s"
 done
-p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/simh" --name env_split_v232 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/daimos-dsh-env-split-test-20261209-v232.s" "$w/split.s.s" "$d/dsh_var_pdp6.s" "$d/dsh_s6_pdp6_v20.s" "$lib/s6_slice-v1.s" "$lib/s6_find-v1.s" > "$w/simh.log" 2>&1 || { tail -30 "$w/simh.log"; exit 1; }
+p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/simh" --name env_split_v232 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/daimos-dsh-env-split-test-20261209-v232.s" "$w/split.s.s" "$d/dsh_var_pdp6.s" "$d/dsh_s6_pdp6.s" "$lib/s6_slice.s" "$lib/s6_find.s" > "$w/simh.log" 2>&1 || { tail -30 "$w/simh.log"; exit 1; }
 echo "V232 SIMH: 4356 length pairs,104 missing separators, startup/ownership/refusal and original variable tests PASS"

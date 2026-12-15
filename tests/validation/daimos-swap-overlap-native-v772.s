@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__request
-        pushj 17,proc_swap_exchange_overlap_v772
+        pushj 17,proc_swap_exchange_overlap
         jumpn 1,fail
         move 1,__disk
         caie 1,0111

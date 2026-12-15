@@ -22,9 +22,9 @@ def prepare(kit, build, probe, work, prefix):
                 "system/kernel/proc/proc_pdp6.s").read_text(encoding="ascii")
     # Assert the original service cannot HALT without a completion
     # and that its timer-backoff bit is kept through failed retries.
-    for fragment in ("proc_finish_service_done_v881:",
+    for fragment in ("proc_finish_service_done:",
                      "trne    11,2", "andi    11,1",
-                     "jumpe   1,proc_finish_service_return_v881",
+                     "jumpe   1,proc_finish_service_return",
                      "jumpn   3,proc_exit_halt",
                      "proc_has_live_user_scan:"):
         if fragment not in original:
@@ -54,7 +54,7 @@ def prepare(kit, build, probe, work, prefix):
     appended = ""
     for i in range(1, EXTRA_RETRIES + 1):
         appended += (
-            "nobreak all\nbreak %06o\ncont\n" % core["proc_finish_service_v881"] +
+            "nobreak all\nbreak %06o\ncont\n" % core["proc_finish_service"] +
             "echo V1913_REAL_ORPHAN_RETRY_%02d\n" % i +
             stage("RETRY_%02d" % i) +
             "nobreak all\nbreak %06o\ncont\n" % core["proc_idle_loop"] +
@@ -67,7 +67,7 @@ def prepare(kit, build, probe, work, prefix):
                 "examine %06o\n" % core["pdp10_pi_level6"] +
                 stage("PI6_%02d" % i))
     appended += "echo V1913_OPERATOR_STOP_UNREPAIRED_ORPHAN\nexit\n"
-    if appended.count("break %06o\n" % core["proc_finish_service_v881"]) != EXTRA_RETRIES or \
+    if appended.count("break %06o\n" % core["proc_finish_service"]) != EXTRA_RETRIES or \
        appended.count("break %06o\n" % core["proc_idle_loop"]) != EXTRA_RETRIES or \
        appended.count("break %06o\n" % core["proc_sched_pi_tick"]) != 2 or \
        "deposit " in appended or "V1906_FOREIGN_TARGET_REPAIR" in script:
@@ -77,7 +77,7 @@ def prepare(kit, build, probe, work, prefix):
     (work / "expected-v1913.txt").write_text(
         "extra_retries %06o\nretry_pc %06o\nidle_pc %06o\n"
         "pi6_pc %06o\nclock %06o\nlast_retry %06o\n" %
-        (EXTRA_RETRIES, core["proc_finish_service_v881"],
+        (EXTRA_RETRIES, core["proc_finish_service"],
          core["proc_idle_loop"], core["proc_sched_pi_tick"],
          core["proc_timer_clock"], core["proc_timer_clock"] + 2),
         encoding="ascii")

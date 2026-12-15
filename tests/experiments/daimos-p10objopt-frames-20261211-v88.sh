@@ -17,6 +17,6 @@ for variant in reference shared; do
             set -- "$d/06-dobj-read-v81-v88.s" "$d/frame-large-v88.s" "$d/frame-small-v88.s";;
     esac
     for cpu in pdp6 ka10; do
-        "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/$variant-$cpu" --name "dobj-frame-v88-$variant-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/test.s" "$@" "$lib/strlen-v1.s" "$lib/strcmp-v1.s" "$lib/strcpy-v2.s"
+        "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/$variant-$cpu" --name "dobj-frame-v88-$variant-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/test.s" "$@" "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
     done
 done

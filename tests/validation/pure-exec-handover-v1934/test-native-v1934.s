@@ -120,7 +120,7 @@ check_failure_mapping:
         jrst    test_next
         jrst    fail_mapping
 test_next:
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    fail_holds_v1934
         pushj   17,check_final_v1934
         ; AC7 may be clobbered by the production EXEC transaction.
@@ -304,7 +304,7 @@ exec_mock_bad_identity_v1924:
 exec_replace_current_lowmem:
         ; Fallback has not yet destroyed the original image. It owns
         ; its subsequent lifetime; the outer hold must already be gone.
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    fail_holds_v1934
         pushj   17,check_old_v1934
         seto    1,
@@ -405,16 +405,16 @@ fail_holds_v1934:
         add     1,test_mode
         movem   1,__test_exit
         halt    .
-        .globl vfs_dtfs_owner_admit_v1562
-vfs_dtfs_owner_admit_v1562:
+        .globl vfs_dtfs_owner_admit
+vfs_dtfs_owner_admit:
         setz    1,
         popj    17,
         .globl kret_zero
 kret_zero:
         setz    1,
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         jrst    fail_holds_v1934
 
         .data

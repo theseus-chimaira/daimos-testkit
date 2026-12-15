@@ -35,15 +35,15 @@ def symbols(path):
 
 
 core = symbols(boot / "kcore.map")
-mres = symbols(boot / "pure-mres-v1612.map")
-assert core["kcore_root_fs_io_failure_v1538"] == 0o3761
-assert mres["exec_image_full_bounded_v1391"] == 0o3224
-assert mres["proc_pure_ram_restore_v1391"] == 0o2207
-full = 0o32026 + mres["exec_image_full_bounded_v1391"]
+mres = symbols(boot / "pure-mres.map")
+assert core["kcore_root_fs_io_failure"] == 0o3761
+assert mres["exec_image_full_bounded"] == 0o3224
+assert mres["proc_pure_ram_restore"] == 0o2207
+full = 0o32026 + mres["exec_image_full_bounded"]
 service = 0o32026 + 0o433
 loader_return = 0o32026 + 0o2333
 image = subprocess.check_output([sys.argv[3], "-d",
-                                str(boot / "pure-mres-v1612.dxr")],
+                                str(boot / "pure-mres.dxr")],
                                encoding="ascii")
 for offset, word in ((0o3224, "200000000004"),
                      (0o0432, "260740002207"),

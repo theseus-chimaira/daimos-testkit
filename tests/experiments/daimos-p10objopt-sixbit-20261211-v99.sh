@@ -16,8 +16,8 @@ for fixture in range uint; do
   "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 -D"$macro" $incs -S "$validation/daimos-libc-s6-$fixture-$ver.c" -o "$w/$fixture-$cpu.s"
   for variant in exact-full modular-rh; do
    set -- "$V99_WORK/$stem/$stem-$variant-v99.s"
-   if [ "$fixture" = range ]; then set -- "$@" "$lib/s6_slice-v1.s"; fi
-   p10run --machine "$cpu" --mode deposit --exec-mode go --step-limit 150000000 --timeout 90 --workdir "$w/$fixture-$cpu-$variant" --name "sixbit-v99-$fixture-$cpu-$variant" --expect __test_exit=0 "$validation/daimos-test-crt0-v1.s" "$w/$fixture-$cpu.s" "$@"
+   if [ "$fixture" = range ]; then set -- "$@" "$lib/s6_slice.s"; fi
+   p10run --machine "$cpu" --mode deposit --exec-mode go --step-limit 150000000 --timeout 90 --workdir "$w/$fixture-$cpu-$variant" --name "sixbit-v99-$fixture-$cpu-$variant" --expect __test_exit=0 "$validation/daimos-test-crt0.s" "$w/$fixture-$cpu.s" "$@"
   done
  done
 done
@@ -31,6 +31,6 @@ for variant in ('shift-add','multiply'):
 PY
 for variant in shift-add multiply; do
  for cpu in pdp6 ka10; do
-  p10run --machine "$cpu" --mode deposit --exec-mode step --step-limit 200000 --timeout 30 --workdir "$w/shift-$cpu-$variant" --name "sixbit-v99-shift-$cpu-$variant" --expect __test_exit=0 "$validation/daimos-test-crt0-v1.s" "$w/shift-$variant.s"
+  p10run --machine "$cpu" --mode deposit --exec-mode step --step-limit 200000 --timeout 30 --workdir "$w/shift-$cpu-$variant" --name "sixbit-v99-shift-$cpu-$variant" --expect __test_exit=0 "$validation/daimos-test-crt0.s" "$w/shift-$variant.s"
  done
 done

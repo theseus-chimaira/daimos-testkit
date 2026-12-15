@@ -30,11 +30,11 @@ src.write_text(s.replace("        data_member = 0U;","        data_member = 1U;"
 builder=w/"mktsfs-v1973"
 subprocess.run([os.environ.get("HOST_CC","cc"),"-std=c99","-O2","-Wall","-Wextra","-Werror",
                 "-I"+str(host),"-o",str(builder),str(src),str(host/"tsfs-format.c"),
-                str(host/"d6block-codec-v1452.c")],check=True)
-for exe,name in ((build/"mktsfs-v1461","reference"),(builder,"root")):
+                str(host/"d6block-codec.c")],check=True)
+for exe,name in ((build/"mktsfs","reference"),(builder,"root")):
     subprocess.run([str(exe),"-n","3","-i","1:1","-g","1","-m",str(manifest),
                     "-b",str(build/"kinit.lowmem.words"),"-o",str(w/name)],check=True)
-    subprocess.run([str(build/"tsfscheck-v1461")]+
+    subprocess.run([str(build/"tsfscheck")]+
                    [str(w/(name+str(i)+".dta")) for i in range(3)],check=True)
 if mode=="full":
     for i in range(3):

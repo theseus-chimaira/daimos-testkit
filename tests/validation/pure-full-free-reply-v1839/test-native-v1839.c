@@ -58,14 +58,14 @@ test_lost_packed_free_v1839(void)
         fault_kind_v1395 = 0U;
         fault_calls_v1395 = 0U;
         reset_prefix_v1384();
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK ||
+        if (proc_pure_ram_drop(SLOT) != MM_OK ||
             mm_extent_count != 1 || !check_suffix_v1384())
                 return 1;
 
         PROC_SET_TRANSITION(p);
         lost_packed_free_v1839 = 1U;
         lost_packed_hits_v1839 = 0U;
-        rc = proc_pure_ram_restore_v1391(SLOT, accept_payload_v1395);
+        rc = proc_pure_ram_restore(SLOT, accept_payload_v1395);
         if (lost_packed_hits_v1839 != 1U || lost_packed_free_v1839)
                 return 2;
         /* The MM free succeeded before its return was falsified. The
@@ -81,7 +81,7 @@ test_lost_packed_free_v1839(void)
         if (rc != MM_OK || PROC_TRANSITION(p) ||
             VM_PDP6_BASE(p) != RESTORE ||
             u[PROC_SWAP_BACKING_OFFSET] ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             !check_suffix_v1384())
                 return 4;
         if (pi_depth_v1381 ||
@@ -100,16 +100,16 @@ test_refused_packed_free_v1839(unsigned int foreign)
         fault_kind_v1395 = 0U;
         fault_calls_v1395 = 0U;
         reset_prefix_v1384();
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
         refuse_packed_free_v1839 = foreign ? 0U : 1U;
         foreign_packed_free_v1839 = foreign ? 1U : 0U;
-        rc = proc_pure_ram_restore_v1391(SLOT, accept_payload_v1395);
+        rc = proc_pure_ram_restore(SLOT, accept_payload_v1395);
         if (rc != MM_ERR_BUSY || refuse_packed_free_v1839 ||
             foreign_packed_free_v1839 || !PROC_TRANSITION(p) ||
             VM_PDP6_BASE(p) || u[PROC_SWAP_BACKING_OFFSET] != BACKING ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) != 0 ||
             !check_suffix_v1384())
                 return 2;
         if (foreign) {

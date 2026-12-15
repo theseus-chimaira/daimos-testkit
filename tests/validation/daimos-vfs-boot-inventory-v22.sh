@@ -19,7 +19,7 @@ for profile in full disk; do
     fi
     for src in "$self/daimos-vfs-boot-inventory-v22.c" \
         "$DAIMOS_REPO/system/kernel/boot/root_select.c" \
-        "$DAIMOS_REPO/system/kernel/boot/vfs_mount_capacity_v1.c"; do
+        "$DAIMOS_REPO/system/kernel/boot/vfs_mount_capacity.c"; do
         stem=$(basename "$src" .c)
         "$cc" -std=c99 -Os $opts -DD6FS_FS_ENABLED=1 \
             -I"$DAIMOS_REPO/system/kernel/core" \
@@ -34,8 +34,8 @@ for profile in full disk; do
         --exec-mode step --start 1000 --step-limit 180000 --timeout 15 \
         --workdir "$work/run-$profile" --name "daimos-vfs-inventory-v22-$profile" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/daimos-vfs-boot-inventory-v22.s" \
-        "$work/root_select.s" "$work/vfs_mount_capacity_v1.s" >/dev/null
+        "$work/root_select.s" "$work/vfs_mount_capacity.s" >/dev/null
     echo "vfs-boot-inventory-v22: $profile PASS (selected members and dynamic capacity)"
 done

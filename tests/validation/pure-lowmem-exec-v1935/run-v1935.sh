@@ -18,7 +18,7 @@ res=s[s.index('proc_swap_unpack_backing:'):s.index('/*',s.index('proc_swap_unpac
 s=(src/'fs/fs_mres.s').read_text()
 gate=s[s.index('fs_provider_reg_call:'):s.index('; KCORE memory-pressure bridge')]
 s=(src/'fs/vfs.s').read_text()
-guard=s[s.index('vfs_dtfs_owner_admit_v1562:'):s.index('; v1562: acquire a temporary')]
+guard=s[s.index('vfs_dtfs_owner_admit:'):s.index('; v1562: acquire a temporary')]
 ro=s[s.index('vfs_readonly:'):s.index('; int vfs_storage_release')]
 prefix=''' .text
 .globl fs_provider_reg_call
@@ -26,7 +26,7 @@ prefix=''' .text
 .globl fs_dtfs_service_jump
 .globl fs_tsfs_service_jump
 .globl fs_memfs_service_jump
-.globl vfs_dtfs_owner_admit_v1562
+.globl vfs_dtfs_owner_admit
 .globl vfs_readonly
 .equ PROC_SWAP_BACKING_OFFSET,0506
 .equ PROC_SWAP_MOUNT_SHIFT,022
@@ -58,7 +58,7 @@ for variant in base unsafe-live-publish unsafe-live-rollback unsafe-entry unsafe
  leaf="$work/base.s"
  load="$work/load.s"
  case "$variant" in base) ;; unsafe-map) leaf="$work/unsafe-map.s";; *) load="$work/$variant.s";; esac
- if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "pure-lowmem-$variant-v1935" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0-v1.s" "$here/test-native-v1935.s" "$leaf" "$load" "$work/attach.s" > "$work/$variant.log" 2>&1; then
+ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "pure-lowmem-$variant-v1935" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0.s" "$here/test-native-v1935.s" "$leaf" "$load" "$work/attach.s" > "$work/$variant.log" 2>&1; then
   [ "$variant" = base ] || { echo "FAIL: unsafe $variant accepted"; exit 1; }
   cat "$work/$variant.log"
  else

@@ -7,7 +7,7 @@
 
 #define RUN_PATH_WORDS 3U
 #define RUN_ARG_WORDS  2U
-#define RUN_PATH_OFF   SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF   SYS_RUN_FIXED_WORDS
 #define RUN_ARG0_OFF   (RUN_PATH_OFF + RUN_PATH_WORDS)
 #define RUN_ARG1_OFF   (RUN_ARG0_OFF + RUN_PATH_WORDS)
 #define RUN_MAP_OFF    (RUN_ARG1_OFF + RUN_ARG_WORDS)
@@ -50,13 +50,13 @@ static int
 spawn_mode(int mode, int rd, int wr, int ctrl_rd, int regular_fd)
 {
         kword_t block[RUN_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
         unsigned int nmap;
 
         for (i = 0U; i < RUN_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->argc = 2UL;
         run->envc = 0UL;
@@ -86,7 +86,7 @@ spawn_mode(int mode, int rd, int wr, int ctrl_rd, int regular_fd)
                 block[RUN_MAP_OFF + nmap++] =
                     SYS_RUN_FD_MAP(6U, (unsigned int)regular_fd);
         run->fdmap_count = nmap;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_MAP_OFF + nmap);
         return dsys_run(run);
 }

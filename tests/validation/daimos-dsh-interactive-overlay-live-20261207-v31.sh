@@ -12,7 +12,7 @@ probe create-script
 command ECHO 'ECHO FILE:$1' > /CONFIG/INT31S
 end
 probe remove-optional
-command RM /SYSTEM/DSHINT31; ECHO RMSTATUS:$?
+command RM /SYSTEM/DSHINT; ECHO RMSTATUS:$?
 line ^RMSTATUS:0$
 end
 probe script-command

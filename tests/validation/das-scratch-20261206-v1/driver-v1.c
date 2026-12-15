@@ -34,5 +34,5 @@ int main(int argc, char **argv)
             return 2;
         envp[0] = env;
     }
-    return assemble_staged_v2(argc, args, envp);
+    return assemble_staged(argc, args, envp);
 }

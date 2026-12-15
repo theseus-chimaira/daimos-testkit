@@ -7,8 +7,8 @@
         .globl  dtfs_dtc_write_jump
         .globl  bcache_reclaim
         .globl  bcache_invalidate_all
-        .globl  dtfs_intent_mount_gate_v1561
-        .globl  dtfs_mark_unit_suspect_v1522
+        .globl  dtfs_intent_mount_gate
+        .globl  dtfs_mark_unit_suspect
         .globl  kret_neg1
         .globl  dtfs_cache_mount
         .globl  bcache_state
@@ -44,7 +44,7 @@ dtfs_write_fail_v1818:
 
 ; An actual mount-gate call can overwrite all argument ACs.  The
 ; production veneer must restore them from its process stack.
-dtfs_intent_mount_gate_v1561:
+dtfs_intent_mount_gate:
         aos     dtfs_gate_calls_v1818
         setz    1,
         movei   2,7
@@ -66,7 +66,7 @@ dtfs_write_sink_v1818:
         setz    1,
         popj    17,
 
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         seto    1,
         popj    17,
 kret_neg1:

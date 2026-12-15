@@ -3,9 +3,9 @@
         .text
         .globl main
         .globl __test_exit
-        .globl dtfs_intent_first_write_v1553
-        .globl dtfs_intent_owned_arm_v1552
-        .globl dtfs_intent_owned_verify_v1554
+        .globl dtfs_intent_first_write
+        .globl dtfs_intent_owned_arm
+        .globl dtfs_intent_owned_verify
         .globl vfs_mount_root_base
         .globl vfs_mount_limit
         .globl dtfs_media_base
@@ -45,7 +45,7 @@ case_set_prearmed_v1554:
         movei   1,0040000
         iorm    1,media_v1554
 case_not_armed_v1554:
-        caie    3,2                    ; old DTVOL1, no FORMAT_V2 bit
+        caie    3,2                    ; old DTVOL1, no FORMAT_DURABLE bit
         jrst    case_not_legacy_v1554
         movei   1,2
         movem   1,media_v1554
@@ -109,7 +109,7 @@ case_call_v1554:
         jrst    case_call_real_v1554
         setz    2,
 case_call_real_v1554:
-        pushj   17,dtfs_intent_first_write_v1553
+        pushj   17,dtfs_intent_first_write
         came    1,1(014)
         jrst    case_bad_v1554
         move    1,calls_v1554
@@ -131,7 +131,7 @@ case_bad_v1554:
 
 ; Strict v1552 physical/MM boundary. Its native behavior has already
 ; been accepted in v1551-v1552; only the mount authentication is new.
-dtfs_intent_owned_arm_v1552:
+dtfs_intent_owned_arm:
         aos     calls_v1554
         caie    1,2
         jrst    arm_wrong_v1554
@@ -170,7 +170,7 @@ arm_wrong_v1554:
         popj    17,
 
 ; Each subsequent write must call the pinned physical DIRTY verifier.
-dtfs_intent_owned_verify_v1554:
+dtfs_intent_owned_verify:
         aos     calls_v1554
         caie    1,2
         jrst    arm_wrong_v1554

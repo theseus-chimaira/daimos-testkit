@@ -3,11 +3,11 @@
         .text
         .globl main
         .globl __test_exit
-        .globl dtfs_intent_mount_gate_v1561
-        .globl dtfs_intent_first_write_v1553
+        .globl dtfs_intent_mount_gate
+        .globl dtfs_intent_first_write
         .globl vfs_mount_root_base
         .globl dtfs_media_base
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl vfs_mount_policy
         .globl vfs_mount_limit
 
@@ -36,14 +36,14 @@ case_next_v1561:
         movei   4,media_v1561
         movem   4,dtfs_media_base
         movei   4,aux_v1561
-        movem   4,vfs_mount_aux_base_v1560
+        movem   4,vfs_mount_aux_base
         move    4,010(010)             ; missing table selector
         cain    4,1
         setzm   vfs_mount_root_base
         cain    4,2
         setzm   dtfs_media_base
         cain    4,3
-        setzm   vfs_mount_aux_base_v1560
+        setzm   vfs_mount_aux_base
         cain    4,4
         setzm   vfs_mount_limit
         move    4,011(010)             ; simulated physical service result
@@ -54,7 +54,7 @@ case_next_v1561:
         ; must not read the caller's volatile AC10 as a case pointer.
         movem   010,case_ptr_v1561
         move    1,(010)
-        pushj   17,dtfs_intent_mount_gate_v1561
+        pushj   17,dtfs_intent_mount_gate
         came    1,012(010)
         jrst    bad_return_v1561
         move    4,calls_v1561
@@ -100,7 +100,7 @@ bad_calls_v1561:
 ; Stub only the independently proven lower v1553/v1552/v1551/v1554
 ; hardware/MM layers, never the production v1561 mount/owner bridge.
 ; This explicitly validates the exact slot and retained basep pointer.
-dtfs_intent_first_write_v1553:
+dtfs_intent_first_write:
         aos     calls_v1561
         move    4,case_ptr_v1561
         move    4,023(4)               ; expected exact V2 slot
@@ -160,7 +160,7 @@ lower_error_v1561:
         .data
 vfs_mount_root_base: .word roots_v1561
 dtfs_media_base: .word media_v1561
-vfs_mount_aux_base_v1560: .word aux_v1561
+vfs_mount_aux_base: .word aux_v1561
 vfs_mount_limit: .word 2
 vfs_mount_policy: .word 0
 roots_v1561: .block 2

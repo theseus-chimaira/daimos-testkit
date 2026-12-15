@@ -14,6 +14,6 @@ if a.replace(b'\r', b'') != (w / 'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1896.py" "$kit" "$V1896_BUILD" "$V1896_WORK"
 python3 "$here/negative-v1896.py" "$kit" "$V1896_BUILD" "$V1896_WORK"
-sha256sum "$V1896_BUILD/kcore.dxr" "$V1896_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1896_BUILD/kcore.dxr" "$V1896_BUILD/pure-mres.dxr" \
   "$V1896_WORK/physical.clean"
 echo 'PASS v1896: original native target cleanup MM free -5 conserves both owners and parent progresses'

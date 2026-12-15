@@ -13,7 +13,7 @@ work.mkdir()
 prefix = Path(os.environ.get("PDP10_PREFIX", str(Path.home() / "cross")))
 sources = [
     Path(__file__).with_name("probe-v1970.s"),
-    root / "system/kernel/drivers/rm10_io_v1970.s",
+    root / "system/kernel/drivers/rm10_io.s",
     root / "system/kernel/drivers/device_state.s",
     root / "system/kernel/storage/storage_router.s",
     root / "system/kernel/core/ret.s",

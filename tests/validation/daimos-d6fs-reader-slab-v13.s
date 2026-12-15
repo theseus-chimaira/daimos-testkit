@@ -196,7 +196,7 @@ secondary_handoff:
         .word   2                       ; freemap blocks
         .word   020                     ; super A block
         .word   021                     ; super B block
-        .word   044066263602            ; D6FS_MOUNT_MAGIC
+        .word   0442646630002            ; D6FS_MOUNT_MAGIC
         .word   0600015,,0400           ; DRM INTERLEAVE set mask,,base
         .word   02000                   ; backing capacity
 

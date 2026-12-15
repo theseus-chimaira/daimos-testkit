@@ -22,7 +22,7 @@ v1902_prepare(void)
         PROC_SET_TRANSITION(p);
         add_extent(RESTORE, WORDS, MM_TYPE_PROCESS);
         u[PROC_FINALIZE_OFFSET] =
-            PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, RESTORE);
+            PROC_PURE_FULL_ESCROW(SOURCE + OMIT, RESTORE);
         u[020] = V1902_PC;
         u[PROC_FDCTL_OFFSET] = V1902_FDCTL;
         free_count_v1381 = 0U;
@@ -48,12 +48,12 @@ v1902_retained(unsigned int source_pins, unsigned int target_pins)
             MM_EXTENT_TYPE(&mm_extents[1]) == MM_TYPE_PROCESS &&
             MM_EXTENT_PINS(&mm_extents[1]) == target_pins &&
             PROC_TRANSITION(p) && !VM_PDP6_BASE(p) &&
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) == 0 &&
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) == 0 &&
             swap_slots[SLOT].state == BACKING &&
             u[PROC_SWAP_BACKING_OFFSET] == BACKING &&
             u[020] == V1902_PC && u[PROC_FDCTL_OFFSET] == V1902_FDCTL &&
             u[PROC_FINALIZE_OFFSET] ==
-                PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, RESTORE) &&
+                PROC_PURE_FULL_ESCROW(SOURCE + OMIT, RESTORE) &&
             pi_depth_v1381 == 0U &&
             pi_disable_count_v1381 == pi_restore_count_v1381 &&
             check_suffix_v1384();
@@ -72,7 +72,7 @@ v1902_unlocked(void)
             MM_EXTENT_OWNER(&mm_extents[0]) == SLOT &&
             !MM_EXTENT_PINNED(&mm_extents[0]) &&
             !PROC_TRANSITION(p) && !VM_PDP6_BASE(p) &&
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) == 0 &&
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) == 0 &&
             swap_slots[SLOT].state == BACKING &&
             u[PROC_SWAP_BACKING_OFFSET] == BACKING &&
             u[020] == V1902_PC && u[PROC_FDCTL_OFFSET] == V1902_FDCTL &&

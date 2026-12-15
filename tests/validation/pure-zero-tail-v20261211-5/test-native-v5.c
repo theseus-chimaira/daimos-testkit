@@ -1,8 +1,8 @@
 /* Appended to the existing native v1384 fixture. The real candidate
  * transaction and MM range/storage-map ASM are linked separately.
  * The provider and MM allocator are controlled, as in v1384. */
-#include "proc_pure_zero_tail_v20261211_5.h"
-extern int pdp6_pure_detach_v1609(unsigned int, struct proc *, kword_t);
+#include "proc_pure_zero_tail.h"
+extern int pdp6_pure_detach(unsigned int, struct proc *, kword_t);
 #define ZERO_END_V5 (TEXT + 020UL)
 
 static int fail_load_v5;
@@ -42,13 +42,13 @@ static void reset_zero_v5(void)
 static int zero_drop_v5(void)
 {
         struct proc *p = &process_slots[SLOT];
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         if (mm_extent_count != 1 || VM_PDP6_BASE(p) ||
             PROC_TRANSITION(p) ||
-            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) != 0 ||
-            proc_pure_no_user_owner_v20261211_5(SLOT) != 0)
+            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL) ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) != 0 ||
+            proc_pure_no_user_owner(SLOT) != 0)
                 return 4;
         return 0;
 }
@@ -67,22 +67,22 @@ int main(void)
         /* No private user extent, only existing U-area. */
         PROC_SET_TRANSITION(p);
         refuse_restore_alloc = 1;
-        if (proc_pure_ram_restore_v1391(SLOT, load_v5) != MM_ERR_NOMEM ||
+        if (proc_pure_ram_restore(SLOT, load_v5) != MM_ERR_NOMEM ||
             mm_extent_count != 1 || PROC_TRANSITION(p))
                 return 0201;
         refuse_restore_alloc = 0;
         fail_load_v5 = 1;
         PROC_SET_TRANSITION(p);
-        if (proc_pure_ram_restore_v1391(SLOT, load_v5) != MM_ERR_INVAL ||
+        if (proc_pure_ram_restore(SLOT, load_v5) != MM_ERR_INVAL ||
             mm_extent_count != 1 || PROC_TRANSITION(p) ||
-            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5))
+            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL))
                 return 0202;
         fail_load_v5 = 0;
         PROC_SET_TRANSITION(p);
-        if (proc_pure_ram_restore_v1391(SLOT, load_v5) != MM_OK ||
+        if (proc_pure_ram_restore(SLOT, load_v5) != MM_OK ||
             VM_PDP6_BASE(p) != RESTORE || mm_extent_count != 2 ||
             PROC_TRANSITION(p) || (PROC_CRED_WORD(p) &
-            PROC_PURE_ZERO_TAIL_V20261211_5))
+            PROC_PURE_ZERO_TAIL))
                 return 0203;
         for (i = 0; i < WORDS; ++i)
                 if (dest[i] != (i >= 020U && i < ZERO_END_V5 ?
@@ -91,16 +91,16 @@ int main(void)
         /* A single nonzero writable word must preserve the RAW extent. */
         reset_zero_v5();
         source[WORDS-1] = 1UL;
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 0301;
         if (PROC_TRANSITION(p) ||
             mm_extent_count != 2 || source[WORDS-1] != 1UL ||
-            (PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5))
+            (PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL))
                 return 0302;
         PROC_SET_TRANSITION(p);
-        if (proc_pure_ram_restore_v1391(SLOT, load_v5) != MM_OK ||
+        if (proc_pure_ram_restore(SLOT, load_v5) != MM_OK ||
             dest[WORDS-1] != 1UL || PROC_TRANSITION(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT))
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT))
                 return 0303;
         /* Terminal cleanup needs no restored APR or source media. */
         reset_zero_v5();
@@ -108,9 +108,9 @@ int main(void)
         if (rc) return 0400 + rc;
         PROC_SET_STATE(p, PROC_ZOMB);
         PROC_SET_TRANSITION(p);
-        if (pdp6_pure_detach_v1609(SLOT, p, BACKING) != MM_OK ||
+        if (pdp6_pure_detach(SLOT, p, BACKING) != MM_OK ||
             mm_extent_count != 1 ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0)
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0)
                 return 0501;
         if (pi_depth_v1381 || pi_disable_count_v1381 != pi_restore_count_v1381)
                 return 0502;

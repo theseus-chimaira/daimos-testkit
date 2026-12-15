@@ -6,7 +6,7 @@
 
 #define PATH_WORDS 3U
 #define ARG_WORDS 2U
-#define PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define PATH_OFF SYS_RUN_FIXED_WORDS
 #define ARG0_OFF (PATH_OFF + PATH_WORDS)
 #define ARG1_OFF (ARG0_OFF + PATH_WORDS)
 #define MAP_OFF (ARG1_OFF + ARG_WORDS)
@@ -31,12 +31,12 @@ static int
 run_child(void)
 {
         kword_t block[BLOCK_WORDS];
-        struct sys_run_v2 *req;
+        struct sys_run *req;
         unsigned int i;
 
         for (i = 0U; i < BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        req = (struct sys_run_v2 *)block;
+        req = (struct sys_run *)block;
         req->flags = SYS_RUN_PGRP_INHERIT;
         req->argc = 2UL;
         req->fdmap_count = 3UL;
@@ -49,7 +49,7 @@ run_child(void)
         block[MAP_OFF] = SYS_RUN_FD_MAP(0U, 0U);
         block[MAP_OFF + 1U] = SYS_RUN_FD_MAP(1U, 1U);
         block[MAP_OFF + 2U] = SYS_RUN_FD_MAP(2U, 2U);
-        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             BLOCK_WORDS);
         return dsys_run(req);
 }

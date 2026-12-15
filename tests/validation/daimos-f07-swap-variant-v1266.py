@@ -61,10 +61,10 @@ def main():
         ['git', '-C', str(ROOT), 'show', BASELINE_REF +
          ':system/kernel/proc/proc_swap_pdp6.s'], text=True)
     fallback = 'proc_swap_service_reclaim_v1208:'
-    cooldown = 'proc_swap_service_cooldown_v833:'
+    cooldown = 'proc_swap_service_cooldown:'
     assert fallback not in baseline and baseline.count(cooldown) == 1
     experimental = baseline.replace(cooldown,
-                                    fallback + '\n        jrst    proc_swap_service_cooldown_v833\n' +
+                                    fallback + '\n        jrst    proc_swap_service_cooldown\n' +
                                     cooldown, 1)
     for original, clean in ((baseline, True), (experimental, False)):
         check(original, clean, True)

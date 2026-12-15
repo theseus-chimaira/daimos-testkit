@@ -88,7 +88,7 @@ kword_t dsys_seek(int fd, kword_t offset, unsigned int whence)
     return pos < 0 || pos % 8 != 0 ? (kword_t)-1 : (kword_t)(pos / 8);
 }
 
-int dsys_exec(struct sys_exec_v1 *args)
+int dsys_exec(struct sys_exec_args *args)
 {
     (void)args;
     return -1; /* Direct phase invocation only, never the EXEC chain. */

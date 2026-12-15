@@ -12,11 +12,11 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/pure-full-refusal-audit-v1640.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 build="$PURE_FULL_REFUSAL_BUILD_V1640"
-"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres-v1612.dxr" \
+"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres.dxr" \
     >"$work/mres.txt"
 test $# -eq 0
 python3 "$here/audit-v1640.py" "$build/kcore.map" \
-    "$build/pure-mres-v1612.map" "$work/mres.txt" \
+    "$build/pure-mres.map" "$work/mres.txt" \
     "$PURE_FULL_REFUSAL_TRACE_V1640" \
     "$build/../user/init-v1614.c" "$build/../user/init.dxr" \
     "$build/../user/comp-v1638.dxr" \
@@ -64,7 +64,7 @@ Path(sys.argv[4]).write_text(before + first + segment + last + after,
 PY
 for mutant in pin-mutant return-mutant; do
     if python3 "$here/audit-v1640.py" "$build/kcore.map" \
-        "$build/pure-mres-v1612.map" "$work/mres.txt" \
+        "$build/pure-mres.map" "$work/mres.txt" \
         "$work/$mutant" "$build/../user/init-v1614.c" \
         "$build/../user/init.dxr" "$build/../user/comp-v1638.dxr" \
         "$build/../tsfs-root-v1638.manifest" \

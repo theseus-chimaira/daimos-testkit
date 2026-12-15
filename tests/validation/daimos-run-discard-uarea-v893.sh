@@ -80,8 +80,8 @@ daimos_test_pre_free_done_v893:
         aos     daimos_test_busy_v893
         jumpn   1,proc_uarea_release_fail''')
 
-patch('proc_finish_service_discard_v892:\n        move    1,10',
-      '''proc_finish_service_discard_v892:
+patch('proc_finish_service_discard:\n        move    1,10',
+      '''proc_finish_service_discard:
         aos     daimos_test_reaper_v893
         move    1,10''')
 

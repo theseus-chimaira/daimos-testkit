@@ -9,10 +9,10 @@ p=dest/'syscall.h';s=p.read_text();a='#define SYS_PROCCTL_EVENTMASK    055U';ass
 p.write_text(s.replace(a,a+'''\n/* Cancel only an explicitly scoped direct child. -2 means retry. */
 #define SYS_PROCCTL_SCOPE_CANCEL 056U
 #define SYS_SCOPE_CANCEL_BUSY    (-2)'''))
-p=dest/'proc_pdp6.s';s=p.read_text();a='proc_control_range_v130:\n        caile   1,041';assert s.count(a)==1
-s=s.replace(a,'''proc_control_range_v130:
+p=dest/'proc_pdp6.s';s=p.read_text();a='proc_control_range:\n        caile   1,041';assert s.count(a)==1
+s=s.replace(a,'''proc_control_range:
         cain    1,056
-        jrst    proc_scope_cancel_v153
+        jrst    proc_scope_cancel
         caile   1,041''')
 s+='''
         .text
@@ -22,7 +22,7 @@ s+='''
 ; A scoped child cannot detach that lifetime by changing domain/UID.
 ; Return 0 when queued or already terminal, -2 for temporary transition,
 ; -1 for invalid/unowned/unmarked live child. No remote FILE close.
-proc_scope_cancel_v153:
+proc_scope_cancel:
         jumpe   2,kret_neg1
         caml    2,proc_high_slot
         jrst    kret_neg1
@@ -48,24 +48,24 @@ proc_scope_cancel_v153:
         hlrz    5,4
         jumpe   5,kret_neg1
         skipge  PROC_CRED_OFFSET(5)
-        jrst    proc_scope_cancel_owned_v153
+        jrst    proc_scope_cancel_owned
         jrst    kret_neg1
-proc_scope_cancel_owned_v153:
+proc_scope_cancel_owned:
         move    3,PROC_FDCTL_OFFSET(5)
         trne    3,PROC_FATAL_CLOSE_BIT
         jrst    kret_zero
         trnn    4,PROC_TRANSITION_RH
-        jrst    proc_scope_cancel_queue_v153
+        jrst    proc_scope_cancel_queue
         move    3,PROC_FINALIZE_OFFSET(5)
         tlnn    3,PROC_FINALIZE_MARK_LH
-        jrst    proc_scope_cancel_busy_v153
+        jrst    proc_scope_cancel_busy
         jrst    kret_zero             ; terminal finalizer already owns EXIT
-proc_scope_cancel_busy_v153:
+proc_scope_cancel_busy:
         movni   1,2
         popj    17,
-proc_scope_cancel_queue_v153:
+proc_scope_cancel_queue:
         move    1,7
         move    2,6
-        jrst    proc_scope_queue_v152
+        jrst    proc_scope_queue
 '''
 p.write_text(s)

@@ -22,7 +22,7 @@ import sys
 repo, self, work = (Path(item) for item in sys.argv[1:])
 runtime = (repo / 'system/kernel/fs/d6fs_runtime.s').read_text()
 adapter = (repo / 'system/kernel/storage/fs_backing.s').read_text()
-gate = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
+gate = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
 cache = (repo / 'system/kernel/storage/bcache_pdp6.s').read_text()
 fixture = (self / 'daimos-p1c-write-through-cache-v1602.s').read_text()
 
@@ -30,7 +30,7 @@ def extract(source, start, end):
     assert source.count(start) == 1 and source.count(end) == 1
     return source[source.index(start):source.index(end)]
 
-note = runtime[runtime.index('d6fs_note_failure_v1929:'):runtime.index('; AC1=reader; physically read')]
+note = runtime[runtime.index('d6fs_note_failure:'):runtime.index('; AC1=reader; physically read')]
 restore = extract(runtime, 'd6fs_restore3:\n',
                   '        .globl  d6fs_reader_commit_cache\n')
 commit = extract(runtime, 'd6fs_reader_commit_cache:\n',
@@ -38,17 +38,17 @@ commit = extract(runtime, 'd6fs_reader_commit_cache:\n',
 assert commit.count('pushj   17,bcache_workspace_invalidate') == 1
 assert commit.count('pushj   17,fs_backing_write') == 1
 assert commit.count('pushj   17,bcache_store') == 1
-assert commit.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
+assert commit.count('pushj   17,kcore_root_fs_io_failure') == 1
 assert commit.index('bcache_workspace_invalidate') < \
     commit.index('fs_backing_write') < commit.index('bcache_store')
-assert gate.count('kcore_root_fs_io_failure_v1538:\n') == 1
+assert gate.count('kcore_root_fs_io_failure:\n') == 1
 assert cache.count('bcache_state:') == 1
 assert cache.count('bcache_workspace_tag:') == 1
 linked = ('.text\n.globl d6fs_reader_commit_cache\n'
-          '.globl kcore_critical_media_root_halt_v1515\n'
-          '.globl kcore_critical_media_swap_halt_v1515\n'
+          '.globl kcore_critical_media_root_halt\n'
+          '.globl kcore_critical_media_swap_halt\n'
           + restore + commit + note + adapter +
-          gate[gate.index('kcore_root_fs_io_failure_v1538:\n'):]
+          gate[gate.index('kcore_root_fs_io_failure:\n'):]
           + '\n.globl bcache_state\n.globl bcache_workspace_tag\n'
           + cache)
 (work / 'source-v1602.s').write_text(linked)
@@ -77,13 +77,13 @@ mutants = (
      'pushj   17,bcache_workspace_invalidate\n        push    17,010',
      'pushj   17,bcache_invalidate_all\n        push    17,010', 'drm-failed'),
     ('forge-failed-write-as-success',
-     'jumpn   1,d6fs_reader_commit_io_error_v1538',
-     'jumpe   1,d6fs_reader_commit_io_error_v1538', 'dsk-failed'),
+     'jumpn   1,d6fs_reader_commit_io_error',
+     'jumpe   1,d6fs_reader_commit_io_error', 'dsk-failed'),
     ('misclassify-secondary-as-root',
      'move    2,1(010)                ; actual writing reader\'s mount ID',
      'movei   2,1                     ; unsafe forced root', 'drm-failed'),
     ('publish-clean-on-failed-write',
-     'jumpn   1,d6fs_reader_commit_io_error_v1538',
+     'jumpn   1,d6fs_reader_commit_io_error',
      'jumpn   1,d6fs_reader_commit_cache_bad_v1602', 'drm-failed'),
 )
 for name, old, new, case in mutants:
@@ -114,7 +114,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 230000 --timeout 20 \
         --workdir "$work/run-$label" --name "d6write-$label-v1602" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$case-v1602.s" "$source" \
         > "$work/$label.log" 2>&1
 }

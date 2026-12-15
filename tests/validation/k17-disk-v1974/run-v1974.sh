@@ -7,7 +7,7 @@ mkdir "$2"
 w=$(cd "$2" && pwd)
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 kit=$(CDPATH= cd -- "$here/../../.." && pwd)
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/pty-run" "$kit/tools/pty-run-v1.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/pty-run" "$kit/tools/pty-run.c"
 # Copy all original disk members; never modify the source build media.
 python3 - "$b" "$w" <<'PY'
 from pathlib import Path

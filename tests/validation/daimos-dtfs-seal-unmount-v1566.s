@@ -4,22 +4,22 @@
         .text
         .globl main
         .globl vfs_unmount
-        .globl vfs_dtfs_aux_empty_v1560
-        .globl vfs_dtfs_quiesce_begin_v1562
-        .globl vfs_dtfs_quiesce_end_v1562
+        .globl vfs_dtfs_aux_empty
+        .globl vfs_dtfs_quiesce_begin
+        .globl vfs_dtfs_quiesce_end
         .globl vfs_mount_root_base
         .globl vfs_mount_target_base
         .globl vfs_mount_policy
         .globl vfs_mount_limit
         .globl dtfs_media_base
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl vfs_namespace_root
         .globl kconst_1_1
         .globl kconst_2_2
         .globl kconst_3_3
         .globl pipe_fifo_mount_busy
         .globl proc_swap_mount_busy
-        .globl file_mount_busy_v1523
+        .globl file_mount_busy
         .globl vfs_sync
         .globl fs_provider_reg_call
         .globl file_unlock_mount
@@ -91,7 +91,7 @@ case_bad_v1566:
 pipe_fifo_mount_busy:
 proc_swap_mount_busy:
         jrst    kret_zero
-file_mount_busy_v1523:
+file_mount_busy:
         move    1,owner_v1566
         popj    17,
 vfs_sync:
@@ -185,7 +185,7 @@ vfs_mount_policy: .word 0
 vfs_mount_root_base: .word roots_v1566
 vfs_mount_target_base: .word targets_v1566
 dtfs_media_base: .word media_v1566
-vfs_mount_aux_base_v1560: .word aux_v1566
+vfs_mount_aux_base: .word aux_v1566
 vfs_namespace_root: .word 060101000003
 roots_v1566:
         .word 060101000003
@@ -208,5 +208,5 @@ bad_v1566: .word 0
 __test_exit: .block 1
 
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1

@@ -12,9 +12,9 @@ manifest="$work/tsfs-root-v1638.manifest"
 test -s "$image"
 test -s "$boot/tsfs-root.manifest"
 test -s "$boot/kinit.lowmem.words"
-test -x "$boot/d6block-v1464"
-test -x "$boot/mktsfs-v1461"
-"$boot/d6block-v1464" -x "$image" "$compressed"
+test -x "$boot/d6block"
+test -x "$boot/mktsfs"
+"$boot/d6block" -x "$image" "$compressed"
 # The installed dxrcheck inspects PLAIN DXR images only: its legacy
 # payload length test falsely calls compressed input truncated. Inspect
 # actual DXR2 headers and the exact compressed file word length instead;
@@ -47,9 +47,9 @@ PY
 cp "$boot/tsfs-root.manifest" "$manifest"
 printf 'F /SYSTEM/COMP %s 0555 0 0\n' "$compressed" >>"$manifest"
 root="$work/tsfs-v1638"
-"$boot/mktsfs-v1461" -n 3 -i 1:1 -g 1 -m "$manifest" \
+"$boot/mktsfs" -n 3 -i 1:1 -g 1 -m "$manifest" \
     -b "$boot/kinit.lowmem.words" -o "$root"
-"$boot/tsfscheck-v1461" "$root"0.dta "$root"1.dta "$root"2.dta
+"$boot/tsfscheck" "$root"0.dta "$root"1.dta "$root"2.dta
 for unit in 0 1 2; do
     cp "$root$unit.dta" "$boot/media/dtc$unit.tap"
 done

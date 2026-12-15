@@ -24,7 +24,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
     --start 1000 --step-limit 2000000 --timeout 20 \
     --workdir "$work/run" --name daimos-dpy-native-blocks-v1 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/oracle.s" \
+    "$self/daimos-test-crt0.s" "$work/oracle.s" \
     "$work/dpy_text_blocks.s" >/dev/null
 
 printf '%s\n' \

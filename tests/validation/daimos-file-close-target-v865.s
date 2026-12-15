@@ -7,7 +7,7 @@ main:
  movem 1,__uarea_other+020
  ; Close another process's file table with a provider callback.
  movei 1,__other
- pushj 17,file_close_all_at_v865
+ pushj 17,file_close_all_at
  move 1,file_table
  caie 1,__caller
  jrst fail_1

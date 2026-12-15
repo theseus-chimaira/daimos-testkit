@@ -20,7 +20,7 @@
 
 #define CROSS_V1526_RUN_PATH_WORDS 3U
 #define CROSS_V1526_ARG_WORDS 2U
-#define CROSS_V1526_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define CROSS_V1526_PATH_OFF SYS_RUN_FIXED_WORDS
 #define CROSS_V1526_ARG0_OFF \
     (CROSS_V1526_PATH_OFF + CROSS_V1526_RUN_PATH_WORDS)
 #define CROSS_V1526_ARG1_OFF \
@@ -101,7 +101,7 @@ static int
 cross_spawn_v1526(int control_read_fd, int ready_write_fd)
 {
     kword_t words[CROSS_V1526_RUN_WORDS];
-    struct sys_run_v2 *run;
+    struct sys_run *run;
     unsigned int i;
 
     for (i = 0U; i < CROSS_V1526_RUN_WORDS; ++i)
@@ -120,8 +120,8 @@ cross_spawn_v1526(int control_read_fd, int ready_write_fd)
         SYS_RUN_FD_MAP(3U, (unsigned int)control_read_fd);
     words[CROSS_V1526_MAP_OFF + 4U] =
         SYS_RUN_FD_MAP(4U, (unsigned int)ready_write_fd);
-    run = (struct sys_run_v2 *)words;
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+    run = (struct sys_run *)words;
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
         CROSS_V1526_RUN_WORDS);
     run->flags = SYS_RUN_PGRP_INHERIT;
     run->pgrp = 0UL;

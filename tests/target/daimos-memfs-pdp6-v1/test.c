@@ -168,7 +168,7 @@ backstore_free(kword_t first, kword_t blocks)
 }
 
 int
-backstore_verify_allocated_v795(kword_t first, kword_t blocks)
+backstore_verify_allocated(kword_t first, kword_t blocks)
 {
         if (backstore_verify_refuse_v1400 || !backstore_live ||
             first != 1U || blocks != 1U)

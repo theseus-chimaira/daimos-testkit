@@ -17,7 +17,7 @@ printf '.bss\n.globl __test_exit\n__test_exit: .block 1\n' > "$w/exit.s"
 "$cc" $flags $incs -S "$DAIMOS_REPO/userland/dsh/dsh_heap.c" -o "$w/heap.s"
 for emu in ${DSH_TEST_EMULATORS:-simh}; do
  mode=go; [ "$emu" != aap ] || mode=step
- p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --timeout 120 --workdir "$w/$emu" --name heap_v243 --expect __test_exit=0 --examine heap_peak_words_v243 --examine heap_refusals_v243 "$validation/daimos-test-crt0-v1.s" "$w/exit.s" "$w/test.s" "$w/heap.s" > "$w/$emu.log" 2>&1 || { tail -30 "$w/$emu.log"; exit 1; }
+ p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --timeout 120 --workdir "$w/$emu" --name heap_v243 --expect __test_exit=0 --examine heap_peak_words_v243 --examine heap_refusals_v243 "$validation/daimos-test-crt0.s" "$w/exit.s" "$w/test.s" "$w/heap.s" > "$w/$emu.log" 2>&1 || { tail -30 "$w/$emu.log"; exit 1; }
  echo "$1 $emu PASS"; cat "$w/$emu.log" | tail -15
  grep -Ei 'heap_peak_words_v243|heap_refusals_v243' "$w/$emu/heap_v243.report.txt" || true
 done

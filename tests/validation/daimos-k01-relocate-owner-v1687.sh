@@ -14,10 +14,10 @@ vm="$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s"
     sed -n '/^vm_extent_move:$/,/^\/\*\*/p' "$vm" | sed '$d'
     sed -n '/^fs_copy_words:$/,/^        \.globl  fs_zero_words/p' \
         "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
-    sed -n '/^        \.globl  kret_restore6_v20261211_34$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
+    sed -n '/^        \.globl  kret_restore6$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
     printf '%s\n' '.data' '.globl kconst_6_6' 'kconst_6_6: .word 6,,6'
 } > "$work/production.s"
-grep -q '^vm_extent_move_base_ok_v1687:' "$work/production.s"
+grep -q '^vm_extent_move_base_ok:' "$work/production.s"
 run()
 {
     name=$1
@@ -25,7 +25,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 200000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-relocate-v1687-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-relocate-owner-v1687.s" "$src" \
         > "$work/$name.log" 2>&1
 }
@@ -33,7 +33,7 @@ run production "$work/production.s" || {
     tail -35 "$work/production.log" >&2
     exit 1
 }
-sed '/^        hrrz    1,1(14)$/,/^vm_extent_move_base_ok_v1687:$/ {
+sed '/^        hrrz    1,1(14)$/,/^vm_extent_move_base_ok:$/ {
     s/^        camn    1,11$/        move    1,11/
 }' "$work/production.s" > "$work/unsafe.s"
 if run unsafe "$work/unsafe.s"; then

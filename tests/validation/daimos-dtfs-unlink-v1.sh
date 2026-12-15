@@ -15,8 +15,7 @@ mkdir -p "$work"
     -S "$self/daimos-dtfs-unlink-v1.c" -o "$work/oracle.s"
 
 {
-    printf '%s\n' '.set DTFS_ENABLE_TENEX,1' '.set DTFS_ENABLE_ITS,1' \
-        '.set DTFS_ENABLE_FOREIGN,1' '.text'
+    printf '%s\n' '.text'
     cat <<'ASM'
 ; Extracted DTFS code now references the shared kernel stack constant.
 kconst_2_2: .word 2,,2
@@ -40,5 +39,5 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
     --start 1000 --step-limit 2000000 --timeout 20 \
     --workdir "$work/run" --name daimos-dtfs-unlink-v1 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/oracle.s" "$work/unlink.s" >/dev/null
-printf '%s\n' 'dtfs-unlink: PASS (native/ITS, TENEX chain, corruption and rollback)'
+    "$self/daimos-test-crt0.s" "$work/oracle.s" "$work/unlink.s" >/dev/null
+printf '%s\n' 'dtfs-unlink: PASS (native, resize failure and backing-owner refusal)'

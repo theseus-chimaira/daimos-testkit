@@ -38,7 +38,7 @@ def inject(kernel):
     assert swap.count(start) == 1
     suffix = swap.split(start, 1)[1]
     stamp = suffix.split(event, 1)[0]
-    assert "proc_swap_service_failed_event_v1507:" in stamp
+    assert "proc_swap_service_failed_event:" in stamp
     swap = once(swap, start + stamp + event, start + event)
     swap_path.write_text(swap)
 
@@ -91,7 +91,7 @@ def inject(kernel):
     swap = once(swap, before, after)
     swap_path.write_text(swap)
 
-    entry = kernel / "storage/backstore_entry_v484.s"
+    entry = kernel / "storage/backstore_entry.s"
     data = entry.read_text()
     data += "\n; v1508 DISPOSABLE LAST-FAILED-OWNER WITNESS.\n        .bss\n"
     for name in ("record_count", "last_record", "last_meta", "last_vm",

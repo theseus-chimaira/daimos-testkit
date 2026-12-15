@@ -158,6 +158,6 @@ os.execv(os.environ['DLINK'],[os.environ['DLINK'],'--fold-plan',p,*args])
 PY
 chmod +x link-v76.py
 for cpu in pdp6 ka10; do
-    PDP10_DLINK="$w/link-v76.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$cpu" --name "fold-jrst-v76-$cpu" --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" "$w/check-v76.s" "$w/anchor-v76.s" "$w/donor-v76.s" "$w/value-v76.s"
+    PDP10_DLINK="$w/link-v76.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$cpu" --name "fold-jrst-v76-$cpu" --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/check-v76.s" "$w/anchor-v76.s" "$w/donor-v76.s" "$w/value-v76.s"
 done
 echo 'P10FOLD1 JRST V76: PASS'

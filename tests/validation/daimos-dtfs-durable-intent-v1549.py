@@ -7,18 +7,18 @@ with the v1529 Type-551 simulator. It is NOT a production runtime test.
 
 MASK = (1 << 36) - 1
 WORDS = 128
-DTVOL1 = 0o446466575421
-DTVOL2 = DTVOL1 + 1
+DTID = 0o446451440000
+DTVOL = DTID + 1
 DIRTY = 0o552255225522
 SEAL_SALT = 0o246134572610
 
 
-def make_record(version=DTVOL2, state=0, high=0o123456701234,
+def make_record(version=DTVOL, state=0, high=0o123456701234,
                 low=0o653210765432):
     assert high and low and high <= MASK and low <= MASK
     block = [0] * WORDS
     block[0:4] = [version, high, low, (~(version ^ high ^ low)) & MASK]
-    if version == DTVOL2:
+    if version == DTVOL:
         assert state in (0, DIRTY)
         block[4] = state
         block[5] = (~(version ^ high ^ low ^ state ^ SEAL_SALT)) & MASK
@@ -32,10 +32,10 @@ def parse_record(block):
     if not any(block):
         return "LEGACY"
     magic, high, low, check = block[:4]
-    if magic not in (DTVOL1, DTVOL2) or not high or not low or (
+    if magic not in (DTID, DTVOL) or not high or not low or (
             check != ((~(magic ^ high ^ low)) & MASK)):
         return "INVALID"
-    if magic == DTVOL1:
+    if magic == DTID:
         return "OLD" if not any(block[4:]) else "INVALID"
     if any(block[6:]) or block[4] not in (0, DIRTY) or block[5] != (
             (~(magic ^ high ^ low ^ block[4] ^ SEAL_SALT)) & MASK):
@@ -78,7 +78,7 @@ def exercise():
     dirty = make_record(state=DIRTY)
     check("new-v2-clean-mount", fresh_mount(original))
     check("old-v1-cannot-silently-upgrade", not fresh_mount(
-        make_record(version=DTVOL1)))
+        make_record(version=DTID)))
     check("legacy-zero-cannot-silently-upgrade", not fresh_mount([0]*WORDS))
     check("readback-after-full-dirty-mark-allows-first-data-write",
           may_write_data(physically_write(original, dirty), dirty, True))

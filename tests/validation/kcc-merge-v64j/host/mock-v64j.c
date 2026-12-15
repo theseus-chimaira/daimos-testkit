@@ -58,7 +58,7 @@ int dsys_unlink(kword_t *p)
     unpack(p,s);
     return unlink(map(s));
 }
-int dsys_exec(struct sys_exec_v1 *e)
+int dsys_exec(struct sys_exec_args *e)
 {
     const kword_t *p=(const kword_t *)e+3;
     unsigned i;

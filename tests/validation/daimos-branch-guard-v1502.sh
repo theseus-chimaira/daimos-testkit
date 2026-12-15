@@ -12,7 +12,7 @@ cp "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" \
    "$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s" \
    "$work/kernel/proc/"
 cp "$DAIMOS_REPO/system/kernel/storage/backstore.s" \
-   "$DAIMOS_REPO/system/kernel/storage/backstore_entry_v484.s" \
+   "$DAIMOS_REPO/system/kernel/storage/backstore_entry.s" \
    "$work/kernel/storage/"
 python3 "$self/daimos-backstore-term-branch-v1499.py" "$work/kernel"
 
@@ -23,7 +23,7 @@ import sys
 
 proc, fixture, output = map(Path, sys.argv[1:])
 text = proc.read_text()
-anchor = 'proc_event_fatal_other_defer_term_v926:\n'
+anchor = 'proc_event_fatal_other_defer_term:\n'
 if text.count(anchor) != 1:
     raise AssertionError('v1502: original scoped event branch moved')
 lines = text.split(anchor, 1)[1].splitlines()
@@ -44,7 +44,7 @@ PY
     --exec-mode step --start 1000 --step-limit 80000 --timeout 15 \
     --workdir "$work/pass" --name scoped-branch-v1502 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/guard.s" \
+    "$self/daimos-test-crt0.s" "$work/guard.s" \
     > "$work/pass.log" 2>&1 || {
         tail -45 "$work/pass.log" >&2
         exit 1
@@ -66,7 +66,7 @@ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 80000 --timeout 15 \
     --workdir "$work/wrong" --name inverted-branch-v1502 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/wrong.s" \
+    "$self/daimos-test-crt0.s" "$work/wrong.s" \
     > "$work/wrong.log" 2>&1; then
     echo 'FAIL v1502: inverted diagnostic guard falsely passed' >&2
     exit 1

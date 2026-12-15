@@ -26,14 +26,14 @@ def prepare(kit, build, probe, prior, work, dxrcheck, objdump):
         raise ValueError("resident parent HB marker must follow child BRK/PIPE")
     v1894["read"](kit, build, probe, prior, work, dxrcheck, objdump)
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     physbase = base["read_probe"](build, probe)
     opcodes = base["source_words"](build, dxrcheck)
-    obj = build / "proc_pure_full_v1611.dobj"
+    obj = build / "proc_pure_full.dobj"
     symtab = subprocess.check_output([str(objdump), "-t", str(obj)],
                                      encoding="ascii")
     initial = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,"
-                         r"([0-7]{6})\s+proc_pure_ram_restore_v1391\s*$", symtab)
+                         r"([0-7]{6})\s+proc_pure_ram_restore\s*$", symtab)
     relocs = subprocess.check_output([str(objdump), "-r", str(obj)],
                                      encoding="ascii")
     offsets = [int(x, 8) for x in re.findall(
@@ -41,7 +41,7 @@ def prepare(kit, build, probe, prior, work, dxrcheck, objdump):
     if len(initial) != 1 or len(offsets) != 4 or offsets != sorted(offsets):
         raise ValueError("original compiled FULL unpin call offsets changed")
     origin = int(initial[0], 8)
-    calls = [pure["proc_pure_ram_restore_v1391"] + offset - origin
+    calls = [pure["proc_pure_ram_restore"] + offset - origin
              for offset in offsets]
     expected_opcode = 0o260740000000 | core["mm_unpin"]
     if any(opcodes.get(call) != expected_opcode for call in calls):

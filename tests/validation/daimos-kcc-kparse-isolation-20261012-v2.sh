@@ -27,7 +27,7 @@ end
 PROBES
 printf 'boot=%s\nstart=%s\n' "$KPARSE_BOOT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$work/manifest.txt"
 set +e
-"$os_testkit/tools/daimos-simh-harness-v6.sh" \
+"$os_testkit/tools/daimos-simh-harness-snapshot.sh" \
         --daimos-repo "$DAIMOS_REPO" --dofile "$KPARSE_BOOT" \
         --pty-run "$KPARSE_PTY" --login ROOT --probes "$work/probes" \
         --work-dir "$work/run" --markdown-report "$work/report.md" \

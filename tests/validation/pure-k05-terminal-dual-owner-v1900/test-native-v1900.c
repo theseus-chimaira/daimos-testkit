@@ -65,7 +65,7 @@ v1900_retired(void)
         kword_t *u = (kword_t *)(unsigned long)V1609_UAREA;
         return mm_extent_count == 1 && v1900_peer_ok() &&
             p->vm_state == ~(kword_t)0 &&
-            proc_storage_expect_v30(V1609_SLOT,
+            proc_storage_expect(V1609_SLOT,
                 PROC_STORAGE_RESIDENT) == 0 &&
             records_v1609[V1609_SLOT].state == 0UL &&
             u[PROC_SWAP_BACKING_OFFSET] == 0UL &&
@@ -158,7 +158,7 @@ v1900_foreign_and_invalid(void)
             MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PROCESS ||
             MM_EXTENT_OWNER(&mm_extents[1]) != V1900_PEER_SLOT ||
             MM_EXTENT_BASE(&mm_extents[1]) != V1900_PEER ||
-            proc_storage_expect_v30(V1609_SLOT,
+            proc_storage_expect(V1609_SLOT,
                 PROC_STORAGE_RESIDENT) != 0)
                 return 7;
 

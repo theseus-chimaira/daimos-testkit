@@ -28,7 +28,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 160000 --timeout 25 \
     --workdir "$work/run" --name pipe-char-v901 --expect __test_exit="$expected_exit" \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-pipe-char-v901.s" > "$work/log" 2>&1 || {
         tail -70 "$work/log" >&2; exit 1
     }

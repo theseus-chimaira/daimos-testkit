@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__shrink
-        pushj 17,proc_swap_exchange_account_v787
+        pushj 17,proc_swap_exchange_account
         jumpn 1,fail
         move 1,proc_swap_blocks_used
         caie 1,017
@@ -16,7 +16,7 @@ main:
         caie 1,2
         jrst fail
         movei 1,__grow
-        pushj 17,proc_swap_exchange_account_v787
+        pushj 17,proc_swap_exchange_account
         jumpn 1,fail
         move 1,proc_swap_blocks_used
         caie 1,021
@@ -30,7 +30,7 @@ check_refusal_v1405:
         movei 1,account_refusal_v1405
         movem 1,__resume_v1405
         movei 1,__shrink
-        pushj 17,proc_swap_exchange_account_v787
+        pushj 17,proc_swap_exchange_account
         jrst fail                       ; refused tail cannot return
 account_refusal_v1405:
         move 1,__invariant_calls_v1405
@@ -58,8 +58,8 @@ backstore_free:
 free_ok_v1405:
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos __invariant_calls_v1405
         jrst @__resume_v1405
         .data

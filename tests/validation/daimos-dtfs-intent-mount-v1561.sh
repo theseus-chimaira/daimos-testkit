@@ -15,9 +15,9 @@ from pathlib import Path
 import sys
 
 repo,work=(Path(s) for s in sys.argv[1:])
-source=(repo/'system/kernel/fs/dtfs_intent_mount_gate_v1561.s').read_text()
-assert source.count('pushj   17,dtfs_intent_first_write_v1553')==1
-assert source.count('move    013,vfs_mount_aux_base_v1560')==1
+source=(repo/'system/kernel/fs/dtfs_intent_mount_gate.s').read_text()
+assert source.count('pushj   17,dtfs_intent_first_write')==1
+assert source.count('move    013,vfs_mount_aux_base')==1
 v2=0o100000
 armed=0o40000
 uncertain=0o400000
@@ -124,16 +124,16 @@ for c in cases:
 
 mutants=(
     ('skip-lower-physical-gate',
-     'pushj   17,dtfs_intent_first_write_v1553',
+     'pushj   17,dtfs_intent_first_write',
      'setz    1, ; falsely skip physical DIRTY verification'),
     ('wrong-MM-owner-slot',
      'add     013,4                   ; EXACT retained per-mount basep',
-     'move    013,vfs_mount_aux_base_v1560 ; wrong fixed slot owner'),
+     'move    013,vfs_mount_aux_base ; wrong fixed slot owner'),
     ('disable-RO-before-DIRTY',
-     'trne    6,1\n        jrst    dtfs_mount_gate_refuse_v1561\n'
-     '        move    013,vfs_mount_aux_base_v1560',
-     'trnn    6,1\n        jrst    dtfs_mount_gate_refuse_v1561\n'
-     '        move    013,vfs_mount_aux_base_v1560'),
+     'trne    6,1\n        jrst    dtfs_mount_gate_refuse\n'
+     '        move    013,vfs_mount_aux_base',
+     'trnn    6,1\n        jrst    dtfs_mount_gate_refuse\n'
+     '        move    013,vfs_mount_aux_base'),
     ('allow-duplicated-physical-V2',
      'caie    7,1                     ; V2 requires ONE unit owner',
      'caie    7,2                     ; wrong owner count'),
@@ -142,8 +142,8 @@ mutants=(
     ('ignore-original-media-identity',
      'came    6,015', 'came    6,6'),
     ('ignore-retained-MM-after-IO',
-     'skipn   (013)\n        jrst    dtfs_mount_gate_post_owner_v1561',
-     'skipn   013\n        jrst    dtfs_mount_gate_post_owner_v1561'),
+     'skipn   (013)\n        jrst    dtfs_mount_gate_post_owner',
+     'skipn   013\n        jrst    dtfs_mount_gate_post_owner'),
     ('ignore-V2-media-flag',
      'trnn    5,0100000', 'trne    5,0100000'),
     ('ignore-physical-unit-match',
@@ -154,9 +154,9 @@ mutants=(
     ('ignore-public-mount-ID',
      'came    6,2', 'came    6,6'),
     ('ignore-physical-error',
-     'jumpn   1,dtfs_mount_gate_refuse_v1561\n'
+     'jumpn   1,dtfs_mount_gate_refuse\n'
      '\n        ; All I/O above may sleep.',
-     'jumpe   1,dtfs_mount_gate_refuse_v1561\n'
+     'jumpe   1,dtfs_mount_gate_refuse\n'
      '\n        ; All I/O above may sleep.'),
     ('allow-out-of-range-unit',
      'caile   010,7', 'caile   010,077'),
@@ -175,11 +175,11 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 300000 --timeout 18 \
         --workdir "$work/run-$label" --name "dtfs-intent-$label-v1561" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-intent-mount-v1561.s" \
         "$work/cases-v1561.s" "$source" > "$work/$label.log" 2>&1
 }
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_gate_v1561.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_gate.s"; then
     tail -65 "$work/baseline.log" >&2
     echo 'FAIL v1561: actual native per-mount physical intent bridge' >&2
     exit 1

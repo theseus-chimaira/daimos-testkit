@@ -42,10 +42,10 @@ init_disk:
  caige 6,0600
  jrst init_disk
  movei 1,__run_req
- pushj 17,proc_swap_exchange_preflight_v791
+ pushj 17,proc_swap_exchange_preflight
  jumpn 1,fail_preflight
  movei 1,__run_req
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  jumpn 1,fail_live
  ; Reject inconsistent stable B executable backing before any write.
  setzm __pure_uarea+0506
@@ -55,7 +55,7 @@ init_disk:
  movei 4,044
  pushj 17,blockset_direct_configure
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  camn 1,[-1]
  jrst restore_backing
  jrst fail_live
@@ -66,7 +66,7 @@ restore_backing:
  movei 1,0400
  andcam 1,__bitmap
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  camn 1,[-1]
  jrst restore_bitmap
  jrst fail_entry
@@ -78,7 +78,7 @@ restore_bitmap:
  movei 1,0777
  movem 1,__a_uarea+0506
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  camn 1,[-1]
  jrst restore_a_backing_v1241
  jrst fail_entry
@@ -87,7 +87,7 @@ restore_a_backing_v1241:
  ; A must have an original executable backing record to save.
  setzm __a_record
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  camn 1,[-1]
  jrst restore_a_record_v1241
  jrst fail_entry
@@ -105,7 +105,7 @@ restore_a_record_v1241:
  movei 4,037
  movem 4,__transfer+5
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  camn 1,[-1]
  jrst restore_a_span_v824
  jrst fail_entry
@@ -122,7 +122,7 @@ restore_a_span_v824:
  addi 4,1
  movem 4,__transfer+1
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  camn 1,[-1]
  jrst restore_alignment_v825
  jrst fail_entry
@@ -133,7 +133,7 @@ restore_alignment_v825:
  caie 1,0400
  jrst fail_disk
  movei 1,__run_req
- pushj 17,proc_swap_exchange_run_v790
+ pushj 17,proc_swap_exchange_run
  jumpn 1,fail_entry
  move 1,__pure_uarea+067
  tlne 1,040000
@@ -209,11 +209,11 @@ check_backing_swap_v1241:
  jumpn 1,fail
  movei 1,1
  movei 2,1
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  movei 1,2
  setz 2,
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  setz 1,
  jrst done
@@ -230,14 +230,14 @@ fail_ram: movei 1,4
 fail: movei 1,1
 done: movem 1,__test_exit
  jrst 4,0
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
 ; The synthetic compressed PURE image uses the same controlled decoder
 ; as the original v854 fixture. Production now calls the grouped-codec
 ; entry; map that exact ABI to the fixture, not the actual codec.
-.globl d6codec_decode_vfs_v1458
-d6codec_decode_vfs_v1458:
+.globl d6codec_decode_vfs
+d6codec_decode_vfs:
  jrst d6lz36_decode_vfs
 .data
 __run_req: .word __stage_req
@@ -300,8 +300,8 @@ __a_record: .word 01234
 __b_record: .word 010,,2
 .globl proc_swap_blocks_used
 proc_swap_blocks_used: .word 4
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes
  .word 4
 __modes: .word 020
 .bss

@@ -28,8 +28,8 @@ def patch(old, new):
 # Pin the rejected RUN child BEFORE the real process-VM destructor.
 # The first two VM frees must return the real allocator's MM_ERR_BUSY;
 # the slot-zero reaper unpins before its second (third overall) attempt.
-patch('proc_discard_vm_retry_v894:\n        move    1,10',
-      '''proc_discard_vm_retry_v894:
+patch('proc_discard_vm_retry:\n        move    1,10',
+      '''proc_discard_vm_retry:
         move    4,11
         caie    4,3
         jrst    daimos_test_vm_continue_v895
@@ -72,11 +72,11 @@ q.write_text(qsource.replace(needle, '''        pushj   17,mm_free
         jumpn   1,vm_space_destroy_fail'''))
 
 # Count only maintenance retries for pending pre-VM RUN descriptors.
-patch('        move    1,10\n        pushj   17,proc_slot_discard\n        jrst    proc_finish_service_result_v892',
+patch('        move    1,10\n        pushj   17,proc_slot_discard\n        jrst    proc_finish_service_result',
       '''        aos     daimos_test_reaper_v895
         move    1,10
         pushj   17,proc_slot_discard
-        jrst    proc_finish_service_result_v892''')
+        jrst    proc_finish_service_result''')
 
 source += '''
         .bss

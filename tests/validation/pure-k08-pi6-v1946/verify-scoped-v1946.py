@@ -14,7 +14,7 @@ MASK = 0o777777
 def verify(b,w,prefix):
     trace = (w/'physical.clean').read_text(encoding='ascii')
     s = symbols(b/'kcore.map')
-    m = symbols(b/'pure-mres-v1612.map')
+    m = symbols(b/'pure-mres.map')
     def stage(ns,label):
         start = ns+'_STAGE_'+label+'\n'
         end = ns+'_END_'+label+'\n'
@@ -22,7 +22,7 @@ def verify(b,w,prefix):
         i,j = trace.index(start),trace.index(end)
         assert i<j
         d = words(trace[i:j])
-        assert not d[s['proc_exec_resv_head_v1933']]
+        assert not d[s['proc_exec_resv_head']]
         return i,j+len(end),d,extents(d,s)
     _,be,B,BE = stage('V1945','B')
     ai,ae,A,AE = stage('V1945','A')
@@ -30,9 +30,9 @@ def verify(b,w,prefix):
     ii,ie,I,IE = stage('V1946','MIDFULL')
     assert be<ai<ae<fi<fe<ii<ie and BE==AE
     assert len(FE)==18 and FE==IE
-    base=(B[s['proc_swap_service_one']]&MASK)-m['proc_pure_mres_service_v1612']
+    base=(B[s['proc_swap_service_one']]&MASK)-m['proc_pure_mres_service']
     assert B[s['proc_swap_service_one']]>>18==0o254000
-    assert B[s['proc_swap_reclaim']]==0o254000000000|(base+m['proc_pure_mres_reclaim_v1612'])
+    assert B[s['proc_swap_reclaim']]==0o254000000000|(base+m['proc_pure_mres_reclaim'])
     tick=s['proc_sched_pi_tick']
     assert re.search(r'Breakpoint, PC: %06o\b'%tick,trace[fe:ii])
     assert I[tick]==0o350040000000|s['proc_timer_clock']
@@ -50,7 +50,7 @@ def verify(b,w,prefix):
     p=I[s['proc_table']]+9
     assert I[p]>>18==u and I[p]&0o200000 and not I[p+1]&MASK
     assert I[u+0o406]==F[1] and I[u+0o67]==F[u+0o67]
-    assert (I[I[s['proc_storage_runtime_v29']]]>>6)&3==2
+    assert (I[I[s['proc_storage_runtime']]]>>6)&3==2
     assert I[s['proc_timer_clock']]>=F[s['proc_timer_clock']]
     print('PASS scoped real PI6 pinned FULL: %s PC %06o, slot0/cursor3, MM18, %d unchanged RAW words' %
           (region,saved&MASK,src[1]-src[0]))

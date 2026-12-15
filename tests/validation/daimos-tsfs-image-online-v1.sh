@@ -26,7 +26,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go \
     --start 1000 --timeout 25 --workdir "$work/run" --name daimos-tsfs-image \
     --ini "$work/dtc.ini" --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-tsfs-image-online-v1.s" \
     "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
     "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \

@@ -237,7 +237,7 @@ id_read_rejected_v1520:
 
 stamp_identity_v1520:
         pushj   17,clear_identity_v1520
-        move    4,[0446466575421]
+        move    4,[0446451440000]
         movem   4,media_id_v1519
         move    4,[0123456701234]
         movem   4,media_id_v1519+1

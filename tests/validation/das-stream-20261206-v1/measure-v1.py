@@ -10,7 +10,7 @@ def bundle_records(path):
     count,total=v[3]>>18,v[3]&0o777777
     assert total==len(v)
     order = list(range(count))
-    if v[0]==0o445766542022:
+    if v[0]==0o445766540000:
         order=[5,0,1,2,3,4]
         pos=4
         records={}

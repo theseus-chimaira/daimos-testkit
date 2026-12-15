@@ -15,16 +15,16 @@ terminal_case_v1920(unsigned int kind)
                     V1609_SLOT, 0U);
                 break;
         case 2U:
-                u[PROC_FINALIZE_OFFSET] = PROC_PURE_FULL_ESCROW_V1917(
+                u[PROC_FINALIZE_OFFSET] = PROC_PURE_FULL_ESCROW(
                     V1609_BASE, 060000UL);
                 break;
         case 3U:
-                u[PROC_FINALIZE_OFFSET] = PROC_PURE_INPLACE_ESCROW_V1919(
-                    V1609_BASE, PROC_PURE_DROP_TAG_V1919);
+                u[PROC_FINALIZE_OFFSET] = PROC_PURE_INPLACE_ESCROW(
+                    V1609_BASE, PROC_PURE_DROP_TAG);
                 break;
         case 4U:
-                u[PROC_FINALIZE_OFFSET] = PROC_PURE_INPLACE_ESCROW_V1919(
-                    V1609_BASE, PROC_PURE_PREFIX_TAG_V1919);
+                u[PROC_FINALIZE_OFFSET] = PROC_PURE_INPLACE_ESCROW(
+                    V1609_BASE, PROC_PURE_PREFIX_TAG);
                 break;
         case 5U: /* Wrong aligned origin. */
                 ++mm_extents[0].span;
@@ -59,7 +59,7 @@ terminal_case_v1920(unsigned int kind)
                 break;
         case 14U: /* Normal FINALIZE+PREVM retry can release sole RAW. */
                 u[PROC_FINALIZE_OFFSET] = PROC_FINALIZE_MARK |
-                    PROC_FINALIZE_PREVM | PROC_FINISH_RETRY_ARMED_V1763 | 7UL;
+                    PROC_FINALIZE_PREVM | PROC_FINISH_RETRY_ARMED | 7UL;
                 add_extent_v1609(060000UL, 0200UL, MM_TYPE_MODULE, V1609_SLOT, 0U);
                 break;
         case 15U: /* Successful free, lost error reply. */
@@ -81,14 +81,14 @@ terminal_case_v1920(unsigned int kind)
                 refuse_free_v1609 = 1;
                 break;
         case 21U: /* Nonterminal timer marker without a source field. */
-                u[PROC_FINALIZE_OFFSET] = PROC_SWAP_RETRY_TAG_V1507 | 01234UL;
+                u[PROC_FINALIZE_OFFSET] = PROC_SWAP_RETRY_TAG | 01234UL;
                 break;
         case 22U: /* Malformed FINALIZE must not erase restore kind. */
                 u[PROC_FINALIZE_OFFSET] = PROC_FINALIZE_MARK | PROC_FINALIZE_PREVM |
-                    PROC_PURE_INPLACE_ESCROW_V1919(V1609_BASE, PROC_PURE_DROP_TAG_V1919);
+                    PROC_PURE_INPLACE_ESCROW(V1609_BASE, PROC_PURE_DROP_TAG);
                 break;
         case 23U: /* Terminal identity tag without a physical source. */
-                u[PROC_FINALIZE_OFFSET] = PROC_PURE_TERM_TAG_V1920;
+                u[PROC_FINALIZE_OFFSET] = PROC_PURE_TERM_TAG;
                 break;
         case 24U: /* Current owner is outside managed core. */
                 mm_arenas[0] = (02000UL << 18U) | 060000UL;
@@ -98,7 +98,7 @@ terminal_case_v1920(unsigned int kind)
                 break;
         case 26U: /* Exact absence is insufficient in unmanaged core. */
                 mm_extent_count = 0;
-                u[PROC_FINALIZE_OFFSET] = PROC_PURE_TERM_ESCROW_V1920(V1609_BASE);
+                u[PROC_FINALIZE_OFFSET] = PROC_PURE_TERM_ESCROW(V1609_BASE);
                 mm_arenas[0] = (02000UL << 18U) | 060000UL;
                 break;
         case 27U: /* Valid source followed by a malformed arena. */
@@ -115,7 +115,7 @@ terminal_case_v1920(unsigned int kind)
                     mm_extent_count != (kind == 14U ? 1 : 0) ||
                     p->vm_state != ~(kword_t)0 || records_v1609[V1609_SLOT].state ||
                     u[PROC_SWAP_BACKING_OFFSET] || u[PROC_FINALIZE_OFFSET] != marker ||
-                    proc_storage_expect_v30(V1609_SLOT, PROC_STORAGE_RESIDENT))
+                    proc_storage_expect(V1609_SLOT, PROC_STORAGE_RESIDENT))
                         return 1;
                 if (vm_space_destroy(p, V1609_SLOT) || free_count_v1609 != 1)
                         return 2;
@@ -123,13 +123,13 @@ terminal_case_v1920(unsigned int kind)
         }
         expected_marker = marker;
         if (kind == 11U || (kind >= 16U && kind <= 20U))
-                expected_marker |= PROC_PURE_TERM_ESCROW_V1920(V1609_BASE);
+                expected_marker |= PROC_PURE_TERM_ESCROW(V1609_BASE);
         if (vm_space_destroy(p, V1609_SLOT) == 0 ||
             p->vm_state != (V1609_WORDS << PROC_HALF_SHIFT) ||
             records_v1609[V1609_SLOT].state != V1609_BACKING ||
             u[PROC_SWAP_BACKING_OFFSET] != V1609_BACKING ||
             u[PROC_FINALIZE_OFFSET] != expected_marker || !PROC_TRANSITION(p) ||
-            proc_storage_expect_v30(V1609_SLOT, PROC_STORAGE_PACKED))
+            proc_storage_expect(V1609_SLOT, PROC_STORAGE_PACKED))
                 return 3;
         if (kind <= 13U || kind >= 21U) {
                 if (free_count_v1609 || mm_extent_count != count ||
@@ -142,7 +142,7 @@ terminal_case_v1920(unsigned int kind)
                 mm_extents[0].span = (V1609_RAW << 18U) | 060400UL;
                 mm_extents[0].meta &= ~MM_PIN_FIELD_MASK;
                 if (vm_space_destroy(p, V1609_SLOT) == 0 || free_count_v1609 ||
-                    u[PROC_FINALIZE_OFFSET] != PROC_PURE_TERM_ESCROW_V1920(V1609_BASE))
+                    u[PROC_FINALIZE_OFFSET] != PROC_PURE_TERM_ESCROW(V1609_BASE))
                         return 9;
                 mm_extents[0].span = span;
                 if (vm_space_destroy(p, V1609_SLOT) || free_count_v1609 != 1 ||
@@ -158,7 +158,7 @@ terminal_case_v1920(unsigned int kind)
                     V1609_SLOT, 0U);
                 if (vm_space_destroy(p, V1609_SLOT) == 0 ||
                     free_count_v1609 != 1 || mm_extent_count != 1 ||
-                    u[PROC_FINALIZE_OFFSET] != PROC_PURE_TERM_ESCROW_V1920(V1609_BASE))
+                    u[PROC_FINALIZE_OFFSET] != PROC_PURE_TERM_ESCROW(V1609_BASE))
                         return 7;
                 mm_extent_count = 0; /* lawful removal of injected replacement */
                 if (vm_space_destroy(p, V1609_SLOT) || free_count_v1609 != 1 ||

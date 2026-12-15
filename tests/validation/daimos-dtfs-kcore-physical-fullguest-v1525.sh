@@ -80,7 +80,7 @@ fi
         "$base/syscall_helpers.dobj" "$work/gate.dobj" \
         "$base/u.dobj" "$base/text.dobj" $gate_extra_v1534
 "$PDP10_PREFIX/bin/dxrcheck" "$work/gate.dxr"
-"$b/d6block-v1464" -x "$work/gate.dxr" "$work/gate.block.dxr"
+"$b/d6block" -x "$work/gate.dxr" "$work/gate.block.dxr"
 
 export DAIMOS_TSFS_GATE_BINARY_V1525="$work/gate.block.dxr"
 export DAIMOS_TSFS_GATE_DXR_V1525="$work/gate.dxr"

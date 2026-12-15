@@ -19,7 +19,7 @@ for v in reference candidate; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
             --start 1000 --step-limit 200000 --timeout 20 --workdir "$work/$v-$cpu" \
             --name "vfs-branch-v46-$v-$cpu" --expect __test_exit=0 \
-            "$validation/daimos-test-crt0-v1.s" "$work/$v.s" \
+            "$validation/daimos-test-crt0.s" "$work/$v.s" \
             "$self/daimos-p10super-branch-20261211-v46.s"
     done
 done

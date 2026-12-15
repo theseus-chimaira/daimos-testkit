@@ -17,10 +17,10 @@ test -n "$media" && test -f "$media"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
   -o "$work/mkdtfs-v204" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$work/mkdtfs-v204" -o "$work/dtc3.tap"
-cc -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty-run" "$kit/tools/pty-run-v1.c"
+cc -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty-run" "$kit/tools/pty-run.c"
 for phase in a; do
     sed "s|^attach -q dtc3 .*|attach -q dtc3 $work/dtc3.tap|" "$boot" > "$work/boot-$phase.ini"
-    "$kit/tools/daimos-simh-harness-v4.sh" \
+    "$kit/tools/daimos-simh-harness.sh" \
       --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot-$phase.ini" \
       --simh "${SIMH_PDP6:-$PDP10_PREFIX/bin/pdp6}" \
       --pty-run "$work/pty-run" --login ROOT \

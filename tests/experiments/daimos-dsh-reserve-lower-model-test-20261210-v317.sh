@@ -17,8 +17,8 @@ s=p.read_text()
 # V243's lower-split placement and the corresponding V276 anchor.
 for old,new in (
     ('occupy(slot,stop-need,need);','occupy(slot,at,need);'),
-    ('if(anchor!=dsh_heap_reserve_v276+129U)return 23;',
-     'if(anchor!=dsh_heap_reserve_v276+1U)return 23;'),
+    ('if(anchor!=dsh_heap_reserve+129U)return 23;',
+     'if(anchor!=dsh_heap_reserve+1U)return 23;'),
     ('for(i=128;i<R;++i)occupied[i]=SLOTS+1U;',
      'for(i=0;i<R-128;++i)occupied[i]=SLOTS+1U;')):
     assert s.count(old)==1,old
@@ -37,7 +37,7 @@ for emu in simh aap; do
         --step-limit 15000000 --timeout 120 --workdir "$w/$emu" \
         --name heap_v317 --expect __test_exit=0 \
         --examine heap_peak_words_v276 --examine heap_refusals_v276 \
-        "$validation/daimos-test-crt0-v1.s" "$w/exit.s" \
+        "$validation/daimos-test-crt0.s" "$w/exit.s" \
         "$DSH_HEAP_SOURCE_DIR/dsh_heap_reserve_v306.s" "$w/test.s" \
         > "$w/$emu.log" 2>&1 || { tail -30 "$w/$emu.log"; exit 1; }
     echo "V276 lower placement $emu PASS"

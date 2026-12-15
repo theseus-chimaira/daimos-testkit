@@ -25,6 +25,6 @@ dtfs="$DAIMOS_REPO/system/kernel/fs/dtfs_runtime.s"
     --exec-mode step --start 1000 --step-limit 400000 --timeout 15 \
     --workdir "$work/run" --name daimos-vfs-provider-v21 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-vfs-provider-capacity-v21.s" "$work/leaves.s" >/dev/null
 echo 'vfs-provider-v21: PASS (mount26 reader/space, TENEX/ITS personality, bounds)'

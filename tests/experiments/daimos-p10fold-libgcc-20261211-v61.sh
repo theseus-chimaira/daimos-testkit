@@ -25,7 +25,7 @@ for variant in explicit folded; do
     for cpu in pdp6 ka10; do
         name="libgcc-v61-$variant-$cpu"
         dest="$V61_WORK/$variant-$cpu"
-        PDP10_DLINK="$work/link-v61.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 --workdir "$dest" --name "$name" --expect __test_exit=0 "$self/../validation/daimos-test-crt0-v1.s" "$work/check-v61.s"
+        PDP10_DLINK="$work/link-v61.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 --workdir "$dest" --name "$name" --expect __test_exit=0 "$self/../validation/daimos-test-crt0.s" "$work/check-v61.s"
         cmp "$dest/$name.dxr" "$V61_WORK/fixture-$variant.dxr"
     done
 done

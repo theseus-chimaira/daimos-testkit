@@ -37,7 +37,7 @@ def snapshot(c,s,vals):
     high=vals["proc_high_slot"]
     assert high==4
     table=mem(vals["proc_table"],3*high)
-    mode=mem(read("proc_storage_runtime_v29"),1)[0]
+    mode=mem(read("proc_storage_runtime"),1)[0]
     rec=mem(read("proc_swap_records"),high)
     used=vals["backstore_blocks_used"]
     capacity=vals["backstore_blocks"]

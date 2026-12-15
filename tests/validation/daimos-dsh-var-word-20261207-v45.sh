@@ -19,8 +19,8 @@ for compiler in gcc kcc; do
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --emulator simh \
         --mode deposit --exec-mode go --start 1000 --timeout 60 \
         --workdir "$w/$compiler" --name "dsh-var-word-v45-$compiler" \
-        --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$base/daimos-test-crt0.s" \
         "$w/$compiler.s" "$DAIMOS_REPO/userland/dsh/dsh_var_pdp6.s" \
-        "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$compiler.log" 2>&1 || { tail -40 "$w/$compiler.log"; exit 1; }
+        "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$compiler.log" 2>&1 || { tail -40 "$w/$compiler.log"; exit 1; }
     echo "PASS $compiler: 64 native slots, all lengths, export, refusal, reuse and ownership"
 done

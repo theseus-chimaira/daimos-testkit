@@ -15,8 +15,8 @@ python3 - "$helper" "$work" <<'PY'
 import sys
 from pathlib import Path
 helper,work=map(Path,sys.argv[1:]);s=helper.read_text()
-entries=[(3,'p10frame_pop3_v301',0o234),(3,'p10frame_pop3_ret4_v113',0o567),
-         (2,'p10frame_pop2_v301',0o234),(1,'p10frame_pop1_v301',0o234)]
+entries=[(3,'p10frame_pop3',0o234),(3,'p10frame_pop3_ret4_v113',0o567),
+         (2,'p10frame_pop2',0o234),(1,'p10frame_pop1',0o234)]
 if 'p10frame_pop1_ret4_v113:' in s:
     entries.append((1,'p10frame_pop1_ret4_v113',0o567))
 assert all(label+':' in s for _,label,_ in entries)
@@ -39,5 +39,5 @@ for cpu in pdp6 ka10; do
     "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
         --start 1000 --step-limit 100000 --timeout 20 --workdir "$work/$cpu" \
         --name "native-return-v113-$cpu" --expect __test_exit=0 \
-        "$base/../validation/daimos-test-crt0-v1.s" "$work/test.s" "$helper" "$@"
+        "$base/../validation/daimos-test-crt0.s" "$work/test.s" "$helper" "$@"
 done

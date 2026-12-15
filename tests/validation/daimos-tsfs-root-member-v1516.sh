@@ -16,16 +16,16 @@ import sys
 
 repo, work = (Path(x) for x in sys.argv[1:])
 src = (repo / 'system/kernel/fs/tsfs_runtime.s').read_text()
-first = src.index('tsfs_root_owns_dtc_unit_v1516:\n')
+first = src.index('tsfs_root_owns_dtc_unit:\n')
 # Extract the exact historical predicate, not later helpers inserted
 # between it and bcache_reclaim (v1537 adds trusted-loss dispatch there).
-last = src.index('tsfs_root_dtc_bad_v1516:\n', first)
+last = src.index('tsfs_root_dtc_bad:\n', first)
 last = src.index('        popj    17,\n', last) + len('        popj    17,\n')
 body = src[first:last]
-head = '.text\n.globl tsfs_root_owns_dtc_unit_v1516\n'
+head = '.text\n.globl tsfs_root_owns_dtc_unit\n'
 for key in ('lsh     3,-030', 'andi    3,0377',
             'caie    2,7', 'camle   2,vfs_mount_limit',
-            'andi    3,0377\n        jumpe   3,tsfs_root_dtc_bad_v1516'):
+            'andi    3,0377\n        jumpe   3,tsfs_root_dtc_bad'):
     assert body.count(key) == 1, 'missing TSFS root guard ' + key
 (work / 'root-helper-v1516.s').write_text(head + body)
 for label, old, new in (
@@ -34,8 +34,8 @@ for label, old, new in (
         ('skip-mount-limit', 'camle   2,vfs_mount_limit',
          'camle   2,[077]'),
         ('invalid-mask-accepted',
-         'andi    3,0377\n        jumpe   3,tsfs_root_dtc_bad_v1516',
-         'andi    3,0377\n        jumpe   3,tsfs_root_dtc_no_v1516')):
+         'andi    3,0377\n        jumpe   3,tsfs_root_dtc_bad',
+         'andi    3,0377\n        jumpe   3,tsfs_root_dtc_no')):
     assert body.count(old) == 1
     (work / ('mutant-' + label + '-v1516.s')).write_text(
         head + body.replace(old, new, 1))
@@ -48,7 +48,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
         --workdir "$work/run-$label" --name "tsfs-$label-v1516" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-tsfs-root-member-v1516.s" \
         "$source" > "$work/$label.log" 2>&1
 }

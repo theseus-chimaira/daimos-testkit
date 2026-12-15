@@ -3,7 +3,7 @@
  * or root-selection logic. All constants/bit positions match root handoff. */
 #include "kinit.h"
 #include "root_select.h"
-#include "vfs_mount_capacity_v1.h"
+#include "vfs_mount_capacity.h"
 #include "module.h"
 
 kword_t kinit_boot_handoff[2];
@@ -89,7 +89,7 @@ tsfs_boot_select(unsigned int ordinal)
 }
 
 unsigned int
-tsfs_boot_unit_mask_v22(void)
+tsfs_boot_unit_mask(void)
 {
         return selected_tape_mask;
 }
@@ -109,7 +109,7 @@ check(unsigned int root_class, unsigned int selected_mask,
         root_select_minit();
         if (root_select_class() != root_class)
                 return -1;
-        got = root_select_mount_capacity_v22();
+        got = root_select_mount_capacity();
         return got == expected ? 0 : -1;
 }
 
@@ -139,45 +139,45 @@ main(void)
         if (check(KINIT_ROOT_DSK, 01U, 9U) != 0)
                 return 5;
         installed_classes = 1U;
-        if (root_select_mount_capacity_v22() != 5U)
+        if (root_select_mount_capacity() != 5U)
                 return 6;
         installed_classes = 0U;
-        if (root_select_mount_capacity_v22() != 0U)
+        if (root_select_mount_capacity() != 0U)
                 return 7;             /* selected root transport vanished */
         if (check(KINIT_ROOT_DRM, 017U, 6U) != 0)
                 return 10;
         installed_classes = 2U;       /* real DRM; no Type-136 DSK */
-        if (root_select_mount_capacity_v22() != 2U)
+        if (root_select_mount_capacity() != 2U)
                 return 11;            /* root + MEMFS, no phantom DSK */
         installed_classes = 0U;
-        if (root_select_mount_capacity_v22() != 0U)
+        if (root_select_mount_capacity() != 0U)
                 return 12;            /* selected DRM controller absent */
         /* P1-D v1601: a half-installed READ/WRITE service pair never
          * creates phantom slots, and cannot be used for the root. */
         if (check(KINIT_ROOT_DRM, 017U, 6U) != 0)
                 return 13;
         installed_writes = 2U;        /* DRM works; DSK WRITE missing */
-        if (root_select_mount_capacity_v22() != 2U)
+        if (root_select_mount_capacity() != 2U)
                 return 14;
         installed_writes = 1U;        /* DSK works; DRM WRITE missing */
-        if (root_select_mount_capacity_v22() != 0U)
+        if (root_select_mount_capacity() != 0U)
                 return 15;            /* selected root is not writable */
         if (check(KINIT_ROOT_DSK, 017U, 6U) != 0)
                 return 16;
         installed_writes = 1U;        /* DSK works; DRM WRITE missing */
-        if (root_select_mount_capacity_v22() != 2U)
+        if (root_select_mount_capacity() != 2U)
                 return 17;
         installed_writes = 2U;        /* DRM works; DSK WRITE missing */
-        if (root_select_mount_capacity_v22() != 0U)
+        if (root_select_mount_capacity() != 0U)
                 return 18;
 #if KINIT_TAPE_BOOT
         if (check(KINIT_ROOT_DTC, 024U, 8U) != 0)
                 return 8;
         installed_classes = 4U;       /* only tape controller detected */
-        if (root_select_mount_capacity_v22() != 8U)
+        if (root_select_mount_capacity() != 8U)
                 return 9;             /* DTC8 - 2 root + MEMFS1 + root1 */
         installed_writes = 0U;
-        if (root_select_mount_capacity_v22() != 0U)
+        if (root_select_mount_capacity() != 0U)
                 return 19;            /* half-installed tape root service */
 #endif
 #endif
@@ -185,7 +185,7 @@ main(void)
         target_class = KINIT_ROOT_AUTO;
         root_select_minit();
         if (root_select_class() != KINIT_ROOT_AUTO ||
-            root_select_mount_capacity_v22() != 0U)
+            root_select_mount_capacity() != 0U)
                 return 4;
         return 0;
 }

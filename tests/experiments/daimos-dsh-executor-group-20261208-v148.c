@@ -4,7 +4,7 @@
 #include "text.h"
 #include "daimos-dsh-parser-entries-20261208-v110.h"
 #include "dsh_heap.h"
-#include "s6_getopt-v1.h"
+#include "s6_getopt.h"
 #include <stddef.h>
 
 
@@ -30,7 +30,7 @@
 /* Short requests and synchronous path operations share fixed scratch.
  * Wide RUN requests allocate only their preflight size, never 192 words
  * unconditionally. No nested shell evaluation occurs while it is live. */
-#define dsh_run_block (dsh_transient_v43.run)
+#define dsh_run_block (dsh_transient.run)
 /* Path syscalls and RUN consume their input synchronously. A path record
  * is never live while constructing the RUN request (path is an s6 value). */
 #define dsh_path_record dsh_run_block
@@ -659,7 +659,7 @@ dsh_getopts(struct dsh_state *st, unsigned int argc, kword_t **argv)
         spec.words = argv[1] + 1U;
         spec.len = (unsigned int)argv[1][0];
         r.offset = v == 0 ? 0U : dsh_opt_offset;
-        kind = s6_getopt_v1(&spec,
+        kind = s6_getopt(&spec,
             dsh_opt_word(st, args, count, index - 1U, &word),
             dsh_opt_word(st, args, count, index, &next), &r);
         if (kind == S6OPT_BAD)
@@ -1278,13 +1278,13 @@ dsh_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
     unsigned int argc, kword_t **counted, int infd, int outfd,
     unsigned int fdmask, unsigned int pgrp_mode, unsigned int pgrp)
 {
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int used;
         int envc;
         int i;
 
-        used = pgrp_mode == DSH_REPLACE ? SYS_EXEC_V1_FIXED_WORDS :
-            SYS_RUN_V2_FIXED_WORDS;
+        used = pgrp_mode == DSH_REPLACE ? SYS_EXEC_FIXED_WORDS :
+            SYS_RUN_FIXED_WORDS;
         /* Paths are canonical bounded SIXBIT objects, just like argv. */
         if (path->len > DSH_S6_MAX_CHARS ||
             dsh_append_record(block, limit, &used, (const kword_t *)path) != 0)
@@ -1305,8 +1305,8 @@ dsh_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
          * EXEC needs neither a process-group request nor fd mappings. */
         if (pgrp_mode == DSH_REPLACE) {
                 if (used <= limit) {
-                        block[0] = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, used);
-                        block[1] = SYS_EXEC_V2_ARGC(argc, dsh_owned_fds & SYS_EXEC_V2_FD_MASK);
+                        block[0] = SYS_RUN_HEADER(SYS_EXEC_VERSION, used);
+                        block[1] = SYS_EXEC_ARGC(argc, dsh_owned_fds & SYS_EXEC_FD_MASK);
                         block[2] = envc;
                 }
                 return (int)used;
@@ -1324,8 +1324,8 @@ dsh_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
                 block[used++] = SYS_RUN_FD_MAP(1U, (unsigned int)outfd);
         if (fdmask & 4U)
                 block[used++] = SYS_RUN_FD_MAP(2U, 2U);
-        run = (struct sys_run_v2 *)block;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, used);
+        run = (struct sys_run *)block;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, used);
         run->flags = pgrp_mode;
         run->pgrp = (kword_t)pgrp;
         run->fdmap_count = (unsigned int)i;
@@ -1397,9 +1397,9 @@ dsh_launch_path(struct dsh_state *st, const struct dsh_s6 *path,
         }
         /* RUN returns a PID. Successful EXEC never returns to this image. */
         if (pgrp_mode == DSH_REPLACE)
-                pid = dsys_exec((struct sys_exec_v1 *)block);
+                pid = dsys_exec((struct sys_exec_args *)block);
         else
-                pid = dsys_run((struct sys_run_v2 *)block);
+                pid = dsys_run((struct sys_run *)block);
         if (block != dsh_run_block)
                 dsh_heap_free(block);
         if (pgrp_mode == DSH_REPLACE || pid < 0) {
@@ -1770,7 +1770,7 @@ dsh_path_join(struct dsh_s6 *out, const struct dsh_s6 *prefix,
 /* All these views fit the existing transient object. DIRREAD supplies
  * a plain counted name at offset zero on the native target. */
 typedef char dsh_glob_scratch_bound_v99[
-    sizeof(union dsh_transient_v43)==DSH_RUN_LOCAL_WORDS*sizeof(kword_t) &&
+    sizeof(union dsh_transient)==DSH_RUN_LOCAL_WORDS*sizeof(kword_t) &&
     sizeof(struct dsh_glob_scratch_v99)<=DSH_RUN_LOCAL_WORDS*sizeof(kword_t) &&
     sizeof(struct vfs_dirent)<=U_PATH_WORDS*sizeof(kword_t) &&
     offsetof(struct vfs_dirent,name)==0U &&
@@ -1786,12 +1786,12 @@ dsh_glob_walk(const struct dsh_s6 *pattern, const struct dsh_mask *quote_mask,
     int pos, const struct dsh_s6 *prefix, int saw_wild,
     struct dsh_argv *out, unsigned int *countp)
 {
-        struct dsh_s6 *name = &dsh_transient_v43.glob.item.pair.name;
-        struct dsh_s6 *next = &dsh_transient_v43.glob.item.pair.next;
+        struct dsh_s6 *name = &dsh_transient.glob.item.pair.name;
+        struct dsh_s6 *next = &dsh_transient.glob.item.pair.next;
         struct dsh_s6 dir;
-        struct vfs_stat *stbuf = &dsh_transient_v43.glob.item.stat;
-        kword_t *record = dsh_transient_v43.glob.io.path;
-        struct vfs_dirent *ent = &dsh_transient_v43.glob.io.ent;
+        struct vfs_stat *stbuf = &dsh_transient.glob.item.stat;
+        kword_t *record = dsh_transient.glob.io.path;
+        struct vfs_dirent *ent = &dsh_transient.glob.io.ent;
         int first, i;
         int wildcard;
         int fd;
@@ -2948,7 +2948,7 @@ ir59_transfer(int fd,kword_t *p,unsigned int words,int writing)
 }
 
 int
-dsh_ir_worker_v62(struct dsh_state *st)
+dsh_ir_worker(struct dsh_state *st)
 {
         kword_t header,extra,*body;
         unsigned int words;
@@ -3655,5 +3655,5 @@ dsh_execute_line(struct dsh_state *st, const struct dsh_line *line,
 }
 
 #define DSH_PIPE_COMPACT 1
-#include "dsh_pipe_worker_v141.h"
-#include "dsh_pipe_functions_v140.h"
+#include "../fixtures/retired-daimos/userland/dsh/dsh_pipe_worker_chunked.h"
+#include "dsh_pipe_functions.h"

@@ -45,12 +45,12 @@ patch('        move    1,012\n        pushj   17,proc_slot_discard\nproc_run_bad
         aos     daimos_test_discards_v896
         move    1,daimos_test_uarea_base_v896
         move    2,012                  ; unpublished child's MM owner
-        pushj   17,mm_uarea_probe_v887
+        pushj   17,mm_uarea_probe
         caie    1,0400                 ; exact physical extent is missing
         aos     daimos_test_leaks_v896 ; unexpected surviving allocation
 proc_run_bad:""")
 source += """
-        .globl mm_uarea_probe_v887
+        .globl mm_uarea_probe
         .bss
         .globl daimos_test_uarea_base_v896
 daimos_test_uarea_base_v896: .block 1

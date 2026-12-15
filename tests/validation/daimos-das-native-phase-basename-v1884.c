@@ -58,7 +58,7 @@ int dsys_writechar(int fd, int c)
     return c;
 }
 
-int dsys_exec(struct sys_exec_v1 *launch)
+int dsys_exec(struct sys_exec_args *launch)
 {
     (void)launch;
     return -1;
@@ -82,29 +82,29 @@ static int check_standard_v1(void)
     unsigned int i;
     unsigned int n;
     for (i = 0U; i < 7U; ++i) {
-        if (private_path_make_v1("ABCDEFGHIJKLMNOPQRS.DOBJ", path,
+        if (private_path_make("ABCDEFGHIJKLMNOPQRS.DOBJ", path,
                 sizeof(path), suffixes[i]) != 0 ||
             strcmp(path, objects[i]) != 0)
             return 1;
-        if (private_path_make_v1("ABCDEFGHIJKLMNOPQRST.DXR", path,
+        if (private_path_make("ABCDEFGHIJKLMNOPQRST.DXR", path,
                 sizeof(path), suffixes[i]) != 0 || strlen(path) != 24U ||
             strcmp(path + 20U, suffixes[i]) != 0)
             return 2;
-        if (private_path_make_v1("ABC.DIR/XYZ.DOBJ", path,
+        if (private_path_make("ABC.DIR/XYZ.DOBJ", path,
                 sizeof(path), suffixes[i]) != 0 ||
             strcmp(path + 11U, objects[i] + 19U) != 0)
             return 3;
     }
     strcopy(base, "/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/A/ABCDEFGHIJKLMNOPQRS.DOBJ", sizeof(base));
     n = strlen(base);
-    if (n != 102U || private_path_make_v1(base, path, sizeof(path),
+    if (n != 102U || private_path_make(base, path, sizeof(path),
             ".D2R") != 0 || strlen(path) != n - 1U)
         return 4;
     strcopy(base, "/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/ABCDEFGHIJKLMNOPQRSTUVWX/A/ABCDEFGHIJKLMNOPQRST.DXR", sizeof(base));
     n = strlen(base);
-    if (n != 102U || private_path_make_v1(base, path, n + 1U, ".D2R") != 0 ||
+    if (n != 102U || private_path_make(base, path, n + 1U, ".D2R") != 0 ||
         strlen(path) != n || strcmp(path + n - 4U, ".D2R") != 0 ||
-        private_path_make_v1(base, path, n, ".D2R") == 0)
+        private_path_make(base, path, n, ".D2R") == 0)
         return 5;
     return 0;
 }

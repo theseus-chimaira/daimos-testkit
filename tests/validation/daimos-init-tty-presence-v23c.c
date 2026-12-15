@@ -51,7 +51,7 @@ check(unsigned int tty, unsigned int expected, const char *path)
         unsigned int before;
 
         before = calls;
-        if ((unsigned int)init_tty_input_present_v20261211_3(tty) != expected)
+        if ((unsigned int)init_tty_input_present(tty) != expected)
                 return -1;
         if (tty <= SYS_TTY_ID_MAX) {
                 if (calls != before + 1U ||

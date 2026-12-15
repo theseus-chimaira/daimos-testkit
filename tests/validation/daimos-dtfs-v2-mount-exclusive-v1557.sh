@@ -14,7 +14,7 @@ python3 - "$DAIMOS_REPO" "$work" <<'PY'
 from pathlib import Path
 import sys
 repo,work=(Path(s) for s in sys.argv[1:])
-source=(repo/'system/kernel/fs/dtfs_v2_mount_exclusive_v1557.s').read_text()
+source=(repo/'system/kernel/fs/dtfs_durable_mount_exclusive.s').read_text()
 root=0o050101000000
 root2=0o050201000000
 foreign=0o060101000000
@@ -69,14 +69,14 @@ mutants=(
      'came    7,1',
      'camn    7,1'),
     ('allow-new-V2-on-V1',
-     'jumpn   2,dtfs_v2_mount_conflict_v1557',
-     'jumpe   2,dtfs_v2_mount_conflict_v1557'),
+     'jumpn   2,dtfs_v2_mount_conflict',
+     'jumpe   2,dtfs_v2_mount_conflict'),
     ('allow-new-V1-on-V2',
-     'trne    6,0100000              ; existing DTVOL2',
+     'trne    6,0100000              ; existing DTVOL',
      'trnn    6,0100000              ; incorrect V2 state'),
     ('skip-later-slots',
-     'sojg    5,dtfs_v2_mount_next_v1557',
-     'jrst    dtfs_v2_mount_skip_v1557'),
+     'sojg    5,dtfs_v2_mount_next',
+     'jrst    dtfs_v2_mount_skip'),
     ('deny-retired-V2-slot',
      'caie    6,5                     ; DTFS only',
      'movei   6,5                    ; falsely claim stale slot'),
@@ -84,8 +84,8 @@ mutants=(
      'caile   1,7',
      'caile   1,077'),
     ('bypass-mount-table-check',
-     'jumpe   3,dtfs_v2_mount_conflict_v1557',
-     'jumpe   3,dtfs_v2_mount_skip_v1557'),
+     'jumpe   3,dtfs_v2_mount_conflict',
+     'jumpe   3,dtfs_v2_mount_skip'),
 )
 for name,old,new in mutants:
     assert source.count(old)==1,(name,source.count(old))
@@ -100,13 +100,13 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 240000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-unit-$label-v1557" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-v2-mount-exclusive-v1557.s" \
         "$work/cases-v1557.s" "$source" > "$work/$label.log" 2>&1
 }
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_v2_mount_exclusive_v1557.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_durable_mount_exclusive.s"; then
     tail -65 "$work/baseline.log" >&2
-    echo 'FAIL v1557: native unique DTVOL2 unit ownership' >&2
+    echo 'FAIL v1557: native unique DTVOL unit ownership' >&2
     exit 1
 fi
 echo 'PASS v1557: 26 native PDP-6 V2/V1 physical-unit exclusivity cases'
@@ -125,4 +125,4 @@ for mutant in skip-existing-provider skip-physical-unit-match \
     }
     echo "PASS v1557: rejected $mutant"
 done
-echo 'PASS v1557: production DTVOL2 mount-unit exclusivity accepted'
+echo 'PASS v1557: production DTVOL mount-unit exclusivity accepted'

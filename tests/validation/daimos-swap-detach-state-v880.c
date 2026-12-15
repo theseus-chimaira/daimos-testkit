@@ -5,7 +5,7 @@
 #include "proc.h"
 #include "proc_swap.h"
 #include "bstore.h"
-#include "proc_storage_map_v28.h"
+#include "proc_storage_map.h"
 #include <stdio.h>
 
 static struct proc slots[4];
@@ -38,7 +38,7 @@ setup(kword_t first, kword_t blocks, kword_t mask)
 }
 
 int
-backstore_verify_allocated_v795(kword_t first, kword_t blocks)
+backstore_verify_allocated(kword_t first, kword_t blocks)
 {
     kword_t i;
     if (!backstore_enabled || !allocated || !blocks ||
@@ -69,7 +69,7 @@ backstore_free(kword_t first, kword_t blocks)
 }
 
 int
-proc_storage_publish_v30(unsigned int slot, unsigned int old_state,
+proc_storage_publish(unsigned int slot, unsigned int old_state,
     unsigned int new_state)
 {
     ++publish_calls;
@@ -83,7 +83,7 @@ proc_storage_publish_v30(unsigned int slot, unsigned int old_state,
 }
 
 void
-proc_swap_storage_invariant_v30(void)
+proc_swap_storage_invariant(void)
 {
     ++failures;
 }

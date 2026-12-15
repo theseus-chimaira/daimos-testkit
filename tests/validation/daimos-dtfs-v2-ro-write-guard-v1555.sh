@@ -64,7 +64,7 @@ run_native() {
         --exec-mode step --start 1000 --step-limit 120000 --timeout 15 \
         --workdir "$work/run-$label" --name "dtfs-v2-write-$label-v1555" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-v2-ro-write-guard-v1555.s" \
         "$source" > "$work/$label.log" 2>&1
 }

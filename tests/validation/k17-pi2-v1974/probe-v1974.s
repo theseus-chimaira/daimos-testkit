@@ -48,7 +48,7 @@ await_rx:
         ; Real pending DCS receive, before starting native DMA.
 start_dma:
         movei 1,request
-        pushj 17,rm10_start_v1970
+        pushj 17,rm10_start
         move 1,mode
         caie 1,1
         jrst issued

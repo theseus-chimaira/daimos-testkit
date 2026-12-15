@@ -8,7 +8,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-current-exit-v868.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
-    printf '.text\n.globl file_close\n.globl file_close_all\n.globl file_close_all_at_v865\n'
+    printf '.text\n.globl file_close\n.globl file_close_all\n.globl file_close_all_at\n'
     printf '.equ CTX_PC,020\n'
     printf '.equ PROC_WAIT_LH_MASK,060000\n'
     sed -n '/^file_close:$/,/^; int file_dup(int fd)/p' \
@@ -27,7 +27,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 20 \
     --workdir "$work/run" --name current-exit-v868 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-current-exit-v868.s" > "$work/log" 2>&1 || {
         tail -45 "$work/log" >&2
         exit 1

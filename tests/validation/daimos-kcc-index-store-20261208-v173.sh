@@ -13,7 +13,7 @@ fail=0
 for mode in gen all; do
  (cd "$w"; TERM=dumb "$kcc" -S -v=nostats -Pgnu99 -O="$mode" -x=pdp6 -m=gas -R="index-$mode" "$base/daimos-kcc-index-store-20261208-v173.c")
  for emu in simh aap; do
-  if p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode step --step-limit 100000 --timeout 20 --workdir "$w/$mode-$emu" --name "index-v173-$mode-$emu" --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" "$w/exit.s" "$w/index-$mode.s" > "$w/$mode-$emu.log" 2>&1; then
+  if p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode step --step-limit 100000 --timeout 20 --workdir "$w/$mode-$emu" --name "index-v173-$mode-$emu" --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/exit.s" "$w/index-$mode.s" > "$w/$mode-$emu.log" 2>&1; then
    echo "$mode $emu: PASS"
   else
    echo "$mode $emu: FAIL"; tail -4 "$w/$mode-$emu.log"; fail=1

@@ -21,7 +21,7 @@ def inspect(s,d):
     records=scalar("proc_swap_records")
     roots=scalar("vfs_mount_root_base")
     media=scalar("dtfs_media_base")
-    head=scalar("proc_exec_resv_head_v1933")
+    head=scalar("proc_exec_resv_head")
     procs=[tuple(d[p+3*i+j] for j in range(3)) for i in range(high)]
     packed=[d[records+i] for i in range(high)]
     assert scalar("vfs_namespace_root")==d[roots]
@@ -32,7 +32,7 @@ def inspect(s,d):
     ext=v["extents"](d,s)
     assert not any(e[2]==4 for e in ext), "unexpected pressure"
     return {"slot":scalar("proc_current_slot"),"clock":scalar("proc_timer_clock"),
-            "tick":scalar("clk_tick_count"),"epoch":scalar("fs_namespace_epoch_v1936"),
+            "tick":scalar("clk_tick_count"),"epoch":scalar("fs_namespace_epoch"),
             "lease":scalar("fs_provider_ready"),"procs":procs,"records":packed,
             "root":d[roots+1],"media":d[media+1],"ext":ext,"head":head,
             "hold":(d[head],d[head+1]) if head else None}

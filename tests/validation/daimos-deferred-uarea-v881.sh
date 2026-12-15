@@ -8,7 +8,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-deferred-uarea-v881.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
-    printf '.text\n.globl proc_finish_slot\n.globl proc_finish_service_v881\n'
+    printf '.text\n.globl proc_finish_slot\n.globl proc_finish_service\n'
     printf '.equ PROC_WORDS,3\n.equ PROC_TRANSITION_RH,0200000\n'
     printf '.equ PROC_STATE_LH_MASK,0700000\n'
     printf '.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FDCTL_OFFSET,024\n'
@@ -22,7 +22,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 350000 --timeout 20 \
     --workdir "$work/run" --name deferred-uarea-v881 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-deferred-uarea-v881.s" > "$work/log" 2>&1 || {
         tail -50 "$work/log" >&2
         exit 1

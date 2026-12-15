@@ -13,24 +13,24 @@ root="$DAIMOS_REPO/system/kernel"
 work=$(mktemp -d "$TMPDIR/pure-slot0-mode-v1610.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 python3 - "$root/proc/proc_swap_pdp6.s" \
-    "$root/proc/proc_storage_runtime_v30.s" "$work/service.s" <<'PY'
+    "$root/proc/proc_storage_runtime.s" "$work/service.s" <<'PY'
 from pathlib import Path
 import re
 import sys
 swap = Path(sys.argv[1]).read_text()
 storage = Path(sys.argv[2]).read_text()
-start = 'proc_swap_mres_service_v481:\n'
-end = '\nproc_swap_mres_reclaim_v481:\n'
+start = 'proc_swap_mres_service:\n'
+end = '\nproc_swap_mres_reclaim:\n'
 assert swap.count(start) == 1 and swap.count(end) == 1
-start_storage = 'proc_storage_expect_v30:\n'
-end_storage = '\n; int proc_storage_exchange_modes_v778'
+start_storage = 'proc_storage_expect:\n'
+end_storage = '\n; int proc_storage_exchange_modes'
 assert storage.count(start_storage) == 1
 assert storage.count(end_storage) == 1
 equ = re.findall(r'(?m)^\s*\.equ\s+\w+,[^\n]+', swap)
 source = ['.text',
-          '.globl proc_swap_mres_service_v481',
-          '.globl proc_storage_expect_v30',
-          '.globl proc_storage_publish_v30']
+          '.globl proc_swap_mres_service',
+          '.globl proc_storage_expect',
+          '.globl proc_storage_publish']
 source += equ
 source += [start + swap.split(start, 1)[1].split(end, 1)[0]]
 source += [start_storage + storage.split(
@@ -41,7 +41,7 @@ PY
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/guest" --name pure-slot0-mode-v1610 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/service.s" "$root/core/ret.s" \
     "$here/test-native-v1610.s"
 
@@ -54,19 +54,19 @@ p = Path(sys.argv[1])
 s = p.read_text()
 old = '''        move    1,(17)
         movei   2,1                    ; PROC_STORAGE_DISK
-        pushj   17,proc_storage_expect_v30
-        jumpe   1,proc_swap_service_disk_v1610
+        pushj   17,proc_storage_expect
+        jumpe   1,proc_swap_service_disk
 '''
 assert s.count(old) == 1, 'v1610: disk mode preflight drift'
 Path(sys.argv[2]).write_text(s.replace(
-    old, '''        jrst    proc_swap_service_disk_v1610
+    old, '''        jrst    proc_swap_service_disk
 ''', 1))
 PY
 if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/unsafe" --name pure-slot0-unsafe-v1610 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/unsafe-v1610.s" "$root/core/ret.s" \
     "$here/test-native-v1610.s" >"$work/unsafe.log" 2>&1; then
     echo 'FAIL v1610: unsafe PACKED-to-DISK route was accepted' >&2

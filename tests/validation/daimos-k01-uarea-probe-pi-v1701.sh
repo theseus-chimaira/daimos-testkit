@@ -10,9 +10,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 mm="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
 {
-    printf '%s\n' '.text' '.globl mm_uarea_probe_v887'
+    printf '%s\n' '.text' '.globl mm_uarea_probe'
     sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
-    sed -n '/^mm_uarea_probe_v887:$/,/^; Find a fitting free gap/p' \
+    sed -n '/^mm_uarea_probe:$/,/^; Find a fitting free gap/p' \
         "$mm" | sed '$d'
 } > "$work/base.s"
 python3 - "$work/base.s" "$work/production.s" "$work/unsafe.s" <<'PY'
@@ -47,7 +47,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 180000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-uarea-probe-pi-v1701-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-uarea-probe-pi-v1701.s" "$source" \
         > "$work/$name.log" 2>&1
 }

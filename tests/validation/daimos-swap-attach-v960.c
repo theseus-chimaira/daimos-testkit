@@ -16,7 +16,7 @@ kword_t vfs_mount_limit = 26UL;
 
 /* This legacy packing test is provider-neutral. The separate v1563
  * fixture exercises real DTFS quiescence refusals and rollback. */
-int vfs_dtfs_owner_admit_v1562(vnode_t node)
+int vfs_dtfs_owner_admit(vnode_t node)
 {
         (void)node;
         return 0;

@@ -12,11 +12,11 @@ common = sorted(p.name for p in integrated.iterdir()
 required = {'p10run.c', 'sixmd-check.c', 'dlink.c', 'dobj.c', 'dobj.h',
             'p10objopt.c', 'p10fold.c', 'pdp10-objdump.c', 'mkd6fs.c',
             'd6fsck.c', 'mkdsk.c', 'mktsfs.c', 'tsfscheck.c',
-            'd6block-codec-v1452.c', 'p10stack-policy-v20261212-2.inc'}
+            'd6block-codec.c', 'p10stack-policy.inc'}
 assert required.issubset(common), required.difference(common)
 for name in common:
     assert (integrated/name).read_bytes() == (bootstrap/name).read_bytes(), name
-for name in ('sixmd-desc-v189.c', 'sixmd-desc-v189.h', 'sixmd-bundle-v192.h'):
+for name in ('sixmd-desc.c', 'sixmd-desc.h', 'sixmd-bundle.h'):
     assert (root/'userland/libhelp'/name).read_bytes() == (bootstrap/name).read_bytes(), name
 for directory in (integrated, bootstrap):
     assert not (directory/'p10super.c').exists()

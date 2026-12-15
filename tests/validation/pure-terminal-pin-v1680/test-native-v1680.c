@@ -58,7 +58,7 @@ case_terminal_pin_v1680(unsigned int pins)
                 if (records_v1609[V1609_SLOT].state != V1609_BACKING ||
                     u[PROC_SWAP_BACKING_OFFSET] != V1609_BACKING)
                         return 8;
-                if (proc_storage_expect_v30(V1609_SLOT,
+                if (proc_storage_expect(V1609_SLOT,
                         PROC_STORAGE_PACKED))
                         return 9;
         }
@@ -71,7 +71,7 @@ case_terminal_pin_v1680(unsigned int pins)
             mm_extent_count != 1 || free_count_v1609 != 1 ||
             !peer_intact_v1680() ||
             p->vm_state != ~(kword_t)0 ||
-            proc_storage_expect_v30(V1609_SLOT,
+            proc_storage_expect(V1609_SLOT,
                 PROC_STORAGE_RESIDENT) ||
             records_v1609[V1609_SLOT].state ||
             u[PROC_SWAP_BACKING_OFFSET] ||

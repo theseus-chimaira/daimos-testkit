@@ -129,8 +129,8 @@ k01_expect_bad:
 proc_swap_pin_done_v1682:
         aos     k01_success_calls
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     k01_invariant_calls
         popj    17,
 

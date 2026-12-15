@@ -2,7 +2,7 @@
 ; actual optional TSFS source helper, not a reimplemented C predicate.
         .text
         .globl main
-        .globl tsfs_root_owns_dtc_unit_v1516
+        .globl tsfs_root_owns_dtc_unit
         .globl tsfs_file_shape_base
         .globl vfs_namespace_root
         .globl vfs_mount_limit
@@ -19,20 +19,20 @@ main:
         movei   4,1
         movem   4,stage_v1516
         setz    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         caie    1,1
         jrst    fail_v1516
         movei   1,5
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         caie    1,1
         jrst    fail_v1516
         movei   4,2
         movem   4,stage_v1516
         movei   1,1
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         jumpn   1,fail_v1516
         movei   1,7
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         jumpn   1,fail_v1516
 
         ; A disk-root system must never call a tape an active TSFS root
@@ -42,7 +42,7 @@ main:
         move    4,[060401000000]
         movem   4,vfs_namespace_root
         setz    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         jumpn   1,fail_v1516
         move    4,[070401000000]
         movem   4,vfs_namespace_root
@@ -52,13 +52,13 @@ main:
         movei   4,4
         movem   4,stage_v1516
         movei   1,010
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         camn    1,[-1]
         jrst    bad_unit_negative_v1516
         jrst    fail_v1516
 bad_unit_negative_v1516:
         seto    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         camn    1,[-1]
         jrst    bad_mount_v1516
         jrst    fail_v1516
@@ -71,7 +71,7 @@ bad_mount_v1516:
         move    4,[070701000000]       ; mount ID 7 exceeds limit 6
         movem   4,vfs_namespace_root
         setz    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         camn    1,[-1]
         jrst    bad_shape_v1516
         jrst    fail_v1516
@@ -80,7 +80,7 @@ bad_shape_v1516:
         movem   4,vfs_namespace_root
         setzm   tsfs_shape_v1516+3
         setz    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         camn    1,[-1]
         jrst    single_zero_v1516
         jrst    fail_v1516
@@ -93,11 +93,11 @@ single_zero_v1516:
         lsh     4,030
         movem   4,tsfs_shape_v1516+3
         setz    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         caie    1,1
         jrst    fail_v1516
         movei   1,5
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         jumpn   1,fail_v1516
 
         ; Eight physical members occupy all eight unit bits.
@@ -109,7 +109,7 @@ single_zero_v1516:
         setz    5,
 all_units_v1516:
         move    1,5
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         caie    1,1
         jrst    fail_v1516
         addi    5,1
@@ -121,7 +121,7 @@ all_units_v1516:
         movem   4,stage_v1516
         setzm   tsfs_file_shape_base
         setz    1,
-        pushj   17,tsfs_root_owns_dtc_unit_v1516
+        pushj   17,tsfs_root_owns_dtc_unit
         camn    1,[-1]
         jrst    pass_v1516
         jrst    fail_v1516

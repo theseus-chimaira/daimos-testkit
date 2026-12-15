@@ -32,7 +32,7 @@ def main():
     r = next(int(l.split()[1], 8) for l in
              (w / "resident-v1.map").read_text().splitlines()
              if l.startswith("probe_result_v1 "))
-    bundle = read(w / "bundle-v1/DOVL02")
+    bundle = read(w / "bundle-v1/DOVL")
     # Stream records immediately precede payloads, physical order A,B,C.
     off_a,size_a = bundle[4:6]
     pos_b = off_a+size_a

@@ -100,8 +100,8 @@ wrong_v1706:
 exec_lowmem_return:
         aos     normal_calls_v1706
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         ; Test-only witness. Production uses HALT at this label.
         aos     invariant_calls_v1706
         popj    17,

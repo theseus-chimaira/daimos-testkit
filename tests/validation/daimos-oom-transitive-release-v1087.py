@@ -74,12 +74,12 @@ if mode == 'file':
     fileio = fileio.replace('file_close_finish:\n',
                             'file_close_finish:\n        setzm   (010)\n', 1)
 elif mode == 'hup':
-    proc = proc.replace('proc_session_teardown_commit_v875:\n',
-                        'proc_session_teardown_commit_v875:\n'
+    proc = proc.replace('proc_session_teardown_commit:\n',
+                        'proc_session_teardown_commit:\n'
                         '        pushj   17,mm_alloc\n', 1)
 elif mode == 'foreign':
-    proc = proc.replace('        jumpn   1,proc_event_fatal_other_close_fail_v867',
-                        '        jumpe   1,proc_event_fatal_other_close_fail_v867', 1)
+    proc = proc.replace('        jumpn   1,proc_event_fatal_other_close_fail',
+                        '        jumpe   1,proc_event_fatal_other_close_fail', 1)
 elif mode == 'vfs':
     vfs = vfs.replace('vfs_sync:\n',
                       'vfs_sync:\n        pushj   17,mm_alloc\n', 1)
@@ -91,17 +91,17 @@ elif mode == 'pipe':
     pipe = pipe.replace('pipe_close_ref:\n',
                         'pipe_close_ref:\n        pushj   17,mm_alloc\n', 1)
 elif mode == 'tty':
-    proc = proc.replace('        jumpn   1,proc_finish_prevm_fail_v1081',
-                        '        jumpe   1,proc_finish_prevm_fail_v1081', 1)
+    proc = proc.replace('        jumpn   1,proc_finish_prevm_fail',
+                        '        jumpe   1,proc_finish_prevm_fail', 1)
 elif mode == 'vm':
     vm = vm.replace('vm_space_destroy:\n',
                     'vm_space_destroy:\n        pushj   17,backstore_alloc\n', 1)
 elif mode == 'owner':
-    proc = proc.replace('        jumpn   1,proc_fatal_close_wait_v995',
-                        '        jumpe   1,proc_fatal_close_wait_v995', 1)
+    proc = proc.replace('        jumpn   1,proc_fatal_close_wait',
+                        '        jumpe   1,proc_fatal_close_wait', 1)
 elif mode == 'discard':
-    proc = proc.replace('        jumpn   1,proc_discard_prevm_fail_v1085',
-                        '        jumpe   1,proc_discard_prevm_fail_v1085', 1)
+    proc = proc.replace('        jumpn   1,proc_discard_prevm_fail',
+                        '        jumpe   1,proc_discard_prevm_fail', 1)
 elif mode == 'dpystop':
     dpy = dpy.replace('dpy_list_stop:\n',
                       'dpy_list_stop:\n        pushj 17,mm_alloc\n', 1)
@@ -112,35 +112,35 @@ normal = section(syscalls, '%L66:', '%L67:')
 assert normal.index('pushj   17,file_close_all') < normal.index(
     'pushj   17,proc_session_teardown') < normal.index(
     'jrst    proc_exit_current')
-assert 'jumpn   1,native_sys_exit_hup_fail_v991' in normal
+assert 'jumpn   1,native_sys_exit_hup_fail' in normal
 brk = section(syscalls, 'native_sys_brk:', '; Root may rebind')
 expected_oom = os.environ.get('V1283_PRODUCTION_OOM_DEFAULT', '0')
 assert expected_oom in ('0', '1'), 'invalid production OOM expectation'
-assert ('PROC_OOM_BRK_ENABLED_V1000,' + expected_oom) in brk
-assert 'native_sys_brk_oom_v1000:' in brk
-assert 'jrst    proc_fatal_close_current_v879' in brk
+assert ('PROC_OOM_BRK_ENABLED,' + expected_oom) in brk
+assert 'native_sys_brk_oom:' in brk
+assert 'jrst    proc_fatal_close_current' in brk
 assert 'camn    2,[-1]' in brk
-assert 'jrst proc_fatal_close_current_v879' in clk
-assert 'jrst proc_fatal_close_current_v879' in mach
+assert 'jrst proc_fatal_close_current' in clk
+assert 'jrst proc_fatal_close_current' in mach
 
-owner = section(proc, 'proc_fatal_close_current_v879:',
-                'proc_fatal_close_no_owner_v879:')
+owner = section(proc, 'proc_fatal_close_current:',
+                'proc_fatal_close_no_owner:')
 closed('fatal owner', owner,
        ('file_close_all', 'proc_session_teardown', 'proc_sleep_ticks'),
        ('file_close_all', 'proc_session_teardown', 'proc_sleep_ticks'))
 assert owner.index('pushj   17,file_close_all') < owner.index(
     'pushj   17,proc_session_teardown') < owner.index(
     'jrst    proc_exit_current')
-assert 'jumpn   1,proc_fatal_close_wait_v995' in owner
-assert 'jumpe   1,proc_fatal_close_done_v879' in owner
-assert 'jrst    proc_fatal_close_retry_v879' in owner
+assert 'jumpn   1,proc_fatal_close_wait' in owner
+assert 'jumpe   1,proc_fatal_close_done' in owner
+assert 'jrst    proc_fatal_close_retry' in owner
 assert 'PROC_FATAL_CLOSE_BIT' in owner
 
-all_close = section(fileio, 'file_close_all_at_v865:',
+all_close = section(fileio, 'file_close_all_at:',
                     '; Shared bulk-word I/O validation')
-closed('close all FD slots', all_close, ('file_close_entry_v865',),
-       ('file_close_entry_v865',))
-assert 'pushj   17,file_close_entry_v865' in all_close
+closed('close all FD slots', all_close, ('file_close_entry',),
+       ('file_close_entry',))
+assert 'pushj   17,file_close_entry' in all_close
 assert 'jumpe   1,file_close_all_next' in all_close
 assert 'seto    012' in all_close
 assert 'move    1,012' in all_close
@@ -148,7 +148,7 @@ assert 'movem   4,1(011)' in all_close   # private fatal-close witness
 assert 'move    011,1' in all_close or 'move    011,1' in fileio
 assert 'move    1,011' in all_close   # use explicit target FD table
 
-close = section(fileio, 'file_close_entry_v865:', '; int file_dup(')
+close = section(fileio, 'file_close_entry:', '; int file_dup(')
 closed('close one FD', close,
        ('file_node_from_fd', 'pipe_close_ref', 'vfs_sync', 'kret_zero'))
 assert 'dpy_close_words_call:' in close
@@ -171,9 +171,9 @@ assert 'jumpn   7,fs_provider_serialized' in gate
 assert 'jrst    @fs_memfs_service_jump(7)' in gate
 assert 'jrst    kret_neg5' in gate
 assert gate.count('setom   fs_provider_ready') == 1
-assert 'fs_provider_lock_foreign_v1078:' in gate
+assert 'fs_provider_lock_foreign:' in gate
 assert 'trnn    1,04' in gate
-assert 'jrst    fs_provider_lock_refuse_v917' in gate
+assert 'jrst    fs_provider_lock_refuse' in gate
 assert 'jrst    fs_provider_unlock' in gate
 
 dtfs_sync = section(dtfs, 'dtfs_sync:', '; Shared clean DTC block-cache veneers')
@@ -189,9 +189,9 @@ assert '.word   d6fs_provider_sync,,d6fs_provider_prepare_unmount' in d6fs
 pipe_close = section(pipe, 'pipe_close_ref:', '        .bss')
 closed('PIPE final release', pipe_close,
        ('pipe_fifo_unlink_object', 'mm_free', 'pipe_signal_event'))
-assert 'jumpn   011,pipe_close_publish_v870' in pipe_close
+assert 'jumpn   011,pipe_close_publish' in pipe_close
 assert pipe_close.index('pushj   17,mm_free') < pipe_close.index(
-    'pipe_close_publish_v870:')
+    'pipe_close_publish:')
 assert 'movem   010,pipe_fifo_head' in pipe_close
 # Final MM failures return their true -4/-5 status through FILE.
 # No refcount is published, and FIFO reinsertion uses AC3 so AC1
@@ -221,32 +221,32 @@ assert 'movem 010,dpy_list_base' in dpy_stop
 hup = section(proc, 'proc_session_teardown:',
               '/**\n * @brief Validate and deliver an event')
 closed('session HUP', hup,
-       ('proc_event_apply', 'proc_tty_line_try_reset_v897'),
-       ('proc_event_apply', 'proc_tty_line_try_reset_v897'))
+       ('proc_event_apply', 'proc_tty_line_try_reset'),
+       ('proc_event_apply', 'proc_tty_line_try_reset'))
 assert 'jumpn   1,proc_session_teardown_fail' in hup
-assert 'proc_session_teardown_pending_v905:' in hup
+assert 'proc_session_teardown_pending:' in hup
 assert 'PROC_FINALIZE_MARK_LH' in hup
 assert 'camn    6,[-1]' in hup
 assert hup.index('pushj   17,proc_event_apply') < hup.index(
-    'pushj   17,proc_tty_line_try_reset_v897')
+    'pushj   17,proc_tty_line_try_reset')
 
 event = section(proc, 'proc_event_apply:', 'proc_event_nonfatal:')
 closed('fatal event (self/foreign)', event,
-       ('file_close_all', 'file_close_all_at_v865', 'proc_finish_slot',
+       ('file_close_all', 'file_close_all_at', 'proc_finish_slot',
         'proc_runq_add'))
 runq = section(proc, 'proc_runq_add:', 'proc_runq_remove:')
 closed('targeted fatal FS waiter queue', runq, ())
-assert 'evt_def_fs_check_v1090:' in event
-assert 'caie    6,fs_provider_wait_event_v917' in event
+assert 'evt_def_fs_check:' in event
+assert 'caie    6,fs_provider_wait_event' in event
 assert 'caie    6,PROC_STATE_SLEEP' in event
-assert event.index('caie    6,fs_provider_wait_event_v917') < event.index(
+assert event.index('caie    6,fs_provider_wait_event') < event.index(
     'pushj   17,proc_runq_add')
-assert 'jrst    proc_fatal_close_current_v879' in event
-assert 'jumpn   1,proc_event_fatal_other_close_fail_v867' in event
-assert event.index('pushj   17,file_close_all_at_v865') < event.index(
-    'jumpn   1,proc_event_fatal_other_close_fail_v867') < event.index(
+assert 'jrst    proc_fatal_close_current' in event
+assert 'jumpn   1,proc_event_fatal_other_close_fail' in event
+assert event.index('pushj   17,file_close_all_at') < event.index(
+    'jumpn   1,proc_event_fatal_other_close_fail') < event.index(
     'pushj   17,proc_finish_slot')
-assert 'proc_event_fatal_other_defer_term_v926:' in event
+assert 'proc_event_fatal_other_defer_term:' in event
 assert 'PROC_FATAL_CLOSE_BIT' in event and 'PROC_WAIT_LH_MASK' in event
 
 finish = section(proc, 'proc_finish_slot:',
@@ -255,11 +255,11 @@ closed('process finish', finish,
        ('proc_session_teardown', 'proc_tty_release_session',
         'vm_space_destroy', 'proc_uarea_release', 'proc_runq_remove',
         'proc_adopt_children_pdp6', 'proc_notify_parent',
-        'proc_trim_high', 'proc_finish_mark_pending_v892'))
-assert 'jrst    proc_finish_vm_retry_v997' in finish
-assert 'jrst    proc_finish_uarea_retry_v881' in finish
-assert 'jumpn   1,proc_finish_prevm_fail_v1081' in finish
-assert 'jumpn   1,proc_finish_defer_uarea_v881' in finish
+        'proc_trim_high', 'proc_finish_mark_pending'))
+assert 'jrst    proc_finish_vm_retry' in finish
+assert 'jrst    proc_finish_uarea_retry' in finish
+assert 'jumpn   1,proc_finish_prevm_fail' in finish
+assert 'jumpn   1,proc_finish_defer_uarea' in finish
 assert finish.index('pushj   17,proc_tty_release_session') < finish.index(
     'pushj   17,vm_space_destroy') < finish.index(
     'pushj   17,proc_uarea_release')
@@ -269,9 +269,9 @@ discard = section(proc, 'proc_slot_discard:',
 closed('unpublished RUN discard', discard,
        ('proc_scope_id', 'proc_tty_release_session',
         'vm_space_destroy', 'proc_uarea_release', 'proc_runq_remove',
-        'proc_trim_high', 'proc_finish_mark_pending_v892'))
-assert 'jumpn   1,proc_discard_prevm_fail_v1085' in discard
-assert 'jumpn   1,proc_discard_defer_uarea_v892' in discard
+        'proc_trim_high', 'proc_finish_mark_pending'))
+assert 'jumpn   1,proc_discard_prevm_fail' in discard
+assert 'jumpn   1,proc_discard_defer_uarea' in discard
 
 # RUN may allocate its child's VM/u-area before all admission checks,
 # but it publishes PIPE reference counts only after all FD mappings
@@ -286,7 +286,7 @@ assert 'pushj   17,proc_slot_discard' in section(
 vm_destroy = section(vm, 'vm_space_destroy:',
                      '/**\n * @brief Read executable words')
 closed('VM destroy', vm_destroy,
-       ('proc_storage_expect_v30', 'fs_provider_reg_call',
+       ('proc_storage_expect', 'fs_provider_reg_call',
         'mm_free', 'proc_swap_detach'))
 assert 'jumpn   1,vm_space_destroy_fail' in vm_destroy
 assert 'movei   6,026' in vm_destroy and 'movei   7,4' in vm_destroy
@@ -296,7 +296,7 @@ swap_release = section(swap, 'proc_swap_detach(int slot)',
                        '/** Pin, write, free, and atomically publish')
 closed('swap detach', swap_release, ())
 assert 'backstore_free(first, blocks) != 0' in swap_release
-assert 'proc_storage_publish_v30(' in swap_release
+assert 'proc_storage_publish(' in swap_release
 assert 'proc_swap_records[slot].state = 0UL' in swap_release
 
 scope = section(proc, 'proc_scope_id:', '; int proc_child_hierarchy')
@@ -329,8 +329,8 @@ assert 'proc_sched_kick' in sleep
 tty_release = section(proc, 'proc_tty_release_session:',
                       '; Remove only trailing FREE')
 closed('TTY last session', tty_release,
-       ('proc_tty_session_has', 'proc_tty_line_try_reset_v897'))
-assert 'jumpn   1,proc_tty_release_fail_v1081' in tty_release
+       ('proc_tty_session_has', 'proc_tty_line_try_reset'))
+assert 'jumpn   1,proc_tty_release_fail' in tty_release
 tty_reset = section(tty_c, 'proc_tty_line_reset(unsigned int tty)',
                     '/** Change TTY input mode')
 closed('TTY reset', tty_reset, ())
@@ -348,12 +348,12 @@ closed('XIP reference release', memfs_ref, ('mm_unpin',))
 mm_free = section(mm, 'mm_free:', '; int mm_process_transfer_pinned')
 closed('MM free', mm_free, ('mm_find_base', 'mm_delete'))
 assert 'mm_free_busy:' in mm_free and 'mm_free_inval:' in mm_free
-bitmap = section(bstore, 'backstore_verify_allocated_v795:',
+bitmap = section(bstore, 'backstore_verify_allocated:',
                  '; int backstore_extend(first,old_blocks,new_blocks)')
 closed('backstore verify', bitmap, ())
 bitmap_release = section(bstore, 'backstore_free:', '        .bss')
 closed('backstore free', bitmap_release,
-       ('backstore_verify_allocated_v795',))
+       ('backstore_verify_allocated',))
 
 print('v1087: BRK/APR/EXEC -> FILE/VFS/DTFS/D6FS/PIPE/DPY -> HUP graph PASS')
 print('v1087: checked error/owner transitions -> TTY/VM/XIP/MM/SWAP/WAIT PASS')

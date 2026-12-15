@@ -1,5 +1,5 @@
 /* Independent expected-result checks; no dependency on DSH or its heap. */
-#include "s6_getopt-v1.h"
+#include "s6_getopt.h"
 kword_t __test_exit;
 static kword_t a[11], b[11], c[11];
 static void pack(struct s6opt_word *w,kword_t *p,const char *s)
@@ -21,7 +21,7 @@ static int test(const char *spec,const char *word,const char *next,
         if(word)pack(&y,b,word);
         if(next)pack(&z,c,next);
         r.offset=offset;
-        rc=s6_getopt_v1(&x,word?&y:0,next?&z:0,&r);
+        rc=s6_getopt(&x,word?&y:0,next?&z:0,&r);
         if(rc!=kind)return 1;
         if(kind==S6OPT_BAD)return 0;
         if(r.option!=option||r.advance!=advance||r.offset!=new_offset||r.silent!=silent)return 2;

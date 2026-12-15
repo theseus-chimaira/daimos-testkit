@@ -27,19 +27,19 @@ def make_kernel(path):
     (path / "proc/proc_pdp6.s").write_text(
         "daimos_test_sleep_normal_v1150:\n        hrrz    1,1\n")
     (path / "proc/proc_swap_pdp6.s").write_text(
-        "proc_swap_service_restore_done_v842:\n"
+        "proc_swap_service_restore_done:\n"
         "        aos     daimos_f07s_restored_v1209\n"
         "        pop     17,1\n"
         "        iori    1,PROC_SCHED_READY_ONCE\n"
         "proc_swap_service_pressure:\n"
-        "proc_swap_service_exchanged_v834:\n"
+        "proc_swap_service_exchanged:\n"
         "        aos     daimos_f07s_exchanged_v1209\n"
         "        pop     17,2                   ; discard candidate\n"
         "        ; original checked exchange\n"
         "        pop     17,1\n"
         "        iori    1,PROC_SCHED_READY_ONCE\n"
-        "proc_swap_service_no_pair_v834:\n")
-    (path / "storage/backstore_entry_v484.s").write_text(
+        "proc_swap_service_no_pair:\n")
+    (path / "storage/backstore_entry.s").write_text(
         "; v1508 exact owner witnesses\n        .bss\n")
 
 
@@ -82,7 +82,7 @@ def self_test():
         assert changed.count("aos     daimos_v1510_exchange_count") == 1
         assert (root / "proc/proc_pdp6.s").read_text().count(
             "aos     daimos_v1510_sleep_count") == 1
-        assert (root / "storage/backstore_entry_v484.s").read_text().count(
+        assert (root / "storage/backstore_entry.s").read_text().count(
             "daimos_v1510_sleep_count: .block 1") == 1
         expect_reject(lambda: observer(root), "double-observer")
 
@@ -90,7 +90,7 @@ def self_test():
         path = root / "proc/proc_swap_pdp6.s"
         original = path.read_text()
         path.write_text(original.replace(
-            "proc_swap_service_exchanged_v834:", "changed_exchange:"))
+            "proc_swap_service_exchanged:", "changed_exchange:"))
         expect_reject(lambda: observer(root), "missing-exchange")
 
         make_kernel(root)

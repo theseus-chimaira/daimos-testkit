@@ -100,18 +100,18 @@ if mode == 'dir':
                      'vfs_test_dir_count_v1568: .block 1\n')
     vfs_path.write_text(original_vfs)
 
-names = ('dtfs_runtime.s', 'dtfs_intent_validate_v1550.s',
-         'dtfs_v2_mount_exclusive_v1557.s',
-         'dtfs_intent_mount_gate_v1561.s',
-         'dtfs_intent_first_write_v1553.s',
-         'dtfs_intent_owned_arm_v1552.s',
-         'dtfs_intent_arm_v1551.s',
-         'dtfs_intent_verify_v1554.s',
-         'dtfs_intent_clean_v1566.s',
-         'dtfs_intent_mount_seal_v1566.s')
-original_dtfs = ('.set DTFS_ENABLE_TENEX,0\n'
-                 '.set DTFS_ENABLE_ITS,0\n'
-                 '.set DTFS_ENABLE_FOREIGN,0\n' +
+names = ('dtfs_runtime.s', 'dtfs_intent_validate.s',
+         'dtfs_durable_mount_exclusive.s',
+         'dtfs_intent_mount_gate.s',
+         'dtfs_intent_first_write.s',
+         'dtfs_intent_owned_arm.s',
+         'dtfs_intent_arm.s',
+         'dtfs_intent_verify.s',
+         'dtfs_intent_clean.s',
+         'dtfs_intent_mount_seal.s')
+original_dtfs = (''
+                 ''
+                 '' +
                  ''.join((repo / 'system/kernel/fs' / n).read_text()
                          for n in names))
 dtfs_path = build / 'kcore-asm/dtfs_runtime.s'
@@ -193,10 +193,10 @@ if mode == 'admin':
         '        .globl dtfs_test_rw_once_v1570\n'
         'dtfs_test_rw_once_v1570: .word 0\n')
 dtfs_path.write_text(original_dtfs)
-assert 'pushj   17,dtfs_intent_mount_gate_v1561' in original_dtfs
-assert 'dtfs_intent_first_write_v1553:' in original_dtfs
-assert 'dtfs_intent_owned_arm_v1552:' in original_dtfs
-assert 'dtfs_intent_owned_verify_v1554:' in original_dtfs
+assert 'pushj   17,dtfs_intent_mount_gate' in original_dtfs
+assert 'dtfs_intent_first_write:' in original_dtfs
+assert 'dtfs_intent_owned_arm:' in original_dtfs
+assert 'dtfs_intent_owned_verify:' in original_dtfs
 print('PASS v1568: copied image only; v1551-v1554 native gate unchanged')
 PY
 
@@ -314,7 +314,7 @@ unset DAIMOS_TSFS_GATE_BREAK_AFTER_DIR_V1568
 export DAIMOS_TSFS_GATE_SOURCE_V1526="$self/../target/daimos-dtfs-v2-dirty-gate-v1564.c"
 export DAIMOS_TSFS_GATE_PREFIX_V1526='DTFSV2DIRTY V1564'
 export DAIMOS_TSFS_GATE_STAGES_V1526='START RW_REFUSED RO_REFUSED UNPUBLISHED PASS'
-echo 'v1568: cold boot same physically damaged DTVOL2/DIRTY tape'
+echo 'v1568: cold boot same physically damaged DTVOL/DIRTY tape'
 sh "$self/daimos-dtfs-kcore-physical-fullguest-v1525.sh"
 echo "PASS v1568: real V2 $mode partial write and subsequent production cold boot"
 if [ "$mode" = admin ]; then

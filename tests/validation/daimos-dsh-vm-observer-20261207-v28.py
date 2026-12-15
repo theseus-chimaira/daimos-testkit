@@ -65,7 +65,7 @@ def main():
     pairs = []
     for mp, bundle in a.pair:
         magic, ident = struct.unpack("<2Q", bundle.read_bytes()[:16])
-        pairs.append((read_map(mp)["das_overlay_manifest_v1"], magic, ident))
+        pairs.append((read_map(mp)["das_overlay_manifest"], magic, ident))
     for mp, image, symbol in a.plain_dxr:
         pairs.append(plain_pair_v20261212_2(Path(mp), Path(image), symbol))
     if not pairs:

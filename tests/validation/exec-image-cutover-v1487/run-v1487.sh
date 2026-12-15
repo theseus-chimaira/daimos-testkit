@@ -43,9 +43,9 @@ python3 "$self/make-fixture-v1487.py" \
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/guest" --name exec-image-cutover-v1487 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/exec-candidate-v1487.s" \
-    "$kernel/exec_image_common_v1386.s" \
+    "$kernel/exec_image_common.s" \
     "$work/provider-v1487.s" "$work/test-v1487.s"
 
 # Isolated TEXT figures from the same compiled profile. A positive delta
@@ -54,7 +54,7 @@ as="$PDP10_PREFIX/bin/das"
 dump="$PDP10_PREFIX/bin/pdp10-objdump"
 "$as" -C -O "$work/original-v1487.dobj" "$kernel/exec_load.s"
 "$as" -C -O "$work/candidate-v1487.dobj" "$work/exec-candidate-v1487.s"
-"$as" -C -O "$work/shared-v1487.dobj" "$kernel/exec_image_common_v1386.s"
+"$as" -C -O "$work/shared-v1487.dobj" "$kernel/exec_image_common.s"
 python3 "$self/report-v1487.py" \
     "$dump" "$work/original-v1487.dobj" \
     "$work/candidate-v1487.dobj" "$work/shared-v1487.dobj" \

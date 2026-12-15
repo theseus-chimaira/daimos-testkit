@@ -8,7 +8,7 @@ set -eu
 : "${TCP_RUN:?TCP_RUN must be set}"
 
 TESTKIT_ROOT=${TESTKIT_ROOT:-$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)}
-HARNESS=$TESTKIT_ROOT/tools/daimos-simh-harness-v4.sh
+HARNESS=$TESTKIT_ROOT/tools/daimos-simh-harness.sh
 BOOT_DIR=$DAIMOS_REPO/system/boot/pdp6
 WORK=$TMPDIR/daimos-boot-source-matrix-v1-$$
 BUILD=$WORK/build

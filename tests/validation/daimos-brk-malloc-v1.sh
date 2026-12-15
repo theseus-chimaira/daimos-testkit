@@ -53,7 +53,7 @@ incs="$incs -I$PDP10_PREFIX/include"
 
 cc_host=${HOST_CC:-cc}
 "$cc_host" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$self/../../tools/pty-run-v1.c"
+        "$self/../../tools/pty-run.c"
 cat >"$probes" <<'EOF_PROBES'
 probe brk-malloc-runtime
 command /CONFIG/BRKTEST; ECHO STATUS:$?
@@ -71,7 +71,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         SIMH_DCS0_PORT="$dcs_port" SIMH_GE0_PORT="$ge_port" \
         D6FS_EXTRA_ARGS="-f /CONFIG/BRKTEST:$obj/test.dxr:555:dxr" >/dev/null
 
-"$self/../../tools/daimos-simh-harness-v4.sh" \
+"$self/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" \
         --pty-run "$pty" --login ROOT --probes "$probes" \

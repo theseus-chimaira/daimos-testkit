@@ -25,7 +25,7 @@ def main():
     for label,addr,val in [('unretired slot',s['proc_high_slot'],7),
                            ('lost parent owner',meta,z[meta]+1),
                            ('leaked parent pin',meta,z[meta]+(1<<21)),
-                           ('live reservation',s['proc_exec_resv_head_v1933'],1)]:
+                           ('live reservation',s['proc_exec_resv_head'],1)]:
         before,tail=t.split('V1941_STAGE_Z',1)
         body,after=tail.split('V1941_END_Z',1)
         body,n=re.subn(r'(?m)^(0*%o:\s*)[0-7]{12}$'%addr,

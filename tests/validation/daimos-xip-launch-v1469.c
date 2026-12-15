@@ -132,9 +132,9 @@ p1d_drm_fsinfo_v1593(void)
 
 #define XIP_PATH_COUNT_V1469       13U
 #define XIP_RECORD_WORDS_V1469     4U
-#define XIP_RUN_WORDS_V1469        (SYS_RUN_V2_FIXED_WORDS + XIP_RECORD_WORDS_V1469)
+#define XIP_RUN_WORDS_V1469        (SYS_RUN_FIXED_WORDS + XIP_RECORD_WORDS_V1469)
 #define XIP_RUN_ARG_WORDS_V1469    (XIP_RUN_WORDS_V1469 + 2U)
-#define XIP_EXEC_WORDS_V1469      (SYS_EXEC_V1_FIXED_WORDS + XIP_RECORD_WORDS_V1469)
+#define XIP_EXEC_WORDS_V1469      (SYS_EXEC_FIXED_WORDS + XIP_RECORD_WORDS_V1469)
 #define XIP_EXEC_ARG_WORDS_V1469  (XIP_EXEC_WORDS_V1469 + 2U)
 
 static const kword_t xip_self_name_v1469[5] = {
@@ -211,8 +211,8 @@ p1c_swap_child_v1580(unsigned int periodic)
 static int
 p1c_swap_arm_v1580(void)
 {
-        kword_t args[SYS_RUN_V2_FIXED_WORDS + 7U];
-        struct sys_run_v2 *run;
+        kword_t args[SYS_RUN_FIXED_WORDS + 7U];
+        struct sys_run *run;
         struct sys_procinfo info;
         int children[P1C_SWAP_CHILDREN_V1580];
         unsigned int i;
@@ -223,22 +223,22 @@ p1c_swap_arm_v1580(void)
         p1c_swap_area_v1580[P1C_SWAP_AREA_V1580 - 1U] = 0157140012UL;
         for (i = 0U; i < P1C_SWAP_CHILDREN_V1580; ++i) {
                 unsigned int j;
-                for (j = 0U; j < SYS_RUN_V2_FIXED_WORDS + 7U; ++j)
+                for (j = 0U; j < SYS_RUN_FIXED_WORDS + 7U; ++j)
                         args[j] = 0UL;
-                run = (struct sys_run_v2 *)args;
-                run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
-                    SYS_RUN_V2_FIXED_WORDS + 7U);
+                run = (struct sys_run *)args;
+                run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
+                    SYS_RUN_FIXED_WORDS + 7U);
                 run->flags = SYS_RUN_PGRP_INHERIT;
                 run->argc = 1UL;
                 for (j = 0U; j < 5U; ++j)
-                        args[SYS_RUN_V2_FIXED_WORDS + j] =
+                        args[SYS_RUN_FIXED_WORDS + j] =
                             xip_self_name_v1469[j];
-                args[SYS_RUN_V2_FIXED_WORDS + 5U] = 1UL;
-                args[SYS_RUN_V2_FIXED_WORDS + 6U] =
+                args[SYS_RUN_FIXED_WORDS + 5U] = 1UL;
+                args[SYS_RUN_FIXED_WORDS + 6U] =
                     TEST_SIX6('P', ' ', ' ', ' ', ' ', ' ');
 #ifdef XIP_P1C_OVERLAP_V1584
                 if (i == 0U)
-                        args[SYS_RUN_V2_FIXED_WORDS + 6U] =
+                        args[SYS_RUN_FIXED_WORDS + 6U] =
                             TEST_SIX6('Q', ' ', ' ', ' ', ' ', ' ');
 #endif
                 pid = dsys_run(run);
@@ -404,21 +404,21 @@ static int
 xip_run_v1469(unsigned int argc)
 {
         kword_t words[XIP_RUN_ARG_WORDS_V1469];
-        struct sys_run_v2 *block;
+        struct sys_run *block;
         unsigned int i;
         unsigned int count;
 
         count = argc ? XIP_RUN_ARG_WORDS_V1469 : XIP_RUN_WORDS_V1469;
         for (i = 0U; i < XIP_RUN_ARG_WORDS_V1469; ++i)
                 words[i] = 0UL;
-        block = (struct sys_run_v2 *)words;
-        block->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, count);
+        block = (struct sys_run *)words;
+        block->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, count);
         block->flags = SYS_RUN_PGRP_INHERIT;
         block->pgrp = 0UL;
         block->fdmap_count = 0UL;
         block->argc = (kword_t)argc;
         block->envc = 0UL;
-        xip_copy_record_v1469(words + SYS_RUN_V2_FIXED_WORDS);
+        xip_copy_record_v1469(words + SYS_RUN_FIXED_WORDS);
         if (argc) {
                 words[XIP_RUN_WORDS_V1469] = 1UL;
                 words[XIP_RUN_WORDS_V1469 + 1U] =
@@ -881,17 +881,17 @@ static int
 xip_exec_v1469(unsigned int argc)
 {
         kword_t words[XIP_EXEC_ARG_WORDS_V1469];
-        struct sys_exec_v1 *block;
+        struct sys_exec_args *block;
         unsigned int i;
 
         for (i = 0U; i < XIP_EXEC_ARG_WORDS_V1469; ++i)
                 words[i] = 0UL;
-        block = (struct sys_exec_v1 *)words;
-        block->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
+        block = (struct sys_exec_args *)words;
+        block->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION,
             argc ? XIP_EXEC_ARG_WORDS_V1469 : XIP_EXEC_WORDS_V1469);
         block->argc = argc;
         block->envc = 0UL;
-        xip_copy_record_v1469(words + SYS_EXEC_V1_FIXED_WORDS);
+        xip_copy_record_v1469(words + SYS_EXEC_FIXED_WORDS);
         if (argc) {
                 words[XIP_EXEC_WORDS_V1469] = 1UL;
                 words[XIP_EXEC_WORDS_V1469 + 1U] =
@@ -947,24 +947,24 @@ xip_unprivileged_v1469(void)
 static int
 xip_run_unprivileged_v1469(void)
 {
-        kword_t words[SYS_RUN_V2_FIXED_WORDS + 7U];
-        struct sys_run_v2 *block;
+        kword_t words[SYS_RUN_FIXED_WORDS + 7U];
+        struct sys_run *block;
         int pid;
         kword_t status;
         unsigned int i;
 
-        for (i = 0U; i < SYS_RUN_V2_FIXED_WORDS + 7U; ++i)
+        for (i = 0U; i < SYS_RUN_FIXED_WORDS + 7U; ++i)
                 words[i] = 0UL;
-        block = (struct sys_run_v2 *)words;
-        block->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
-            SYS_RUN_V2_FIXED_WORDS + 7U);
+        block = (struct sys_run *)words;
+        block->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
+            SYS_RUN_FIXED_WORDS + 7U);
         block->flags = SYS_RUN_PGRP_INHERIT;
         block->argc = 1UL;
         for (i = 0U; i < 5U; ++i)
-                words[SYS_RUN_V2_FIXED_WORDS + i] =
+                words[SYS_RUN_FIXED_WORDS + i] =
                     xip_self_name_v1469[i];
-        words[SYS_RUN_V2_FIXED_WORDS + 5U] = 1UL;
-        words[SYS_RUN_V2_FIXED_WORDS + 6U] =
+        words[SYS_RUN_FIXED_WORDS + 5U] = 1UL;
+        words[SYS_RUN_FIXED_WORDS + 6U] =
             TEST_SIX6('N', ' ', ' ', ' ', ' ', ' ');
         pid = dsys_run(block);
         if (pid <= 1)

@@ -33,7 +33,7 @@ das="$PDP10_PREFIX/bin/das"
 dlink="$PDP10_PREFIX/bin/dlink"
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "`dirname "$0"`/../../tools/pty-run-v1.c"
+        "`dirname "$0"`/../../tools/pty-run.c"
 "$cc" -std=c99 -Os \
     -I"$DAIMOS_REPO/system/kernel/boot" \
     -I"$DAIMOS_REPO/system/kernel/core" \

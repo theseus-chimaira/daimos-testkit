@@ -23,7 +23,7 @@ source="$DAIMOS_REPO/system/kernel/proc/exec_lowmem_pdp6.s"
         "$source" | sed '$d'
     sed -n '/^sixbit_record_words:/,/^\/\*\*/p' \
         "$DAIMOS_REPO/system/kernel/proc/exec_load.s" | sed '$d'
-    sed -n '/^proc_exec_hold_v1934:$/,/^        .bss$/p' \
+    sed -n '/^proc_exec_hold:$/,/^        .bss$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pure_backing_pdp6.s" | sed '$d'
     cat "$self/pure-exec-handover-v1934/nonpure-boundary-v1934.s"
 } > "$work/exec-leaves.s"
@@ -31,6 +31,6 @@ source="$DAIMOS_REPO/system/kernel/proc/exec_lowmem_pdp6.s"
     --exec-mode step --start 1000 --step-limit 300000 --timeout 15 \
     --workdir "$work/run" --name daimos-exec-pure-bit-v20 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-exec-pure-bit-v20.s" "$work/exec-leaves.s" >/dev/null
 echo 'exec-pure-bit-v20: PASS (attach rollback, startup rollback, VM failure, both commit bits)'

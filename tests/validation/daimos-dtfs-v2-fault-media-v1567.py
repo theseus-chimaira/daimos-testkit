@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Versioned DTVOL2 physical crash-image generator (host-side only).
+"""Versioned DTVOL physical crash-image generator (host-side only).
 
 The guest reads the resulting bytes through its real Type-551 controller.
 This script models a torn physical write by modifying the *host image*;
@@ -14,7 +14,7 @@ import sys
 
 MASK = 0o777777777777
 HALF = 0o777777
-MAGIC = 0o446466575422
+MAGIC = 0o446466575400
 DIRTY = 0o552255225522
 SALT = 0o246134572610
 BLOCK = 128 * 8

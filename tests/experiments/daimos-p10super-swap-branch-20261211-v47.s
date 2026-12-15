@@ -4,13 +4,13 @@ main:
  movei 17,__stack-1
  hrli 17,-0400
  movei 1,__run
- pushj 17,proc_swap_exchange_preflight_v791
+ pushj 17,proc_swap_exchange_preflight
  jumpn 1,fail
  ; Force the final MM call to refuse, not an earlier consistency check.
  movei 2,1
  movem 2,force_mm_v47
  movei 1,__run
- pushj 17,proc_swap_exchange_preflight_v791
+ pushj 17,proc_swap_exchange_preflight
  came 1,[-1]
  jrst fail
  movei 2,2
@@ -20,7 +20,7 @@ main:
  movei 2,077
  movem 2,__account+2
  movei 1,__run
- pushj 17,proc_swap_exchange_preflight_v791
+ pushj 17,proc_swap_exchange_preflight
  camn 1,[-1]
  jrst restore
  jrst fail
@@ -30,7 +30,7 @@ restore:
  movei 2,3
  movem 2,__publish+3
  movei 1,__run
- pushj 17,proc_swap_exchange_preflight_v791
+ pushj 17,proc_swap_exchange_preflight
  camn 1,[-1]
  jrst pass
  jrst fail
@@ -96,8 +96,8 @@ force_mm_v47: .block 1
 mm_calls_v47: .block 1
 __stack: .block 0400
 .text
-.globl mm_process_verify_pinned_v792
-mm_process_verify_pinned_v792:
+.globl mm_process_verify_pinned
+mm_process_verify_pinned:
  aos mm_calls_v47
  movei 4,02000
  came 1,4

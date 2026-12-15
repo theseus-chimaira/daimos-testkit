@@ -3,7 +3,7 @@
 main:   movei 17,__stack-1
         hrli 17,-0400
         movei 1,__request
-        pushj 17,proc_swap_exchange_run_v790
+        pushj 17,proc_swap_exchange_run
         camn 1,[-1]
         jrst check
         jrst fail
@@ -17,24 +17,24 @@ fail:   movei 1,1
 pass:   setz 1,
 finish: movem 1,__test_exit
         jrst 4,0
-        .globl proc_swap_exchange_preflight_v791
-proc_swap_exchange_preflight_v791:
+        .globl proc_swap_exchange_preflight
+proc_swap_exchange_preflight:
         aos __preflight
         seto 1,
         popj 17,
-        .globl proc_swap_exchange_live_v794
-proc_swap_exchange_live_v794:
+        .globl proc_swap_exchange_live
+proc_swap_exchange_live:
         aos __live
         seto 1,
         popj 17,
-        .globl proc_swap_exchange_stage_v784
-proc_swap_exchange_stage_v784:
+        .globl proc_swap_exchange_stage
+proc_swap_exchange_stage:
         halt .
-        .globl proc_swap_exchange_commit_v789
-proc_swap_exchange_commit_v789:
+        .globl proc_swap_exchange_commit
+proc_swap_exchange_commit:
         halt .
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __request: .word 0

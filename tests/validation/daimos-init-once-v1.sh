@@ -38,7 +38,7 @@ ROOT::0:0:/:/SYSTEM/EXEC/DSH
 EOT
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 "$make_cmd" -C "$DAIMOS_REPO/userland" build \
         BUILD_ROOT="$build" PDP10_PREFIX="$PDP10_PREFIX" >/dev/null
 PATH="$PDP10_PREFIX/bin:$PATH" \

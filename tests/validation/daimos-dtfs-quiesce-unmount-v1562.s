@@ -3,12 +3,12 @@
         .text
         .globl main
         .globl vfs_unmount
-        .globl vfs_dtfs_owner_admit_v1562
+        .globl vfs_dtfs_owner_admit
         .globl vfs_mount_root_base
         .globl vfs_mount_target_base
         .globl vfs_mount_limit
         .globl vfs_mount_policy
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl dtfs_media_base
         .globl vfs_namespace_root
         .globl kconst_1_1
@@ -16,7 +16,7 @@
         .globl kconst_3_3
         .globl pipe_fifo_mount_busy
         .globl proc_swap_mount_busy
-        .globl file_mount_busy_v1523
+        .globl file_mount_busy
         .globl vfs_sync
         .globl fs_provider_reg_call
         .globl file_unlock_mount
@@ -85,7 +85,7 @@ fail_v1562:
 pipe_fifo_mount_busy:
 proc_swap_mount_busy:
         jrst    kret_zero
-file_mount_busy_v1523:
+file_mount_busy:
         move    1,owner_busy_v1562
         popj    17,
 
@@ -96,7 +96,7 @@ vfs_sync:
         skipn   injected_open_v1562
         jrst    sync_result_v1562
         move    1,[050202000003]
-        pushj   17,vfs_dtfs_owner_admit_v1562
+        pushj   17,vfs_dtfs_owner_admit
         movem   1,attempted_v1562
         jumpe   1,sync_new_owner_v1562
         jrst    sync_result_v1562
@@ -136,7 +136,7 @@ vfs_mount_policy: .word 2             ; initial RO secondary V2 slot
 vfs_mount_root_base: .word roots_v1562
 vfs_mount_target_base: .word targets_v1562
 dtfs_media_base: .word media_v1562
-vfs_mount_aux_base_v1560: .word aux_v1562
+vfs_mount_aux_base: .word aux_v1562
 vfs_namespace_root: .word 060101000003
 roots_v1562:
         .word 060101000003
@@ -159,5 +159,5 @@ bad_audit_v1562: .block 1
 __test_exit: .block 1
 
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1

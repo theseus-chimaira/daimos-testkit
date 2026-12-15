@@ -7,7 +7,7 @@
 
 #define RUN_PATH_WORDS 3U
 #define RUN_ARG_WORDS 2U
-#define RUN_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF SYS_RUN_FIXED_WORDS
 #define RUN_ARG0_OFF (RUN_PATH_OFF + RUN_PATH_WORDS)
 #define RUN_ARG1_OFF (RUN_ARG0_OFF + RUN_PATH_WORDS)
 #define RUN_MAP_OFF (RUN_ARG1_OFF + RUN_ARG_WORDS)
@@ -38,12 +38,12 @@ static int
 spawn(unsigned int mode, unsigned int pgrp_mode)
 {
         kword_t block[RUN_BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = (kword_t)pgrp_mode;
         run->pgrp = 0UL;
         run->fdmap_count = 3UL;
@@ -60,7 +60,7 @@ spawn(unsigned int mode, unsigned int pgrp_mode)
         block[RUN_MAP_OFF] = SYS_RUN_FD_MAP(0U, 0U);
         block[RUN_MAP_OFF + 1U] = SYS_RUN_FD_MAP(1U, 1U);
         block[RUN_MAP_OFF + 2U] = SYS_RUN_FD_MAP(2U, 2U);
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_BLOCK_WORDS);
         return dsys_run(run);
 }
@@ -69,12 +69,12 @@ static int
 spawn_held(unsigned int mode, unsigned int pgrp_mode, int hold_fd)
 {
         kword_t block[RUN_HOLD_BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_HOLD_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = (kword_t)pgrp_mode;
         run->pgrp = 0UL;
         run->fdmap_count = 4UL;
@@ -92,7 +92,7 @@ spawn_held(unsigned int mode, unsigned int pgrp_mode, int hold_fd)
         block[RUN_MAP_OFF + 1U] = SYS_RUN_FD_MAP(1U, 1U);
         block[RUN_MAP_OFF + 2U] = SYS_RUN_FD_MAP(2U, 2U);
         block[RUN_MAP_OFF + 3U] = SYS_RUN_FD_MAP(3U, (unsigned int)hold_fd);
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_HOLD_BLOCK_WORDS);
         return dsys_run(run);
 }

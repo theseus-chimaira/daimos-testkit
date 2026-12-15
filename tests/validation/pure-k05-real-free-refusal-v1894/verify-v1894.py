@@ -34,7 +34,7 @@ def read(kit, build, work):
         (work / "expected-v1894.txt").read_text(encoding="ascii")))
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
             "33bf700218a73fefcb36ebb1f1d835c1817f3a291a642898ccb3cbd5d9039d8b" or \
-            hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+            hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
             "a0fb25c51cf1c57f4bc70ca1dc83d8b9ea39b1ac3ddb3bba7b9ffcea17e5b3fd":
         raise ValueError("production KCORE/PURE images changed from v1855")
     marks = ["V1845_STAGE_FULL_PINNED\n", "V1845_END_FULL_PINNED\n",

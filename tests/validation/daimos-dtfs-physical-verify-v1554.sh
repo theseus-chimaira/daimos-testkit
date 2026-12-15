@@ -1,5 +1,5 @@
 #!/bin/sh
-# Physical DTVOL2/DIRTY readback for an already-armed DTFS mount on PDP-6.
+# Physical DTVOL/DIRTY readback for an already-armed DTFS mount on PDP-6.
 # The full native raw-verify and record parser run; Type-551 I/O controlled.
 set -eu
 : "${DAIMOS_REPO:?}" "${PDP10_PREFIX:?}"
@@ -13,7 +13,7 @@ fi
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
     -o "$work/mkdtfs-v1554" "$DAIMOS_REPO/tools/host/mkdtfs.c"
-"$work/mkdtfs-v1554" --durable-v1550 -o "$work/v2-clean.tap"
+"$work/mkdtfs-v1554" --durable -o "$work/v2-clean.tap"
 "$work/mkdtfs-v1554" -o "$work/v1-old.tap"
 
 python3 - "$work" "$DAIMOS_REPO" <<'PY'
@@ -38,7 +38,7 @@ def block(filename):
 
 clean=block('v2-clean.tap')
 old=block('v1-old.tap')
-assert clean[0]==0o446466575422 and old[0]==0o446466575421
+assert clean[0]==0o446466575400 and old[0]==0o446451440000
 assert clean[1] and clean[2]
 
 def repair_checks(record):
@@ -69,14 +69,14 @@ for name,values in records:
         lines.append('        .word 0%012o\n' % word)
 (work/'media-records-v1554.s').write_text(''.join(lines))
 
-source=(repo/'system/kernel/fs/dtfs_intent_verify_v1554.s').read_text()
+source=(repo/'system/kernel/fs/dtfs_intent_verify.s').read_text()
 mutants=(
     ('skip-physical-read',
      'pushj   17,dtfs_dtc_read_jump',
      'setz    1,                      ; counterfeit raw read success'),
     ('ignore-read-error',
-     'jumpn   1,dtfs_verify_suspect_v1554',
-     'jumpe   1,dtfs_verify_suspect_v1554'),
+     'jumpn   1,dtfs_verify_suspect',
+     'jumpe   1,dtfs_verify_suspect'),
     ('skip-dirty-state',
      'caie    1,1                     ; exact WRITE_INTENT, NOT CLEAN',
      'caie    1,0                     ; wrongly admit clean media'),
@@ -96,7 +96,7 @@ mutants=(
      'setzm   (2)',
      'move    2,2                     ; stale scratch reused'),
     ('skip-poison',
-     'pushj   17,dtfs_mark_unit_suspect_v1522',
+     'pushj   17,dtfs_mark_unit_suspect',
      'setz    1,                      ; missing sticky poison'),
     ('skip-cache-eviction',
      'pushj   17,bcache_invalidate_all',
@@ -115,19 +115,19 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 270000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-verify-$label-v1554" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-physical-verify-v1554.s" \
         "$work/media-records-v1554.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate_v1550.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate.s" \
         "$source" > "$work/$label.log" 2>&1
 }
 
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_verify_v1554.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_verify.s"; then
     tail -70 "$work/baseline.log" >&2
     echo 'FAIL v1554: physical DIRTY identity readback' >&2
     exit 1
 fi
-echo 'PASS v1554: 17 native PDP-6 genuine DTVOL2 physical RBN0 cases'
+echo 'PASS v1554: 17 native PDP-6 genuine DTVOL physical RBN0 cases'
 
 for mutation in skip-physical-read ignore-read-error skip-dirty-state \
     skip-high-identity skip-low-identity wrong-rbn wrong-dtc-unit \

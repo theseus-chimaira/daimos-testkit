@@ -138,24 +138,24 @@ done_v1498:
 
         .globl proc_current_slot
         .globl proc_table
-        .globl file_close_all_at_v865
+        .globl file_close_all_at
         .globl file_close_all
-        .globl proc_fatal_close_current_v879
+        .globl proc_fatal_close_current
         .globl proc_runq_add
-        .globl fs_provider_wait_event_v917
+        .globl fs_provider_wait_event
         .globl proc_finish_slot
         .globl proc_event_nonfatal
         .globl kret_neg1
-file_close_all_at_v865:
+file_close_all_at:
         aos     __close_calls
         setz    1,
         popj    17,
 file_close_all:
-proc_fatal_close_current_v879:
+proc_fatal_close_current:
         movei   1,0777
         popj    17,
 proc_runq_add:
-fs_provider_wait_event_v917:
+fs_provider_wait_event:
         popj    17,
 proc_event_nonfatal:
         seto    1,

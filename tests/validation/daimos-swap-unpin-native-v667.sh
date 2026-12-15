@@ -17,7 +17,7 @@ src=$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s
       /movem   16,PROC_SWAP_BACKING_OFFSET\(1\)/ {on=1; next}
       on && /move    1,13/ {start=1}
       on && start {print}
-      on && start && /jumpn   1,proc_swap_storage_invariant_v30/ {exit}
+      on && start && /jumpn   1,proc_swap_storage_invariant/ {exit}
     ' "$src"
     echo 'setz 1,'
     echo 'popj 17,'
@@ -31,7 +31,7 @@ src=$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s
   --start 1000 --step-limit 100000 --timeout 20 \
   --workdir "$work/run" --name daimos-swap-unpin-native-v667 \
   --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" "$work/branches.s" \
+  "$self/daimos-test-crt0.s" "$work/branches.s" \
   "$self/daimos-swap-unpin-native-v667.s" > "$work/result.log" 2>&1 || {
     tail -40 "$work/result.log" >&2; exit 1;
   }

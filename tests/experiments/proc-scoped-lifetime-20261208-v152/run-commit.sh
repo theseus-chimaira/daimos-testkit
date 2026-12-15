@@ -17,7 +17,7 @@ a=s.index('        move    2,file_table');b=s.index('        movei   1,PROC_FILE
 PY
 for e in simh aap; do
  for v in actual mutant; do
-  if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --emulator "$e" --mode deposit --exec-mode step --step-limit 150000 --timeout 25 --workdir "$w/$e-$v" --name "run-commit-v152-$e-$v" --expect __test_exit=0 "$here/../../validation/daimos-test-crt0-v1.s" "$here/run-commit.s" "$w/$v.s" > "$w/$e-$v.log" 2>&1; then
+  if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --emulator "$e" --mode deposit --exec-mode step --step-limit 150000 --timeout 25 --workdir "$w/$e-$v" --name "run-commit-v152-$e-$v" --expect __test_exit=0 "$here/../../validation/daimos-test-crt0.s" "$here/run-commit.s" "$w/$v.s" > "$w/$e-$v.log" 2>&1; then
    [ "$v" = actual ] || { echo 'mutant unexpectedly passed'; exit 1; }
   else
    [ "$v" = mutant ] && grep -q '^FAIL: __test_exit: got' "$w/$e-$v.log" || { tail -30 "$w/$e-$v.log"; exit 1; }

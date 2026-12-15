@@ -6,7 +6,7 @@ Run using a DAIMOS worktree with current linked KCORE/MRES DXRs:
 DAIMOS_REPO=/path/to/DAIMOS sh tests/validation/d6codec-native-stream-v1361/run-v1361.sh
 ```
 
-The first test runs the staged `d6codec_stream_v1361.s` assembly
+The first test runs the staged `d6codec_stream_bounded.s` assembly
 decoder with one-word input windows. It checks a literal group,
 a control/descriptor split zero run, a 30-token all-zero run using
 15 packed descriptor words, malformed group-count rejection, and

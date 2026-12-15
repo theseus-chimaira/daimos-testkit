@@ -14,7 +14,7 @@ w=$(mktemp -d "$TMPDIR/dsh-history-sessions-v187.XXXXXXXX")
 echo "History sessions evidence: $w"
 d6fsck -n 4 -d "$src/media/disk"
 cp -a --reflink=auto "$src/media" "$src/extra-media" "$w/"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-extract-path-v1.c" -o "$w/extract"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-extract-path.c" -o "$w/extract"
 "$w/extract" "$w/media/disk" /.DSH_HISTORY "$w/before.bin"
 sed -e "s|$src|$w|g" -e "s/^attach -q dcs0 [0-9][0-9]*$/attach -q dcs0 $dcs/" -e "s/^attach -q ge0 [0-9][0-9]*$/attach -q ge0 $ge/" "$src/boot.ini" > "$w/boot.ini"
 mkfifo "$w/cty.in" "$w/dcs.in"
@@ -101,6 +101,6 @@ command HALT
 terminal eof
 end
 PROBES
-sh "$root/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$w/reboot.ini" --pty-run "$src/pty" --tcp-run "$src/tcp" --dcs-port "$((dcs+1))" --login ROOT --probes "$w/reboot.probes" --work-dir "$w/reboot-run" --markdown-report "$w/reboot.md" --boot-timeout 120 --timeout 40
+sh "$root/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$w/reboot.ini" --pty-run "$src/pty" --tcp-run "$src/tcp" --dcs-port "$((dcs+1))" --login ROOT --probes "$w/reboot.probes" --work-dir "$w/reboot-run" --markdown-report "$w/reboot.md" --boot-timeout 120 --timeout 40
 d6fsck -n 4 -d "$w/media/disk"
 echo 'PASS concurrent shell sessions and reboot recall'

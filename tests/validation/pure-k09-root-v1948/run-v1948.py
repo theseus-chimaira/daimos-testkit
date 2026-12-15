@@ -15,18 +15,18 @@ old = runpy.run_path(str(HERE.parent/'pure-k07-loss-v1945/verify-v1945.py'))
 symbols, words = old['symbols'], old['words']
 MASK = 0o777777
 JUMP = 0o254000000000
-SERVICES = ('proc_swap_reclaim', 'proc_swap_service_one', 'proc_swap_term_v1666',
+SERVICES = ('proc_swap_reclaim', 'proc_swap_service_one', 'proc_swap_term',
             'backstore_bitmap_words', 'backstore_init', 'backstore_alloc',
-            'backstore_free', 'backstore_verify_allocated_v795')
+            'backstore_free', 'backstore_verify_allocated')
 STATE = ('vfs_namespace_root', 'backstore_enabled', 'backstore_blocks',
          'backstore_blocks_used', 'backstore_bitmap', 'proc_current_slot',
          'proc_high_slot', 'mm_core_words', 'mm_extent_count')
-SWAP = ('proc_swap_mres_reclaim_v481','proc_swap_mres_service_v481',
-        'proc_swap_mres_terminal_v1666','backstore_mres_bitmap_words_v484',
-        'backstore_mres_init_v484','backstore_mres_alloc_v484',
-        'backstore_mres_free_v484','backstore_mres_verify_allocated_v880')
-PURE = ('proc_pure_mres_reclaim_v1612','proc_pure_mres_service_v1612',
-        'pdp6_pure_detach_v1609')
+SWAP = ('proc_swap_mres_reclaim','proc_swap_mres_service',
+        'proc_swap_mres_terminal','backstore_mres_bitmap_words',
+        'backstore_mres_init','backstore_mres_alloc',
+        'backstore_mres_free','backstore_mres_verify_allocated')
+PURE = ('proc_pure_mres_reclaim','proc_pure_mres_service',
+        'pdp6_pure_detach')
 
 
 def digest(p):
@@ -55,7 +55,7 @@ def verify(build, work, prefix, root, service, text=None):
         assert vals[3:]==[fallback]*5
         assert not any(d[s[n]] for n in STATE[1:5])
         names=PURE
-        mod='pure-mres-v1612'
+        mod='pure-mres'
     elif service=='swap':
         assert 'PURE                              LOADED' not in before
         # INIT has not yet executed the user-policy enable syscall.
@@ -63,7 +63,7 @@ def verify(build, work, prefix, root, service, text=None):
         assert d[s['backstore_blocks']]==(0o1000 if root==7 else 0o2000)
         assert d[s['backstore_bitmap']]
         names=SWAP
-        mod='swap-mres-v481'
+        mod='swap-mres'
     else:
         raise AssertionError(service)
     m=symbols(build/(mod+'.map'))
@@ -166,7 +166,7 @@ def main():
                    default=['disk','tape-noaux','tape-dsk','tape-dsk-explicit','tape-drm','drum'])
     a=p.parse_args()
     a.work.mkdir(parents=True,exist_ok=True)
-    for n in ('kcore.dxr','kinit.dxr','pure-mres-v1612.dxr','swap-mres-v481.dxr'):
+    for n in ('kcore.dxr','kinit.dxr','pure-mres.dxr','swap-mres.dxr'):
         print(n,digest(a.build/n),flush=True)
     port=34000+os.getpid()%7000
     with ThreadPoolExecutor(max_workers=5) as pool:

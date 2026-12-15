@@ -14,7 +14,7 @@ def run(kit, build, work):
     stage = stage_module["stage"]
     dxr_words = stage_module["dxr_words"]
     core = symbols((build / "kcore.map").read_text(encoding="ascii"))
-    pure = symbols((build / "pure-mres-v1612.map").read_text(
+    pure = symbols((build / "pure-mres.map").read_text(
         encoding="ascii"))
     transcript = (work / "physical.clean").read_text(encoding="ascii")
     expected = (work / "expected-v1845.txt").read_text(encoding="ascii")

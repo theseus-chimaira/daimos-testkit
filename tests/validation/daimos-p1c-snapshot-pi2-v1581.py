@@ -20,7 +20,7 @@ def change(source, old, new, name):
 def inject(root):
     bridge = root / 'fs/fs_mres.s'
     driver = root / 'drivers/drm236_io.s'
-    kernel = root / 'storage/backstore_entry_v484.s'
+    kernel = root / 'storage/backstore_entry.s'
 
     source = bridge.read_text()
     original = ('backstore_write:\n'

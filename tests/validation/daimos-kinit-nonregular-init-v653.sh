@@ -28,7 +28,7 @@ def phys(m,s):
         f.seek(s*1024)
         return struct.unpack('<128Q',f.read(1024))
 head=phys(0,0)
-assert head[6]==0o442654636222
+assert head[6]==0o442662575764
 base=head[7]>>18
 def logical(n): return phys(n%4,base+n//4)
 sb=logical(head[8]); fcb_base=sb[9]

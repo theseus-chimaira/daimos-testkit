@@ -40,7 +40,7 @@ command HALT
 terminal eof
 end
 PROBES
-"$self/../../tools/daimos-simh-harness-v6.sh" \
+"$self/../../tools/daimos-simh-harness-snapshot.sh" \
  --daimos-repo "$repo" --dofile "$image" \
  --pty-run "${PTY_RUN:-$TMPDIR/dsh-history-runtime-20261011-v2/pty-run}" \
  --login ROOT --probes "$work/probes.txt" --work-dir "$work/simh" \

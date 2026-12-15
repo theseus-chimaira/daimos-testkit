@@ -18,7 +18,7 @@ RUNNERS = (
     'daimos-oom-requester-provider-mm-v1077.sh',
     'daimos-oom-requester-live-v1075-2000s-r1.sh',
 )
-GATE = '.equ    PROC_OOM_BRK_ENABLED_V1000,'
+GATE = '.equ    PROC_OOM_BRK_ENABLED,'
 
 
 def script_body(name):

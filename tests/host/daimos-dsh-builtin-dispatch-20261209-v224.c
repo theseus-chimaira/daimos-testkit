@@ -44,9 +44,9 @@ int main(void)
         static const unsigned int masks[]={0,0,2,2,0,1,2,15,15,15,
             15,15,15,15,4,15,15,4,15,3,15,15,15,15};
         for(i=0;i<24U;++i)
-                if(dsh_snapshot_sections_v195((int)i)!=masks[i]) return 2;
-        if(dsh_snapshot_sections_v195(-1)!=15U ||
-            dsh_snapshot_sections_v195(24)!=15U) return 3;
+                if(dsh_snapshot_sections((int)i)!=masks[i]) return 2;
+        if(dsh_snapshot_sections(-1)!=15U ||
+            dsh_snapshot_sections(24)!=15U) return 3;
         for (i=0;i<sizeof(cases)/sizeof(cases[0]);++i) {
                 if(classify(cases[i].name)!=cases[i].id) return 1;
                 dsh_s6_clear(&name);

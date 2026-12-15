@@ -17,7 +17,7 @@ ALL:
 EOF_DIRECT
 "$PDP10_PREFIX/bin/s6text" --encode "$work/direct.txt" "$work/direct.s6"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 
 cat > "$work/probes" <<'EOF'
 probe install-directory
@@ -58,7 +58,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         exit 1
 }
 
-"$(dirname "$0")/../../tools/daimos-simh-harness-v4.sh" \
+"$(dirname "$0")/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
         --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
         --work-dir "$work/run" --markdown-report "$work/report.md"

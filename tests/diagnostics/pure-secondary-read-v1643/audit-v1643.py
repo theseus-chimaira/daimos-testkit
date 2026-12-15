@@ -18,9 +18,9 @@ def audit(kmap, mmap, dxr_dump, trace, source, plain, compressed, manifest):
     syms = h["symbols"](kmap)
     mres = h["symbols"](mmap)
     stage = h["stage"]
-    assert syms["kcore_root_fs_io_failure_v1538"] == 0o3761
-    assert mres["exec_image_full_bounded_v1391"] == 0o3224
-    assert mres["proc_pure_ram_restore_v1391"] == 0o2207
+    assert syms["kcore_root_fs_io_failure"] == 0o3761
+    assert mres["exec_image_full_bounded"] == 0o3224
+    assert mres["proc_pure_ram_restore"] == 0o2207
     full_pc = 0o32026 + 0o3224
     return_pc = 0o32026 + 0o433
     callback_pc = 0o32026 + 0o2333
@@ -71,7 +71,7 @@ def audit(kmap, mmap, dxr_dump, trace, source, plain, compressed, manifest):
     assert p[1] >> 18 == c[1] >> 18
     assert (p[1] & 0o300000) == 0o200000
     assert (c[1] & 0o300000) == 0o300000
-    # Exact original vm_pdp6_pure_range_v1604.h formula: sector
+    # Exact original vm_pdp6_pure_range.h formula: sector
     # boundary is rounded DOWN after user origin, not rounded up.
     # The enlarged secondary-source guest retains 006600 words.
     skip = ((c[2] >> 18) + 0o20) & ~0o177

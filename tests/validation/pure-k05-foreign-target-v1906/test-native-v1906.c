@@ -26,7 +26,7 @@ v1902_prepare(void)
          * Here the source-built MM fixture stages that post-arm state.
          */
         u[PROC_FINALIZE_OFFSET] =
-            PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, RESTORE);
+            PROC_PURE_FULL_ESCROW(SOURCE + OMIT, RESTORE);
         u[020] = V1902_PC;
         u[PROC_FDCTL_OFFSET] = V1902_FDCTL;
         free_count_v1381 = 0U;
@@ -52,12 +52,12 @@ v1902_retained(unsigned int source_pins, unsigned int target_pins)
             MM_EXTENT_TYPE(&mm_extents[1]) == MM_TYPE_PROCESS &&
             MM_EXTENT_PINS(&mm_extents[1]) == target_pins &&
             PROC_TRANSITION(p) && !VM_PDP6_BASE(p) &&
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) == 0 &&
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) == 0 &&
             swap_slots[SLOT].state == BACKING &&
             u[PROC_SWAP_BACKING_OFFSET] == BACKING &&
             u[020] == V1902_PC && u[PROC_FDCTL_OFFSET] == V1902_FDCTL &&
             u[PROC_FINALIZE_OFFSET] ==
-                PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, RESTORE) &&
+                PROC_PURE_FULL_ESCROW(SOURCE + OMIT, RESTORE) &&
             pi_depth_v1381 == 0U &&
             pi_disable_count_v1381 == pi_restore_count_v1381 &&
             check_suffix_v1384();
@@ -76,7 +76,7 @@ v1902_unlocked(void)
             MM_EXTENT_OWNER(&mm_extents[0]) == SLOT &&
             !MM_EXTENT_PINNED(&mm_extents[0]) &&
             !PROC_TRANSITION(p) && !VM_PDP6_BASE(p) &&
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) == 0 &&
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) == 0 &&
             swap_slots[SLOT].state == BACKING &&
             u[PROC_SWAP_BACKING_OFFSET] == BACKING &&
             u[020] == V1902_PC && u[PROC_FDCTL_OFFSET] == V1902_FDCTL &&
@@ -208,7 +208,7 @@ v1902_invalid_owner(void)
          */
         v1902_prepare();
         ((kword_t *)(unsigned long)UAREA)[PROC_FINALIZE_OFFSET] =
-            PROC_SWAP_RETRY_TAG_V1507;
+            PROC_SWAP_RETRY_TAG;
         if (proc_pure_mres_service_v1611(V1902_RECOVER) != -1 ||
             mm_extent_count != 2 || free_count_v1381 ||
             !PROC_TRANSITION(&process_slots[SLOT]))
@@ -218,7 +218,7 @@ v1902_invalid_owner(void)
          */
         v1902_prepare();
         ((kword_t *)(unsigned long)UAREA)[PROC_FINALIZE_OFFSET] =
-            PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT,
+            PROC_PURE_FULL_ESCROW(SOURCE + OMIT,
                 RESTORE + VM_PDP6_ALIGN_WORDS);
         if (proc_pure_mres_service_v1611(V1902_RECOVER) != -1 ||
             mm_extent_count != 2 || free_count_v1381 ||
@@ -252,7 +252,7 @@ v1902_invalid_owner(void)
          * A second unproven owner cannot be released by this path. */
         v1902_prepare();
         ((kword_t *)(unsigned long)UAREA)[PROC_FINALIZE_OFFSET] =
-            PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, 0UL);
+            PROC_PURE_FULL_ESCROW(SOURCE + OMIT, 0UL);
         if (proc_pure_mres_service_v1611(V1902_RECOVER) != -1 ||
             mm_extent_count != 2 || free_count_v1381)
                 return 21;

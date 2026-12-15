@@ -87,7 +87,7 @@ terminal eof
 end
 EOF
 } > "$work/probes"
-"$base/../../tools/daimos-simh-harness-v4.sh" \
+"$base/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot.ini" \
     --pty-run "$work/pty" --tcp-run "$work/tcp" --dcs-port "$dcs_port" \
     --login ROOT --probes "$work/probes" --work-dir "$work/run" \

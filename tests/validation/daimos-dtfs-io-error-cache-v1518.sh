@@ -20,7 +20,7 @@ import sys
 repo, out = (Path(s) for s in sys.argv[1:])
 dtfs = (repo / 'system/kernel/fs/dtfs_runtime.s').read_text()
 first = dtfs.index('dtfs_dtc_read:\n')
-last = dtfs.index('        .if DTFS_ENABLE_FOREIGN\n', first)
+last = dtfs.index('        .globl  dtfs_load\n', first)
 bridge = dtfs[first:last]
 read_slot = 'dtfs_dtc_read_jump:\n        jrst    0'
 write_slot = 'dtfs_dtc_write_jump:\n        jrst    0'
@@ -31,9 +31,9 @@ bridge = bridge.replace(write_slot,
     'dtfs_dtc_write_jump:\n        jrst    test_raw_write_v1518')
 # Use the actual native-only DTFS directory-loader branch and its
 # original backing read, rather than modeling its cached mount decision.
-native = dtfs.index('.else\n; Native-only build:')
+native = dtfs.index('; Packed media contains unit and transaction flags')
 start = dtfs.index('dtfs_load:\n', native)
-end = dtfs.index('.endif\n', start)
+end = dtfs.index('; PURE reconstruction:', start)
 load = dtfs[start:end]
 assert load.count('camn    4,010') == 1
 assert load.count('pushj   17,dtfs_dtc_read') == 1
@@ -46,20 +46,20 @@ header = ('.text\n.globl dtfs_dtc_read\n.globl dtfs_dtc_write\n'
           '.globl bcache_state\n.globl bcache_workspace_tag\n')
 # Full BCACHE source gives the test real clean tags and data copying.
 source = header + bridge + load + '\n' + cache
-assert source.count('pushj   17,dtfs_intent_mount_gate_v1561') == 1
+assert source.count('pushj   17,dtfs_intent_mount_gate') == 1
 (out / 'source-v1518.s').write_text(source)
 
 # Each unsafe source edit is executed, not merely checked textually.
 for name, old, new in (
         ('preserve-dir-read-error',
-         'dtfs_dtc_read_failed_v1518:\n        ; Failed physical reads',
-         'dtfs_dtc_read_failed_v1518:\n        jrst    dtfs_dtc_read_done\n        ; Failed physical reads'),
+         'dtfs_dtc_read_failed:\n        ; Failed physical reads',
+         'dtfs_dtc_read_failed:\n        jrst    dtfs_dtc_read_done\n        ; Failed physical reads'),
         ('skip-read-bcache-invalidation',
          'setzm   dtfs_cache_mount\n        pushj   17,bcache_invalidate_all',
          'setzm   dtfs_cache_mount\n        pushj   17,kret_zero'),
         ('preserve-dir-write-error',
          '        setzm   dtfs_cache_mount\n        push    17,1',
-         '        jrst    dtfs_dtc_write_done_v1518\n        push    17,1'),
+         '        jrst    dtfs_dtc_write_done\n        push    17,1'),
         ('skip-write-cache-invalidation',
          '        pushj   17,bcache_invalidate_all\n'
          '        pushj   17,dtfs_dtc_write_jump',
@@ -78,9 +78,9 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 250000 --timeout 15 \
         --workdir "$work/run-$label" --name "dtfs-$label-v1518" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-io-error-cache-v1518.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_gate_v1561.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_gate.s" \
         "$source" > "$work/$label.log" 2>&1
 }
 

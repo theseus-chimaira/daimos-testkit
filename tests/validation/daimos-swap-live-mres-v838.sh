@@ -6,11 +6,11 @@ set -eu
 : "${PDP10_PREFIX:?}"
 : "${DAIMOS_SWAP_BOOT_V838:?set to preserved build/system/boot/pdp6}"
 boot=$DAIMOS_SWAP_BOOT_V838
-map=$boot/swap-mres-v481.map
+map=$boot/swap-mres.map
 kmap=$boot/kcore.map
 trace=${boot%/build/system/boot/pdp6}/simh.out
 test -f "$map" && test -f "$kmap" && test -f "$trace"
-service=$(awk '$1=="proc_swap_mres_service_v481" {print $2;exit}' "$map")
+service=$(awk '$1=="proc_swap_mres_service" {print $2;exit}' "$map")
 trampoline=$(awk '$1=="proc_swap_service_one" {print $2;exit}' "$kmap")
 # Examine the first actual service-entry breakpoint, not an assumed base.
 target=$(awk -v pc="$trampoline" '
@@ -26,7 +26,7 @@ test "$base" -gt 0
 out="$TMPDIR/daimos-swap-live-mres-v838.ini"
 sed '/^go 020$/,$d' "$boot/boot.headless.ini" > "$out"
 printf 'examine %s\n' "$trampoline" >> "$out"
-for sym in proc_swap_exchange_pair_v826 proc_swap_exchange_execute_v832 proc_swap_exchange_run_v790; do
+for sym in proc_swap_exchange_pair proc_swap_exchange_execute proc_swap_exchange_run; do
     relative=$(awk -v name="$sym" '$1==name {print $2;exit}' "$map")
     if [ -z "$relative" ]; then
         echo "v838: missing $sym" >&2

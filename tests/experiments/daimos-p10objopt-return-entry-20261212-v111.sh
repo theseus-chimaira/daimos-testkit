@@ -15,6 +15,6 @@ for cpu in pdp6 ka10; do
     "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit \
         --exec-mode step --start 1000 --step-limit 100000 --timeout 20 \
         --workdir "$work/$cpu" --name "return-entry-v111-$cpu" \
-        --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" \
         "$base/daimos-p10objopt-return-entry-20261212-v111.s" "$helper"
 done

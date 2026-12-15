@@ -6,7 +6,7 @@ int
 rebase_reply_v1918(kword_t base, unsigned int owner,
     kword_t prefix, kword_t words)
 {
-        int rc = mm_pure_rebase_pinned_v1381(base, owner, prefix, words);
+        int rc = mm_pure_rebase_pinned(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1918 == 1U)
                 return MM_ERR_BUSY;
         return rc;
@@ -16,7 +16,7 @@ int
 claim_reply_v1918(kword_t base, unsigned int owner,
     kword_t prefix, kword_t words)
 {
-        int rc = mm_pure_claim_prefix_v1384(base, owner, prefix, words);
+        int rc = mm_pure_claim_prefix(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1918 == 2U)
                 return MM_ERR_BUSY;
         return rc;
@@ -26,7 +26,7 @@ int
 commit_reply_v1918(kword_t base, unsigned int owner,
     kword_t prefix, kword_t words)
 {
-        int rc = mm_pure_commit_prefix_v1384(base, owner, prefix, words);
+        int rc = mm_pure_commit_prefix(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1918 == 3U)
                 return MM_ERR_BUSY;
         return rc;
@@ -36,7 +36,7 @@ int
 release_reply_v1918(kword_t base, unsigned int owner,
     kword_t prefix, kword_t words)
 {
-        int rc = mm_pure_release_prefix_v1384(base, owner, prefix, words);
+        int rc = mm_pure_release_prefix(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1918 == 4U)
                 mm_extents[0].meta =
                     (mm_extents[0].meta & ~MM_OWNER_MASK) | (SLOT + 1U);
@@ -77,9 +77,9 @@ case_v1918(unsigned int kind)
         reset_prefix_v1384();
         fault_v1918 = kind == 1U ? kind : 0U;
         unpins_v1918 = 0U;
-        rc = proc_pure_ram_drop_v1381(SLOT);
+        rc = proc_pure_ram_drop(SLOT);
         if (rc != MM_OK || PROC_TRANSITION(p) || VM_PDP6_BASE(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) ||
             mm_extent_count != 1 || MM_EXTENT_BASE(&mm_extents[0]) != SOURCE + OMIT ||
             MM_EXTENT_WORDS(&mm_extents[0]) != SUFFIX ||
             MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PACKED_PROCESS ||
@@ -92,7 +92,7 @@ case_v1918(unsigned int kind)
         PROC_SET_TRANSITION(p);
         fault_v1918 = kind;
         unpins_v1918 = 0U;
-        rc = proc_pure_restore_v1384(SLOT, load_v1918);
+        rc = proc_pure_restore(SLOT, load_v1918);
         expected = kind == 3U ? MM_OK : MM_ERR_BUSY;
         if (rc != expected || mm_extent_count != 1 ||
             pi_depth_v1381 || pi_disable_count_v1381 != pi_restore_count_v1381 ||
@@ -104,8 +104,8 @@ case_v1918(unsigned int kind)
         base = kind == 3U || kind == 6U ? SOURCE : SOURCE + OMIT;
         words = kind == 3U || kind == 6U ? WORDS : SUFFIX;
         escrow = kind == 4U || kind == 6U ?
-            PROC_PURE_INPLACE_ESCROW_V1919(SOURCE + OMIT,
-                PROC_PURE_PREFIX_TAG_V1919) : 0UL;
+            PROC_PURE_INPLACE_ESCROW(SOURCE + OMIT,
+                PROC_PURE_PREFIX_TAG) : 0UL;
         if (MM_EXTENT_TYPE(&mm_extents[0]) != type ||
             MM_EXTENT_OWNER(&mm_extents[0]) != owner ||
             MM_EXTENT_PINS(&mm_extents[0]) != pins ||
@@ -115,11 +115,11 @@ case_v1918(unsigned int kind)
                 return 3;
         if (kind == 3U) {
                 if (PROC_TRANSITION(p) || VM_PDP6_BASE(p) != SOURCE ||
-                    proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) ||
+                    proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) ||
                     u[PROC_SWAP_BACKING_OFFSET] || unpins_v1918)
                         return 4;
         } else if (!PROC_TRANSITION(p) || VM_PDP6_BASE(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) ||
             u[PROC_SWAP_BACKING_OFFSET] != BACKING ||
             unpins_v1918 != (kind == 2U || kind == 5U ? 1U : 0U))
                 return 5;
@@ -128,7 +128,7 @@ case_v1918(unsigned int kind)
         return 0;
 }
 
-extern kword_t proc_pure_owner_v1918(unsigned int, unsigned int,
+extern kword_t proc_pure_owner(unsigned int, unsigned int,
     kword_t, kword_t, unsigned int);
 
 /* Geometry proof: exercise discovery and exact lookup, including a
@@ -170,12 +170,12 @@ geometry_v1918(unsigned int kind)
                 break;
         }
         pi = mach_pi_disable();
-        result = proc_pure_owner_v1918(SLOT, MM_TYPE_PROCESS, 0UL, WORDS, 0U);
+        result = proc_pure_owner(SLOT, MM_TYPE_PROCESS, 0UL, WORDS, 0U);
         if (result != expected) {
                 mach_pi_restore(pi);
                 return 1;
         }
-        result = proc_pure_owner_v1918(SLOT, MM_TYPE_PROCESS, SOURCE, WORDS, 0U);
+        result = proc_pure_owner(SLOT, MM_TYPE_PROCESS, SOURCE, WORDS, 0U);
         mach_pi_restore(pi);
         if (result != expected || pi_depth_v1381 ||
             mm_extents[1].span != original.span ||

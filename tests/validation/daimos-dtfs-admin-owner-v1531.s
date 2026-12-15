@@ -6,10 +6,10 @@
 ; All code/data are ASCII and PDP-6 assembly. Testkit only.
         .text
         .globl main
-        .globl vfs_dtfs_discard_slot_v1531
-        .globl vfs_dtfs_poisoned_slot_v1531
-        .globl file_dtfs_abandon_fd_v1531
-        .globl file_mount_busy_v1523
+        .globl vfs_dtfs_discard_slot
+        .globl vfs_dtfs_poisoned_slot
+        .globl file_dtfs_abandon_fd
+        .globl file_mount_busy
         .globl file_table
         .globl vfs_mount_root_base
         .globl vfs_mount_target_base
@@ -19,7 +19,7 @@
         .globl dtfs_media_base
         .globl tsfs_file_shape_base
         .globl tsfs_extent_media_base
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl proc_table
         .globl proc_high_slot
         .globl __test_exit
@@ -43,18 +43,18 @@ main:
         movei   4,1
         movem   4,admin_stage_v1531
         movei   1,1
-        pushj   17,vfs_dtfs_poisoned_slot_v1531
+        pushj   17,vfs_dtfs_poisoned_slot
         jumpn   1,admin_fail_v1531
         movei   1,0
-        pushj   17,vfs_dtfs_poisoned_slot_v1531
+        pushj   17,vfs_dtfs_poisoned_slot
         jumpe   1,admin_fail_v1531
         movei   1,2
-        pushj   17,vfs_dtfs_poisoned_slot_v1531
+        pushj   17,vfs_dtfs_poisoned_slot
         jumpe   1,admin_fail_v1531
         movei   4,0200003
         movem   4,media_v1531+1
         movei   1,1
-        pushj   17,vfs_dtfs_poisoned_slot_v1531
+        pushj   17,vfs_dtfs_poisoned_slot
         jumpe   1,admin_fail_v1531
         movei   4,0400003
         movem   4,media_v1531+1
@@ -63,7 +63,7 @@ main:
         movei   4,0400013
         movem   4,media_v1531+1
         movei   1,1
-        pushj   17,vfs_dtfs_poisoned_slot_v1531
+        pushj   17,vfs_dtfs_poisoned_slot
         jumpe   1,admin_fail_v1531
         movei   4,0400003
         movem   4,media_v1531+1
@@ -75,19 +75,19 @@ main:
         move    4,[060202000004]
         movem   4,uarea1_v1531+026
         setz    1,
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpe   1,admin_fail_v1531
         move    4,[050202000004]
         movem   4,uarea1_v1531+026
         movei   4,0200003
         movem   4,media_v1531+1
         setz    1,
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpe   1,admin_fail_v1531
         movei   4,0400003
         movem   4,media_v1531+1
         setz    1,
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpn   1,admin_fail_v1531
         skipn   uarea1_v1531+026
         jrst    admin_check_fd_offset_v1531
@@ -96,7 +96,7 @@ admin_check_fd_offset_v1531:
         movei   4,1
         movem   4,uarea1_v1531+027
         movei   1,0
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpe   1,admin_fail_v1531
 
         ; An otherwise eligible mount with a remote swapped process's
@@ -106,7 +106,7 @@ admin_check_fd_offset_v1531:
         move    4,[050202000007]
         movem   4,uarea2_v1531+064
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         skipn   verify_count_v1531
         jrst    admin_remote_cwd_v1531
@@ -116,7 +116,7 @@ admin_remote_cwd_v1531:
         move    4,[050201000000]
         movem   4,uarea2_v1531+025
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         skipn   verify_count_v1531
         jrst    admin_remote_clear_v1531
@@ -130,16 +130,16 @@ admin_remote_clear_v1531:
         movem   4,admin_stage_v1531
         setom   pipe_ref_v1531
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         setzm   pipe_ref_v1531
         setom   swap_ref_v1531
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         setzm   swap_ref_v1531
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         move    4,verify_count_v1531
         caie    4,1
@@ -161,7 +161,7 @@ admin_remote_clear_v1531:
         setom   verify_allow_v1531
         setom   verify_inject_v1531
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         move    4,uarea2_v1531+026
         came    4,[050202000013]
@@ -179,7 +179,7 @@ admin_retry_v1531:
         movem   4,admin_stage_v1531
         setzm   uarea2_v1531+026
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpn   1,admin_fail_v1531
         skipn   mount_roots_v1531+1
         jrst    admin_check_target_v1531
@@ -211,7 +211,7 @@ admin_check_other_v1531:
         caie    4,1
         jrst    admin_fail_v1531
         movei   1,1
-        pushj   17,vfs_dtfs_discard_slot_v1531
+        pushj   17,vfs_dtfs_discard_slot
         jumpe   1,admin_fail_v1531
         ; v1939: D6FS FD abandonment admits only the exact poisoned
         ; provider, never a stale DTFS descriptor for the same slot.
@@ -226,14 +226,14 @@ admin_check_other_v1531:
         movei   4,0777
         movem   4,uarea1_v1531+027
         setz    1,
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpge  1,admin_fail_v1531
         movei   4,2
         movem   4,media_v1531+1
         move    4,[050202000004]
         movem   4,uarea1_v1531+026
         setz    1,
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpge  1,admin_fail_v1531
         move    4,uarea1_v1531+026
         came    4,[050202000004]
@@ -241,7 +241,7 @@ admin_check_other_v1531:
         move    4,[060202000004]
         movem   4,uarea1_v1531+026
         setz    1,
-        pushj   17,file_dtfs_abandon_fd_v1531
+        pushj   17,file_dtfs_abandon_fd
         jumpn   1,admin_fail_v1531
         skipe   uarea1_v1531+026
         jrst    admin_fail_v1531
@@ -356,7 +356,7 @@ ids_lo_v1531:
 ; Since v1560 the VFS discard path also checks the retained per-slot
 ; MM scratch owner. Its pointer is a boot-published slab, not a static
 ; VFS fallback; source-linked tests must supply the matching slab.
-vfs_mount_aux_base_v1560:
+vfs_mount_aux_base:
         .word aux_slots_v1575
         .bss
 aux_slots_v1575:       .block 4
@@ -373,5 +373,5 @@ admin_stage_v1531:    .block 1
 __test_exit:          .block 1
 
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1

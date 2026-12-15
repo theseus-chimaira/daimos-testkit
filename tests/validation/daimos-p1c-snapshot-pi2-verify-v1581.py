@@ -46,8 +46,8 @@ def check(mapping, addresses, transcript, raw, layout):
         else:
             assert name in symbols and name in linked, 'missing address ' + name
             assert symbols[name] == linked[name], 'stale address ' + name
-    assert 'kcore_critical_device_lost_v1515' in symbols
-    expected_pc = symbols['kcore_critical_device_lost_v1515'] + 7
+    assert 'kcore_critical_device_lost' in symbols
+    expected_pc = symbols['kcore_critical_device_lost'] + 7
     halt = re.findall(r'HALT instruction, PC: ([0-7]{6})', transcript)
     assert len(halt) == 1 and int(halt[0], 8) == expected_pc, \
         'missing real BACKSTORE critical HALT'

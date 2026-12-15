@@ -16,7 +16,7 @@ reserve_text = sys.argv[5]
 reserve = int(reserve_text, 8)
 if not 0o30000 + reserve + 1 <= core <= 0o1000000:
     raise ValueError("unsupported core/stack physical address geometry")
-geometry = repo / "system/stand/pdp6/common/stage1-geometry-v1364.inc"
+geometry = repo / "system/stand/pdp6/common/stage1-geometry.inc"
 assert geometry.is_file()
 out.mkdir(parents=True, exist_ok=True)
 subprocess.run([sys.executable,
@@ -32,7 +32,7 @@ def validator(out_size, compressed, save=None):
                "        move 02,%s\n"
                "        move 03,[0%s]\n"
                "        move 04,[0%s]\n"
-               "        pushj 017,d6stage_geometry_v1364\n") % (
+               "        pushj 017,d6stage_geometry\n") % (
                    out_size, compressed, core_text, reserve_text)
     if save:
         result += "        move 04,010\n"
@@ -80,7 +80,7 @@ for kind in ("dsk", "drm", "dtc", "mtc", "ptr"):
                             "        camle 02,compressed_words\n"
                             "        jrst bad_tape\n", 1)
         first_write = "        pushj 017,read_words\n"
-    assert data.index("pushj 017,d6stage_geometry_v1364") < data.index(first_write)
+    assert data.index("pushj 017,d6stage_geometry") < data.index(first_write)
     name = out / ("stage1-%s-v1364.s" % kind)
     name.write_text(data)
     print("GENERATED",kind,name)

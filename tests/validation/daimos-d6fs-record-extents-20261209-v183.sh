@@ -26,7 +26,7 @@ cp -a "$old/drum" "$w/drum"; cp -a "$old/media" "$w/media"
 make -s -C "$DAIMOS_REPO/system/boot/pdp6" -f Makefile -f "$base/../lib/daimos-d6fs-repack-v183.mk" record-cut-repack-v182 \
  BUILD="$old" BOOT_PROFILE=full ROOT=disk COMPILER=kcc BOOT_CORE_WORDS=0300000 SIMH_CPU_KWORDS=96 DSH_PROFILE=minimal \
  DISK_DIR="$w/disk" SYSTEM_DSH_DXR="$EDCORE_DSH_OVERRIDE" \
- D6FS_EXTRA_ARGS="-f /SYSTEM/DSHOVL02:$EDCORE_DSH_BUNDLE:444:binwords -f /CONFIG/REC183W:$w/extents-v183.dxr:555:dxr -f /CONFIG/REC183FULL:$w/seed.bin:666:binwords -f /CONFIG/REC183BLOCK:$w/blocker.bin:666:binwords" > "$w/pack.log" 2>&1
+ D6FS_EXTRA_ARGS="-f /SYSTEM/DSHOVL:$EDCORE_DSH_BUNDLE:444:binwords -f /CONFIG/REC183W:$w/extents-v183.dxr:555:dxr -f /CONFIG/REC183FULL:$w/seed.bin:666:binwords -f /CONFIG/REC183BLOCK:$w/blocker.bin:666:binwords" > "$w/pack.log" 2>&1
 d6fsck -n 4 -d "$w/disk"
 "$w/extract-path-v1" "$w/disk" /CONFIG/REC183FULL "$w/seed-before.bin" 2> "$w/seed-index.log"
 "$w/extract-path-v1" "$w/disk" /CONFIG/REC183BLOCK "$w/blocker-before.bin" 2> "$w/blocker-index.log"
@@ -54,7 +54,7 @@ PROBES
 for relay in pty tcp; do
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror "$root/tools/$relay-run-v1.c" -o "$w/$relay"
 done
-sh "$root/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$w/boot.ini" --pty-run "$w/pty" --tcp-run "$w/tcp" --dcs-port "$dcs" --login ROOT --probes "$w/probes" --work-dir "$w/run" --markdown-report "$w/report.md" --boot-timeout 120 --timeout 40
+sh "$root/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$w/boot.ini" --pty-run "$w/pty" --tcp-run "$w/tcp" --dcs-port "$dcs" --login ROOT --probes "$w/probes" --work-dir "$w/run" --markdown-report "$w/report.md" --boot-timeout 120 --timeout 40
 d6fsck -n 4 -d "$w/disk"
 "$w/extract-path-v1" "$w/disk" /CONFIG/REC183FULL "$w/after.bin"
 "$w/fragment-record-v183" --verify-final "$w/disk" "$si" "$bi"

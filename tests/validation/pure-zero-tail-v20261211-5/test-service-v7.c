@@ -4,9 +4,9 @@ kword_t proc_sched_cursor;
 kword_t proc_swap_pressure_ticks;
 static unsigned int recovery_armed_v7;
 
-extern int proc_pure_mres_reclaim_v1612(kword_t, kword_t, unsigned int);
-extern int proc_pure_mres_service_v1612(kword_t);
-extern int pdp6_pure_detach_v1609(unsigned int, struct proc *, kword_t);
+extern int proc_pure_mres_reclaim(kword_t, kword_t, unsigned int);
+extern int proc_pure_mres_service(kword_t);
+extern int pdp6_pure_detach(unsigned int, struct proc *, kword_t);
 
 int mm_is_pinned(kword_t base)
 {
@@ -22,7 +22,7 @@ int mm_compact(kword_t words, kword_t alignment)
         return mm_extent_count == 1 ? MM_OK : MM_ERR_NOMEM;
 }
 
-int proc_pure_recover_arm_v1902(kword_t area)
+int proc_pure_recover_arm(kword_t area)
 {
         if (area != UAREA)
                 return -1;
@@ -30,7 +30,7 @@ int proc_pure_recover_arm_v1902(kword_t area)
         return 0;
 }
 
-int exec_image_prefix_backing_v1386(kword_t backing, kword_t base,
+int exec_image_prefix_backing(kword_t backing, kword_t base,
     kword_t area, kword_t prefix)
 {
         (void)backing;
@@ -40,7 +40,7 @@ int exec_image_prefix_backing_v1386(kword_t backing, kword_t base,
         return -1; /* zero-tail wake must never take prefix restore */
 }
 
-int exec_image_full_bounded_v1391(kword_t backing, kword_t base,
+int exec_image_full_bounded(kword_t backing, kword_t base,
     kword_t area, kword_t words)
 {
         return load_v5(backing, base, area, words);
@@ -52,14 +52,14 @@ static int reclaim_v7(void)
 
         PROC_CLEAR_TRANSITION(p);
         proc_current_slot = 0UL;
-        return proc_pure_mres_reclaim_v1612(WORDS, VM_PDP6_ALIGN_WORDS, 0U);
+        return proc_pure_mres_reclaim(WORDS, VM_PDP6_ALIGN_WORDS, 0U);
 }
 
 static int wake_v7(void)
 {
         PROC_SET_STATE(&process_slots[SLOT], PROC_SRUN);
         proc_sched_cursor = PROC_SCHED_SWAP_REQUEST | SLOT;
-        return proc_pure_mres_service_v1612(0UL);
+        return proc_pure_mres_service(0UL);
 }
 
 int main(void)
@@ -78,7 +78,7 @@ int main(void)
         reset_zero_v5();
         if (reclaim_v7() != MM_OK || mm_extent_count != 1 ||
             PROC_TRANSITION(p) || VM_PDP6_BASE(p) ||
-            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5))
+            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL))
                 return 0601;
 
         /* Loader and allocation refusals must not publish READY_ONCE. */
@@ -92,7 +92,7 @@ int main(void)
         fail_load_v5 = 0;
         if (wake_v7() != (int)(01000UL | SLOT) ||
             VM_PDP6_BASE(p) != RESTORE || PROC_TRANSITION(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT))
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT))
                 return 0604;
         for (i = 0; i < WORDS; ++i)
                 if (dest[i] != (i >= 020U && i < ZERO_END_V5 ?
@@ -104,7 +104,7 @@ int main(void)
         source[WORDS-1] = 1UL;
         if (reclaim_v7() == MM_OK || PROC_TRANSITION(p) ||
             mm_extent_count != 2 || source[WORDS-1] != 1UL ||
-            (PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5))
+            (PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL))
                 return 0610;
 
         /* Existing idle recovery recognizes target-only escrow and
@@ -118,13 +118,13 @@ int main(void)
         if (mm_alloc_aligned_noreclaim(WORDS, VM_PDP6_ALIGN_WORDS,
             MM_TYPE_PROCESS, SLOT, MM_ALLOC_HIGH, &target) != MM_OK)
                 return 0621;
-        u[PROC_FINALIZE_OFFSET] = PROC_PURE_FULL_ESCROW_V1917(0UL, target);
+        u[PROC_FINALIZE_OFFSET] = PROC_PURE_FULL_ESCROW(0UL, target);
         if (mm_pin(target) != MM_OK ||
-            proc_pure_mres_service_v1612(0400000UL | SLOT) == 0 ||
+            proc_pure_mres_service(0400000UL | SLOT) == 0 ||
             !PROC_TRANSITION(p) || mm_extent_count != 2)
                 return 0622;
         if (mm_unpin(target) != MM_OK ||
-            proc_pure_mres_service_v1612(0400000UL | SLOT) ||
+            proc_pure_mres_service(0400000UL | SLOT) ||
             PROC_TRANSITION(p) || mm_extent_count != 1 ||
             u[PROC_FINALIZE_OFFSET])
                 return 0623;
@@ -133,10 +133,10 @@ int main(void)
         PROC_SET_STATE(p, PROC_ZOMB);
         PROC_SET_TRANSITION(p);
         u[PROC_FINALIZE_OFFSET] = PROC_FINALIZE_MARK;
-        if (pdp6_pure_detach_v1609(SLOT, p, BACKING) != MM_OK ||
+        if (pdp6_pure_detach(SLOT, p, BACKING) != MM_OK ||
             mm_extent_count != 1 ||
-            (PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT))
+            (PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL) ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT))
                 return 0630;
         /* A missing RAW extent without the committed length-zero bit
          * is corruption, not an ordinary zero-tail owner. */
@@ -162,10 +162,10 @@ int main(void)
         PROC_SET_STATE(p, PROC_ZOMB);
         PROC_SET_TRANSITION(p);
         u[PROC_FINALIZE_OFFSET] = PROC_FINALIZE_MARK;
-        if (pdp6_pure_detach_v1609(SLOT, p, BACKING) == MM_OK ||
-            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL_V20261211_5) ||
+        if (pdp6_pure_detach(SLOT, p, BACKING) == MM_OK ||
+            !(PROC_CRED_WORD(p) & PROC_PURE_ZERO_TAIL) ||
             mm_extent_count != 2 ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED))
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED))
                 return 0642;
         return 0;
 }

@@ -21,24 +21,24 @@ def exact(start,stop):
     return start + vfs.split(start,1)[1].split(stop,1)[0]
 
 body=exact('vfs_unmount:\n', '; AC1=public mount ID.')
-helpers=(exact('vfs_unmount_owner_check_v1523:\n',
+helpers=(exact('vfs_unmount_owner_check:\n',
                '; v1560: exact provider-private')+
-         exact('vfs_dtfs_aux_empty_v1560:\n','; v1562: mount-owner')+
-         exact('vfs_dtfs_quiesce_begin_v1562:\n',
+         exact('vfs_dtfs_aux_empty:\n','; v1562: mount-owner')+
+         exact('vfs_dtfs_quiesce_begin:\n',
                '; Release only the barrier')+
-         exact('vfs_dtfs_quiesce_end_v1562:\n',
+         exact('vfs_dtfs_quiesce_end:\n',
                '; Validate a zero-based,'))
 source=('.text\n.globl vfs_unmount\n'
-        '.globl vfs_dtfs_aux_empty_v1560\n'
-        '.globl vfs_unmount_owner_check_v1523\n'
-        '.globl vfs_dtfs_quiesce_begin_v1562\n'
-        '.globl vfs_dtfs_quiesce_end_v1562\n' + body + helpers)
+        '.globl vfs_dtfs_aux_empty\n'
+        '.globl vfs_unmount_owner_check\n'
+        '.globl vfs_dtfs_quiesce_begin\n'
+        '.globl vfs_dtfs_quiesce_end\n' + body + helpers)
 (work/'vfs-unmount-v1566.s').write_text(source)
 assert body.count('movei   6,027')==1
 assert body.count('trne    3,0640000')==1
 assert body.count('trne    3,0400000')==1
-assert body.count('pushj   17,vfs_unmount_owner_check_v1523')==3
-assert body.count('pushj   17,vfs_dtfs_aux_empty_v1560')==2
+assert body.count('pushj   17,vfs_unmount_owner_check')==3
+assert body.count('pushj   17,vfs_dtfs_aux_empty')==2
 
 v2,armed,seal,wr,rd=(0o100000,0o040000,0o020000,
                      0o400000,0o200000)
@@ -130,10 +130,10 @@ mutants=(
     ('skip-post-physical-sticky-check',
      'trne    3,0640000', 'trnn    3,0640000'),
     ('skip-post-physical-owner-scan',
-     'pushj   17,vfs_unmount_owner_check_v1523',
+     'pushj   17,vfs_unmount_owner_check',
      'setz    1,                      ; skipped second owner check'),
     ('skip-post-physical-MM-scan',
-     'pushj   17,vfs_dtfs_aux_empty_v1560',
+     'pushj   17,vfs_dtfs_aux_empty',
      'setz    1,                      ; skipped final owned MM check'),
     ('release-barrier-after-partial-write',
      'trne    3,0400000', 'trnn    3,0400000'),
@@ -163,7 +163,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 500000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-clean-unmount-$label-v1566" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-seal-unmount-v1566.s" \
         "$work/cases-v1566.s" "$source" > "$work/$label.log" 2>&1
 }

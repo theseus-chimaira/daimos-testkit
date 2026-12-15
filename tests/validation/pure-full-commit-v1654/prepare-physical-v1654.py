@@ -27,13 +27,13 @@ def symbols(data):
 def main(original, build, output):
     original, build, output = map(Path, (original, build, output))
     output.mkdir(parents=True, exist_ok=True)
-    refs = symbols((build / "pure-mres-v1612.map").read_text(
+    refs = symbols((build / "pure-mres.map").read_text(
         encoding="ascii"))
-    assert refs["proc_pure_ram_restore_v1391"] == 0o2207
-    assert refs["exec_image_full_bounded_v1391"] == 0o3233
-    assert refs["proc_pure_mres_service_v1612"] == 0o346
+    assert refs["proc_pure_ram_restore"] == 0o2207
+    assert refs["exec_image_full_bounded"] == 0o3233
+    assert refs["proc_pure_mres_service"] == 0o346
     krefs = symbols((build / "kcore.map").read_text(encoding="ascii"))
-    assert krefs["kcore_root_fs_io_failure_v1538"] == 0o3761
+    assert krefs["kcore_root_fs_io_failure"] == 0o3761
     assert (build / "boot.ini").read_text(encoding="ascii").count(
         "set cpu 48k\n") == 1
 

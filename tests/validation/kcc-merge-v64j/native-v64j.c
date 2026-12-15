@@ -49,13 +49,13 @@ int dsys_unlink(kword_t *p)
     ++unlinks;
     return 0;
 }
-int dsys_exec(struct sys_exec_v1 *e)
+int dsys_exec(struct sys_exec_args *e)
 {
-    kword_t *p=(kword_t *)e+SYS_EXEC_V1_FIXED_WORDS;
+    kword_t *p=(kword_t *)e+SYS_EXEC_FIXED_WORDS;
     char s[103];
     unsigned i;
     ++execs;
-    if(e->argc!=10 || e->envc || (e->version_words>>18)!=SYS_EXEC_VERSION_2)
+    if(e->argc!=10 || e->envc || (e->version_words>>18)!=SYS_EXEC_VERSION)
         failure=1;
     for(i=0;i<11;++i) {
         p+=unpack(p,s);

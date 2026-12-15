@@ -5,7 +5,7 @@
         .text
         .globl main
         .globl __test_exit
-        .globl dtfs_identity_revalidate_v1522
+        .globl dtfs_identity_revalidate
         .globl dtfs_dtc_read_jump
         .globl bcache_workspace_invalidate
         .globl bcache_workspace_tag
@@ -50,7 +50,7 @@ case_loop_v1556:
         blt     2,(3)
 
         movei   1,1                     ; public slot ID, not physical unit
-        pushj   17,dtfs_identity_revalidate_v1522
+        pushj   17,dtfs_identity_revalidate
         came    1,6(010)
         jrst    case_bad_v1556
         move    1,media_v1556

@@ -25,14 +25,14 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
     sed -n '/^pipe_close_ref:$/,/^[[:space:]]*\.bss$/p' \
         "$DAIMOS_REPO/system/kernel/ipc/pipe.s" | sed '$d'
 
-    printf '%s\n' '.globl file_close_entry_v865' \
-        '.globl file_close_all_at_v865'
-    sed -n '/^file_close_entry_v865:$/,/^; Root explicitly abandons/p' \
+    printf '%s\n' '.globl file_close_entry' \
+        '.globl file_close_all_at'
+    sed -n '/^file_close_entry:$/,/^; Root explicitly abandons/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     sed -n '/^file_close_all:$/,/^; Shared bulk-word/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
-    printf '%s\n' '.globl file_cursor_drop_v142' '.globl file_commit_refs_v142'
-    sed -n '/^file_cursor_drop_v142:$/,$p' \
+    printf '%s\n' '.globl file_cursor_drop' '.globl file_commit_refs'
+    sed -n '/^file_cursor_drop:$/,$p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s"
 } > "$work/production.s"
 
@@ -61,7 +61,7 @@ run_case()
         --exec-mode step --start 1000 --step-limit 300000 --timeout 25 \
         --workdir "$work/run-$name" --name "k02-run-pipe-v1722-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k02-run-pipe-lifetime-v1722.s" "$source" \
         > "$work/$name.log" 2>&1
 }

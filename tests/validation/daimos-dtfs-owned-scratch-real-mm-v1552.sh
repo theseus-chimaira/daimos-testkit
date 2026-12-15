@@ -51,9 +51,9 @@ if ! "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 160000 --timeout 20 \
     --workdir "$work/run" --name dtfs-owned-real-mm-v1552 \
     --expect '__test_exit=0' \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-dtfs-owned-scratch-real-mm-v1552.s" \
-    "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm_v1552.s" \
+    "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm.s" \
     "$work/real-mm-v1552.s" > "$work/real-mm.log" 2>&1; then
     tail -65 "$work/real-mm.log" >&2
     echo 'FAIL v1552: actual MM allocator and DTFS scratch lease' >&2

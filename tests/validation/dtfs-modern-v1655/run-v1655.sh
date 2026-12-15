@@ -50,11 +50,11 @@ for name, expected in tests:
                 ("rejected " in line)]) == expected, (name, expected)
 runtime = (repo / "system/kernel/fs/dtfs_runtime.s").read_text(
     encoding="ascii")
-for marker in ("dtfs_identity_revalidate_v1522:",
-               "dtfs_dtc_read_failed_v1518:",
-               "dtfs_dtc_write_intent_refuse_v1561:",
-               "dtfs_discard_drain_v1575:",
-               "dtfs_mark_unit_suspect_v1522:"):
+for marker in ("dtfs_identity_revalidate:",
+               "dtfs_dtc_read_failed:",
+               "dtfs_dtc_write_intent_refuse:",
+               "dtfs_discard_drain:",
+               "dtfs_mark_unit_suspect:"):
     assert runtime.count(marker) == 1, marker
 print("v1655: 30 V1/V2 recoveries, 17 physical DIRTY verifications")
 print("v1655: 35 source-linked V2 mount-owner/intent cases")

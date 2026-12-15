@@ -7,7 +7,7 @@ main:
  movem 1,__uarea_other+020
  ; Failed SYNC is reported but the other descriptor is still closed.
  movei 1,__other
- pushj 17,file_close_all_at_v865
+ pushj 17,file_close_all_at
  camn 1,[-1]
  jrst first_failed
  jrst fail_1

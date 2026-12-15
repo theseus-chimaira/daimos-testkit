@@ -15,7 +15,7 @@ cat > "$work/kconst.s" <<'ASM'
         .globl kconst_7_7
         .globl vfs_namespace_root
         .globl vfs_mount_limit
-        .globl d6codec_decode_buffer_v1458
+        .globl d6codec_decode_buffer
 kconst_1_1: .word 1,,1
 kconst_2_2: .word 2,,2
 kconst_5_5: .word 5,,5
@@ -25,7 +25,7 @@ vfs_namespace_root: .word 0
 vfs_mount_limit: .word 4
         .text
 ; An unexpected compressed extent is a test failure, not a fake success.
-d6codec_decode_buffer_v1458:
+d6codec_decode_buffer:
         seto    1,
         popj    17,
 ASM
@@ -35,10 +35,10 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go \
     --start 1000 --timeout 20 --workdir "$work/run" --name daimos-tsfs-multiextent \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-tsfs-multiextent-v1.s" \
     "$DAIMOS_REPO/system/kernel/fs/tsfs_runtime.s" \
-    "$DAIMOS_REPO/system/kernel/proc/proc_swap_entry_v481.s" \
+    "$DAIMOS_REPO/system/kernel/proc/proc_swap_entry.s" \
     "$self/pure-tsfs-media-v1928/unused-media-v1928.s" \
     "$work/root-io-gate-v1538.s" \
     "$work/kconst.s" >/dev/null

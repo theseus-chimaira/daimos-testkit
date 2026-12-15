@@ -22,13 +22,13 @@ main:
  setz 1,
  popj 17,
 leaf_plain_v111:
- jsp 7,p10frame_push3_v301
+ jsp 7,p10frame_push3
  setz 10,
  setz 11,
  setz 12,
- jrst p10frame_pop3_v301
+ jrst p10frame_pop3
 leaf_ret4_v111:
- jsp 7,p10frame_push3_v301
+ jsp 7,p10frame_push3
  setz 10,
  setz 11,
  setz 12,

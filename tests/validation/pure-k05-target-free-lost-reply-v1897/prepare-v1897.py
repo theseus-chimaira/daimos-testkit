@@ -17,21 +17,21 @@ def prepare(kit, build, probe, prior, work, dxrcheck, objdump):
                     "pure-full-restore-v1638/audit-v1638.py"))
     v1894["read"](kit, build, probe, prior, work, dxrcheck, objdump)
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     physical_base = base["read_probe"](build, probe)
     original_linked = base["source_words"](build, dxrcheck)
-    obj = build / "proc_pure_full_v1611.dobj"
+    obj = build / "proc_pure_full.dobj"
     listing = subprocess.check_output([str(objdump), "-t", str(obj)],
                                       encoding="ascii")
     orig = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,"
-                      r"([0-7]{6})\s+proc_pure_ram_restore_v1391\s*$", listing)
+                      r"([0-7]{6})\s+proc_pure_ram_restore\s*$", listing)
     relocs = subprocess.check_output([str(objdump), "-r", str(obj)],
                                      encoding="ascii")
     calls = [int(s, 8) for s in re.findall(
         r"(?m)^\.text\+([0-7]{6}) type=2 symbol=mm_free addend=", relocs)]
     if len(orig) != 1 or len(calls) != 2 or calls != sorted(calls):
         raise ValueError("original compiled FULL source/target free calls drifted")
-    full_start = pure["proc_pure_ram_restore_v1391"]
+    full_start = pure["proc_pure_ram_restore"]
     offset = int(orig[0], 8)
     source_call = full_start + calls[0] - offset
     target_call = full_start + calls[1] - offset

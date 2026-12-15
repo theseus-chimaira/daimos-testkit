@@ -13,8 +13,8 @@ import os
 import sys
 s=Path(sys.argv[1]).read_text()
 a=s.split('native_sys_brk:\n',1)[1].split('native_sys_ttyctl:\n',1)[0]
-off = '.equ    PROC_OOM_BRK_ENABLED_V1000,0'
-on = '.equ    PROC_OOM_BRK_ENABLED_V1000,1'
+off = '.equ    PROC_OOM_BRK_ENABLED,0'
+on = '.equ    PROC_OOM_BRK_ENABLED,1'
 expected = os.environ.get('V1283_PRODUCTION_OOM_DEFAULT', '0')
 assert expected in ('0', '1'), 'invalid production OOM expectation'
 assert a.count(off) + a.count(on) == 1, 'ambiguous production OOM policy'
@@ -26,7 +26,7 @@ PY
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
  --exec-mode step --start 1000 --step-limit 90000 --timeout 20 \
  --workdir "$work/run" --name oom-brk-v1000 --expect __test_exit=0 \
- "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+ "$self/daimos-test-crt0.s" "$work/leaf.s" \
  "$self/daimos-oom-brk-dispatch-v1000.s" > "$work/log" 2>&1 || {
  tail -35 "$work/log" >&2; exit 1;
  }

@@ -6,7 +6,7 @@ export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
 w=$(mktemp -d "$TMPDIR/dsh-syscalls-v24.XXXXXX")
 src=$DAIMOS_REPO/userland/libc/syscall.s
-selector=$DAIMOS_REPO/userland/libc/syscall-select-v1.awk
+selector=$DAIMOS_REPO/userland/libc/syscall-select.awk
 names=$(awk '/^DSH_SYSCALL_NAMES = / {on=1; sub(/^DSH_SYSCALL_NAMES = /, "")} on {sub(/\\$/, ""); printf "%s ",$0; if ($0 ~ /dsys_seek[[:space:]]*$/) exit}' "$DAIMOS_REPO/userland/Makefile" | xargs)
 all=$(awk '/^[ \t]*\.globl[ \t]+dsys_/ {print $2}' "$src" | xargs)
 awk -v names="$names" -f "$selector" "$src" > "$w/selected.s"

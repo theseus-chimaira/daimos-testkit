@@ -19,9 +19,9 @@ dcs_port=$((16000 + ($$ % 12000)))
 ge_port=$((dcs_port + 20000))
 
 ${CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    "$testkit/tools/pty-run-v1.c" -o "$work/pty-relay"
+    "$testkit/tools/pty-run.c" -o "$work/pty-relay"
 ${CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    "$testkit/tools/tcp-run-v1.c" -o "$work/tcp-relay"
+    "$testkit/tools/tcp-run.c" -o "$work/tcp-relay"
 
 if ! make -C "$bootdir" image BOOT=dsk ROOT=disk \
     BUILD_ROOT="$build" PDP10_PREFIX="$PDP10_PREFIX" \
@@ -39,7 +39,7 @@ end
 EOF
 
 PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$TMPDIR" \
-    "$testkit/tools/daimos-simh-harness-v4.sh" \
+    "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$image_build/boot.ini" \
     --pty-run "$work/pty-relay" --tcp-run "$work/tcp-relay" \
     --dcs-port "$dcs_port" --boot-timeout 120 --timeout 20 \

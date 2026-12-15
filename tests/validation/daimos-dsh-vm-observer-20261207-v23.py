@@ -27,7 +27,7 @@ def main():
     pairs = []
     for mp, bundle in a.pair:
         magic, ident = struct.unpack("<2Q", bundle.read_bytes()[:16])
-        pairs.append((read_map(mp)["das_overlay_manifest_v1"], magic, ident))
+        pairs.append((read_map(mp)["das_overlay_manifest"], magic, ident))
     assert len(set(pairs)) == len(pairs)
     (a.work/"pairs.txt").write_text("\n".join(str(x) for x in pairs)+"\n")
     source = a.sims / "PDP10/kx10_cpu.c"

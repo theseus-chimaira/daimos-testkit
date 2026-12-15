@@ -96,9 +96,9 @@ k04_uarea_bad_v1799:
         popj    17,
 k04_uarea_real_v1799:
         addi    1,01000                ; PROC_UAREA_MM_OWNER_BASE''')
-    s = once(s, '''proc_session_teardown_deliver_v905:
+    s = once(s, '''proc_session_teardown_deliver:
         move    1,011''',
-             '''proc_session_teardown_deliver_v905:
+             '''proc_session_teardown_deliver:
         ; v1799: count actual HUP delivery to DISCARD member.
         caie    010,2
         jrst    k04_discard_deliver_real_v1799

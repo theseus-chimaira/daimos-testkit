@@ -28,7 +28,7 @@ def prepare(build, work):
     # separate DTFS/TSFS link artifacts. Require its identical original
     # source build, not an unrelated newer provider map.
     original = Path(os.environ['V1946_PROVIDER_BUILD']).resolve()
-    for name in ('kcore.dxr','kinit.lowmem.words','pure-mres-v1612.dxr'):
+    for name in ('kcore.dxr','kinit.lowmem.words','pure-mres.dxr'):
         assert digest(original/name)==digest(build/name), name
     names=PROVIDER_FILES
     for name in names:
@@ -54,7 +54,7 @@ def read(build,work,prefix):
         assert match
         return int(match.group(1),8)
     return (symbols(work/'dtfs-mres.map'),len(read_mres(work/'dtfs-mres.dobj')[0]),
-            image(build/'pure-mres-v1612.dxr'),
+            image(build/'pure-mres.dxr'),
             symbols(work/'tape-mres.map'),len(read_mres(work/'tape-mres.dobj')[0]))
 
 
@@ -73,7 +73,7 @@ def classify(pc,d,s,base,provider):
     bindings=(('sys_dtc_read_block_jump',*dtc_entry),
               ('storage_pi_tape_jump','tape_pi_handler',0o254000),
               ('storage_dct_tape_jump','tape_dct_handler',0o254000),
-              ('storage_clock_tape_jump','tape_watchdog_tick_v1089',0o260740))
+              ('storage_clock_tape_jump','tape_watchdog_tick',0o260740))
     starts=[]
     for jump,entry,opcode in bindings:
         v=d[s[jump]]
@@ -84,14 +84,14 @@ def classify(pc,d,s,base,provider):
     assert tb>=s['__kcore_low_end']
     ranges=sorted(((tb,tb+tape_words),(dt,dt+provider_words),(base,base+pure_words)))
     assert all(a[1]<=b[0] for a,b in zip(ranges,ranges[1:]))
-    assert not s['proc_idle_loop']<=pc<s['proc_finish_backoff_advance_v885']
+    assert not s['proc_idle_loop']<=pc<s['proc_finish_backoff_advance']
     if base<=pc<base+pure_words:
         return 'PURE'
     if dt<=pc<dt+provider_words:
         return 'DTFS/TSFS'
     if tb<=pc<tb+tape_words:
         return 'TAPE'
-    if s['d6b_image_start_v1458']<=pc<s['__kcore_low_init_end']:
+    if s['d6b_image_start']<=pc<s['__kcore_low_init_end']:
         return 'KCORE'
     arena_count=d[s['mm_arena_count']]
     assert 0<arena_count<=3

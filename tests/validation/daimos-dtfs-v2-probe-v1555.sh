@@ -22,4 +22,4 @@ ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror \
     "$self/daimos-dtfs-v2-probe-v1555.c" \
     "$DAIMOS_REPO/userland/dtfs/dtfs_probe.c"
 "$work/probe-v1555"
-echo 'PASS v1555: source-linked C89 DTFS DTVOL2 probe'
+echo 'PASS v1555: source-linked C89 DTFS one-word DTVOL probe'

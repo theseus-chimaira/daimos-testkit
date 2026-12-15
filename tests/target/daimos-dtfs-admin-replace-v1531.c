@@ -79,10 +79,10 @@ main(int argc, kword_t **argv)
         dsys_chdir(rec_target_v1531) != 0)
         return rec_fail_v1531("FAIL_SEED", 3);
     /* Destructive recovery is not a synonym for ordinary CLOSE/UNMOUNT. */
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+    if (dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 0U) == 0)
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 0U) == 0)
         return rec_fail_v1531("FAIL_CLEAN_ACCEPTED", 4);
 
     if (rec_step_v1531("READY_DETACH") != 0 ||
@@ -96,17 +96,17 @@ main(int argc, kword_t **argv)
         rec_ack_v1531() != 0)
         return rec_fail_v1531("FAIL_RETURN_ACK", 7);
 
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0)
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0)
         return rec_fail_v1531("FAIL_OWNER_BUSY", 8);
     if (dsys_close(fd) == 0)
         return rec_fail_v1531("FAIL_NORMAL_CLOSE", 9);
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+    if (dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) != 0 ||
         dsys_close(fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) == 0)
         return rec_fail_v1531("FAIL_EXPLICIT_DROP", 10);
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0)
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0)
         return rec_fail_v1531("FAIL_CWD_OWNER", 11);
     if (dsys_chdir(rec_root_v1531) != 0)
         return rec_fail_v1531("FAIL_CWD_RELEASE", 12);
@@ -114,7 +114,7 @@ main(int argc, kword_t **argv)
     /* After dropping all owners, the SAME damaged original still cannot
      * be retired. A fresh different RBN0 ID and valid directory are both
      * required by the private physical Type-551 replacement verifier. */
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_fsinfo(1U, &rec_info_v1531) >= 0)
         return rec_fail_v1531("FAIL_SAME_ID_ACCEPTED", 13);
     if (rec_step_v1531("SAME_REJECTED") != 0 ||
@@ -122,8 +122,8 @@ main(int argc, kword_t **argv)
         rec_ack_v1531() != 0)
         return rec_fail_v1531("FAIL_REPLACE_ACK", 14);
 
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 0U) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) != 0 ||
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 0U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) != 0 ||
         dsys_fsinfo(1U, &rec_info_v1531) != 0)
         return rec_fail_v1531("FAIL_REPLACE_RETIRE", 15);
     if (rec_step_v1531("RETIRED") != 0 ||

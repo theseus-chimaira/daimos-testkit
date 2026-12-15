@@ -23,7 +23,7 @@ src="$DAIMOS_REPO/system/kernel/proc/exec_lowmem_pdp6.s"
         "$src" | sed '$d'
     sed -n '/^sixbit_record_words:/,/^\/\*\*/p' \
         "$DAIMOS_REPO/system/kernel/proc/exec_load.s" | sed '$d'
-    sed -n '/^proc_exec_hold_v1934:$/,/^        .bss$/p' \
+    sed -n '/^proc_exec_hold:$/,/^        .bss$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pure_backing_pdp6.s" | sed '$d'
     cat "$self/pure-exec-handover-v1934/nonpure-boundary-v1934.s"
 } > "$work/production.s"
@@ -75,7 +75,7 @@ run_case()
         --exec-mode step --start 1000 --step-limit 300000 --timeout 30 \
         --workdir "$work/run-$name" --name "k02-exec-stage-owner-v1719-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$fixture" "$source" \
         > "$work/$name.log" 2>&1
 }

@@ -69,7 +69,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 \
         --timeout 15 --workdir "$work/run-$label" \
         --name "dskabi-$label-v1545" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$source" \
+        "$self/daimos-test-crt0.s" "$source" \
         "$DAIMOS_REPO/system/kernel/storage/fs_backing.s" \
         "$DAIMOS_REPO/system/kernel/drivers/dsk270.s" \
         > "$work/$label.log" 2>&1

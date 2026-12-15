@@ -16,6 +16,6 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 1000000 --timeout 15 \
         --workdir "$work/run" --name daimos-d6fs-fcb-validate-v1 \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$work/oracle.s" \
+        "$self/daimos-test-crt0.s" "$work/oracle.s" \
         "$kernel/fs/d6fs_validate.s" >/dev/null
 printf '%s\n' 'd6fs-fcb-validate: PASS (production PDP-10 validator)'

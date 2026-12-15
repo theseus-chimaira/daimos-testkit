@@ -27,7 +27,7 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" -f Makefile -f "$base/../lib/daimos-d
 for relay in pty tcp; do
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror "$root/tools/$relay-run-v1.c" -o "$w/$relay"
 done
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-extract-path-v1.c" -o "$w/extract"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-extract-path.c" -o "$w/extract"
 dcs=${HISTORY_DAMAGE_DCS_PORT:-32984}; ge=${HISTORY_DAMAGE_GE_PORT:-46984}
 sh "$base/../lib/daimos-simh-headless.sh" "$old/boot.ini" "$w/headless.ini" "$dcs" "$ge"
 sed -e "s|$old/disk/|$w/media/disk/|g" -e "s|$old/drum/|$w/media/drum/|g" -e "s|$old/media/|$w/extra-media/|g" -e "s|$old/boot.simh.log|$w/boot.simh.log|g" "$w/headless.ini" > "$w/boot.ini"
@@ -68,7 +68,7 @@ check_file() {
     cmp "$w/damaged.bin" "$w/$1.bin"
 }
 run() {
-    sh "$root/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$2" --pty-run "$w/pty" --tcp-run "$w/tcp" --dcs-port "$3" --login ROOT --probes "$w/$1.probes" --work-dir "$w/$1-run" --markdown-report "$w/$1.md" --boot-timeout 120 --timeout 40
+    sh "$root/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$2" --pty-run "$w/pty" --tcp-run "$w/tcp" --dcs-port "$3" --login ROOT --probes "$w/$1.probes" --work-dir "$w/$1-run" --markdown-report "$w/$1.md" --boot-timeout 120 --timeout 40
 }
 check_file before
 run first "$w/boot.ini" "$dcs"

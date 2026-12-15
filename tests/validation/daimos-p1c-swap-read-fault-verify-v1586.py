@@ -66,7 +66,7 @@ def check(mapping, addr4, addr5, addr6, transcript, media, original,
                         else linked[name])
             assert group[name] == expected, 'stale KCORE address: ' + name
 
-    fatal = linked['kcore_critical_device_lost_v1515'] + 7
+    fatal = linked['kcore_critical_device_lost'] + 7
     halts = re.findall(r'HALT instruction, PC: ([0-7]{6})', transcript)
     assert [int(s, 8) for s in halts] == [fatal], \
         'not the original reason-2 BACKSTORE fatal HALT'

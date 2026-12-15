@@ -28,13 +28,13 @@ def check(root):
             if callee == 'dtfs_dtc_write_jump':
                 # The physical RBN0 write-ahead service must bypass the
                 # data veneer, otherwise it recursively arms itself.
-                if path.name not in ('dtfs_intent_arm_v1551.s',
+                if path.name not in ('dtfs_intent_arm.s',
                                      'dtfs_runtime.s'):
                     failures.append('%s:%d: unexpected raw DTC WRITE' %
                                     (relative, lineno))
                 else:
                     kind = ('raw-intent-only' if path.name ==
-                            'dtfs_intent_arm_v1551.s' else 'raw-veneer-only')
+                            'dtfs_intent_arm.s' else 'raw-veneer-only')
                     covered.append((relative, lineno, kind))
             else:
                 covered.append((relative, lineno, 'guarded-data'))
@@ -79,7 +79,7 @@ def mutation_tests(root):
         target = Path(tmp) / 'system' / 'kernel' / 'fs'
         target.mkdir(parents=True)
         for name in ('dtfs.c', 'dtfs_runtime.s', 'dtfs_chain_walk.s',
-                     'dtfs_resize.s', 'dtfs_intent_arm_v1551.s'):
+                     'dtfs_resize.s', 'dtfs_intent_arm.s'):
             shutil.copyfile(fs / name, target / name)
         mutants = (
             ('chain-raw-bypass', 'dtfs_chain_walk.s',
@@ -92,7 +92,7 @@ def mutation_tests(root):
             ('runtime-refusal-bypass', 'dtfs_runtime.s',
              'jumpn   1,dtfs_dtc_write_v2_refuse_v1555',
              'jumpe   1,dtfs_dtc_write_v2_refuse_v1555'),
-            ('intent-recursive-write', 'dtfs_intent_arm_v1551.s',
+            ('intent-recursive-write', 'dtfs_intent_arm.s',
              'pushj   17,dtfs_dtc_write_jump',
              'pushj   17,dtfs_dtc_write'),
         )

@@ -12,9 +12,9 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/pure-full-audit-v1638.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 build="$PURE_FULL_BUILD_V1638"
-"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres-v1612.dxr" \
+"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres.dxr" \
     >"$work/mres-dxrcheck-v1638.txt"
-set -- "$build/kcore.map" "$build/pure-mres-v1612.map" \
+set -- "$build/kcore.map" "$build/pure-mres.map" \
     "$work/mres-dxrcheck-v1638.txt" "$PURE_FULL_TRACE_V1638" \
     "$build/../user/init-v1614.c" "$build/../user/init.dxr" \
     "$build/../user/comp-v1638.dxr" \
@@ -62,7 +62,7 @@ Path(sys.argv[4]).write_text(trace.replace(
 PY
 for mutant in foreign-target-v1638 false-wait-v1638; do
     if python3 "$here/audit-v1638.py" \
-        "$build/kcore.map" "$build/pure-mres-v1612.map" \
+        "$build/kcore.map" "$build/pure-mres.map" \
         "$work/mres-dxrcheck-v1638.txt" "$work/$mutant" \
         "$build/../user/init-v1614.c" "$build/../user/init.dxr" \
         "$build/../user/comp-v1638.dxr" \

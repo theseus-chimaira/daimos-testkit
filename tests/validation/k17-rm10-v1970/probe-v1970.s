@@ -23,7 +23,7 @@ start:
         move 17,[-01000,,stack-1]
         move 1,runtime
         movem 1,proc_table
-        movei 1,drm236_watchdog_tick_v1079
+        movei 1,drm236_watchdog_tick
         hrrm 1,storage_clock_drm_jump
         move 1,[jsr disk_pi]
         movem 1,044

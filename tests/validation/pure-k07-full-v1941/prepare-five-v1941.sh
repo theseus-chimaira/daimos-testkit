@@ -50,14 +50,14 @@ libgcc=$("$cc" -print-libgcc-file-name)
     "$work/user/init.dobj" "$libgcc"
 "$PDP10_PREFIX/bin/dxrcheck" -d "$work/user/init.dxr" >"$work/user/dxrcheck.log"
 grep -q 'purity=PURE' "$work/user/dxrcheck.log"
-for name in kcore.dxr kcore.map kinit.lowmem.words pure-mres-v1612.dxr \
-    pure-mres-v1612.map stage1-dtc.pt d6block-v1464 mktsfs-v1461 tsfscheck-v1461; do
+for name in kcore.dxr kcore.map kinit.lowmem.words pure-mres.dxr \
+    pure-mres.map stage1-dtc.pt d6block mktsfs tsfscheck; do
     cp "$old/$name" "$b/$name"
     cmp "$old/$name" "$b/$name"
 done
 # Reuse the original verified package sources, replacing only INIT.
 # Keep private boot media, log and output paths.
-cp "$old/media/dtc3-home-v22.tap" "$old/media/mtc0.tap" "$old/media/mtc1.tap" "$b/media/"
+cp "$old/media/dtc3-home.tap" "$old/media/mtc0.tap" "$old/media/mtc1.tap" "$b/media/"
 python3 - "$old" "$b" "$work" <<'PY'
 from pathlib import Path
 import sys

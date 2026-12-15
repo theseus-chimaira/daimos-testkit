@@ -172,6 +172,6 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
     --start 1000 --step-limit 1000000 --timeout 20 \
     --workdir "$work/run" --name daimos-proc-timer-frontier-v1 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/timer.s" >/dev/null
+    "$self/daimos-test-crt0.s" "$work/timer.s" >/dev/null
 
 printf '%s\n' 'proc-timer-frontier: PASS (due/future, STOP, wraparound, runq chaining)'

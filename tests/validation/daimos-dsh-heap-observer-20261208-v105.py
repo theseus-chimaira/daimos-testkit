@@ -38,9 +38,9 @@ def main():
     for mp, bundle in a.pair:
         magic, ident = struct.unpack("<2Q", bundle.read_bytes()[:16])
         d = read_map(mp)
-        entry = d.get("das_overlay_open_chain_v32", d.get("das_overlay_open_v1"))
-        pairs.append((d["das_overlay_manifest_v1"], magic, ident,
-            entry, d["das_overlay_close_v1"], d.get("dsys_open", 0o1000000),
+        entry = d.get("das_overlay_open_chain", d.get("das_overlay_open"))
+        pairs.append((d["das_overlay_manifest"], magic, ident,
+            entry, d["das_overlay_close"], d.get("dsys_open", 0o1000000),
             d["dsys_close"], d["dsys_seek"], d.get("dsys_read_words", 0o1000000)))
     # V77 removed unused syscall wrapper symbols. The observer already
     # recognizes their direct UUO forms; an out-of-range PC cannot match.

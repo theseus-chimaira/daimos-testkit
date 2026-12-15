@@ -16,22 +16,22 @@ from pathlib import Path
 import sys
 
 repo,work=(Path(x) for x in sys.argv[1:])
-source=(repo/'system/kernel/fs/dtfs_intent_first_write_v1553.s').read_text()
+source=(repo/'system/kernel/fs/dtfs_intent_first_write.s').read_text()
 header=(repo/'system/kernel/fs/dtfs_media.h').read_text()
 for name,cvalue,svalue in (
-    ('DTFS_MEDIA_FORMAT_V2_V1553','0100000U',
-     '.equ DTFS_V2_FORMAT_FLAG_V1553,0100000'),
-    ('DTFS_MEDIA_INTENT_ARMED_V1553','0040000U',
-     '.equ DTFS_V2_ARMED_FLAG_V1553,0040000')):
+    ('DTFS_MEDIA_DURABLE','0100000U',
+     '.equ DTFS_V2_FORMAT_FLAG,0100000'),
+    ('DTFS_MEDIA_INTENT_ARMED','0040000U',
+     '.equ DTFS_V2_ARMED_FLAG,0040000')):
     assert ('#define '+name+' '+cvalue) in header,name
     assert svalue in source,name
 mutants=(
     ('skip-v2-format',
-     'trnn    013,DTFS_V2_FORMAT_FLAG_V1553',
-     'trne    013,DTFS_V2_FORMAT_FLAG_V1553'),
+     'trnn    013,DTFS_V2_FORMAT_FLAG',
+     'trne    013,DTFS_V2_FORMAT_FLAG'),
     ('ignore-suspect-media',
-     'trne    013,DTFS_V2_IO_SUSPECT_FLAGS_V1553',
-     'trnn    013,DTFS_V2_IO_SUSPECT_FLAGS_V1553'),
+     'trne    013,DTFS_V2_IO_SUSPECT_FLAGS',
+     'trnn    013,DTFS_V2_IO_SUSPECT_FLAGS'),
     ('wrong-provider',
      'caie    4,5                     ; DTFS provider, not TSFS/D6FS',
      'caie    4,6                     ; incorrect provider acceptance'),
@@ -42,22 +42,22 @@ mutants=(
      'skipn   3,(1)',
      'skipe   3,(1)'),
     ('zero-high-ID-allowed',
-     'jumpe   015,dtfs_first_refuse_v1553',
-     'jumpn   015,dtfs_first_refuse_v1553'),
+     'jumpe   015,dtfs_first_refuse',
+     'jumpn   015,dtfs_first_refuse'),
     ('zero-low-ID-allowed',
-     'jumpe   016,dtfs_first_refuse_v1553',
-     'jumpn   016,dtfs_first_refuse_v1553'),
+     'jumpe   016,dtfs_first_refuse',
+     'jumpn   016,dtfs_first_refuse'),
     ('skip-retained-MM-handle',
      'skipn   (011)',
      'skipe   (011)'),
     ('bypass-physical-arm',
-     'pushj   17,dtfs_intent_owned_arm_v1552',
+     'pushj   17,dtfs_intent_owned_arm',
      'setz    1,                      ; bypass durable physical marker'),
     ('ignore-arm-failure',
-     'pushj   17,dtfs_intent_owned_arm_v1552\n'
-     '        jumpn   1,dtfs_first_refuse_v1553',
-     'pushj   17,dtfs_intent_owned_arm_v1552\n'
-     '        jumpe   1,dtfs_first_refuse_v1553'),
+     'pushj   17,dtfs_intent_owned_arm\n'
+     '        jumpn   1,dtfs_first_refuse',
+     'pushj   17,dtfs_intent_owned_arm\n'
+     '        jumpe   1,dtfs_first_refuse'),
     ('ignore-change-during-arming',
      'came    1,013',
      'camn    1,013'),
@@ -82,12 +82,12 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 270000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-first-$label-v1553" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-first-write-v1553.s" \
         "$source" > "$work/$label.log" 2>&1
 }
 
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_first_write_v1553.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_first_write.s"; then
     tail -65 "$work/baseline.log" >&2
     echo 'FAIL v1553: authentic source-linked per-mount first-write gate' >&2
     exit 1

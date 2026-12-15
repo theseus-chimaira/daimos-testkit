@@ -13,8 +13,8 @@ cc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 p10run="$PDP10_PREFIX/bin/p10run"
 kernel="$DAIMOS_REPO/system/kernel"
 inc="$kernel/fs"
-aap="$AAP_PDP6_REPO/emu/pdp6_headless_v1"
-test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless_v1
+aap="$AAP_PDP6_REPO/emu/pdp6_headless"
+test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless
 "$cc" -std=c99 -Os -DXIP_USER_APR_TEST_V209 -I"$PDP10_PREFIX/include" \
     -I"$inc" -I"$kernel/mm" -I"$kernel/storage" -I"$kernel/core" \
     -S "$here/test.c" -o "$work/test.s"

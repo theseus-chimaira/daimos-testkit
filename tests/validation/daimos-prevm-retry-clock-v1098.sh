@@ -13,19 +13,19 @@ import sys
 
 src = (Path(sys.argv[1]) / 'system/kernel/proc/proc_pdp6.s').read_text()
 work = Path(sys.argv[2])
-start = 'proc_finish_mark_pending_v892:'
+start = 'proc_finish_mark_pending:'
 end = 'proc_finish_fail:'
 assert src.count(start) == 1 and src.count(end) == 1
 leaf = src.split(start, 1)[1].split(end, 1)[0]
 header = ('.text\n.equ PROC_FINALIZE_OFFSET,067\n'
           '.equ PROC_FINALIZE_MARK_LH,0400000\n'
-          '.equ PROC_FINISH_ARMED_LH_V1763,040000\n'
+          '.equ PROC_FINISH_ARMED_LH,040000\n'
           '.equ PROC_SWAP_RETRY_LH,040000\n'
           '.equ PROC_TIMER_CLOCK_MASK,0377777\n'
-          '.globl proc_finish_mark_pending_v892\n'
-          'proc_finish_mark_pending_v892:')
+          '.globl proc_finish_mark_pending\n'
+          'proc_finish_mark_pending:')
 source = header + leaf
-assert 'proc_finish_new_pending_v1098:' in source
+assert 'proc_finish_new_pending:' in source
 assert 'move    5,proc_timer_clock' in source
 assert 'tlne    5,0400000' in source
 (work / 'leaf.s').write_text(source)
@@ -33,7 +33,7 @@ mutants = {
     'skip-clock': ('        tlnn    5,PROC_FINALIZE_MARK_LH',
                    '        tlne    5,PROC_FINALIZE_MARK_LH'),
     'stale-epoch': ('        move    5,proc_timer_clock',
-                    '        hrrz    5,proc_finish_last_tick_v881'),
+                    '        hrrz    5,proc_finish_last_tick'),
     'reset-backoff': ('        tlne    5,0400000',
                       '        tlnn    5,0400000'),
 }
@@ -49,7 +49,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 30000 --timeout 15 \
         --workdir "$work/run-$name" --name "prevm-clock-v1098-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-prevm-retry-clock-v1098.s" "$file" \
         >"$work/log-$name" 2>&1
 }

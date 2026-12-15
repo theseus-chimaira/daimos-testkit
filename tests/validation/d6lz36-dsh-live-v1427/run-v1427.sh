@@ -21,7 +21,7 @@ for state in idle_initial after_commands after_function; do
         --exec-mode go --start 1000 --timeout 50 \
         --workdir "$work/run-$name" --name "$name" \
         --expect __test_exit=0 \
-        "$here/tests/validation/daimos-test-crt0-v1.s" \
+        "$here/tests/validation/daimos-test-crt0.s" \
         "$work/$name.s" \
         "$DAIMOS_REPO/system/kernel/core/d6lz_pdp6.s" \
         "$DAIMOS_REPO/system/stand/pdp6/common/decompressor.inc"

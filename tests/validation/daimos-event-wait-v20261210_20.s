@@ -408,8 +408,8 @@ bad12_v29: movei 1,014
         popj 17,
 bad13_v29: movei 1,015
         popj 17,
-        .globl proc_event_apply_user_v130
-proc_event_apply_user_v130:
+        .globl proc_event_apply_user
+proc_event_apply_user:
         skipn calls
         movem 1,first
         aos calls

@@ -18,7 +18,7 @@ res=s[s.index('proc_swap_unpack_backing:'):]
 s=(src/'fs/fs_mres.s').read_text()
 gate=s[s.index('fs_provider_reg_call:'):s.index('; KCORE memory-pressure bridge')]
 s=(src/'fs/vfs.s').read_text()
-guard=s[s.index('vfs_dtfs_owner_admit_v1562:'):s.index('; v1562: acquire a temporary')]
+guard=s[s.index('vfs_dtfs_owner_admit:'):s.index('; v1562: acquire a temporary')]
 ro=s[s.index('vfs_readonly:'):s.index('; int vfs_storage_release')]
 prefix=''' .text
 .globl fs_provider_reg_call
@@ -26,7 +26,7 @@ prefix=''' .text
 .globl fs_dtfs_service_jump
 .globl fs_tsfs_service_jump
 .globl fs_memfs_service_jump
-.globl vfs_dtfs_owner_admit_v1562
+.globl vfs_dtfs_owner_admit
 .globl vfs_readonly
 .equ PROC_SWAP_BACKING_OFFSET,0506
 .equ PROC_SWAP_MOUNT_SHIFT,022
@@ -38,14 +38,14 @@ loader=(src/'proc/exec_load.s').read_text()
 (work/'base.s').write_text(base)
 (work/'load.s').write_text(loader)
 for name,old,new in [
- ('unsafe-before-lease','        jumpn   7,fs_provider_serialized ; index zero: MEMFS never sleeps','        cain    6,032\n        jrst    proc_exec_reserve_v1933\n        jumpn   7,fs_provider_serialized ; index zero: MEMFS never sleeps'),
- ('unsafe-file-scan','        move    2,proc_exec_resv_head_v1933\nproc_exec_node_scan_v1933:', '        setz    2,\nproc_exec_node_scan_v1933:'),
- ('unsafe-mount-scan','        move    2,proc_exec_resv_head_v1933\nproc_exec_mount_scan_v1933:', '        setz    2,\nproc_exec_mount_scan_v1933:'),
- ('unsafe-quiesce','        jumpn   3,proc_exec_reserve_bad_v1933\n',''),
- ('unsafe-release','        movem   3,(2)\n        setzm   1(1)','        setzm   proc_exec_resv_head_v1933\n        setzm   1(1)')]:
+ ('unsafe-before-lease','        jumpn   7,fs_provider_serialized ; index zero: MEMFS never sleeps','        cain    6,032\n        jrst    proc_exec_reserve\n        jumpn   7,fs_provider_serialized ; index zero: MEMFS never sleeps'),
+ ('unsafe-file-scan','        move    2,proc_exec_resv_head\nproc_exec_node_scan_v1933:', '        setz    2,\nproc_exec_node_scan_v1933:'),
+ ('unsafe-mount-scan','        move    2,proc_exec_resv_head\nproc_exec_mount_scan_v1933:', '        setz    2,\nproc_exec_mount_scan_v1933:'),
+ ('unsafe-quiesce','        jumpn   3,proc_exec_reserve_bad\n',''),
+ ('unsafe-release','        movem   3,(2)\n        setzm   1(1)','        setzm   proc_exec_resv_head\n        setzm   1(1)')]:
     assert base.count(old)==1,name
     (work/(name+'.s')).write_text(base.replace(old,new,1))
-old='''        pushj   17,proc_exec_release_v1933
+old='''        pushj   17,proc_exec_release
 '''
 assert loader.count(old)==1
 (work/'unsafe-leak-load.s').write_text(loader.replace(old,'',1))
@@ -54,7 +54,7 @@ for variant in base unsafe-before-lease unsafe-file-scan unsafe-mount-scan unsaf
  leaf="$work/$variant.s"
  load="$work/load.s"
  if [ "$variant" = unsafe-leak-load ]; then leaf="$work/base.s"; load="$work/unsafe-leak-load.s"; fi
- if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "pure-load-$variant-v1933" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0-v1.s" "$here/test-native-v1933.s" "$leaf" "$load" > "$work/$variant.log" 2>&1; then
+ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "pure-load-$variant-v1933" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0.s" "$here/test-native-v1933.s" "$leaf" "$load" > "$work/$variant.log" 2>&1; then
   [ "$variant" = base ] || { echo "FAIL: unsafe $variant accepted"; exit 1; }
   cat "$work/$variant.log"
  else

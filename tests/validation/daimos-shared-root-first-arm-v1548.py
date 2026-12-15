@@ -18,7 +18,7 @@ def once(text, before, after, label):
 def inject(root):
     fs = root / "fs/d6fs_runtime.s"
     swap = root / "fs/fs_mres.s"
-    backing = root / "storage/backstore_entry_v484.s"
+    backing = root / "storage/backstore_entry.s"
     code = fs.read_text()
     original = ("        jumpn   1,d6fs_get_block_cache_hit\n"
                 "        movei   1,013(010)               ; embedded struct fs_backing\n")

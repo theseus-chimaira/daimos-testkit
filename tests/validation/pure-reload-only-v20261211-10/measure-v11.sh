@@ -13,21 +13,21 @@ python3 - "$src" "$work" <<'PY'
 from pathlib import Path
 import sys
 src, w=map(Path,sys.argv[1:])
-s=(src/'proc/proc_pure_ram_v1381.c').read_text()
+s=(src/'proc/proc_pure_ram.c').read_text()
 a=s.index('extern kword_t *dtfs_media_base')
 b=s.index('\nint\nproc_pure_ram_drop_v1381',a)
 (w/'reload-availability.h').write_text(s[a:b])
-s=(src/'mm/mm_pure_rebase_v1381.s').read_text()
-a=s.index('        .globl mm_pure_range_v1922')
+s=(src/'mm/mm_pure_rebase.s').read_text()
+a=s.index('        .globl mm_pure_range')
 (w/'geometry.s').write_text('        .text\n        .globl mm_extents\n        .globl mm_extent_count\n'+s[a:])
-s=(src/'proc/exec_image_common_v1386.s').read_text()
-s=s.replace('        .globl exec_image_prefix_backing_v1386\n','')
-a=s.index('        jumpe   013,ei_apply_full_v1386')
-b=s.index('ei_apply_full_v1386:',a)
-s=s[:a]+'        jumpn   013,ei_apply_bad_v1386\n'+s[b:]
-s=s.replace('ei_apply_unsupported_v1386:\n        movni   1,2\n        jrst    ei_apply_return_v1386\n','')
-s=s.replace('exec_image_prefix_backing_v1386:\n        setz    0,                     ; bounded by the MM prefix claim\n','')
-s=s.replace('        jumpn   013,ei_bridge_apply_v1391\n','')
+s=(src/'proc/exec_image_common.s').read_text()
+s=s.replace('        .globl exec_image_prefix_backing\n','')
+a=s.index('        jumpe   013,ei_apply_full')
+b=s.index('ei_apply_full:',a)
+s=s[:a]+'        jumpn   013,ei_apply_bad\n'+s[b:]
+s=s.replace('ei_apply_unsupported:\n        movni   1,2\n        jrst    ei_apply_return\n','')
+s=s.replace('exec_image_prefix_backing:\n        setz    0,                     ; bounded by the MM prefix claim\n','')
+s=s.replace('        jumpn   013,ei_bridge_apply\n','')
 (w/'image.s').write_text(s)
 PY
 inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$work"
@@ -44,9 +44,9 @@ for compiler in gcc kcc; do
     p10fold -m 20 -P "$work/pure-$compiler.fold" "$@" >/dev/null
     dlink -b 0 -A "$KCORE_MAP" --fold-plan "$work/pure-$compiler.fold" \
       -o "$work/pure-$compiler.dxr" -M "$work/pure-$compiler.map" \
-      -R "$work/pure-$compiler.dobj" -N proc_pure_mres_package_v1612 \
-      -X proc_pure_mres_reclaim_v1612 -X proc_pure_mres_service_v1612 \
-      -X pdp6_pure_detach_v1609 "$@"
+      -R "$work/pure-$compiler.dobj" -N proc_pure_mres_package \
+      -X proc_pure_mres_reclaim -X proc_pure_mres_service \
+      -X pdp6_pure_detach "$@"
     echo "$compiler"
     dxrcheck "$work/pure-$compiler.dxr"
 done

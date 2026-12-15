@@ -26,13 +26,13 @@ def verify(kit, build, work):
     script = (work / "physical.ini").read_text(encoding="ascii")
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest()!= \
        "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
-       hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest()!= \
+       hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest()!= \
        "09f65d0ca272986b462c63580eae3c4006490004cd060529ce40f10a55949351":
         raise ValueError("original KCORE/PURE no longer unchanged from v1910")
     if expected != {"table":0o45700,"child_slot":3,
              "child_exit_pc":core["proc_exit_current"],
              "idle_pc":core["proc_idle_loop"],
-             "retry_pc":core["proc_finish_service_v881"],
+             "retry_pc":core["proc_finish_service"],
              "pi6_pc":core["proc_sched_pi_tick"],
              "pending":core["proc_timer_clock"]+2,
              "clock":core["proc_timer_clock"],
@@ -188,7 +188,7 @@ def verify(kit, build, work):
     saved=word(section(trace,"V1911_ORIGINAL_LAST_ORPHAN_PI6",
                        "V1911_STAGE_LAST_PI6"),core["pdp10_pi_level6"])
     if not expected["idle_pc"]<=(saved&0o777777)<core[
-            "proc_finish_backoff_advance_v885"]:
+            "proc_finish_backoff_advance"]:
         raise ValueError("last-orphan actual PCLK PI6 interrupted outside idle")
     print("PASS v1911: original orphan siblings EXIT slots " +
           ",".join(str(s) for s in slots))

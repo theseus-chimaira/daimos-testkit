@@ -42,26 +42,26 @@ for label in ('mm_alloc_nr_fit:', 'mm_free_busy:',
 # test, but make it exercise only the new VERIFY entry. A wrong dispatch to
 # v1551 ARM goes to a hard failure, not to a shared successful stub.
 original=(self/'daimos-dtfs-owned-scratch-real-mm-v1552.s').read_text()
-assert original.count('pushj   17,dtfs_intent_owned_arm_v1552')==3
-assert original.count('dtfs_intent_arm_v1551:\n')==1
-assert original.count('dtfs_intent_verify_v1554:\n')==1
-fixture=original.replace('pushj   17,dtfs_intent_owned_arm_v1552',
-                         'pushj   17,dtfs_intent_owned_verify_v1554')
-fixture=fixture.replace('dtfs_intent_arm_v1551:\n',
+assert original.count('pushj   17,dtfs_intent_owned_arm')==3
+assert original.count('dtfs_intent_arm:\n')==1
+assert original.count('dtfs_intent_verify:\n')==1
+fixture=original.replace('pushj   17,dtfs_intent_owned_arm',
+                         'pushj   17,dtfs_intent_owned_verify')
+fixture=fixture.replace('dtfs_intent_arm:\n',
                         'verify_leaf_temp_v1554:\n',1)
-fixture=fixture.replace('dtfs_intent_verify_v1554:\n',
-                        'dtfs_intent_arm_v1551:\n',1)
+fixture=fixture.replace('dtfs_intent_verify:\n',
+                        'dtfs_intent_arm:\n',1)
 fixture=fixture.replace('verify_leaf_temp_v1554:\n',
-                        'dtfs_intent_verify_v1554:\n',1)
+                        'dtfs_intent_verify:\n',1)
 fixture=fixture.replace('_v1552','_v1554')
 fixture=fixture.replace('dtfs_intent_owned_arm_v1554',
-                        'dtfs_intent_owned_arm_v1552')
-assert fixture.count('dtfs_intent_verify_v1554:\n')==1
-assert fixture.count('pushj   17,dtfs_intent_owned_verify_v1554')==3
+                        'dtfs_intent_owned_arm')
+assert fixture.count('dtfs_intent_verify:\n')==1
+assert fixture.count('pushj   17,dtfs_intent_owned_verify')==3
 assert 'mm_is_pinned' in fixture
 (work/'real-verify-fixture-v1554.s').write_text(fixture)
 
-source=(repo/'system/kernel/fs/dtfs_intent_owned_arm_v1552.s').read_text()
+source=(repo/'system/kernel/fs/dtfs_intent_owned_arm.s').read_text()
 mutants=(
     ('wrong-verify-dispatch',
      'movei   5,1                     ; verify already DIRTY',
@@ -90,12 +90,12 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 220000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-verify-mm-$label-v1554" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/real-verify-fixture-v1554.s" \
         "$source" "$work/real-mm-v1554.s" > "$work/$label.log" 2>&1
 }
 
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm_v1552.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm.s"; then
     tail -70 "$work/baseline.log" >&2
     echo 'FAIL v1554: real-MM source-linked verify dispatch' >&2
     exit 1

@@ -13,14 +13,14 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/pure-root-read-outage-audit-v1642.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 build="$PURE_ROOT_OUTAGE_BUILD_V1642"
-"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres-v1612.dxr" \
+"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres.dxr" \
     >"$work/mres.txt"
-set -- "$build/kcore.map" "$build/pure-mres-v1612.map" \
+set -- "$build/kcore.map" "$build/pure-mres.map" \
     "$work/mres.txt" "$PURE_ROOT_OUTAGE_TRACE_V1642" \
     "$build/../user/init-v1614.c" \
     "$build/../tsfs-root-v1638.manifest" \
     "$DAIMOS_REPO/system/kernel/fs/tsfs_runtime.s" \
-    "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime_v30.s"
+    "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime.s"
 python3 "$here/audit-v1642.py" "$@"
 
 python3 - "$PURE_ROOT_OUTAGE_TRACE_V1642" \
@@ -51,11 +51,11 @@ Path(sys.argv[3]).write_text(source.replace(match.group(0),
 PY
 for mutant in fake-mount fake-halt; do
     if python3 "$here/audit-v1642.py" "$build/kcore.map" \
-        "$build/pure-mres-v1612.map" "$work/mres.txt" \
+        "$build/pure-mres.map" "$work/mres.txt" \
         "$work/$mutant" "$build/../user/init-v1614.c" \
         "$build/../tsfs-root-v1638.manifest" \
         "$DAIMOS_REPO/system/kernel/fs/tsfs_runtime.s" \
-        "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime_v30.s" \
+        "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime.s" \
         >"$work/$mutant.log" 2>&1; then
         echo "FAIL v1642: accepted forged $mutant root-loss witness" >&2
         exit 1

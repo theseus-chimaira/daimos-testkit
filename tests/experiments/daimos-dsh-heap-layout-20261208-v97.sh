@@ -18,7 +18,7 @@ for cc in gcc kcc; do
         for emu in simh aap; do
             mode=go; [ "$emu" != aap ] || mode=step
             dir="$w/$cc-$v-$emu"
-            p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --timeout 120 --workdir "$dir" --name heap_layout_v97 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/exit.s" "$w/$cc-$v-test.s" "$w/$cc-$v-heap.s" > "$dir.log" 2>&1 || { tail -30 "$dir.log"; exit 1; }
+            p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --timeout 120 --workdir "$dir" --name heap_layout_v97 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/exit.s" "$w/$cc-$v-test.s" "$w/$cc-$v-heap.s" > "$dir.log" 2>&1 || { tail -30 "$dir.log"; exit 1; }
             echo "$cc V$v $emu PASS"
             if [ "$emu" = aap ]; then grep '^P10RUN_STOP_V1' "$dir/heap_layout_v97.report.txt"; fi
         done

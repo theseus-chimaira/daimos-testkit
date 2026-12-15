@@ -101,7 +101,7 @@ EOF
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
         --start 1000 --step-limit 20000 --timeout 15 \
         --workdir "$work/run-$variant" --name "daimos-d6fs-v697-$variant" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$work/$variant.s" "$work/test-$variant.s" > "$work/$variant.log" 2>&1 || {
             cat "$work/$variant.log"; exit 1;
         }

@@ -35,7 +35,7 @@ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 \
     --workdir "$work/mutant-high" --name bcache-high-unsafe-v1819 \
     --expect __test_exit=0 \
-    "$validation/daimos-test-crt0-v1.s" \
+    "$validation/daimos-test-crt0.s" \
     "$validation/daimos-bcache-allocation-v1.s" \
     "$work/mutant-high-v1819.s" >"$work/mutant-high.log" 2>&1; then
     echo 'FAIL v1819: old HIGH cache policy was accepted' >&2

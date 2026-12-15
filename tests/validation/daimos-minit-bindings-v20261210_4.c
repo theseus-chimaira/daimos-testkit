@@ -32,10 +32,10 @@ minit_export(kword_t name, unsigned int base, unsigned int index)
         assert(base == 01000U && index == resolved++);
         return base + index + 1U;
 }
-kword_t mfsdev_lookup_entry_v16, mfsdev_readdir_entry_v16;
-kword_t mfsdev_stat_entry_v16, mfsdev_readchar_entry_v16;
-kword_t mfsproc_lookup_entry_v16, mfsproc_readdir_entry_v16;
-kword_t mfsproc_stat_entry_v16, mfsproc_read_words_entry_v16;
+kword_t mfsdev_lookup_entry, mfsdev_readdir_entry;
+kword_t mfsdev_stat_entry, mfsdev_readchar_entry;
+kword_t mfsproc_lookup_entry, mfsproc_readdir_entry;
+kword_t mfsproc_stat_entry, mfsproc_read_words_entry;
 kword_t mfsproc_format_slot_entry_v16;
 #include "minit-bindings-actual-v20261210_4.c"
 int
@@ -46,11 +46,11 @@ main(void)
             "CP0   ", "DCS0  ", "GE0   ", "DPY0  ", "TTY0  ",
             "WCNSLS", "OCNSLS", "DTC0  ", "MTC0  ", "DSK0  ",
             "SLV0  ", "D6SET0", "DRM0  ", "LPT0  ", "TTYDPY"};
-        kword_t *slots[] = {&mfsdev_lookup_entry_v16,
-            &mfsdev_readdir_entry_v16, &mfsdev_stat_entry_v16,
-            &mfsdev_readchar_entry_v16, &mfsproc_lookup_entry_v16,
-            &mfsproc_readdir_entry_v16, &mfsproc_stat_entry_v16,
-            &mfsproc_read_words_entry_v16, &mfsproc_format_slot_entry_v16};
+        kword_t *slots[] = {&mfsdev_lookup_entry,
+            &mfsdev_readdir_entry, &mfsdev_stat_entry,
+            &mfsdev_readchar_entry, &mfsproc_lookup_entry,
+            &mfsproc_readdir_entry, &mfsproc_stat_entry,
+            &mfsproc_read_words_entry, &mfsproc_format_slot_entry_v16};
         unsigned int i, j;
         assert(sizeof(names)/sizeof(names[0]) == MONITORFS_DEV_COUNT);
         for (j = 0; j <= MONITORFS_DEV_COUNT; ++j) {

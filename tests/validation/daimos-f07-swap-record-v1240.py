@@ -64,7 +64,7 @@ daimos_f07z_no_pid5_v1240:
 
     # All checks below are within the service entry gate, not the many
     # subsequent transaction validators that share the same branch text.
-    start = source.index('proc_swap_mres_service_v481:\n')
+    start = source.index('proc_swap_mres_service:\n')
     end = source.index('proc_swap_service_pressure:\n', start)
     gate = source[start:end]
     checks = (

@@ -16,7 +16,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.equ PROC_FINALIZE_MARK_LH,0400000\n'
     sed -n '/^proc_control:$/,/^proc_control_getpgrp:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    printf '.globl mm_uarea_probe_v887\nmm_uarea_probe_v887: movei 1,0400\n popj 17,\n'
+    printf '.globl mm_uarea_probe\nmm_uarea_probe_v887: movei 1,0400\n popj 17,\n'
     for op in getpgrp getsession getdomain newsession newdomain getevents \
         event_pid event_pgrp gettty tty_attach tty_detach tty_getfg \
         tty_setfg getuid getgid setuid setgid tty_getmode tty_setmode \
@@ -26,12 +26,12 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.data\n.globl proc_current_slot\nproc_current_slot: .word 1\n'
     printf '.globl proc_current_ptr\nproc_current_ptr: .word 0\n'
 } > "$work/dispatch.s"
-sed 's/ pushj 17,proc_control_getteardown_v886/ movei 1,041\
+sed 's/ pushj 17,proc_control_getteardown/ movei 1,041\
  pushj 17,proc_control/' "$self/daimos-teardown-query-v886.s" > "$work/fixture.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 150000 --timeout 20 \
     --workdir "$work/run" --name teardown-dispatch-v886 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/dispatch.s" \
+    "$self/daimos-test-crt0.s" "$work/dispatch.s" \
     "$work/fixture.s" > "$work/log" 2>&1 || {
         tail -50 "$work/log" >&2
         exit 1

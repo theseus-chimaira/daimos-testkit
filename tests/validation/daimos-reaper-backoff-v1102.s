@@ -6,47 +6,47 @@ main:
  movei 17,__stack-1
  hrli 17,-0400
  movei 1,1
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1102_first_pending
  jrst v1102_fail_1
 v1102_first_pending:
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  camn 1,[0400020,,02000]
  jrst v1102_first_advance
  jrst v1102_fail_2
 v1102_first_advance:
- pushj 17,proc_finish_backoff_advance_v885
- move 1,proc_finish_last_tick_v881
+ pushj 17,proc_finish_backoff_advance
+ move 1,proc_finish_last_tick
  camn 1,[0400040,,02000]
  jrst v1102_second_retry
  jrst v1102_fail_3
 v1102_second_retry:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1102_second_pending
  jrst v1102_fail_4
 v1102_second_pending:
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  camn 1,[0400040,,02000]
  jrst v1102_second_advance
  jrst v1102_fail_5
 v1102_second_advance:
- pushj 17,proc_finish_backoff_advance_v885
- move 1,proc_finish_last_tick_v881
+ pushj 17,proc_finish_backoff_advance
+ move 1,proc_finish_last_tick
  camn 1,[0400100,,02000]
  jrst v1102_success_retry
  jrst v1102_fail_6
 v1102_success_retry:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1102_check_clear
  jrst v1102_fail_7
 v1102_check_clear:
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  cain 1,02000
  jrst v1102_final_advance
  jrst v1102_fail_8
 v1102_final_advance:
- pushj 17,proc_finish_backoff_advance_v885
- move 1,proc_finish_last_tick_v881
+ pushj 17,proc_finish_backoff_advance
+ move 1,proc_finish_last_tick
  caie 1,02000
  jrst v1102_fail_9
  move 1,__calls
@@ -96,7 +96,7 @@ proc_finish_slot:
 v1102_refuse:
  movei 3,__uarea
  move 4,__uarea+067
- pushj 17,proc_finish_mark_pending_v892
+ pushj 17,proc_finish_mark_pending
  movni 1,4
  popj 17,
 .globl proc_slot_discard
@@ -115,8 +115,8 @@ proc_table: .word __ptable
 proc_high_slot: .word 2
 .globl proc_sched_kick
 proc_sched_kick: .word 0
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,02000
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,02000
 .globl proc_timer_clock
 proc_timer_clock: .word 02000
 __ptable:

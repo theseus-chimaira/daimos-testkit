@@ -140,7 +140,7 @@ int proc_swap_mount_busy(unsigned int mount) { (void)mount; return 1; }
 /* FIFO fixture has no executable data allocator. */
 int memfs_xip_admit(struct memfs *m, vnode_t n, kword_t *b, kword_t *e)
 { (void)m; (void)n; (void)b; (void)e; return -1; }
-int memfs_xip_safe_admit_v1468(struct memfs *m, vnode_t n, kword_t *b, kword_t *e)
+int memfs_xip_safe_admit(struct memfs *m, vnode_t n, kword_t *b, kword_t *e)
 { (void)m; (void)n; (void)b; (void)e; return -1; }
 int memfs_xip_owns_base(kword_t base) { (void)base; return 0; }
 int memfs_xip_unpin_base(kword_t base) { (void)base; return -1; }

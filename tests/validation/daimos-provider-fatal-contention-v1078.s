@@ -5,7 +5,7 @@
         .globl  __test_exit
         .globl  fs_provider_reg_call
         .globl  fs_provider_ready
-        .globl  fs_provider_wait_event_v917
+        .globl  fs_provider_wait_event
         .globl  fs_dtfs_service_jump
         .globl  fs_d6fs_service_jump
         .globl  fs_tsfs_service_jump
@@ -34,7 +34,7 @@ main:
         ; Slot 4 is already in the D6FS provider; slot 2 is fatal.
         move    0,[5,,0]
         movem   0,fs_provider_ready
-        setzm   fs_provider_wait_event_v917
+        setzm   fs_provider_wait_event
         movei   0,4
         movem   0,__fdctl_v1078
         pushj   17,set_args_v1078
@@ -180,7 +180,7 @@ proc_wait_event:
         ; A fatal owner must NEVER invoke this stub in the first case.
         aos     wait_count_v1078
         setom   fs_provider_ready
-        setom   fs_provider_wait_event_v917
+        setom   fs_provider_wait_event
         movei   1,0777
         movei   2,0777
         movei   3,0777
@@ -204,7 +204,7 @@ kconst_7_7: .word 7,,7
 proc_current_slot: .word 2
 file_table: .word 0
 fs_provider_ready: .word 1
-fs_provider_wait_event_v917: .word 1
+fs_provider_wait_event: .word 1
 __fdctl_v1078: .word 0
 __file_reserved_v1078: .word 0
 __file_records_v1078: .word 0
@@ -229,7 +229,7 @@ proc_swap_backing_busy:
         popj    17,
 
         .text
-        .globl proc_exec_reserve_v1933
-proc_exec_reserve_v1933:
+        .globl proc_exec_reserve
+proc_exec_reserve:
         seto    1,
         popj    17,

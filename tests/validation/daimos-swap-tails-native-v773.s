@@ -5,7 +5,7 @@ main:
         hrli 17,-0400
         movei 1,__req_a
         setz 2,
-        pushj 17,proc_swap_exchange_tails_v773
+        pushj 17,proc_swap_exchange_tails
         jumpn 1,fail
         move 1,__disk+0400
         caie 1,0123
@@ -14,7 +14,7 @@ main:
         movem 1,__disk+0400
         movei 1,__req_b
         movei 2,1
-        pushj 17,proc_swap_exchange_tails_v773
+        pushj 17,proc_swap_exchange_tails
         jumpn 1,fail
         move 1,__b+0400
         caie 1,0456

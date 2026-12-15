@@ -21,7 +21,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     --start 1000 --step-limit 100000 --timeout 20 \
     --workdir "$work/run" --name daimos-backing-partial-v665 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/gateway.s" \
+    "$self/daimos-test-crt0.s" "$work/gateway.s" \
     "$DAIMOS_REPO/system/kernel/core/ret.s" \
     "$self/daimos-backing-partial-v665.s" > "$work/result.log" 2>&1 || {
         tail -40 "$work/result.log" >&2; exit 1;

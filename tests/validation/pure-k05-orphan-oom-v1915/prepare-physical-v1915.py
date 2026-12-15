@@ -23,9 +23,9 @@ def prepare(kit, build, probe, work, prefix):
     core = linker["symbols"](build / "kcore.map")
     user = linker["symbols"](build.parent / "user/init.map")
     guest = (build.parent / "user/init-v1614.c").read_text(encoding="ascii")
-    for label in ("mm_arena_fits_v1260", "proc_fatal_close_current_v879",
+    for label in ("mm_arena_fits", "proc_fatal_close_current",
                   "proc_exit_current", "proc_idle_loop", "proc_sched_pi_tick",
-                  "proc_finish_service_v881", "mm_extent_count", "proc_table",
+                  "proc_finish_service", "mm_extent_count", "proc_table",
                   "proc_current_slot", "proc_high_slot"):
         if label not in core:
             raise ValueError("original KCORE OOM/idle symbol absent: "+label)
@@ -81,11 +81,11 @@ def prepare(kit, build, probe, work, prefix):
         "echo V1915_END_USER_PRESSURE_GATE_ARMED\n"
         "nobreak all\nexpect \"P\"\ncont\n"
         "echo V1915_ACTUAL_PARENT_USER_BRK_REQUEST\n" +
-        "nobreak all\nbreak %06o\ncont\n" % core["mm_arena_fits_v1260"] +
+        "nobreak all\nbreak %06o\ncont\n" % core["mm_arena_fits"] +
         "echo V1915_ORIGINAL_MM_ARENA_FITS\n"
         "examine 1\nexamine 2\n" + stage("MM_ARENA_FITS") +
         "nobreak all\nbreak %06o\ncont\n" %
-        core["proc_fatal_close_current_v879"] +
+        core["proc_fatal_close_current"] +
         "echo V1915_ORIGINAL_REQUESTER_ONLY_OOM\n"
         "examine 1\n" + stage("OOM_REQUESTER") +
         "nobreak all\nbreak %06o\ncont\n" % core["proc_exit_current"] +
@@ -106,7 +106,7 @@ def prepare(kit, build, probe, work, prefix):
     for i in range(1,4):
         appended += (
             "nobreak all\nbreak %06o\ncont\n" %
-            core["proc_finish_service_v881"] +
+            core["proc_finish_service"] +
             "echo V1915_ORIGINAL_IDLE_RETRY_%02d\n" % i +
             stage("IDLE_RETRY_%02d" % i) +
             "nobreak all\nbreak %06o\ncont\n" % core["proc_idle_loop"] +
@@ -121,7 +121,7 @@ def prepare(kit, build, probe, work, prefix):
     if appended.count("deposit ")!=1 or \
        appended.count("break %06o\n"%core["proc_exit_current"])!=4 or \
        appended.count("break %06o\n"%core["proc_idle_loop"])!=7 or \
-       appended.count("break %06o\n"%core["proc_finish_service_v881"])!=3 or \
+       appended.count("break %06o\n"%core["proc_finish_service"])!=3 or \
        script.count("deposit %06o %012o\n" %
                     (0o24725,0o1000002))!=1 or \
        "V1906_FOREIGN_TARGET_REPAIR" in script:
@@ -133,15 +133,15 @@ def prepare(kit, build, probe, work, prefix):
         "fatal_pc %06o\nexit_pc %06o\nidle_pc %06o\n"
         "retry_pc %06o\npi6_pc %06o\n" %
         (pressure_gate,PRESSURE_GATE,BRK_TARGET,
-         core["mm_arena_fits_v1260"],
-         core["proc_fatal_close_current_v879"],
+         core["mm_arena_fits"],
+         core["proc_fatal_close_current"],
          core["proc_exit_current"],core["proc_idle_loop"],
-         core["proc_finish_service_v881"],core["proc_sched_pi_tick"]),
+         core["proc_finish_service"],core["proc_sched_pi_tick"]),
         encoding="ascii")
     print("v1915: original parent BRK impossible request and requester-only native OOM")
     print("v1915: USER gate %06o; MM fits %06o; fatal %06o" %
-          (pressure_gate,core["mm_arena_fits_v1260"],
-           core["proc_fatal_close_current_v879"]))
+          (pressure_gate,core["mm_arena_fits"],
+           core["proc_fatal_close_current"]))
 
 
 if __name__=="__main__":

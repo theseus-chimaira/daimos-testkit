@@ -69,7 +69,7 @@ Path(output).write_text(config.replace(old, new))
 PY
 
 echo 'V1405 PHASE 2: native DAS -A -C and DLINK execution'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1405.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$probes" --isolate-media \

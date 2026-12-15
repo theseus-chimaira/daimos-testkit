@@ -9,7 +9,7 @@ w=$(cd "$2" && pwd)
 awk '$1=="D" || $2=="/SYSTEM/INIT" || $2=="/SYSTEM/EXEC/MOUNTALL" || $2 ~ /^\/CONFIG\// {print}' "$b/tsfs-root.manifest" >"$w/manifest"
 test "$(grep -c '^F /SYSTEM/INIT ' "$w/manifest")" = 1
 test "$(grep -c '^F /SYSTEM/EXEC/MOUNTALL ' "$w/manifest")" = 1
-builder="$b/mktsfs-v1461"
+builder="$b/mktsfs"
 if test "${V1957_DATA_MEMBER:-0}" = 1; then
     : "${DAIMOS_REPO:?source checkout required for locality experiment}"
     host="$DAIMOS_REPO/tools/host"
@@ -27,14 +27,14 @@ PY2
     builder="$w/mktsfs-locality-v1957"
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$host" \
         -o "$builder" "$w/mktsfs-locality-v1957.c" \
-        "$host/tsfs-format.c" "$host/d6block-codec-v1452.c"
+        "$host/tsfs-format.c" "$host/d6block-codec.c"
 fi
 "$builder" -n 3 -i 1:1 -g 1 -m "$w/manifest" -b "$b/kinit.lowmem.words" -o "$w/root"
-"$b/tsfscheck-v1461" "$w/root0.dta" "$w/root1.dta" "$w/root2.dta" >"$w/check.log"
+"$b/tsfscheck" "$w/root0.dta" "$w/root1.dta" "$w/root2.dta" >"$w/check.log"
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 if test "${V1957_DATA_MEMBER:-0}" = 1; then
-    "$b/mktsfs-v1461" -n 3 -i 1:1 -g 1 -m "$w/manifest" -b "$b/kinit.lowmem.words" -o "$w/reference"
-    "$b/tsfscheck-v1461" "$w/reference0.dta" "$w/reference1.dta" "$w/reference2.dta" >"$w/reference-check.log"
+    "$b/mktsfs" -n 3 -i 1:1 -g 1 -m "$w/manifest" -b "$b/kinit.lowmem.words" -o "$w/reference"
+    "$b/tsfscheck" "$w/reference0.dta" "$w/reference1.dta" "$w/reference2.dta" >"$w/reference-check.log"
     python3 "$here/verify-layout-v1957.py" "$w/reference" "$w/root" >"$w/layout.log"
 fi
 python3 - "$b" "$w" <<'PY'
@@ -62,7 +62,7 @@ for line in (b/'boot.ini').read_text().splitlines():
 assert 'set cpu 48k' in lines
 assert sum(l.startswith('attach -q dtc') for l in lines)==4
 (w/'physical.ini').write_text('\n'.join(lines)+'\n')
-paths=[b/'kcore.dxr',b/'pure-mres-v1612.dxr',b/'kinit.lowmem.words']
+paths=[b/'kcore.dxr',b/'pure-mres.dxr',b/'kinit.lowmem.words']
 for line in (w/'manifest').read_text().splitlines():
     f=line.split()
     if f[0]=='F':
@@ -74,4 +74,4 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 kit=$(CDPATH= cd -- "$here/../../.." && pwd)
 port=$((34000 + ($$ % 10000)))
 sh "$kit/tests/lib/daimos-simh-headless.sh" "$w/physical.ini" "$w/headless.ini" "$port" "$((port+12000))"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/pty-run" "$kit/tools/pty-run-v1.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/pty-run" "$kit/tools/pty-run.c"

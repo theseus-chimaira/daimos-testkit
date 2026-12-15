@@ -22,7 +22,7 @@ emu.mkdir(exist_ok=True)
 art = work / "art"
 if not art.exists():
     art.symlink_to(repo / "art")
-config = (repo / "emu/init-full-8dt-v1.ini").read_text(encoding="ascii")
+config = (repo / "emu/init-full-8dt.ini").read_text(encoding="ascii")
 config = config.replace("mkdev mem0 moby mem_0",
     "\n".join(f"mkdev mem{i} cmem161C mem_{i}" for i in range(3)))
 config = config.replace("connectmem mem0 0 apr 0",
@@ -118,7 +118,7 @@ def snapshot(label):
     meta,vm,sched=readwords(table+3,3)
     area=meta>>18
     cred=readwords(area+0o66)[0]
-    mapbase,slots=readwords(symbols["proc_storage_runtime_v29"],2)
+    mapbase,slots=readwords(symbols["proc_storage_runtime"],2)
     mode=(readwords(mapbase)[0]>>2)&3
     count=readwords(symbols["mm_extent_count"])[0]
     if not 0 < count <= 136:

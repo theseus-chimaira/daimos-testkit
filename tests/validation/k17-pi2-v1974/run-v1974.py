@@ -23,7 +23,7 @@ tail="dcs_pi_tail:\n        jrst pdp10_pi_handler_return"
 assert source.count(tail)==1
 source=source.replace(tail,"dcs_pi_tail:\n        jrst drm236_pi_handler")
 dcs.write_text(".set DAIMOS_KA10,1\n        .globl drm236_pi_handler\n"+source)
-src=[HERE/"probe-v1974.s",dcs,root/"system/kernel/drivers/rm10_io_v1970.s",
+src=[HERE/"probe-v1974.s",dcs,root/"system/kernel/drivers/rm10_io.s",
      root/"system/kernel/drivers/device_state.s",root/"system/kernel/core/ret.s"]
 def run(*a):
     subprocess.run([str(x) for x in a],check=True)

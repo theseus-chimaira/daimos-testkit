@@ -24,51 +24,51 @@ header = ('.text\n.equ PROC_WORDS,3\n'
           '.equ PROC_FINALIZE_OFFSET,067\n'
           '.equ PROC_FINALIZE_MARK_LH,0400000\n'
           '.equ PROC_FINALIZE_PREVM_LH,0100000\n'
-          '.equ PROC_FINISH_ARMED_LH_V1763,040000\n'
+          '.equ PROC_FINISH_ARMED_LH,040000\n'
           '.equ PROC_SWAP_RETRY_LH,040000\n'
           '.equ PROC_TIMER_CLOCK_MASK,0377777\n'
-          '.globl proc_finish_service_v881\n'
-          '.globl proc_finish_mark_pending_v892\n'
-          '.globl proc_finish_backoff_advance_v885\n')
-text = header + section('proc_finish_mark_pending_v892:',
+          '.globl proc_finish_service\n'
+          '.globl proc_finish_mark_pending\n'
+          '.globl proc_finish_backoff_advance\n')
+text = header + section('proc_finish_mark_pending:',
                         'proc_finish_fail:')
-text += section('proc_finish_service_v881:',
+text += section('proc_finish_service:',
                 '/**\n * @brief Discard an uncommitted RUN slot')
-text += section('proc_finish_backoff_advance_v885:', '\n        .bss')
-assert 'proc_finish_service_failed_v1102:' in text
-assert 'proc_finish_service_pending_v1102:' in text
+text += section('proc_finish_backoff_advance:', '\n        .bss')
+assert 'proc_finish_service_failed:' in text
+assert 'proc_finish_service_pending:' in text
 
 # The interrupt-masked idle caller must not clear the pending bit before
 # service. It used to make every failed finalizer reset the delay to 020.
 idle = section('proc_idle_loop:', 'proc_idle_loop_end:')
 def preserves_pending_during_scan(body):
-    assert body.count('pushj   17,proc_finish_service_v881') == 1
-    before = body.split('pushj   17,proc_finish_service_v881', 1)[0]
-    return 'andcam  4,proc_finish_last_tick_v881' not in before
+    assert body.count('pushj   17,proc_finish_service') == 1
+    before = body.split('pushj   17,proc_finish_service', 1)[0]
+    return 'andcam  4,proc_finish_last_tick' not in before
 
 assert preserves_pending_during_scan(idle)
 # A fourth negative control reinstates the old idle-loop bit clear.
 # The source closure check must reject the original v1098 regression.
 unsafe_idle = idle.replace(
-    '        pushj   17,proc_finish_service_v881',
+    '        pushj   17,proc_finish_service',
     '        movsi   4,0400000\n'
-    '        andcam  4,proc_finish_last_tick_v881\n'
-    '        pushj   17,proc_finish_service_v881', 1)
+    '        andcam  4,proc_finish_last_tick\n'
+    '        pushj   17,proc_finish_service', 1)
 assert not preserves_pending_during_scan(unsafe_idle)
-assert 'proc_finish_backoff_advance_v885' in idle
+assert 'proc_finish_backoff_advance' in idle
 text += '\n.text\nproc_swap_service_one: halt .\n'
 (work / 'leaf.s').write_text(text)
 
 mutants = {
     'ignore-failure': (
-        '        trne    11,2\n        jrst    proc_finish_service_pending_v1102',
-        '        trnn    11,2\n        jrst    proc_finish_service_pending_v1102'),
+        '        trne    11,2\n        jrst    proc_finish_service_pending',
+        '        trnn    11,2\n        jrst    proc_finish_service_pending'),
     'reset-on-failure': (
-        '        tlne    5,0400000\n        jrst    proc_finish_rearm_v885',
-        '        tlnn    5,0400000\n        jrst    proc_finish_rearm_v885'),
+        '        tlne    5,0400000\n        jrst    proc_finish_rearm',
+        '        tlnn    5,0400000\n        jrst    proc_finish_rearm'),
     'false-completion': (
-        'proc_finish_service_return_v881:\n        move    1,11',
-        'proc_finish_service_return_v881:\n        movei   1,1'),
+        'proc_finish_service_return:\n        move    1,11',
+        'proc_finish_service_return:\n        movei   1,1'),
 }
 for name, (old, new) in mutants.items():
     assert text.count(old) == 1, (name, 'anchor drift')
@@ -81,7 +81,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 --timeout 20 \
         --workdir "$work/run-$name" --name "reaper-v1102-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$leaf" \
+        "$self/daimos-test-crt0.s" "$leaf" \
         "$self/daimos-reaper-backoff-v1102.s" >"$work/log-$name" 2>&1
 }
 if ! run_case positive "$work/leaf.s"; then

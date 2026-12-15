@@ -31,7 +31,7 @@ write = section(dtfs, "dtfs_dtc_write:\n",
 invalidate = section(cache, "bcache_invalidate_all:\n",
                      "; void bcache_workspace_invalidate")
 assert write.count("pushj   17,bcache_invalidate_all") == 1
-assert write.count("pushj   17,dtfs_intent_mount_gate_v1561") == 1
+assert write.count("pushj   17,dtfs_intent_mount_gate") == 1
 assert "move    1,(17)" in write
 assert "pop     17,3" in write
 assert "pop     17,2" in write
@@ -63,7 +63,7 @@ run_case()
         --exec-mode step --start 1000 --step-limit 200000 \
         --timeout 20 --workdir "$work/run-$name" \
         --name "dtfs-write-$name-v1818" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-write-preserve-v1818.s" \
         "$source" > "$work/$name.log" 2>&1
 }

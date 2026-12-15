@@ -15,7 +15,7 @@ extern int proc_pure_mres_service_v1611(kword_t);
  * fixture must execute the real arm/backoff assembly. */
 static unsigned int pure_test_recover_arm_calls_v1902;
 int
-proc_pure_recover_arm_v1902(kword_t uarea)
+proc_pure_recover_arm(kword_t uarea)
 {
         if (uarea != UAREA)
                 return -1;
@@ -67,7 +67,7 @@ mm_compact(kword_t words, kword_t alignment)
 }
 
 int
-exec_image_prefix_backing_v1386(kword_t backing, kword_t base,
+exec_image_prefix_backing(kword_t backing, kword_t base,
     kword_t uarea, kword_t prefix)
 {
         ++prefix_calls_v1611;
@@ -77,7 +77,7 @@ exec_image_prefix_backing_v1386(kword_t backing, kword_t base,
 }
 
 int
-exec_image_full_bounded_v1391(kword_t backing, kword_t base,
+exec_image_full_bounded(kword_t backing, kword_t base,
     kword_t uarea, kword_t capacity)
 {
         kword_t *data = (kword_t *)(unsigned long)base;
@@ -153,7 +153,7 @@ check_retained_v1611(void)
             MM_EXTENT_WORDS(&mm_extents[0]) == SUFFIX &&
             MM_EXTENT_TYPE(&mm_extents[0]) == MM_TYPE_PACKED_PROCESS &&
             !MM_EXTENT_PINNED(&mm_extents[0]) &&
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) == 0 &&
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) == 0 &&
             ((kword_t *)(unsigned long)UAREA)[PROC_SWAP_BACKING_OFFSET] ==
                 BACKING &&
             swap_slots[SLOT].state == BACKING &&
@@ -198,7 +198,7 @@ test_drop_wake_v1611(unsigned int fallback)
             proc_swap_pressure_ticks ||
             PROC_TRANSITION(p) || mm_extent_count != 1 ||
             MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PROCESS ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             VM_PDP6_BASE(p) != (fallback ? RESTORE : SOURCE) ||
             prefix_calls_v1611 != 1U ||
             full_calls_v1611 != fallback ||
@@ -330,7 +330,7 @@ test_compact_refusal_v1916(int refusal, unsigned int at)
         if (at == 2U)
                 return check_retained_v1611() ? 0 : 2;
         if (PROC_TRANSITION(p) || VM_PDP6_BASE(p) != SOURCE ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             mm_extent_count != 1 ||
             MM_EXTENT_BASE(&mm_extents[0]) != SOURCE ||
             MM_EXTENT_WORDS(&mm_extents[0]) != WORDS ||
@@ -359,7 +359,7 @@ test_uncertain_drop_v1916(void)
         if (proc_pure_mres_reclaim_v1611(0200UL, 02000UL, 0U) !=
             MM_ERR_INVAL || compact_calls_v1611 != 1U ||
             !PROC_TRANSITION(p) || VM_PDP6_BASE(p) != SOURCE ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             mm_extent_count != 1 || mm_extents[0].span != span ||
             mm_extents[0].meta != meta || !check_suffix_v1384())
                 return 1;
@@ -385,7 +385,7 @@ test_full_cancel_v1917(unsigned int kind)
             VM_PDP6_BASE(p) || proc_sched_cursor != SLOT ||
             mm_extent_count != 2 || free_count_v1381 ||
             u[PROC_FINALIZE_OFFSET] !=
-                PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, RESTORE) ||
+                PROC_PURE_FULL_ESCROW(SOURCE + OMIT, RESTORE) ||
             pure_test_recover_arm_calls_v1902 != 1U ||
             !check_suffix_v1384())
                 return 2;

@@ -33,7 +33,7 @@ def before(token,coremap,examine,read):
                                    str(b/"drm-mres.dxr")],text=True)
     datao,=[int(a,8) for a in re.findall(r"(?m)^IMAGE\s+([0-7]+) 717140000001$",image)]
     assert read(base+datao)==0o717140000001
-    halt=sym("kcore_critical_device_lost_v1515")+7
+    halt=sym("kcore_critical_device_lost")+7
     assert read(halt)==(0o254200<<18)|halt
     state.update(pc=base+datao+1,halt=halt)
     examine("break %06o\n"%state["pc"])
@@ -47,7 +47,7 @@ def after(token,coremap,examine,read,read_range,send,wait,output):
     wait("sim> ",output.rfind(b"Breakpoint, PC:"),20)
     ptr=val("proc_table")
     rec=val("proc_swap_records")
-    mode=val("proc_storage_runtime_v29")
+    mode=val("proc_storage_runtime")
     meta,vm,record=read(ptr+6),read(ptr+7),read(rec+2)
     assert meta&0o200000 and vm>>18==8192
     assert (read(mode)>>4)&3==int(op=="read")

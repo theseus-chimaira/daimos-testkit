@@ -119,7 +119,7 @@ Path(output).write_text(source.replace(previous, current))
 PY
 
 echo 'V1407 PHASE 4: PDP-6 before/after execution'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1407.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$here/probes-v1407.txt" --isolate-media \

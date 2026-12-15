@@ -104,7 +104,7 @@ elif os.environ.get('PURE_OOM_BREAK_V1615','0') == '1':
     raw=subprocess.check_output([sys.argv[4],'-d',sys.argv[3]],text=True)
     words={int(a,8):int(w,8) for a,w in re.findall(
         r'(?m)^IMAGE\s+([0-7]{6})\s+([0-7]{12})$',raw)}
-    fatal=sym['proc_fatal_close_current_v879']
+    fatal=sym['proc_fatal_close_current']
     hits=[addr for addr,w in words.items()
           if w==0o201040000001 and
              words.get(addr+1)==(0o254000000000|fatal)]
@@ -176,23 +176,23 @@ if rbn_found:
         print('v1619: follow PI3 read %06o and DCT completion %06o'%(
             read_pc,done_pc))
 if prefix_boundary:
-    pure=Path(sys.argv[3]).parent/'pure-mres-v1612.dxr'
-    linked=Path(sys.argv[3]).parent/'pure-mres-v1612.map'
+    pure=Path(sys.argv[3]).parent/'pure-mres.dxr'
+    linked=Path(sys.argv[3]).parent/'pure-mres.map'
     offsets={}
     for line in linked.read_text().splitlines():
         p=line.split()
         if len(p)>=2 and not p[1].strip('01234567'):
             offsets[p[0]]=int(p[1],8)
-    assert offsets['mm_pure_release_prefix_v1384']==0o2563
-    assert offsets['mm_pure_commit_prefix_v1384']==0o2565
+    assert offsets['mm_pure_release_prefix']==0o2563
+    assert offsets['mm_pure_commit_prefix']==0o2565
     raw=subprocess.check_output([sys.argv[4],'-d',str(pure)],text=True)
     image={int(a,8):int(w,8) for a,w in re.findall(
         r'(?m)^IMAGE\s+([0-7]{6})\s+([0-7]{12})$',raw)}
     assert image[0o2563]==0o201000000001
     assert image[0o2565]==0o201000000002
     base=0o32027
-    rollback=base+offsets['mm_pure_release_prefix_v1384']
-    commit=base+offsets['mm_pure_commit_prefix_v1384']
+    rollback=base+offsets['mm_pure_release_prefix']
+    commit=base+offsets['mm_pure_commit_prefix']
     assert (rollback,commit)==(0o34612,0o34614)
     tail+='break %06o\nbreak %06o\nshow break\ncont\n'%(
         rollback,commit)

@@ -46,7 +46,7 @@ def main():
     args = ap.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     core = (args.daimos / "system/stand/pdp6/common/"
-            "block_decompressor_v1458.inc").read_text()
+            "block_decompressor.inc").read_text()
     if re.search(r"(?m)^\s+[a-z][a-z0-9]*\s+0?16\s*[,\s]", core):
         raise ValueError("fixed decoder modifies AC16")
 

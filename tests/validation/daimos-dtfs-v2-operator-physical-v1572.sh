@@ -27,9 +27,9 @@ if [ -z "${DAIMOS_V1572_BASE_BUILD:-}" ]; then
     }
 fi
 
-grep -q '^dtfs_intent_first_write_v1553 ' \
+grep -q '^dtfs_intent_first_write ' \
     "$DAIMOS_TSFS_PREBUILT_BUILD/dtfs-mres.map" &&
-grep -q '^dtfs_intent_verify_v1554 ' \
+grep -q '^dtfs_intent_verify ' \
     "$DAIMOS_TSFS_PREBUILT_BUILD/dtfs-mres.map" || {
     echo 'FAIL v1572: first-write / physically verified armed gate absent' >&2
     exit 1

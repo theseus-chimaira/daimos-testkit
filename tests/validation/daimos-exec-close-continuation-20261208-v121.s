@@ -138,8 +138,8 @@ replacement_ok:
         movem   4,4(3)
         setz    1,
         popj    17,
-        .globl file_close_entry_v865
-file_close_entry_v865:
+        .globl file_close_entry
+file_close_entry:
         aos     calls
         skipn   hold_bit
         jrst    provider_bad
@@ -169,8 +169,8 @@ vm_user_mapping_release:
         .globl native_sys_mapped_return
 native_sys_mapped_return:
         popj    17,
-        .globl proc_fatal_close_current_v879
-proc_fatal_close_current_v879:
+        .globl proc_fatal_close_current
+proc_fatal_close_current:
         aos     fatal
         popj    17,
         .globl proc_exec_enter

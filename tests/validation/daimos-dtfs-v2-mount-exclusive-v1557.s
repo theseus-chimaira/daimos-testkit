@@ -4,7 +4,7 @@
         .text
         .globl main
         .globl __test_exit
-        .globl dtfs_v2_mount_exclusive_v1557
+        .globl dtfs_durable_mount_exclusive
         .globl vfs_mount_root_base
         .globl vfs_mount_limit
         .globl dtfs_media_base
@@ -37,7 +37,7 @@ next_v1557:
 
         move    1,(010)                ; physical unit under test
         move    2,1(010)               ; 1=V2, 0=V1/legacy
-        pushj   17,dtfs_v2_mount_exclusive_v1557
+        pushj   17,dtfs_durable_mount_exclusive
         came    1,6(010)
         jrst    bad_return_v1557
         ; Do not mutate the published mount tables during preflight.

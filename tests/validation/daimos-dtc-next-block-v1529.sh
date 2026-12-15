@@ -51,7 +51,7 @@ test_case()
         --workdir "$dir/run-$label" \
         --name "dtc-first-mark-$block-$label-v1524" \
         --ini "$dir/dtc.ini" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$dir/source-v1524.s" \
         "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
         "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \

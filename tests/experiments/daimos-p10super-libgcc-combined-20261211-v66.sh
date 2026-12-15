@@ -12,7 +12,7 @@ cat > "$work/link-v66.py" <<'PY'
 import os,sys,pathlib
 args=sys.argv[1:]
 assert args[-1].endswith('/libgcc.a')
-assert args[-2].endswith(('/libc.a','/libp10c-v2.a'))
+assert args[-2].endswith(('/libc.a','/libp10c.a'))
 args[-2:]=pathlib.Path(os.environ['V66_MEMBERS']).read_text().splitlines()
 if os.environ['V66_MODE']=='folded':
     args=['--fold-plan',os.environ['V66_PLAN']]+args
@@ -29,7 +29,7 @@ for multilib in pdp6 pdp6-raw72; do
             for cpu in pdp6 ka10; do
                 name="libgcc-v66-$multilib-$variant-$mode-$cpu"
                 dest="$d/test-$variant-$mode-$cpu"
-                PDP10_DLINK="$work/link-v66.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 4000000 --timeout 40 --workdir "$dest" --name "$name" --expect __test_exit=0 "$@" "$self/../validation/daimos-test-crt0-v1.s" "$d/convert.s" "$d/add.s" "$d/single.s" "$d/counters.s" "$d/main.s"
+                PDP10_DLINK="$work/link-v66.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 4000000 --timeout 40 --workdir "$dest" --name "$name" --expect __test_exit=0 "$@" "$self/../validation/daimos-test-crt0.s" "$d/convert.s" "$d/add.s" "$d/single.s" "$d/counters.s" "$d/main.s"
                 cmp "$dest/$name.dxr" "$d/fixture-$variant-$mode.dxr"
             done
         done

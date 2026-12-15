@@ -33,7 +33,7 @@ for name,count,observed in (("opcode-v17",4,2),("opcode-v18",4,2),
         assert vm-1025<=initial<=sp<vm
     if complete:
         assert (root/"build/kcore.map").read_bytes()==kernel
-        for f in ("das.dxr","DOVL02"):
+        for f in ("das.dxr","DOVL"):
             assert (root/"build/external/das"/f).read_bytes()==(pair/f).read_bytes()
         assert len(obs)==observed
     print(name,"%d/%d"%(good,count),"exits",len(obs),

@@ -30,10 +30,10 @@ test_bind_v7:
         hrrm    1,sys_logstore_call_1
         movei   1,mtc_service
         hrrm    1,sys_mtc_call_1
-        movei   1,logstore_sys_ops_v20261210_7
-        hrrm    1,sys_logstore_ops_v20261210_7
-        movei   1,tape_sys_mtc_ops_v20261210_7
-        hrrm    1,sys_mtc_ops_v20261210_7
+        movei   1,logstore_sys_ops
+        hrrm    1,sys_logstore_ops
+        movei   1,tape_sys_mtc_ops
+        hrrm    1,sys_mtc_ops
         movei   1,tape_sys_dtc_read_block
         hrrm    1,sys_dtc_read_block_jump
         movei   1,tape_sys_dtc_write_block
@@ -127,18 +127,18 @@ test_d6fs_mount_v20261210_16:
         move    4,3
         move    3,2
         move    2,1
-        jrst    sys_d6fs_mount_jump_v20261210_16
+        jrst    sys_d6fs_mount_jump
 test_d6fs_rawread_v20261210_16:
         move    3,2
         move    2,1
-        jrst    sys_d6fs_rawread_jump_v20261210_16
+        jrst    sys_d6fs_rawread_jump
 test_bind_fs_v20261210_16:
-        movei   1,dtfs_sys_mount_v20261210_16
+        movei   1,dtfs_sys_mount
         hrrm    1,sys_dtfs_mount_jump
-        movei   1,d6fs_sys_mount_v20261210_16
-        hrrm    1,sys_d6fs_mount_jump_v20261210_16
-        movei   1,d6fs_sys_rawread_v20261210_16
-        hrrm    1,sys_d6fs_rawread_jump_v20261210_16
+        movei   1,d6fs_sys_mount
+        hrrm    1,sys_d6fs_mount_jump
+        movei   1,d6fs_sys_rawread
+        hrrm    1,sys_d6fs_rawread_jump
         popj    17,
 
 ; Controlled pathname and stat provider boundaries. The production
@@ -239,17 +239,17 @@ test_owner_v21: .word 1
         .globl file_write_words
 test_map_first_v23:
         movei   6,test_map_leaf_v23
-        jrst    native_sys_map_call_v20261210_23
+        jrst    native_sys_map_call
 test_map_pair_v23:
         movei   6,test_map_leaf_v23
-        jrst    native_sys_map_pair_call_v20261210_23
+        jrst    native_sys_map_pair_call
 test_map_second_v23:
         movei   6,test_map_leaf_v23
-        jrst    native_sys_map_second_call_v20261210_23
+        jrst    native_sys_map_second_call
 test_record_map_v23:
         move    6,1
         move    7,3
-        jrst    native_sys_record_map_v172
+        jrst    native_sys_record_map
 file_write_words:
 test_map_leaf_v23:
         pushj   17,test_record_v7

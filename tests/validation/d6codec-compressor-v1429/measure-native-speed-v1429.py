@@ -186,7 +186,7 @@ def main():
                 "--start", "1000", "--timeout", "50",
                 "--workdir", str(dest), "--name", name,
                 "--expect", "__test_exit=0",
-                str(ROOT / "tests/validation/daimos-test-crt0-v1.s"),
+                str(ROOT / "tests/validation/daimos-test-crt0.s"),
                 str(asm), str(engine),
             ]
             result = subprocess.run(

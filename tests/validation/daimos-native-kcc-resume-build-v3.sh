@@ -48,6 +48,6 @@ with p.open('w') as f:
  probe('resume-native-build-v1','MAKE NATIVE',forbidden+'not_contains RECIPE FAILED\nnot_contains Internal error\n',43200)
 PY
 sh "$repo/tests/validation/daimos-native-kcc-generation2-probes-v1.sh" "$work/probes" 43200
-s6text --decode "$original/boot/kcc-source-v2/DAIMOS.MK" "$work/daimos-staged-v1.mk"
+s6text --decode "$original/boot/kcc-source/DAIMOS.MK" "$work/daimos-staged-v1.mk"
 python3 "$repo/tests/validation/daimos-native-kcc-assembly-probes-v1.py" "$work/daimos-staged-v1.mk" "$work/probes"
-sh "$repo/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-build-v3.ini" --pty-run "$original/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"
+sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-build-v3.ini" --pty-run "$original/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"

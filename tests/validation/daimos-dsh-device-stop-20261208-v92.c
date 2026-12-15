@@ -21,9 +21,9 @@ static const kword_t path[] = {
 /* /SYSTEM/EXEC/STOP9 is exactly 18 characters. */
 static int spawn(void)
 {
-        kword_t block[SYS_RUN_V2_FIXED_WORDS + 4U + 4U + 2U + 3U];
-        struct sys_run_v2 *r = (struct sys_run_v2 *)block;
-        unsigned int i, n = SYS_RUN_V2_FIXED_WORDS;
+        kword_t block[SYS_RUN_FIXED_WORDS + 4U + 4U + 2U + 3U];
+        struct sys_run *r = (struct sys_run *)block;
+        unsigned int i, n = SYS_RUN_FIXED_WORDS;
         r->flags = SYS_RUN_PGRP_INHERIT;
         r->pgrp = 0;
         r->argc = 2;
@@ -34,7 +34,7 @@ static int spawn(void)
         block[n++]=1;
         block[n++]=TEST_SIX6('C',' ',' ',' ',' ',' ');
         for (i=0;i<3U;++i) block[n++]=SYS_RUN_FD_MAP(i,i);
-        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,n);
+        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,n);
         return dsys_run(r);
 }
 

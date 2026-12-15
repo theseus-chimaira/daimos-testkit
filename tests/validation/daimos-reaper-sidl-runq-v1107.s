@@ -5,7 +5,7 @@
 main:
         movei   17,__stack-1
         hrli    17,-0400
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpn   1,fail_1_v1107
         move    1,__finish_calls
         caie    1,1
@@ -76,8 +76,8 @@ proc_table: .word __ptable
 proc_high_slot: .word 3
         .globl proc_sched_kick
 proc_sched_kick: .word 0
-        .globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,02000
+        .globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,02000
 __ptable:
         .block 3
         ; Live SLEEP/DISK owner (not SIDL), runq successor slot 2.

@@ -31,7 +31,7 @@ check_markers:
  move 1,__ptable+011
  trnn 1,0200000
  jrst fail_6
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  hlrz 1,1
  caie 1,0400020
  jrst fail_7
@@ -42,7 +42,7 @@ check_markers:
  caie 1,1
  jrst fail_9
  ; First reaper pass retries each VM and keeps their ownership.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,check_first
  jrst fail_10
 check_first:
@@ -58,7 +58,7 @@ check_first:
 check_second:
  ; Second pass destroys both VMs. PID 2 frees immediately;
  ; PID 3's first u-area free fails and changes to the v892 marker.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,check_free_2
  jrst fail_14
 check_free_2:
@@ -80,7 +80,7 @@ check_postvm_3:
  caie 1,3
  jrst fail_19
  ; Third service retries u-area only; no VM or TTY re-entry.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,check_final
  jrst fail_20
 check_final:
@@ -117,7 +117,7 @@ check_no_adopt:
  jrst check_noop
  jrst fail_29
 check_noop:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  move 1,__vm_2
  caie 1,3
  jrst fail_30
@@ -283,8 +283,8 @@ proc_table: .word __ptable
 proc_rt_owner: .word 0
 .globl proc_sched_kick
 proc_sched_kick: .word 0
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 .globl proc_timer_clock
 proc_timer_clock: .word 0
 __ptable:

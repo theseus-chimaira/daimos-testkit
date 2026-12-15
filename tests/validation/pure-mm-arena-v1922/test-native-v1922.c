@@ -1,9 +1,9 @@
 /* Native tests for shared arena proof and actual MM mutation leaves. */
-extern int mm_pure_range_v1922(kword_t, kword_t);
-extern int mm_pure_table_v1922(void);
-extern kword_t proc_pure_owner_v1918(unsigned int, unsigned int,
+extern int mm_pure_range(kword_t, kword_t);
+extern int mm_pure_table(void);
+extern kword_t proc_pure_owner(unsigned int, unsigned int,
     kword_t, kword_t, unsigned int);
-extern int proc_pure_full_owners_v1917(unsigned int, kword_t, kword_t,
+extern int proc_pure_full_owners(unsigned int, kword_t, kword_t,
     kword_t, kword_t, unsigned int, unsigned int);
 #define ARENA_V1922(base, words) (((kword_t)(words) << 18U) | (base))
 
@@ -43,7 +43,7 @@ arena_case_v1922(unsigned int kind)
         case 17U: mm_core_words = 01000000UL; mm_arenas[0] = ARENA_V1922(0776000UL, 02001UL); base = 0776000UL; break;
         case 18U: mm_arena_count = 3; mm_arenas[0] = ARENA_V1922(040000UL, 01000UL); mm_arenas[1] = ARENA_V1922(050000UL, 02000UL); mm_arenas[2] = ARENA_V1922(060000UL, 02000UL); expected = MM_OK; break;
         }
-        if (mm_pure_range_v1922(base, size) != expected)
+        if (mm_pure_range(base, size) != expected)
                 return 1;
         return 0;
 }
@@ -73,9 +73,9 @@ table_case_v1922(unsigned int kind)
         case 11U: mm_extent_count = 0; mm_arena_count = 4; break;
         case 12U: mm_extent_count = 0; mm_arena_count = 0; expected = MM_OK; break;
         }
-        if (mm_pure_table_v1922() != expected)
+        if (mm_pure_table() != expected)
                 return 1;
-        if (proc_pure_owner_v1918(SLOT, MM_TYPE_PROCESS, SOURCE, WORDS, 0U) !=
+        if (proc_pure_owner(SLOT, MM_TYPE_PROCESS, SOURCE, WORDS, 0U) !=
             (expected == MM_OK && kind != 12U ? SOURCE : 0UL))
                 return 2;
         return 0;
@@ -91,9 +91,9 @@ mutation_case_v1922(unsigned int kind)
                 mm_arena_count = MM_MAX_ARENAS + 1;
                 if (mm_pin(SOURCE) != MM_OK) return 1;
                 span = mm_extents[0].span; meta = mm_extents[0].meta;
-                rc = mm_pure_rebase_pinned_v1381(SOURCE, SLOT, OMIT, WORDS);
+                rc = mm_pure_rebase_pinned(SOURCE, SLOT, OMIT, WORDS);
         } else {
-                if (proc_pure_ram_drop_v1381(SLOT) != MM_OK ||
+                if (proc_pure_ram_drop(SLOT) != MM_OK ||
                     mm_pin(SOURCE + OMIT) != MM_OK) return 2;
                 if (kind == 2U) {
                         mm_arenas[0] = ARENA_V1922(SOURCE + OMIT, SUFFIX);
@@ -106,16 +106,16 @@ mutation_case_v1922(unsigned int kind)
                 } else if (kind == 5U) {
                         mm_arenas[0] = ARENA_V1922(SOURCE + OMIT, SUFFIX - 1UL);
                 } else {
-                        if (mm_pure_claim_prefix_v1384(SOURCE + OMIT, SLOT, OMIT, WORDS) != MM_OK) return 3;
+                        if (mm_pure_claim_prefix(SOURCE + OMIT, SLOT, OMIT, WORDS) != MM_OK) return 3;
                         mm_arenas[0] = ARENA_V1922(SOURCE + OMIT, SUFFIX);
                 }
                 span = mm_extents[0].span; meta = mm_extents[0].meta;
                 if (kind == 6U)
-                        rc = mm_pure_release_prefix_v1384(SOURCE, SLOT, OMIT, WORDS);
+                        rc = mm_pure_release_prefix(SOURCE, SLOT, OMIT, WORDS);
                 else if (kind == 7U)
-                        rc = mm_pure_commit_prefix_v1384(SOURCE, SLOT, OMIT, WORDS);
+                        rc = mm_pure_commit_prefix(SOURCE, SLOT, OMIT, WORDS);
                 else
-                        rc = mm_pure_claim_prefix_v1384(SOURCE + OMIT, SLOT, OMIT, WORDS);
+                        rc = mm_pure_claim_prefix(SOURCE + OMIT, SLOT, OMIT, WORDS);
         }
         if (rc != expected || mm_extent_count != 1 || !check_no_mutation_v1381(span, meta) || !check_suffix_v1384())
                 return 4;

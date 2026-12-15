@@ -17,7 +17,7 @@ for test in layout boundary; do
     for emu in simh aap; do
         mode=go; [ "$emu" != aap ] || mode=step
         dir="$w/$test-$emu"
-        p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --timeout 120 --workdir "$dir" --name heap_v199 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/exit.s" "$w/$test.s" "$w/heap.s" > "$dir.log" 2>&1 || { tail -30 "$dir.log"; exit 1; }
+        p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --timeout 120 --workdir "$dir" --name heap_v199 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/exit.s" "$w/$test.s" "$w/heap.s" > "$dir.log" 2>&1 || { tail -30 "$dir.log"; exit 1; }
         echo "production V199 $test $emu PASS"
         if [ "$emu" = aap ]; then grep '^P10RUN_STOP_V1' "$dir/heap_v199.report.txt"; fi
     done

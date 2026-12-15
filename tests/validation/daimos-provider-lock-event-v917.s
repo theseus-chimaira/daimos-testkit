@@ -20,7 +20,7 @@ main:
         setzm proc_current_slot
         move 0,[5,,0]
         movem 0,fs_provider_ready
-        setzm fs_provider_wait_event_v917
+        setzm fs_provider_wait_event
         setzm wait_count
         movem 17,__saved_sp_v915
         movei 1,011
@@ -56,7 +56,7 @@ v917_slot0_no_wait:
         ; enter the provider until its real owner releases it.
         move 0,[5,,0]
         movem 0,fs_provider_ready
-        setzm fs_provider_wait_event_v917
+        setzm fs_provider_wait_event
         movei 1,5
         movem 1,__expected_owner_v915
         movei 1,4
@@ -286,7 +286,7 @@ oracle_arguments_v866:
 proc_wait_event:
         skipn __v917_verify_wait_event
         jrst v917_wait_event_ok
-        caie 1,fs_provider_wait_event_v917
+        caie 1,fs_provider_wait_event
         jrst fail
         skipe (1)                 ; held lease must have zero event
         jrst fail
@@ -305,7 +305,7 @@ v916_held_ok:
         ; Simulate the next scheduling attempt with the lease held.
         jrst v916_wait_clobber
 v916_release_lease:
-        setom fs_provider_wait_event_v917
+        setom fs_provider_wait_event
         movei 0,3
         movem 0,__expected_owner_v915
 v916_release_ordinary:
@@ -329,8 +329,8 @@ kret_neg5:
         movni 1,5
         popj 17,
         .data
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 1
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 1
 kconst_7_7:
         .word 7,,7
 proc_current_slot: .word 2

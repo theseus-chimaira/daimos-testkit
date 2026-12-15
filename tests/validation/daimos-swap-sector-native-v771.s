@@ -6,7 +6,7 @@ main:
         movei 1,3
         movei 2,__a
         movei 3,__b
-        pushj 17,proc_swap_exchange_sector_v771
+        pushj 17,proc_swap_exchange_sector
         jumpn 1,fail0
         move 1,__disk
         caie 1,0123

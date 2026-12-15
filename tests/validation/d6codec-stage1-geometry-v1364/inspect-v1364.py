@@ -36,7 +36,7 @@ for core in ("0100000", "01000000"):
             if len(part) == 2:
                 symbols[part[0]] = int(part[1], 8)
         assert symbols.get("__start") == 0
-        assert "d6stage_geometry_v1364" in symbols
+        assert "d6stage_geometry" in symbols
         assert "d6codec_v053_decode" in symbols
         print("%s\t%s\t%d\t%d\t%d\t%d" %
               (core, kind, oldtext, newtext, newtext - oldtext, newbss))

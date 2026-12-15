@@ -14,6 +14,6 @@ if original.replace(b'\r',b'')!=(w/'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1895.py" "$kit" "$V1895_BUILD" "$V1895_WORK"
 python3 "$here/negative-v1895.py" "$kit" "$V1895_BUILD" "$V1895_WORK"
-sha256sum "$V1895_BUILD/kcore.dxr" "$V1895_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1895_BUILD/kcore.dxr" "$V1895_BUILD/pure-mres.dxr" \
   "$V1895_WORK/physical.clean"
 echo 'PASS v1895: native real MM free -5, persistent pin, no unsafe rollback or APR publication, live parent'

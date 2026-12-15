@@ -16,7 +16,7 @@ def main():
     mod = runpy.run_path(str(Path(__file__).resolve().parent /
                               "daimos-backstore-device-error-observer-v1511.py"))
     rels = ("fs/fs_mres.s", "drivers/drm236_io.s",
-            "storage/backstore_entry_v484.s")
+            "storage/backstore_entry.s")
     with tempfile.TemporaryDirectory(prefix="daimos-device-v1511-",
                                      dir=os.environ.get("TMPDIR", os.path.expanduser("~/tmp"))) as temp:
         root = Path(temp)
@@ -41,7 +41,7 @@ def main():
                 "came    2,daimos_v1511_target_descriptor",
                 "aos     daimos_v1511_device_errors",
                 "jrst    drm236_pi_error",
-                "drm236_finish_active_v1079:",
+                "drm236_finish_active:",
                 "camn    1,daimos_v1511_target_descriptor",
                 "aos     mfsdev_storage_errors+5"):
             if anchor not in driver:

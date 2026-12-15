@@ -1,4 +1,4 @@
-/* Boundary model for proc_swap_exchange_stage_v784 writable extents. */
+/* Boundary model for proc_swap_exchange_stage writable extents. */
 #include <stdio.h>
 
 static int fits(unsigned total_words, unsigned offset, unsigned blocks)

@@ -45,7 +45,7 @@ for codec in grouped block d6lz d6lz-fast; do
         "$work/encode-$codec-$version.dobj"
 done
 
-crt="$here/tests/validation/daimos-test-crt0-v1.s"
+crt="$here/tests/validation/daimos-test-crt0.s"
 for fixture in "$work/fixtures"/*_encode_v1429.s; do
     name=$(basename "$fixture" .s)
     case "$name" in

@@ -19,7 +19,7 @@ import sys
 repo, work, tests = (Path(s) for s in sys.argv[1:])
 runtime = (repo / 'system/kernel/fs/d6fs_runtime.s').read_text()
 backing = (repo / 'system/kernel/storage/fs_backing.s').read_text()
-proc = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
+proc = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
 
 def extract(text, first, last):
     assert text.count(first) == 1 and text.count(last) == 1, (first, last)
@@ -27,38 +27,38 @@ def extract(text, first, last):
 
 read = extract(runtime, 'd6fs_reader_get_block:\n',
                '        .globl  d6fs_reader_fcb\n')
-note = runtime[runtime.index('d6fs_note_failure_v1929:'): runtime.index('; AC1=reader; physically read') ]
+note = runtime[runtime.index('d6fs_note_failure:'): runtime.index('; AC1=reader; physically read') ]
 restore = extract(runtime, 'd6fs_restore3:\n',
                   '        .globl  d6fs_reader_commit_cache\n')
 write = extract(runtime, 'd6fs_reader_commit_cache:\n',
                 '        .globl  d6fs_reader_write_block\n')
 bridge = extract(backing, 'fs_backing_read:\n',
                  '; Root-storage bridge used while the boot root')
-gate = proc[proc.index('kcore_root_fs_io_failure_v1538:\n'):]
+gate = proc[proc.index('kcore_root_fs_io_failure:\n'):]
 assert gate.count('halt    .') == 3
-assert read.count('jumpn   1,d6fs_get_block_io_error_v1538') == 1
-assert write.count('jumpn   1,d6fs_reader_commit_io_error_v1538') == 1
-assert read.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
-assert write.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
+assert read.count('jumpn   1,d6fs_get_block_io_error') == 1
+assert write.count('jumpn   1,d6fs_reader_commit_io_error') == 1
+assert read.count('pushj   17,kcore_root_fs_io_failure') == 1
+assert write.count('pushj   17,kcore_root_fs_io_failure') == 1
 assert gate.count('camn    1,2') == 1
 src = ('.text\n.globl d6fs_reader_get_block\n'
        '.globl d6fs_reader_commit_cache\n'
-       '.globl kcore_critical_media_root_halt_v1515\n'
-       '.globl kcore_critical_media_swap_halt_v1515\n'
+       '.globl kcore_critical_media_root_halt\n'
+       '.globl kcore_critical_media_swap_halt\n'
        + read + restore + write + bridge + gate + note)
 (work / 'linked-v1538.s').write_text(src)
 
 mutations = (
-    ('no-read-gate', 'jumpn   1,d6fs_get_block_io_error_v1538',
+    ('no-read-gate', 'jumpn   1,d6fs_get_block_io_error',
      'jumpn   1,d6fs_get_block_read_fail'),
-    ('no-write-gate', 'jumpn   1,d6fs_reader_commit_io_error_v1538',
+    ('no-write-gate', 'jumpn   1,d6fs_reader_commit_io_error',
      'jumpn   1,d6fs_reader_commit_fail_saved'),
     ('wrong-read-owner', 'move    2,1(010)\n        andi    2,077',
      'movei   2,2\n        andi    2,077'),
-    ('ignore-selected-root', 'camn    1,2\n        jrst    kcore_root_fs_io_halt_v1538',
-     'camn    1,1\n        jrst    kcore_root_fs_io_halt_v1538'),
-    ('wrong-halt-reason', 'kcore_root_fs_io_halt_v1538:\n        movei   1,1',
-     'kcore_root_fs_io_halt_v1538:\n        movei   1,2'),
+    ('ignore-selected-root', 'camn    1,2\n        jrst    kcore_root_fs_io_halt',
+     'camn    1,1\n        jrst    kcore_root_fs_io_halt'),
+    ('wrong-halt-reason', 'kcore_root_fs_io_halt:\n        movei   1,1',
+     'kcore_root_fs_io_halt:\n        movei   1,2'),
 )
 for label, old, new in mutations:
     assert src.count(old) == 1, 'ambiguous source mutant: ' + label
@@ -114,7 +114,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
         --workdir "$work/run-$label" --name "rootio-$label-v1538" \
         --expect "__test_exit=$expect" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$case_name-v1538.s" "$source" \
         > "$work/$label.log" 2>&1
 }
@@ -131,9 +131,9 @@ match = re.search(r'HALT instruction, PC: ([0-7]{6})', report)
 assert match, 'missing real PDP-6 HALT'
 symbols = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$', labels))
 pc = match.group(1)
-assert pc == symbols['kcore_critical_media_root_halt_v1515'], (
+assert pc == symbols['kcore_critical_media_root_halt'], (
     'wrong root HALT PC: ' + pc)
-assert pc != symbols['kcore_critical_media_swap_halt_v1515']
+assert pc != symbols['kcore_critical_media_swap_halt']
 print('v1538 D6FS: matched root HALT PC ' + pc)
 PY
 }

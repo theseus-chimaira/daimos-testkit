@@ -29,7 +29,7 @@ start = ('python3 - "$work/source/system/kernel" "$integrated" '
          '"$physical_vm" "$mixed_dpy" <<\'PY\'\n')
 assert wrapper.count(start) == 1, 'v997 injection extraction changed'
 injection = wrapper.split(start, 1)[1].split('\nPY\n', 1)[0]
-assert injection.count('jrst    mm_free_restore_pi_v1697') >= 2
+assert injection.count('jrst    mm_free_restore_pi') >= 2
 source = work / 'inject-v1704.py'
 source.write_text(injection)
 
@@ -50,8 +50,8 @@ for name, flags in cases:
         raise SystemExit('v1704: ' + name + ' hooks refused: ' +
                          (result.stdout + result.stderr)[-1200:])
     mm = (target / 'mm/mm_pdp6.s').read_text()
-    assert mm.count('mm_free_restore_pi_v1697:') == 1
-    assert '        jrst    mm_free_restore_pi_v1697\nmm_free_inval:' in mm
+    assert mm.count('mm_free_restore_pi:') == 1
+    assert '        jrst    mm_free_restore_pi\nmm_free_inval:' in mm
     if flags[1] == '1':
         assert 'daimos_test_vm_mm_frees_v1106' in mm
     if flags[2] == '1':
@@ -60,7 +60,7 @@ for name, flags in cases:
 
 # Negative source-hook control: a v997 hook that expects the obsolete
 # post-mm_delete POPJ must fail before any full-system image is built.
-old = '        jrst    mm_free_restore_pi_v1697\nmm_free_inval:'
+old = '        jrst    mm_free_restore_pi\nmm_free_inval:'
 assert injection.count(old) >= 2
 bad_script = work / 'unsafe-stale-tail-v1704.py'
 bad_script.write_text(injection.replace(

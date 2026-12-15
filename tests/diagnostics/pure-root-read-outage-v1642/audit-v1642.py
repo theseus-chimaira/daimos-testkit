@@ -16,16 +16,16 @@ def audit(kmap, mmap, mres_dxr, trace, guest, backing,
     h = runpy.run_path(str(Path(__file__).resolve().parent.parent /
                            "pure-full-restore-v1638/audit-v1638.py"))
     syms, ms = h["symbols"](kmap), h["symbols"](mmap)
-    assert syms["kcore_root_fs_io_failure_v1538"] == 0o3761
-    assert syms["kcore_critical_device_lost_v1515"] == 0o3773
-    assert ms["exec_image_full_bounded_v1391"] == 0o3224
+    assert syms["kcore_root_fs_io_failure"] == 0o3761
+    assert syms["kcore_critical_device_lost"] == 0o3773
+    assert ms["exec_image_full_bounded"] == 0o3224
     assert "IMAGE  003224 200000000004" in mres_dxr
-    assert "kcore_root_fs_io_failure_v1538:" in critical
-    assert "jrst    kcore_root_fs_io_halt_v1538" in critical
-    assert "kcore_critical_media_root_halt_v1515:" in critical
+    assert "kcore_root_fs_io_failure:" in critical
+    assert "jrst    kcore_root_fs_io_halt" in critical
+    assert "kcore_critical_media_root_halt:" in critical
     assert "halt    ." in critical
-    assert "tsfs_read_words_io_error_v1538:" in provider
-    assert "pushj   17,kcore_root_fs_io_failure_v1538" in provider
+    assert "tsfs_read_words_io_error:" in provider
+    assert "pushj   17,kcore_root_fs_io_failure" in provider
     assert "pushj   17,dtfs_dtc_read" in provider
     assert "pid[i] = p14_spawn(rd, i != 0U);" in guest
     assert "F /SYSTEM/COMP " in backing
@@ -117,7 +117,7 @@ def audit(kmap, mmap, mres_dxr, trace, guest, backing,
     assert target[0][1]-target[0][0] == 0o10000
     assert packed[0][3] == target[0][3] == 1
     assert target[0][1] <= packed[0][0] or packed[0][1] <= target[0][0]
-    pc = 0o32026 + ms["exec_image_full_bounded_v1391"]
+    pc = 0o32026 + ms["exec_image_full_bounded"]
     assert re.search(r"Breakpoint, PC: %06o " % pc, trace)
     assert ("%o:\t200000000004" % pc) in trace
 
@@ -138,9 +138,9 @@ def audit(kmap, mmap, mres_dxr, trace, guest, backing,
     assert (root >> 24) == ((7 << 6) | registers[2]), \
         "actual failing TSFS mount was not namespace ROOT"
     assert re.search(r"Breakpoint, PC: %06o " %
-                     syms["kcore_root_fs_io_failure_v1538"], trace), \
+                     syms["kcore_root_fs_io_failure"], trace), \
         "actual root I/O failure classifier was not executed"
-    expected_halt = syms["kcore_critical_device_lost_v1515"] + 3
+    expected_halt = syms["kcore_critical_device_lost"] + 3
     assert re.search(r"HALT instruction, PC: %06o " % expected_halt,
                      trace), "must stop at source-linked ROOT HALT, not resume"
     print("v1642: compressed PURE slot%o FULL holds pinned source/target" %

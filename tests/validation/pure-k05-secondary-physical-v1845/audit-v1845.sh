@@ -22,5 +22,5 @@ python3 "$here/verify-v1845.py" "$kit" "$V1845_BUILD" "$V1845_WORK"
 python3 "$here/negative-v1845.py" "$here/verify-v1845.py" \
     "$kit" "$V1845_BUILD" "$V1845_WORK"
 sha256sum "$V1845_BUILD/kcore.dxr" \
-    "$V1845_BUILD/pure-mres-v1612.dxr" "$V1845_WORK/physical.clean"
+    "$V1845_BUILD/pure-mres.dxr" "$V1845_WORK/physical.clean"
 echo 'PASS v1845: original 48K DTC3 physical and forged-trace audit'

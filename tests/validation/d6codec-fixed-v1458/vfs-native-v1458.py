@@ -36,20 +36,26 @@ def attach_core(fixture, image):
     assert contents.count("main:") == 1
     index = contents.index("main:") + 1
     contents[index:index] = [
-        " movei 1,d6b_image_start_v1458",
+        " movei 1,d6b_image_start",
         " hrl 1,1",
         " hrri 1,062",
-        " blt 1,062+(d6b_image_end_v1458-d6b_image_start_v1458)-1",
+        " blt 1,062+(d6b_image_end-d6b_image_start)-1",
     ]
     fixture.write_text("\n".join(contents) + "\n" + image.read_text())
 
 
 def run(args, name, fixture, adapter, image, stack=False):
+    # The historical fixture generator emits development-suffixed
+    # adapter symbols. The production adapter now exports canonical names.
+    contents = fixture.read_text()
+    contents = re.sub(r"\b(d6codec_decode_(?:buffer|vfs))_v1458\b",
+                      r"\1", contents)
+    fixture.write_text(contents)
     attach_core(fixture, image)
     dest = args.work / ("run-" + name)
     crt = (ROOT / "tests/validation/d6codec-native-v051/"
            "crt_stack_v051.s" if stack else
-           ROOT / "tests/validation/daimos-test-crt0-v1.s")
+           ROOT / "tests/validation/daimos-test-crt0.s")
     command = [
         str(args.prefix / "bin/p10run"),
         "--machine", "pdp6", "--mode", "deposit",
@@ -91,9 +97,9 @@ def main():
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     image = (args.daimos / "system/stand/pdp6/common/"
-             "block_decompressor_v1458.inc")
+             "block_decompressor.inc")
     adapter = (args.daimos / "system/kernel/core/"
-               "d6block_vfs_fixed_v1458.s")
+               "d6block_vfs_fixed.s")
     generated = args.work / "generated"
     errors = args.work / "errors"
     generated.mkdir(exist_ok=True)
@@ -140,8 +146,10 @@ def main():
         fixture.write_text(source.read_text().replace("v1421", "v1458"))
         run(args, name, fixture, adapter, image)
 
-    for name in ("kcore", "d6fs-mres", "monitorfs-mres",
-                 "swap-mres-v481", "tape-mres"):
+    # The current disk-root image includes the filesystem code in
+    # KCORE/KINIT. Use current full boot and removable images.
+    for name in ("kcore", "kinit", "monitorfs-mres",
+                 "swap-mres", "dsk-mres"):
         raw = list(GROUP.dxr.load(args.boot / (name + ".dxr")))
         packed = BLOCK.encode(raw)
         assert BLOCK.decode(packed, len(raw)) == raw

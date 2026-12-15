@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+s6_test_source=$(CDPATH= cd -- "$(dirname "$0")/../fixtures/native-c-reference" && pwd)/dsh_s6_test.c
 : "${DAIMOS_REPO:?}" "${PDP10_PREFIX:?}" "${1:?baseline DSH source directory}"
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 w=$(mktemp -d "$TMPDIR/dsh-charclass-host-v234.XXXXXX")
@@ -12,5 +13,5 @@ flags="-std=c99 -O2 -Wall -Wextra -ffunction-sections -fdata-sections -DDSH_MINI
 cc=${HOST_CC:-cc}
 "$cc" $flags $incs -Ddsh_expand_record=old_expand_record -c "$1/dsh_env.c" -o "$w/old-env.o"
 "$cc" $flags $incs -Ddsh_lex_next_v216=old_lex_next -c "$1/dsh_lex.c" -o "$w/old-lex.o"
-"$cc" $flags $incs -Wl,--gc-sections "$base/daimos-dsh-charclass-20261209-v234.c" "$d/dsh_s6.c" "$d/dsh_lex.c" "$d/dsh_env.c" "$w/old-env.o" "$w/old-lex.o" -o "$w/test"
+"$cc" $flags $incs -Wl,--gc-sections "$base/daimos-dsh-charclass-20261209-v234.c" "$s6_test_source" "$d/dsh_lex.c" "$d/dsh_env.c" "$w/old-env.o" "$w/old-lex.o" -o "$w/test"
 "$w/test"

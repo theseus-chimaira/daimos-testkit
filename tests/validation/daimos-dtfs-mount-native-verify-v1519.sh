@@ -27,8 +27,8 @@ cache_first = cache.index('bcache_invalidate_all:\n')
 cache_last = cache.index('; void bcache_workspace_invalidate', cache_first)
 invalidate = cache[cache_first:cache_last]
 
-head = ('.text\n.set DTFS_ENABLE_TENEX,0\n'
-        '.set DTFS_ENABLE_ITS,0\n.set DTFS_ENABLE_FOREIGN,0\n'
+head = ('.text\n'
+        ''
         '.globl dtfs_mount_unit\n.globl bcache_invalidate_all\n')
 source = head + restore + mount + invalidate
 for needle in ('pushj   17,dtfs_dtc_read_jump',
@@ -82,10 +82,10 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 300000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-mount-$label-v1519" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-mount-native-verify-v1519.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate_v1550.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_v2_mount_exclusive_v1557.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_durable_mount_exclusive.s" \
         "$source" > "$work/$label.log" 2>&1
 }
 

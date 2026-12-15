@@ -15,7 +15,7 @@ for part in crt0 syscall gcc_startup uint-s6-v1 s6_uint-v1; do das -C -F -O "$w/
 "$cc" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 $incs -S "$DAIMOS_REPO/userland/libc/u.c" -o "$w/u.s"
 das -C -F -O "$w/u.dobj" "$w/u.s"
 libgcc=$("$cc" -march=pdp6 -mcpu=pdp6 -print-libgcc-file-name)
-dlink -b 020 -o "$w/test.dxr" -M "$w/test.map" "$w/crt0.dobj" "$w/syscall.dobj" "$w/gcc_startup.dobj" "$w/u.dobj" "$w/uint-s6-v1.dobj" "$w/s6_uint-v1.dobj" "$w/test.dobj" "$libgcc"
+dlink -b 020 -o "$w/test.dxr" -M "$w/test.map" "$w/crt0.dobj" "$w/syscall.dobj" "$w/gcc_startup.dobj" "$w/u.dobj" "$w/uint-s6.dobj" "$w/s6_uint.dobj" "$w/test.dobj" "$libgcc"
 python3 - "$w" <<'PY'
 import sys,struct
 from pathlib import Path
@@ -33,7 +33,7 @@ for name,lines in {
                 words.append(sum((ord(ch)-32)<<(30-6*j) for j,ch in enumerate(line[i:i+6])))
             f.write(struct.pack('<'+'Q'*len(words),*words))
 PY
-cat "$base/../../probes/daimos-dsh-exec-20261209-v202.txt"     "$base/../../probes/daimos-dsh-path-20261209-v211.txt" > "$w/probes"
+cat "$base/../../probes/daimos-dsh-exec.txt"     "$base/../../probes/daimos-dsh-path-20261209-v211.txt" > "$w/probes"
 export DSH_PROFILE=minimal EDCORE_EXTRA_PROBES=$w/probes
 D6FS_EXTRA_ARGS="-f /CONFIG/EXW118:$w/test.dxr:555:dxr"
 for f in EXOUT118 EXIN118 EXFAIL118 EXFUNC118; do D6FS_EXTRA_ARGS="$D6FS_EXTRA_ARGS -f /CONFIG/$f:$w/$f:444:binwords"; done

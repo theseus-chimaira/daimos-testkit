@@ -39,14 +39,14 @@ static void reset(unsigned int words)
 int main(void)
 {
         struct dsh_state st={0};
-        reset(12);assert(dsh_ir_worker_v62(&st)==7 && at==13 && executes==1 && frees==1);
-        reset(12);fail_alloc=1;assert(dsh_ir_worker_v62(&st)==2 && at==13 && !executes && !frees);
-        reset(528);fail_alloc=1;assert(dsh_ir_worker_v62(&st)==2 && at==529 && !executes && !frees);
-        reset(12);fail_alloc=1;length=5;assert(dsh_ir_worker_v62(&st)==2 && at==5 && !executes);
-        reset(12);length=5;assert(dsh_ir_worker_v62(&st)==2 && frees==1 && !executes);
-        reset(12);invalid=1;assert(dsh_ir_worker_v62(&st)==2 && frees==1 && !executes);
-        reset(12);++length;assert(dsh_ir_worker_v62(&st)==2 && frees==1 && !executes);
-        reset(12);wire[0]=0;assert(dsh_ir_worker_v62(&st)==2 && at==1 && !frees && !executes);
+        reset(12);assert(dsh_ir_worker(&st)==7 && at==13 && executes==1 && frees==1);
+        reset(12);fail_alloc=1;assert(dsh_ir_worker(&st)==2 && at==13 && !executes && !frees);
+        reset(528);fail_alloc=1;assert(dsh_ir_worker(&st)==2 && at==529 && !executes && !frees);
+        reset(12);fail_alloc=1;length=5;assert(dsh_ir_worker(&st)==2 && at==5 && !executes);
+        reset(12);length=5;assert(dsh_ir_worker(&st)==2 && frees==1 && !executes);
+        reset(12);invalid=1;assert(dsh_ir_worker(&st)==2 && frees==1 && !executes);
+        reset(12);++length;assert(dsh_ir_worker(&st)==2 && frees==1 && !executes);
+        reset(12);wire[0]=0;assert(dsh_ir_worker(&st)==2 && at==1 && !frees && !executes);
         puts("V148 receive, validation and allocation refusal: 8/8 PASS");
         return 0;
 }

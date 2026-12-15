@@ -49,20 +49,20 @@ for phase in ('CPP', 'PARSE', 'GEN', 'OPT'):
         defines = set(re.findall(r'-D(KCC_[A-Z0-9_]+)=1', recipe))
         wanted = {'KCC_PHASE_' + phase} if name in selected else set()
         if wanted and phase == 'CPP':
-            wanted.add('KCC_NATIVE_MERGED_V64J')
+            wanted.add('KCC_NATIVE_MERGED')
         if wanted and phase == 'GEN':
-            wanted.add('KCC_GEN_HELPERS_V65A')
+            wanted.add('KCC_GEN_HELPERS')
         assert defines == wanted, (phase, name, wanted, defines)
     print('PASS', phase, len(expected), 'ordered modules and phase defines')
-assert 'BUILD/BOOT-GEN-V67C.DOBJ' in rules['BUILD/KGEN.DXR']
-# The guest uses shorter versioned stems to fit D6FS's 24-character
+assert 'BUILD/BOOT-GEN.DOBJ' in rules['BUILD/KGEN.DXR']
+# The guest uses shorter stems to fit D6FS's 24-character
 # component limit; hosted runtime filenames remain independent.
-assert 'chain-gen-v67c' in modules('BUILD/KGEN.DXR')
-assert 'chain-parse-v63y' in modules('BUILD/KPARSE.DXR')
-assert 'RUNTIME/DAIMOS-CHAIN.C' in rules['BUILD/CHAIN-GEN-V67C.S']
-assert 'RUNTIME/DAIMOS-CHAIN.C' in rules['BUILD/CHAIN-PARSE-V63Y.S']
-assert '-DKCC_BOOT_GEN_V67C=1' in recipes['BUILD/BOOT-GEN-V67C.S'][0]
-assert '-DKCC_BOOT_BACKEND_V64V=1' in recipes['BUILD/BOOT-GEN-V67C.S'][0]
-assert '-DKCC_CHAIN_GEN_V67C=1' in recipes['BUILD/CHAIN-GEN-V67C.S'][0]
+assert 'chain-gen' in modules('BUILD/KGEN.DXR')
+assert 'chain-parse' in modules('BUILD/KPARSE.DXR')
+assert 'RUNTIME/DAIMOS-CHAIN.C' in rules['BUILD/CHAIN-GEN.S']
+assert 'RUNTIME/DAIMOS-CHAIN.C' in rules['BUILD/CHAIN-PARSE.S']
+assert '-DKCC_BOOT_GEN=1' in recipes['BUILD/BOOT-GEN.S'][0]
+assert '-DKCC_BOOT_BACKEND=1' in recipes['BUILD/BOOT-GEN.S'][0]
+assert '-DKCC_CHAIN_GEN=1' in recipes['BUILD/CHAIN-GEN.S'][0]
 assert '\t@$(NATIVE_DAS) -A -F -C -O $@ $<' in guest
 print('PASS KGEN runtime selection and packed ASCII7 assembly')

@@ -30,7 +30,7 @@ run()
         --timeout 25 --workdir "$work/run-$name" \
         --name "daimos-k01-restore-unpin-v1685-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$source" \
+        "$self/daimos-test-crt0.s" "$source" \
         "$self/daimos-k01-restore-unpin-v1685.s" \
         > "$work/$name.log" 2>&1
 }
@@ -38,7 +38,7 @@ run production "$work/production.s" || {
     tail -30 "$work/production.log" >&2
     exit 1
 }
-sed 's/jumpn   1,proc_swap_storage_invariant_v30/jumpn   1,proc_swap_in_free_fail/' \
+sed 's/jumpn   1,proc_swap_storage_invariant/jumpn   1,proc_swap_in_free_fail/' \
     "$work/production.s" > "$work/unsafe.s"
 if run unsafe "$work/unsafe.s"; then
     echo 'K01 v1685: unsafe double-MM-release path unexpectedly passed' >&2

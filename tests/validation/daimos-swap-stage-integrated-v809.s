@@ -25,7 +25,7 @@ init:
  caige 6,0600
  jrst init
  movei 1,__stage
- pushj 17,proc_swap_exchange_stage_v784
+ pushj 17,proc_swap_exchange_stage
  jumpn 1,fail
 verify:
  setz 6,
@@ -147,8 +147,8 @@ backstore_extend:
 backstore_free:
  aos __releases
  popj 17,
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
 
 .bss

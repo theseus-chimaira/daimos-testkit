@@ -20,7 +20,7 @@ for variant in reference compact combined; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
           --start 1000 --step-limit 12000000 --timeout 60 --workdir "$work/$variant-$cpu" \
           --name "dlink-fixed-v55-$variant-$cpu" --expect __test_exit=0 \
-          "$validation/daimos-test-crt0-v1.s" "$work/$variant.s" "$V53_WORK/active-dobj-reuse-v53.s" \
-          "$lib/strlen-v1.s" "$lib/strcmp-v1.s" "$lib/strcpy-v2.s"
+          "$validation/daimos-test-crt0.s" "$work/$variant.s" "$V53_WORK/active-dobj-reuse-v53.s" \
+          "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
     done
 done

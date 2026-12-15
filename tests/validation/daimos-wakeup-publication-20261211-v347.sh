@@ -32,7 +32,7 @@ for machine in pdp6 ka10; do
             --mode deposit --exec-mode step --start 1000 \
             --step-limit 200000 --timeout 35 --workdir "$work/$machine-$name" \
             --name "wakeup-v347-$machine-$name" --expect "__test_exit=$result" \
-            "$self/daimos-test-crt0-v1.s" \
+            "$self/daimos-test-crt0.s" \
             "$self/daimos-wakeup-publication-20261211-v347.s" "$work/$name.s" \
             > "$work/$machine-$name.log" 2>&1 || {
                 tail -45 "$work/$machine-$name.log"; exit 1;

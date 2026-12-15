@@ -42,19 +42,19 @@ static kword_t exec_path_v201[] = {
 static void
 exec_stage1_v201(void)
 {
-        kword_t words[SYS_EXEC_V1_FIXED_WORDS + 5U];
-        struct sys_exec_v1 *request;
+        kword_t words[SYS_EXEC_FIXED_WORDS + 5U];
+        struct sys_exec_args *request;
         unsigned int i;
 
-        for (i = 0U; i < SYS_EXEC_V1_FIXED_WORDS + 5U; ++i)
+        for (i = 0U; i < SYS_EXEC_FIXED_WORDS + 5U; ++i)
                 words[i] = 0UL;
-        request = (struct sys_exec_v1 *)words;
-        request->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
-            SYS_EXEC_V1_FIXED_WORDS + 5U);
+        request = (struct sys_exec_args *)words;
+        request->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION,
+            SYS_EXEC_FIXED_WORDS + 5U);
         request->argc = 0UL;
         request->envc = 0UL;
         for (i = 0U; i < 5U; ++i)
-                words[SYS_EXEC_V1_FIXED_WORDS + i] = exec_path_v201[i];
+                words[SYS_EXEC_FIXED_WORDS + i] = exec_path_v201[i];
 
         /* A successful EXEC cannot return to this old image. */
         i = (unsigned int)dsys_exec(request);

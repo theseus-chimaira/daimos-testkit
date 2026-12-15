@@ -3,7 +3,7 @@
 
 #define RUN_RECORD_WORDS 18U
 #define RUN_BLOCK_WORDS \
-    (SYS_RUN_V2_FIXED_WORDS + 3U * RUN_RECORD_WORDS + 2U)
+    (SYS_RUN_FIXED_WORDS + 3U * RUN_RECORD_WORDS + 2U)
 
 static kword_t dsh_path[] = {
     16UL,
@@ -100,7 +100,7 @@ int
 main(void)
 {
     kword_t block[RUN_BLOCK_WORDS];
-    struct sys_run_v2 *run;
+    struct sys_run *run;
     kword_t status;
     unsigned int used;
     unsigned int i;
@@ -257,7 +257,7 @@ main(void)
     }
 #endif
 
-    used = SYS_RUN_V2_FIXED_WORDS;
+    used = SYS_RUN_FIXED_WORDS;
     if (append_record(block, &used, dsh_path) != 0 ||
         append_record(block, &used, dsh_name) != 0 ||
         append_record(block, &used, script_path) != 0 ||
@@ -267,8 +267,8 @@ main(void)
     }
     block[used++] = SYS_RUN_FD_MAP(1U, 1U);
     block[used++] = SYS_RUN_FD_MAP(2U, 2U);
-    run = (struct sys_run_v2 *)block;
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, used);
+    run = (struct sys_run *)block;
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, used);
     run->flags = SYS_RUN_PGRP_INHERIT;
     run->pgrp = 0UL;
     run->fdmap_count = 2UL;

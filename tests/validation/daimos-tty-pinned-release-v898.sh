@@ -58,7 +58,7 @@ kword_t daimos_test_errors_v898;
 
 '''
 needle2='''int
-proc_tty_line_try_reset_v897(unsigned int tty)
+proc_tty_line_try_reset(unsigned int tty)
 {'''
 assert s.count(needle2)==1
 s=s.replace(needle2,insert+needle2)

@@ -20,5 +20,5 @@ tr -d '\r' <"$V1848_WORK/physical.log" | \
 python3 "$here/verify-v1848.py" "$kit" "$V1848_BUILD" "$V1848_WORK"
 python3 "$here/negative-v1848.py" "$kit" "$V1848_BUILD" "$V1848_WORK"
 sha256sum "$V1848_BUILD/kcore.dxr" \
-    "$V1848_BUILD/pure-mres-v1612.dxr" "$V1848_WORK/physical.clean"
+    "$V1848_BUILD/pure-mres.dxr" "$V1848_WORK/physical.clean"
 echo 'PASS v1848: original physical PI6 with both FULL pins alive'

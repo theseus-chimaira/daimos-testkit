@@ -89,8 +89,8 @@ mm_free:
 .data
 .globl kconst_2_2
 kconst_2_2: .word 2,,2
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes_v880
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes_v880
  .word 4
 __modes_v880: .word 020 ; slot 2 DISK
 __descriptor:

@@ -19,7 +19,7 @@ for mode in O0 O1 O2 Os; do
                 --exec-mode step --step-limit 2000000 --timeout 60 \
                 --workdir "$w/$kind-$mode-$emu" --name field_offset_v373 \
                 --expect __test_exit=0 \
-                "$here/../validation/daimos-test-crt0-v1.s" "$w/exit.s" \
+                "$here/../validation/daimos-test-crt0.s" "$w/exit.s" \
                 "$w/$kind-$mode.s" > "$log" 2>&1; then
                 test "$kind" = candidate || { echo "Unexpected control PASS: $log"; exit 1; }
             else

@@ -16,6 +16,6 @@ python3 "$here/verify-physical-v1901.py" "$kit" "$V1901_BUILD" "$V1901_WORK"
 python3 "$here/negative-physical-v1901.py" "$kit" "$V1901_BUILD" "$V1901_WORK"
 python3 "$kit/tests/validation/pure-k05-persistent-source-pin-v1895/negative-v1895.py" \
     "$kit" "$V1901_BUILD" "$V1901_WORK" "$here/verify-physical-v1901.py"
-sha256sum "$V1901_BUILD/kcore.dxr" "$V1901_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1901_BUILD/kcore.dxr" "$V1901_BUILD/pure-mres.dxr" \
     "$V1901_WORK/physical.clean"
 echo 'PASS v1901 native original user TERM(3) safety boundary, all independent physical negatives'

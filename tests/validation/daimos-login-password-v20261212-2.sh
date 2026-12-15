@@ -44,7 +44,7 @@ if [ "${LOGIN_EXTENDED:-0}" = 1 ]; then
 fi
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 "$make_cmd" -j4 -C "$DAIMOS_REPO/userland" build COMPILER=gcc DSH_PROFILE=minimal \
         BUILD_ROOT="$build" PDP10_PREFIX="$PDP10_PREFIX" >/dev/null
 PATH="$PDP10_PREFIX/bin:$PATH" \

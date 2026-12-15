@@ -38,7 +38,7 @@ fast_commit_v1658(void)
             MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PROCESS ||
             MM_EXTENT_PINNED(&mm_extents[0]) != 0U ||
             VM_PDP6_BASE(p) != SOURCE ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT) != 0 ||
             !check_suffix_v1384())
                 return 2;
         /* The commit consumed its pin; a second unpin MUST fail. */
@@ -64,7 +64,7 @@ drop_refusal_v1658(unsigned int kind)
             MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PACKED_PROCESS ||
             MM_EXTENT_WORDS(&mm_extents[0]) != SUFFIX ||
             VM_PDP6_BASE(p) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) != 0 ||
             !check_suffix_v1384())
                 return 1;
         if (kind == 1U) {

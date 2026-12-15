@@ -6,7 +6,7 @@ set -eu
 : "${PDP10_PREFIX:?}"
 : "${WORK:?evidence parent directory}"
 : "${OVERLAY_EXE:?verified native overlay executable}"
-: "${OVERLAY_BUNDLE:?matching DOVL02 word file}"
+: "${OVERLAY_BUNDLE:?matching DOVL word file}"
 : "${FIXTURES:?independent reference inputs and outputs}"
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
@@ -20,7 +20,7 @@ case "$output_dir" in
 esac
 mkdir "$root"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$root/pty" \
-    "$here/../../../tools/pty-run-v1.c"
+    "$here/../../../tools/pty-run.c"
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
     -I"$DAIMOS_REPO/system/kernel/boot" -I"$DAIMOS_REPO/system/kernel/core" \
     -I"$DAIMOS_REPO/system/kernel/drivers" -I"$DAIMOS_REPO/system/kernel/fs" \
@@ -59,7 +59,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     SIMH_DCS0_PORT="$((23000+$$%7000))" SIMH_GE0_PORT="$((43000+$$%7000))" \
     D6FS_EXTRA_ARGS="$files" >"$root/build.log" 2>&1 || { tail -60 "$root/build.log"; exit 1; }
 cmp "$root/build/external/das/das.dxr" "$OVERLAY_EXE"
-cmp "$root/build/external/das/DOVL02" "$OVERLAY_BUNDLE"
+cmp "$root/build/external/das/DOVL" "$OVERLAY_BUNDLE"
 boot="$root/build/boot.ini"
 if [ "${TRACE_MM:-0}" = 1 ]; then
     boot="$root/boot-mm-v1.ini"
@@ -67,7 +67,7 @@ if [ "${TRACE_MM:-0}" = 1 ]; then
         --build "$root/build" --out "$boot"
 fi
 TERM=dumb SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-    "$here/../../../tools/daimos-simh-harness-v4.sh" \
+    "$here/../../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$boot" \
     --pty-run "$root/pty" --login ROOT --probes "$root/probes.txt" \
     --timeout "${GUEST_TIMEOUT:-120}" --work-dir "$root/run" --markdown-report "$root/report.md"

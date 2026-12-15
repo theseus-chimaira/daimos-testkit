@@ -10,7 +10,7 @@ trap 'echo "v1977 RH18 evidence: $work"' EXIT
 bin="$PDP10_PREFIX/bin"
 "$bin/p10run" --machine pdp6 --mode deposit --exec-mode go \
     --start 1000 --timeout 30 --workdir "$work/guest" --name rh18-wrap-v1977 \
-    --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0-v1.s" \
+    --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0.s" \
     "$here/main-v1977.s" "$here/probe-v1977.s" "$here/external-v1977.s"
 "$bin/pdp10-objdump" -r "$work/guest/p10run-003-probe-v1977.dobj" > "$work/relocs.txt"
 cat "$work/relocs.txt"

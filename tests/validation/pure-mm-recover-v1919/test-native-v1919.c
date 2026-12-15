@@ -1,7 +1,7 @@
 /* Native v1919: deferred DROP/PREFIX rollback through the real MRES. */
 #define RECOVER_V1919() proc_pure_mres_service_v1611(0400000UL | SLOT)
-#define DROP_ESCROW_V1919 PROC_PURE_INPLACE_ESCROW_V1919(SOURCE + OMIT, PROC_PURE_DROP_TAG_V1919)
-#define PREFIX_ESCROW_V1919 PROC_PURE_INPLACE_ESCROW_V1919(SOURCE + OMIT, PROC_PURE_PREFIX_TAG_V1919)
+#define DROP_ESCROW_V1919 PROC_PURE_INPLACE_ESCROW(SOURCE + OMIT, PROC_PURE_DROP_TAG)
+#define PREFIX_ESCROW_V1919 PROC_PURE_INPLACE_ESCROW(SOURCE + OMIT, PROC_PURE_PREFIX_TAG)
 
 static unsigned int fault_v1919, pins_v1919, unpins_v1919;
 static unsigned int rebases_v1919, releases_v1919;
@@ -14,7 +14,7 @@ rebase_fault_v1919(kword_t base, unsigned int owner, kword_t prefix,
         ++rebases_v1919;
         if (fault_v1919 == 2U)
                 return MM_ERR_BUSY;
-        rc = mm_pure_rebase_pinned_v1381(base, owner, prefix, words);
+        rc = mm_pure_rebase_pinned(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1919 == 3U) {
                 /* Rebase committed, but its pin was retired before the
                  * reply could be reconciled. Mode is still RESIDENT. */
@@ -54,7 +54,7 @@ release_fault_v1919(kword_t base, unsigned int owner, kword_t prefix,
         ++releases_v1919;
         if (fault_v1919 == 4U)
                 return MM_ERR_BUSY;
-        rc = mm_pure_release_prefix_v1384(base, owner, prefix, words);
+        rc = mm_pure_release_prefix(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1919 == 6U)
                 mm_extents[0].meta =
                     (mm_extents[0].meta & ~MM_OWNER_MASK) | (SLOT + 1U);
@@ -65,7 +65,7 @@ int
 commit_fault_v1919(kword_t base, unsigned int owner, kword_t prefix,
     kword_t words)
 {
-        int rc = mm_pure_commit_prefix_v1384(base, owner, prefix, words);
+        int rc = mm_pure_commit_prefix(base, owner, prefix, words);
         if (rc == MM_OK && fault_v1919 == 5U) {
                 (void)mm_pin(base);
                 return MM_ERR_BUSY;
@@ -77,7 +77,7 @@ int
 prefix_fault_v1919(kword_t backing, kword_t base, kword_t uarea,
     kword_t prefix)
 {
-        int rc = exec_image_prefix_backing_v1386(backing, base, uarea, prefix);
+        int rc = exec_image_prefix_backing(backing, base, uarea, prefix);
         if (rc == 0 && fault_v1919 == 7U)
                 (void)mm_pin(base);
         if (fault_v1919 == 4U || fault_v1919 == 6U)
@@ -152,7 +152,7 @@ test_drop_v1919(unsigned int kind)
                     MM_EXTENT_TYPE(&mm_extents[0]) != MM_TYPE_PROCESS ||
                     MM_EXTENT_WORDS(&mm_extents[0]) != WORDS ||
                     u[PROC_SWAP_BACKING_OFFSET] ||
-                    proc_storage_expect_v30(SLOT, PROC_STORAGE_RESIDENT))
+                    proc_storage_expect(SLOT, PROC_STORAGE_RESIDENT))
                         return 7;
         } else if (!check_retained_v1611())
                 return 8;
@@ -249,19 +249,19 @@ test_marker_v1919(void)
                 return 1;
         PROC_SET_TRANSITION(p);
         if (mm_pin(SOURCE + OMIT) ||
-            mm_pure_claim_prefix_v1384(SOURCE + OMIT, SLOT, OMIT, WORDS) ||
+            mm_pure_claim_prefix(SOURCE + OMIT, SLOT, OMIT, WORDS) ||
             mm_unpin(SOURCE))
                 return 2;
         span = mm_extents[0].span;
         meta = mm_extents[0].meta;
         for (kind = 1U; kind <= 6U; ++kind) {
                 switch (kind) {
-                case 1U: escrow = PROC_PURE_FULL_ESCROW_V1917(SOURCE + OMIT, 0UL); break;
+                case 1U: escrow = PROC_PURE_FULL_ESCROW(SOURCE + OMIT, 0UL); break;
                 case 2U: escrow = DROP_ESCROW_V1919; break;
-                case 3U: escrow = PREFIX_ESCROW_V1919 | PROC_PURE_DROP_TAG_V1919; break;
+                case 3U: escrow = PREFIX_ESCROW_V1919 | PROC_PURE_DROP_TAG; break;
                 case 4U: escrow = PREFIX_ESCROW_V1919 | RESTORE; break;
                 case 5U: escrow = PREFIX_ESCROW_V1919 | PROC_FINALIZE_PREVM; break;
-                default: escrow = PROC_SWAP_RETRY_TAG_V1507 | 01234UL; break;
+                default: escrow = PROC_SWAP_RETRY_TAG | 01234UL; break;
                 }
                 u[PROC_FINALIZE_OFFSET] = escrow;
                 if (RECOVER_V1919() != -1 || !stable_v1919(escrow, 1U, 0UL) ||

@@ -19,7 +19,7 @@ src=${PROVIDER_GATEWAY_SOURCE:-$DAIMOS_REPO/system/kernel/fs/fs_mres.s}
     --exec-mode step --start 1000 --step-limit 20000 --timeout 15 \
     --workdir "$work/run" --name provider-fatal-contention-v1078 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-provider-fatal-contention-v1078.s" \
     "$work/gateway.s" > "$work/log" 2>&1 || {
         tail -60 "$work/log" >&2

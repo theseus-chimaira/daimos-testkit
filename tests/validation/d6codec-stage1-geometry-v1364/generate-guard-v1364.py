@@ -24,15 +24,15 @@ assert data.count(start) == 1, (kind, start, data.count(start))
 left = data.index(start)
 right = data.index(end, left)
 guard = data[left:right]
-assert guard.count("pushj 017,d6stage_geometry_v1364") == 1
-assert guard.index("pushj 017,d6stage_geometry_v1364") < len(guard)
+assert guard.count("pushj 017,d6stage_geometry") == 1
+assert guard.index("pushj 017,d6stage_geometry") < len(guard)
 if kind == "ptr":
     assert "camle 02,compressed_words" in guard
 
 code = """/* v1364 extracted production-shaped pre-write header checks. */
 .text
 .globl main
-.globl d6stage_geometry_v1364
+.globl d6stage_geometry
 main:
 """
 cases = [(1, 2, 4, 0),

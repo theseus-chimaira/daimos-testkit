@@ -81,9 +81,9 @@ main(int argc, kword_t **argv)
             (int)V1575_WORDS ||
         dsys_seek(fd, 0UL, SYS_SEEK_SET) != 0UL ||
         dsys_chdir(target_v1575) != 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0)
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0)
         return fail_v1575("FAIL_SEED_OR_UNPOISONED_ADMIN", 3);
 
     if (step_v1575("READY_ARM") != 0 || ack_v1575() != 0)
@@ -97,14 +97,14 @@ main(int argc, kword_t **argv)
     /* A same reel cannot replace its own poisoned open FILE/cwd.
      * Releasing the FD is explicit: ordinary close must fail. */
     if (dsys_fsinfo(1U, &info_v1575) >= 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_close(fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) != 0 ||
         dsys_close(fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_chdir(root_v1575) != 0)
         return fail_v1575("FAIL_OWNER_RELEASE", 7);
 
@@ -113,7 +113,7 @@ main(int argc, kword_t **argv)
      * No replacement-media reads occur in the private provider drain.
      * Normal MOUNT must nevertheless reject this same physical DIRTY reel.
      */
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) != 0 ||
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) != 0 ||
         dsys_fsinfo(1U, &info_v1575) != 0 ||
         dsys_dtfs_mount(device_v1575, target_v1575,
             SYS_DTFS_TYPE_NATIVE | SYS_MOUNT_RDONLY) == 0 ||
@@ -127,8 +127,8 @@ main(int argc, kword_t **argv)
     /* The operator has now independently installed a CLEAN reel.
      * Retired slots cannot be discarded twice; normal MOUNT validates.
      */
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 0U) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 0U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_fsinfo(1U, &info_v1575) != 0)
         return fail_v1575("FAIL_DISCARD_TWICE", 10);
     if (step_v1575("RETIRED") != 0 ||

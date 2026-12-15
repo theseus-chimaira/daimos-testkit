@@ -1,6 +1,6 @@
 #!/bin/sh
 # Isolate stored functions from the independently failing pipeline probe.
-# The common harness accepts a prebuilt kernel, GCC DSH and DSHOVL02.
+# The common harness accepts a prebuilt kernel, GCC DSH and DSHOVL.
 set -eu
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"

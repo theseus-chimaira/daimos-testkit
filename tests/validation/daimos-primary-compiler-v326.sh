@@ -46,8 +46,8 @@ for dir in kernel userland command; do
         if [ "$compiler" = default ]; then
             env -u MAKEFLAGS -u MFLAGS "$make_cmd" -C "$root" "$build_arg" "$target" \
                 PDP10_PREFIX="$PDP10_PREFIX" > "$work/$dir-default.log" 2>&1
-            test -f "$stamp_dir/.compiler-v326-gcc"
-            test ! -f "$stamp_dir/.compiler-v326-kcc"
+            test -f "$stamp_dir/.compiler-gcc"
+            test ! -f "$stamp_dir/.compiler-kcc"
             # Kernel recipes are intentionally silent; inspect the emitted
             # GCC ABI directive rather than requiring a printed command.
             grep -Eq "^[[:space:]]*\.abi[[:space:]]+native71$" "$asm"
@@ -60,8 +60,8 @@ for dir in kernel userland command; do
         else
             env -u MAKEFLAGS -u MFLAGS "$make_cmd" -C "$root" "$build_arg" "$target" \
                 COMPILER=kcc PDP10_PREFIX="$PDP10_PREFIX" > "$work/$dir-kcc.log" 2>&1
-            test -f "$stamp_dir/.compiler-v326-kcc"
-            test ! -f "$stamp_dir/.compiler-v326-gcc"
+            test -f "$stamp_dir/.compiler-kcc"
+            test ! -f "$stamp_dir/.compiler-gcc"
             if [ -f "$work/$dir-kcc.s" ]; then
                 cmp "$asm" "$work/$dir-kcc.s"
             else

@@ -11,7 +11,7 @@ cp -a "$old/drum" "$c/drum"; cp -a "$old/media/." "$c/media/"
 make -s -C "$DAIMOS_REPO/system/boot/pdp6" -f Makefile -f "$w/repack-v182.mk" record-cut-repack-v182 \
  BUILD="$old" BOOT_PROFILE=full ROOT=disk COMPILER=kcc BOOT_CORE_WORDS=0300000 SIMH_CPU_KWORDS=96 DSH_PROFILE=minimal \
  DISK_DIR="$c/disk" IMAGE_BOOT_WORDS="$w/cut-build-v182/kinit.block.words" SYSTEM_DSH_DXR="$EDCORE_DSH_OVERRIDE" \
- D6FS_EXTRA_ARGS="-f /SYSTEM/DSHOVL02:$EDCORE_DSH_BUNDLE:444:binwords -f /CONFIG/REC180W:$w/cut-v182.dxr:555:dxr -f /CONFIG/REC180DATA:$w/seed-v182.bin:666:binwords" > "$c/pack.log" 2>&1
+ D6FS_EXTRA_ARGS="-f /SYSTEM/DSHOVL:$EDCORE_DSH_BUNDLE:444:binwords -f /CONFIG/REC180W:$w/cut-v182.dxr:555:dxr -f /CONFIG/REC180DATA:$w/seed-v182.bin:666:binwords" > "$c/pack.log" 2>&1
 "$PDP10_PREFIX/bin/d6fsck" -n 4 -d "$c/disk" > "$c/preflight.log" 2>&1
 sh "$TESTKIT/tests/lib/daimos-simh-headless.sh" "$old/boot.ini" "$c/headless.ini" "$dcs" "$ge"
 sed -e "s|$old/disk/|$c/disk/|g" -e "s|$old/drum/|$c/drum/|g" -e "s|$old/media/|$c/media/|g" -e "s|$old/boot.simh.log|$c/boot.simh.log|g" "$c/headless.ini" > "$c/boot.ini"
@@ -24,7 +24,7 @@ not_contains RECORD CUT NOT TRIGGERED
 not_contains RECORD CUT FAIL
 end
 PROBES
-harness=$TESTKIT/tools/daimos-simh-harness-v4.sh
+harness=$TESTKIT/tools/daimos-simh-harness.sh
 sh "$harness" --daimos-repo "$DAIMOS_REPO" --dofile "$c/boot.ini" --pty-run "$w/pty-v182" --tcp-run "$w/tcp-v182" --dcs-port "$dcs" --login ROOT --probes "$c/cut.probes" --work-dir "$c/cut-run" --markdown-report "$c/cut.md" --boot-timeout 120 --timeout 40
 # DCS terminal does not see simulator's HALT PC; verify the CPU log too.
 grep -E 'HALT instruction|\(HALT' "$c/cut-run/simh.log" > "$c/halt.log"

@@ -136,8 +136,8 @@ k01_expect_bad:
 k01_restore_verified_v1686:
         aos     k01_verified_calls
         jrst    k01_resume_fragment
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     k01_invariant_calls
         jrst    k01_resume_fragment
         .globl proc_swap_in_pin_fail

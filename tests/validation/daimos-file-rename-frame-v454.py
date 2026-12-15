@@ -23,11 +23,11 @@ required = (
 )
 if any(item not in body for item in required):
     raise SystemExit('FAIL: FILE RENAME frame or provider arguments changed')
-if body.count('pushj   17,file_parent_mutation_v20261211_27') != 2:
+if body.count('pushj   17,file_parent_mutation') != 2:
     raise SystemExit('FAIL: RENAME must resolve and check both parents')
-helper = s[s.index('file_parent_mutation_v20261211_27:\n'):s.index('; int file_symlink(')]
+helper = s[s.index('file_parent_mutation:\n'):s.index('; int file_symlink(')]
 for token in ('push    17,2', 'pushj   17,file_parent_path', 'pop     17,2',
-              'jumpn   1,file_parent_mutation_done_v20261211_27', 'move    1,(2)',
+              'jumpn   1,file_parent_mutation_done', 'move    1,(2)',
               'movei   2,3', 'jrst    file_check_access'):
     if token not in helper:
         raise SystemExit('FAIL: shared parent path/access ' + token)

@@ -16,6 +16,6 @@ python3 "$here/verify-physical-v1900.py" "$kit" "$V1900_BUILD" "$V1900_PHYSICAL_
 python3 "$kit/tests/validation/pure-k05-persistent-source-pin-v1895/negative-v1895.py" \
     "$kit" "$V1900_BUILD" "$V1900_PHYSICAL_WORK" \
     "$here/verify-physical-v1900.py"
-sha256sum "$V1900_BUILD/kcore.dxr" "$V1900_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1900_BUILD/kcore.dxr" "$V1900_BUILD/pure-mres.dxr" \
     "$V1900_PHYSICAL_WORK/physical.clean"
 echo 'PASS v1900 actual 48K updated PURE, native original source-free -5, all 10 executed physical negative controls'

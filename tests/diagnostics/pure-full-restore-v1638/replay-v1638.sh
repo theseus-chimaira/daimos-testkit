@@ -34,12 +34,12 @@ def symbols(p):
     return out
 
 
-sym = symbols(boot / "pure-mres-v1612.map")
-assert sym["exec_image_full_bounded_v1391"] == 0o3224
-assert sym["proc_pure_ram_restore_v1391"] == 0o2207
-assert sym["mm_pure_commit_prefix_v1384"] == 0o2565
+sym = symbols(boot / "pure-mres.map")
+assert sym["exec_image_full_bounded"] == 0o3224
+assert sym["proc_pure_ram_restore"] == 0o2207
+assert sym["mm_pure_commit_prefix"] == 0o2565
 data = subprocess.check_output([dxrcheck, "-d",
-                                str(boot / "pure-mres-v1612.dxr")],
+                                str(boot / "pure-mres.dxr")],
                                encoding="ascii", text=True)
 assert "IMAGE  003224 " in data
 for unit in range(4):
@@ -58,7 +58,7 @@ port=$((34000 + ($$ % 9500)))
 sh "$testkit/tests/lib/daimos-simh-headless.sh" \
     "$work/noaux.ini" "$work/trace.ini" "$port" "$((port+12000))"
 python3 - "$PURE_FULL_BUILD_V1638/kcore.map" \
-    "$work/trace.ini" "$PURE_FULL_BUILD_V1638/pure-mres-v1612.dxr" \
+    "$work/trace.ini" "$PURE_FULL_BUILD_V1638/pure-mres.dxr" \
     "$PDP10_PREFIX/bin/dxrcheck" "${PURE_FULL_PROFILE_V1640:-}" <<'PY'
 from pathlib import Path
 import re

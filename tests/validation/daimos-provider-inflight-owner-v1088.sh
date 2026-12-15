@@ -19,7 +19,7 @@ run_native() {
         --exec-mode step --start 1000 --step-limit 30000 --timeout 15 \
         --workdir "$work/run-$1" --name "provider-inflight-v1088-$1" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-provider-inflight-owner-v1088.s" \
         "$2" > "$work/log-$1" 2>&1
 }
@@ -34,17 +34,17 @@ from pathlib import Path
 import sys
 source = Path(sys.argv[1]).read_text()
 old = ('        trnn    1,04                  ; skip wait when fatal-close is set\n'
-       '        jrst    fs_provider_lock_sleep_v915\n'
-       '        jrst    fs_provider_lock_refuse_v917')
+       '        jrst    fs_provider_lock_sleep\n'
+       '        jrst    fs_provider_lock_refuse')
 new = ('        trnn    1,04                  ; skip wait when fatal-close is set\n'
-       '        jrst    fs_provider_lock_sleep_v915\n'
-       '        jrst    fs_provider_lock_sleep_v915')
+       '        jrst    fs_provider_lock_sleep\n'
+       '        jrst    fs_provider_lock_sleep')
 assert source.count(old) == 1, 'v1088 negative control anchor'
 Path(sys.argv[2]).write_text(source.replace(old, new, 1))
 self_old = ('        camn    0,proc_current_slot\n'
-            '        jrst    fs_provider_lock_refuse_v917')
+            '        jrst    fs_provider_lock_refuse')
 self_new = ('        camn    0,proc_current_slot\n'
-            '        jrst    fs_provider_lock_sleep_v915')
+            '        jrst    fs_provider_lock_sleep')
 assert source.count(self_old) == 1, 'v1088 recursive negative control anchor'
 Path(sys.argv[3]).write_text(source.replace(self_old, self_new, 1))
 PY

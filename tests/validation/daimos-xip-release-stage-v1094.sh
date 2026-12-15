@@ -23,7 +23,7 @@ for source, begin, end in ((vm, vm_start, vm_end),
     assert source.count(begin) == 1 and source.count(end) == 1
 vm_leaf = vm.split(vm_start, 1)[1].split(vm_end, 1)[0]
 mem_leaf = mem.split(mem_start, 1)[1].split(mem_end, 1)[0]
-assert 'vm_space_destroy_xip_other_v1094:' in vm_leaf
+assert 'vm_space_destroy_xip_other:' in vm_leaf
 assert 'camn    1,[-1]' in vm_leaf
 assert 'movni   1,4' in mem_leaf
 header = ('.text\n.globl vm_space_destroy\n'
@@ -61,7 +61,7 @@ run_native() {
         --exec-mode step --start 1000 --step-limit 32000 --timeout 15 \
         --workdir "$work/run-$1" --name "xip-release-v1094-$1" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-xip-release-stage-v1094.s" "$2" \
         > "$work/log-$1" 2>&1
 }

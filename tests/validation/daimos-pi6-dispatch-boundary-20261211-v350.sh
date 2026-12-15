@@ -24,12 +24,12 @@ for name,root in [('control',old),('candidate',new)]:
     sched=s[s.index('proc_sched_pi_resched:'):s.index('        .globl  proc_sched_restore_selected ; v849 dispatch trace')]
     helper=''
     if name=='candidate':
-        helper=s[s.index('proc_sched_exec_allowed_v350:'):s.index('; Service the due timer frontier')]
+        helper=s[s.index('proc_sched_exec_allowed:'):s.index('; Service the due timer frontier')]
     # The restored endpoint is a test counter/return, never a fake switch.
     sched += '        jrst proc_sched_restore_selected\n'
     clock=clk[clk.index('clk_pi_service:'):clk.index('/*\n * APR faults')]
     flags=clk[clk.index('        .equ APR_ST_CLOCK'):clk.index('/**\n * @brief PI6 handler entry')]
-    (work/(name+'.s')).write_text('.text\n.globl proc_sched_resched_current,proc_sched_resume_v350\n.globl clk_pi_service,clk_pi_kick,clk_pi_tick\n'+constants+'\n'+flags+'.equ PROC_STACK_WATERMARK,0\n'+slot+request+sched+helper+clock)
+    (work/(name+'.s')).write_text('.text\n.globl proc_sched_resched_current,proc_sched_resume\n.globl clk_pi_service,clk_pi_kick,clk_pi_tick\n'+constants+'\n'+flags+'.equ PROC_STACK_WATERMARK,0\n'+slot+request+sched+helper+clock)
 PY
 for machine in pdp6 ka10; do
     for name in control candidate; do
@@ -38,7 +38,7 @@ for machine in pdp6 ka10; do
             --mode deposit --exec-mode go --start 1000 \
             --timeout 35 --workdir "$work/$machine-$name" \
             --name "pi6-boundary-v350-$machine-$name" --expect "__test_exit=$result" \
-            "$self/daimos-test-crt0-v1.s" \
+            "$self/daimos-test-crt0.s" \
             "$self/daimos-pi6-dispatch-boundary-20261211-v350.s" "$work/$name.s" \
             > "$work/$machine-$name.log" 2>&1 || {
                 tail -45 "$work/$machine-$name.log"; exit 1;

@@ -13,13 +13,13 @@ p=r/'system/kernel/drivers/drm236_io.s';s=p.read_text();assert s.count('        
 # The GE leaf is the last existing PI4 handler. Fall through to one
 # relocatable JRST tail on either idle or serviced input.
 change('system/kernel/drivers/ge_io.s',[
- ('        .globl ge_pi_handler','        .globl ge_pi_handler\n        .globl ge_pi_tail_v159'),
- ('        jrst pdp10_pi_handler_return\n        skipe ge_rx_word','        jrst ge_pi_tail_v159\n        skipe ge_rx_word'),
+ ('        .globl ge_pi_handler','        .globl ge_pi_handler\n        .globl ge_pi_tail'),
+ ('        jrst pdp10_pi_handler_return\n        skipe ge_rx_word','        jrst ge_pi_tail\n        skipe ge_rx_word'),
  ('ge_pi_gtyi_disable:\n        cono 0070,0\n        jrst pdp10_pi_handler_return','ge_pi_gtyi_disable:\n        cono 0070,0\nge_pi_tail_v159:\n        jrst pdp10_pi_handler_return')])
 change('system/kernel/modules/module_minit.c',[
  ('#define GE_X_PUTCHAR            2U','#define GE_X_PUTCHAR            2U\n#define GE_X_PI_TAIL            3U'),
  ('#define DRM_NATIVE_PI_LEVEL       2U','#ifdef DAIMOS_KA10\n#define DRM_NATIVE_PI_LEVEL       2U\n#else\n/* DMA completion must not delay the Type-136 PI3 word transfer. */\n#define DRM_NATIVE_PI_LEVEL       4U\n#endif'),
  ('minit_export(name, base, GE_X_HANDLER), 0U);','minit_export(name, base, GE_X_HANDLER),\n            minit_export(name, base, GE_X_PI_TAIL));')])
 change('system/boot/pdp6/Makefile',[
- ('-N ge_mres_package -X ge_pi_handler -X ge_getchar -X ge_putchar \\', '-N ge_mres_package -X ge_pi_handler -X ge_getchar -X ge_putchar -X ge_pi_tail_v159 \\')])
+ ('-N ge_mres_package -X ge_pi_handler -X ge_getchar -X ge_putchar \\', '-N ge_mres_package -X ge_pi_handler -X ge_getchar -X ge_putchar -X ge_pi_tail \\')])
 p=r/'system/kernel/drivers/drm236.h';s=p.read_text();p.write_text(s.replace('PI2','PI4'))

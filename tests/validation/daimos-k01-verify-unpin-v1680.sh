@@ -38,7 +38,7 @@ run()
         --timeout 25 --workdir "$work/run-$name" \
         --name "daimos-k01-verify-unpin-v1680-$name" \
         --expect __test_exit=0 --report "$work/$name.report.txt" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-verify-unpin-v1680.s" "$source" \
         > "$work/$name.log" 2>&1
 }
@@ -51,7 +51,7 @@ run production "$work/production.s" || {
 # Recreate the pre-v1679 unsafe return without editing the production tree.
 # The normal pinned case must still pass; at least one refusal must fail.
 sed '/^proc_swap_out_verify_fail:$/,/^\.endif$/ {
-    /jumpn   1,proc_swap_storage_invariant_v30/d
+    /jumpn   1,proc_swap_storage_invariant/d
 }' "$work/production.s" > "$work/unsafe.s"
 if run unsafe "$work/unsafe.s"; then
     echo 'K01 v1680: UNSAFE verify rollback unexpectedly passed' >&2

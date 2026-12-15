@@ -18,7 +18,7 @@ import sys
 kernel_root, tests, work = map(Path, sys.argv[1:])
 kernel = work / 'kernel'
 for rel in ('proc/proc_swap_pdp6.s', 'storage/backstore.s',
-            'storage/backstore_entry_v484.s'):
+            'storage/backstore_entry.s'):
     target = kernel / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(kernel_root / rel, target)
@@ -90,7 +90,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 160000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-f07-deferred-v1713-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$work/fixture.s" "$source" > "$work/$name.log" 2>&1
 }
 run production "$work/production.s" || {

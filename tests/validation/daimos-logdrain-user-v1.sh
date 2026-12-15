@@ -25,6 +25,6 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 12000000 --timeout 30 \
         --workdir "$work/run" --name daimos-logdrain-user-v1 \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$work/u.s" \
+        "$self/daimos-test-crt0.s" "$work/u.s" \
         "$work/logdrain.s" "$work/test.s" >/dev/null
 printf '%s\n' 'daimos-logdrain-user-v1: PASS (NULL/file/console/MTC/loss/resume/follow)'

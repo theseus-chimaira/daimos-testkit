@@ -3,7 +3,7 @@
         .globl main
         .globl __test_exit
         .globl file_find
-        .globl file_share_cursor_v142
+        .globl file_share_cursor
         .globl proc_wakeup_event
         .globl kret_neg1
         .globl kconst_1_1
@@ -11,19 +11,19 @@ main:
         movem   17,saved_sp_v48
         movei   1,1
         movei   2,0400001
-        pushj   17,file_dup2_share_v142
+        pushj   17,file_dup2_share
         caie    1,1
         jrst    fail_v48
         setom   share_result_v48
         movei   1,1
         movei   2,0400001
-        pushj   17,file_dup2_share_v142
+        pushj   17,file_dup2_share
         came    1,[-1]
         jrst    fail_v48
         setzm   found_v48
         movei   1,1
         movei   2,0400001
-        pushj   17,file_dup2_share_v142
+        pushj   17,file_dup2_share
         came    1,[-1]
         jrst    fail_v48
         move    1,share_calls_v48
@@ -64,7 +64,7 @@ read_wrapper_v48:
 file_find:
         move    1,found_v48
         popj    17,
-file_share_cursor_v142:
+file_share_cursor:
         aos     share_calls_v48
         move    1,share_result_v48
         popj    17,

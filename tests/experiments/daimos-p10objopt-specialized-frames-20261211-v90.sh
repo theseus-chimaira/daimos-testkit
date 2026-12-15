@@ -14,7 +14,7 @@ import pathlib,runpy,sys
 w,k,v=map(pathlib.Path,sys.argv[1:]);sys.dont_write_bytecode=True
 (w/'caller.s').write_text(runpy.run_path(str(k/'tools/test-gcc-pdp6-pop-frame-v132.py'))['caller']())
 m=runpy.run_path(str(v));s,e=m['rewrite']((w/'frame-base.s').read_text(),'both')
-a='\tmove 0,[4,,4]\n\tjsp 7,p10frame_entry4_v300';b='\tmove 7,[4,,4]\n\tjrst p10frame_exit4_v300';assert s.count(a)==s.count(b)==1,(e,s)
+a='\tmove 0,[4,,4]\n\tjsp 7,p10frame_entry4';b='\tmove 7,[4,,4]\n\tjrst p10frame_exit4';assert s.count(a)==s.count(b)==1,(e,s)
 s=s.replace(a,'\tjsp 7,p10frame_entry4_v300_d4_v90').replace(b,'\tjrst p10frame_exit4_v300_d4_v90');(w/'frame-specialized.s').write_text(s)
 PY
 for emu in simh aap; do
@@ -29,5 +29,5 @@ d=$V90_WORK/alternatives-dlink/both
 h=$V88_WORK/variants/alternatives-dlink/both-small
 p=$V89_WORK/variants/alternatives-dlink/both-small
 for cpu in pdp6 ka10; do
- "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/parser-$cpu" --name "parser-v90-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/parser.s" "$d/06-pooled-06-dobj-read-v81-v88-v90.s" "$d/13-frame-small-v88-v90.s" "$p/frame-descriptors-v89.s" "$h/frame-large-v88.s" "$lib/strlen-v1.s" "$lib/strcmp-v1.s" "$lib/strcpy-v2.s"
+ "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/parser-$cpu" --name "parser-v90-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/parser.s" "$d/06-pooled-06-dobj-read-v81-v88-v90.s" "$d/13-frame-small-v88-v90.s" "$p/frame-descriptors-v89.s" "$h/frame-large-v88.s" "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
 done

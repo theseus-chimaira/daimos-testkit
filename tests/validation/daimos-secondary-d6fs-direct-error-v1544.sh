@@ -19,7 +19,7 @@ import sys
 repo, tests, work = (Path(arg) for arg in sys.argv[1:])
 runtime = (repo / 'system/kernel/fs/d6fs_runtime.s').read_text()
 adapter = (repo / 'system/kernel/storage/fs_backing.s').read_text()
-gate_source = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
+gate_source = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
 
 def extract(src, first, last):
     assert src.count(first) == 1 and src.count(last) == 1, (first, last)
@@ -27,21 +27,21 @@ def extract(src, first, last):
 
 read = extract(runtime, 'd6fs_reader_get_block:\n',
                '        .globl  d6fs_reader_fcb\n')
-note = runtime[runtime.index('d6fs_note_failure_v1929:'):runtime.index('; AC1=reader; physically read')]
+note = runtime[runtime.index('d6fs_note_failure:'):runtime.index('; AC1=reader; physically read')]
 restore = extract(runtime, 'd6fs_restore3:\n',
                   '        .globl  d6fs_reader_commit_cache\n')
 write = extract(runtime, 'd6fs_reader_commit_cache:\n',
                 '        .globl  d6fs_reader_write_block\n')
-gate = gate_source[gate_source.index('kcore_root_fs_io_failure_v1538:\n'):]
-assert read.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
-assert write.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
+gate = gate_source[gate_source.index('kcore_root_fs_io_failure:\n'):]
+assert read.count('pushj   17,kcore_root_fs_io_failure') == 1
+assert write.count('pushj   17,kcore_root_fs_io_failure') == 1
 assert adapter.count('fs_backing_direct_drm_read_jump:') == 1
 assert adapter.count('fs_backing_direct_root_drm_write_call:') == 1
 assert gate.count('halt    .') == 3
 source = ('.text\n.globl d6fs_reader_get_block\n'
           '.globl d6fs_reader_commit_cache\n'
-          '.globl kcore_critical_media_root_halt_v1515\n'
-          '.globl kcore_critical_media_swap_halt_v1515\n'
+          '.globl kcore_critical_media_root_halt\n'
+          '.globl kcore_critical_media_swap_halt\n'
           + read + restore + write + adapter + gate + note)
 (work / 'linked-v1544.s').write_text(source)
 
@@ -144,12 +144,12 @@ for label, owner, kind, op, failed, out_of_range, _ in cases:
 
 mutations = (
     ('no-root-read-gate',
-     'pushj   17,kcore_root_fs_io_failure_v1538\n        ; Only non-root',
+     'pushj   17,kcore_root_fs_io_failure\n        ; Only non-root',
      'pushj   17,kret_neg1\n        ; Only non-root',
      'root-dsk-read-fail'),
     ('secondary-is-root',
-     'camn    1,2\n        jrst    kcore_root_fs_io_halt_v1538',
-     'came    1,2\n        jrst    kcore_root_fs_io_halt_v1538',
+     'camn    1,2\n        jrst    kcore_root_fs_io_halt',
+     'came    1,2\n        jrst    kcore_root_fs_io_halt',
      'secondary-dsk-read-fail'),
     ('misroute-drm-as-dsk',
      'trne    6,0400000\n        jrst    fs_backing_direct_drm',
@@ -160,8 +160,8 @@ mutations = (
      'trnn    6,0100000               ; boot-root logical request?',
      'secondary-dsk-read-fail'),
     ('wrong-root-halt-reason',
-     'kcore_root_fs_io_halt_v1538:\n        movei   1,1',
-     'kcore_root_fs_io_halt_v1538:\n        movei   1,2',
+     'kcore_root_fs_io_halt:\n        movei   1,1',
+     'kcore_root_fs_io_halt:\n        movei   1,2',
      'root-drm-read-fail'),
     ('wrong-interleave-ordinal',
      'sojl    1,fs_backing_direct_dispatch',
@@ -187,7 +187,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 \
         --timeout 15 --workdir "$work/run-$label" \
         --name "d6direct-$label-v1544" "$@" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$case-v1544.s" "$linked" \
         > "$work/$label.log" 2>&1
 }
@@ -203,8 +203,8 @@ report, labels = (Path(f).read_text() for f in sys.argv[1:])
 halt = re.search(r'HALT instruction, PC: ([0-7]{6})', report)
 assert halt, 'no hardware HALT'
 syms = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$',labels))
-assert halt.group(1) == syms['kcore_critical_media_root_halt_v1515']
-assert halt.group(1) != syms['kcore_critical_media_swap_halt_v1515']
+assert halt.group(1) == syms['kcore_critical_media_root_halt']
+assert halt.group(1) != syms['kcore_critical_media_swap_halt']
 PY
 }
 

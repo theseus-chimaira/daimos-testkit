@@ -76,9 +76,9 @@ d6fs_mount_validated:
         seto    1,
         popj    17,
 
-        .globl d6fs_pure_media_v1927
+        .globl d6fs_pure_media
         .globl d6fs_provider_recovery_read
-d6fs_pure_media_v1927:
+d6fs_pure_media:
 d6fs_provider_recovery_read:
 kret_neg1:
         seto    1,
@@ -125,6 +125,6 @@ dtfs_media_base: .word media_v1930
 media_v1930: .block 4
 
         .text
-        .globl d6fs_discard_v1939
-d6fs_discard_v1939:
+        .globl d6fs_discard
+d6fs_discard:
         jrst    kret_neg1

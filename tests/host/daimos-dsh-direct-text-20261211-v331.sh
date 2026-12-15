@@ -5,7 +5,7 @@ set -eu
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 w=$(mktemp -d "$TMPDIR/dsh-direct-text-v331.XXXXXX")
 base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-python3 - "$base/daimos-dsh-packed-text-20261206-v18.c" "$w/test.c" <<'PY'
+python3 - "$base/daimos-dsh-packed-text.c" "$w/test.c" <<'PY'
 from pathlib import Path
 import sys
 a,b=map(Path,sys.argv[1:]);s=a.read_text()

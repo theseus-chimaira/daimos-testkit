@@ -54,7 +54,7 @@ run_case()
             --timeout 20 \
             --workdir "$work/run-$name" --name "tsfs-parent-$name-v1525" \
             --expect __test_exit=0 \
-            "$self/daimos-test-crt0-v1.s" \
+            "$self/daimos-test-crt0.s" \
             "$self/daimos-tsfs-parent-v1525.s" "$asm" \
             > "$work/$name.log" 2>&1
 }

@@ -4,7 +4,7 @@ main:
  movei 17,__stack-1
  hrli 17,-0400
  movei 1,__commit_req
- pushj 17,proc_swap_exchange_commit_v789
+ pushj 17,proc_swap_exchange_commit
  jumpn 1,fail
  hrrz 1,__a+1
  jumpn 1,fail
@@ -41,19 +41,19 @@ main:
  jumpn 1,fail
  movei 1,1
  movei 2,1
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  movei 1,2
  setz 2,
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  setz 1,
  jrst done
 fail: movei 1,1
 done: movem 1,__test_exit
  jrst 4,0
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
 .data
 __commit_req: .word __mm_req
@@ -96,8 +96,8 @@ __a_record: .word 01234
 __b_record: .word 010,,2
 .globl proc_swap_blocks_used
 proc_swap_blocks_used: .word 4
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes
  .word 4
 __modes: .word 020
 .bss

@@ -52,14 +52,14 @@ static void reset(unsigned int words)
 int main(void)
 {
         struct dsh_state st={0};
-        reset(12);assert(dsh_ir_worker_v62(&st)==7 && at==13 && executes==1 && frees==1);
-        reset(12);fail_alloc=1;assert(dsh_ir_worker_v62(&st)==2 && at==13 && !executes && !frees);
-        reset(528);fail_alloc=1;assert(dsh_ir_worker_v62(&st)==2 && at==529 && !executes && !frees);
-        reset(12);fail_alloc=1;length=5;assert(dsh_ir_worker_v62(&st)==2 && at==5 && !executes);
-        reset(12);length=5;assert(dsh_ir_worker_v62(&st)==2 && frees==1 && !executes);
-        reset(12);invalid=1;assert(dsh_ir_worker_v62(&st)==2 && frees==1 && !executes);
-        reset(12);++length;assert(dsh_ir_worker_v62(&st)==2 && frees==1 && !executes);
-        reset(12);wire[0]=0;assert(dsh_ir_worker_v62(&st)==2 && at==1 && !frees && !executes);
+        reset(12);assert(dsh_ir_worker(&st)==7 && at==13 && executes==1 && frees==1);
+        reset(12);fail_alloc=1;assert(dsh_ir_worker(&st)==2 && at==13 && !executes && !frees);
+        reset(528);fail_alloc=1;assert(dsh_ir_worker(&st)==2 && at==529 && !executes && !frees);
+        reset(12);fail_alloc=1;length=5;assert(dsh_ir_worker(&st)==2 && at==5 && !executes);
+        reset(12);length=5;assert(dsh_ir_worker(&st)==2 && frees==1 && !executes);
+        reset(12);invalid=1;assert(dsh_ir_worker(&st)==2 && frees==1 && !executes);
+        reset(12);++length;assert(dsh_ir_worker(&st)==2 && frees==1 && !executes);
+        reset(12);wire[0]=0;assert(dsh_ir_worker(&st)==2 && at==1 && !frees && !executes);
         reset(12);written=write_calls=write_refuse=0;
         assert(transfer(3,wire,12,1)==0 && written==12 && write_calls==4);
         written=write_calls=0;write_refuse=1;

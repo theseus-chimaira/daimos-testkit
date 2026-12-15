@@ -15,7 +15,7 @@ init:
  caige 6,0600
  jrst init
  movei 1,__req
- pushj 17,proc_swap_exchange_transfer_v774
+ pushj 17,proc_swap_exchange_transfer
  jumpn 1,fail_transfer
  setz 6,
 check:
@@ -59,7 +59,7 @@ init_second:
  movei 1,3
  movem 1,__req+4
  movei 1,__req
- pushj 17,proc_swap_exchange_transfer_v774
+ pushj 17,proc_swap_exchange_transfer
  jumpn 1,fail_transfer
  setz 6,
 check_second:

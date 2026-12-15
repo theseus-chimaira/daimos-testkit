@@ -55,7 +55,7 @@ for part in driver marker; do
 done
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$self/../../tools/pty-run-v1.c"
+        "$self/../../tools/pty-run.c"
 PATH="$PDP10_PREFIX/bin:$PATH" \
         "$make_cmd" -C "$DAIMOS_REPO/system/boot/pdp6" image \
         BUILD="$build/system/boot/pdp6" \

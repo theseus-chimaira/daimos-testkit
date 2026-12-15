@@ -15,7 +15,7 @@ def symbols(path):
 def verify(ka, pdp6, log):
     k = symbols(ka / 'kcore.map')
     p = symbols(pdp6 / 'kcore.map')
-    assert k['d6b_image_start_v1458'] == p['d6b_image_start_v1458'] == 0o62
+    assert k['d6b_image_start'] == p['d6b_image_start'] == 0o62
     assert p['vm_pdp6_apr'] == 0o60 and p['mach_kernel_stack_base'] == 0o61
     assert k['__kcore_low_init_end'] <= k['mach_kernel_stack_base'] < k['__kcore_low_end']
     if 'ka10_df10_cia' in k:

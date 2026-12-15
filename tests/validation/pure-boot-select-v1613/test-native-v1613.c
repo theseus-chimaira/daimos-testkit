@@ -1,6 +1,6 @@
 /*
  * Isolated real KINIT SWAP MINIT selection. The runner appends the
- * unmodified proc_swap_minit_v481 source from module_minit.c below.
+ * unmodified proc_swap_minit source from module_minit.c below.
  * Only transient discovery and MRES installation are controlled.
  *
  * C89 on the test host. This does not emulate PDP-6 execution or
@@ -28,17 +28,17 @@ root_select_class(void)
     return selected_root_v1613;
 }
 
-static const kword_t proc_pure_mres_package_v1612[1] = { 1UL };
+static const kword_t proc_pure_mres_package[1] = { 1UL };
 static kword_t proc_swap_reclaim;
 static kword_t proc_swap_service_one;
-static kword_t proc_swap_term_v1666;
+static kword_t proc_swap_term;
 static kword_t backstore_bitmap_words;
 static kword_t backstore_init;
 static kword_t backstore_alloc;
 static kword_t backstore_free;
-static kword_t backstore_verify_allocated_v795;
-static kword_t backstore_read_jump_v20261210_8;
-static kword_t backstore_write_jump_v20261210_8;
+static kword_t backstore_verify_allocated;
+static kword_t backstore_read_jump;
+static kword_t backstore_write_jump;
 
 static int discover_result_v1613;
 static kword_t discover_blocks_v1613;
@@ -83,7 +83,7 @@ minit_diag_loaded(kword_t name)
 int
 mres_install(const kword_t *p, unsigned int *base)
 {
-    if (p != proc_pure_mres_package_v1612)
+    if (p != proc_pure_mres_package)
         return -1;
     ++pure_installs_v1613;
     *base = 04000U;
@@ -93,7 +93,7 @@ mres_install(const kword_t *p, unsigned int *base)
 unsigned int
 mres_export(const kword_t *p, unsigned int base, unsigned int index)
 {
-    if (p != proc_pure_mres_package_v1612 || base != 04000U ||
+    if (p != proc_pure_mres_package || base != 04000U ||
         index > 2U)
         return 0U;
     return 06000U + index;

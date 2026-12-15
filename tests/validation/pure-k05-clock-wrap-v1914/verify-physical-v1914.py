@@ -31,13 +31,13 @@ def verify(kit, build, work):
             "clock":clock, "epoch":epoch,"timer_next":clock+1,
             "pi6_pc":core["proc_sched_pi_tick"],
             "idle_pc":core["proc_idle_loop"],
-            "retry_pc":core["proc_finish_service_v881"],
+            "retry_pc":core["proc_finish_service"],
             "rebase_clock":0o377770,"cap":0o1000,"wrap":0o400000,
             "actual_pi6":7,"post_wrap_retries":3}:
         raise ValueError("source-linked original 17-bit timer configuration drift")
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
        "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
-       hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+       hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
        "09f65d0ca272986b462c63580eae3c4006490004cd060529ce40f10a55949351":
         raise ValueError("original PDP-6 fixed KCORE/PURE binaries changed")
     footer = "echo V1913_OPERATOR_STOP_UNREPAIRED_ORPHAN\nexit\n"
@@ -142,7 +142,7 @@ def verify(kit, build, work):
         saved=word(section(trace,label,"V1914_STAGE_"+pre),
                    core["pdp10_pi_level6"])
         if not expected["idle_pc"]<=(saved&0o777777)<core[
-                "proc_finish_backoff_advance_v885"]:
+                "proc_finish_backoff_advance"]:
             raise ValueError("PCLK interrupted outside the original slot0 idle")
     if stages["PI6_BEFORE_07"][0]!=0o377777 or \
        stages["PI6_DONE_07"][0]!=0o400000 or \

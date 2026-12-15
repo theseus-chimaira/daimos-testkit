@@ -1,14 +1,14 @@
 /* K04 v1796: fatal TERM keeps a regular FILE on its private stack.
  * A disposable VFS SYNC hook rejects the actual child FD6 vnode.
  * EXIT is never called explicitly by the victim; a deferred TERM
- * enters proc_fatal_close_current_v879 via the ordinary user return.
+ * enters proc_fatal_close_current via the ordinary user return.
  * C89, ASCII, no new resident production kernel state. */
 #include "dsys.h"
 #include "../test_sixbit.h"
 
 #define PATH_WORDS 3U
 #define ARG_WORDS 2U
-#define PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define PATH_OFF SYS_RUN_FIXED_WORDS
 #define ARG0_OFF (PATH_OFF + PATH_WORDS)
 #define ARG1_OFF (ARG0_OFF + PATH_WORDS)
 #define MAP_OFF (ARG1_OFF + ARG_WORDS)
@@ -50,12 +50,12 @@ static int
 spawn_child(int regular_fd, int control_reader)
 {
         kword_t block[BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->argc = 2UL;
         run->envc = 0UL;
@@ -73,7 +73,7 @@ spawn_child(int regular_fd, int control_reader)
             (unsigned int)control_reader);
         block[MAP_OFF + 4U] = SYS_RUN_FD_MAP(6U,
             (unsigned int)regular_fd);
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             BLOCK_WORDS);
         return dsys_run(run);
 }

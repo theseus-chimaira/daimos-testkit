@@ -17,7 +17,7 @@ main:
         move    1,waits_v1933
         caie    1,1
         jrst    fail_v1933
-        move    1,proc_exec_resv_head_v1933
+        move    1,proc_exec_resv_head
         caie    1,r1_v1933
         jrst    fail_v1933
         movei   1,2
@@ -84,8 +84,8 @@ main:
         pushj   17,fs_provider_reg_call
         jumpn   1,fail_v1933
         movei   1,r1_v1933
-        pushj   17,proc_exec_release_v1933
-        move    1,proc_exec_resv_head_v1933
+        pushj   17,proc_exec_release
+        move    1,proc_exec_resv_head
         caie    1,r2_v1933
         jrst    fail_v1933
         skipe   r2_v1933
@@ -98,8 +98,8 @@ main:
         pushj   17,proc_swap_backing_busy
         jumpn   1,fail_v1933
         movei   1,r2_v1933
-        pushj   17,proc_exec_release_v1933
-        skipe   proc_exec_resv_head_v1933
+        pushj   17,proc_exec_release
+        skipe   proc_exec_resv_head
         jrst    fail_v1933
         ; Exercise all operation classifications with original arguments.
         movei   1,6
@@ -111,7 +111,7 @@ main:
 epoch_provider_loop:
         movei   011,1
 epoch_op_loop:
-        move    1,fs_namespace_epoch_v1936
+        move    1,fs_namespace_epoch
         movem   1,epoch_before
         move    1,[060301012346]
         move    6,011
@@ -133,7 +133,7 @@ epoch_other:
 epoch_changed:
         addi    1,2
 epoch_compare:
-        came    1,fs_namespace_epoch_v1936
+        came    1,fs_namespace_epoch
         jrst    fail_v1933
         aoj     011,
         caig    011,031
@@ -145,30 +145,30 @@ epoch_compare:
         movei   1,7
         movem   1,case_v1933
         move    1,[-2]
-        movem   1,fs_namespace_epoch_v1936
+        movem   1,fs_namespace_epoch
         move    1,[060301012346]
         movei   6,011
         movei   7,6
         pushj   17,fs_provider_reg_call
-        move    1,fs_namespace_epoch_v1936
+        move    1,fs_namespace_epoch
         came    1,[-1]
         jrst    fail_v1933
         ; Actual mount-slot publication and retirement increment the
         ; revision even when the same provider/public slot is reused.
         movei   1,010
         movem   1,case_v1933
-        setzm   fs_namespace_epoch_v1936
+        setzm   fs_namespace_epoch
         movei   7,3
         move    1,[060301000007]
         move    5,[060401000001]
         setz    0,
         pushj   17,vfs_mount_publish_slot
-        move    1,fs_namespace_epoch_v1936
+        move    1,fs_namespace_epoch
         caie    1,1
         jrst    fail_v1933
         movei   2,3
         pushj   17,vfs_mount_retire_slot
-        move    1,fs_namespace_epoch_v1936
+        move    1,fs_namespace_epoch
         caie    1,2
         jrst    fail_v1933
         skipe   roots_v1933+3
@@ -180,9 +180,9 @@ load_loop_v1933:
         movem   010,mode_v1933
         setzm   stat_calls
         ; Mode 012 checks that saturation refuses before lookup.
-        setzm   fs_namespace_epoch_v1936
+        setzm   fs_namespace_epoch
         cain    010,012
-        setom   fs_namespace_epoch_v1936
+        setom   fs_namespace_epoch
         movei   1,0100(010)
         movem   1,case_v1933
         movem   17,saved_stack_v1933
@@ -211,7 +211,7 @@ load_check_v1933:
         jrst    load_check_list_v1936
         jrst    fail_v1933
 load_check_list_v1936:
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    fail_v1933
         aoj     010,
         caig    010,012
@@ -232,12 +232,12 @@ mutation_ok_v1933:
 
         .globl proc_wait_event
 proc_wait_event:
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    invariant_v1933
         aos     waits_v1933
         move    1,mode_v1933
         cain    1,011
-        aos     fs_namespace_epoch_v1936
+        aos     fs_namespace_epoch
         setom   fs_provider_ready
         popj    17,
         .globl proc_wakeup_event
@@ -267,8 +267,8 @@ invariant_v1933:
         move    1,case_v1933
         movem   1,__test_exit
         halt    .
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         jrst    invariant_v1933
         .globl file_lookup_path
 file_lookup_path:
@@ -364,8 +364,8 @@ vm_space_destroy:
         pushj   17,check_live_v1933
         setom   1(1)
         jrst    kret_zero
-        .globl d6codec_decode_vfs_v1458
-d6codec_decode_vfs_v1458:
+        .globl d6codec_decode_vfs
+d6codec_decode_vfs:
         jrst    invariant_v1933
         .globl fs_mres_no_service
         .globl kret_neg1
@@ -394,8 +394,8 @@ proc_current_ptr: .word 0
 file_table: .word 0
         .globl fs_provider_ready
 fs_provider_ready: .word 1
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 1
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 1
         .globl proc_high_slot
 proc_high_slot: .word 1
         .globl proc_table

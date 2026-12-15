@@ -48,9 +48,9 @@ daimos_e10_normal_v1157:
         ; Invoke it under the same lease and use the common unlock path.''')
 
 patch('fs/fs_mres.s',
-      '''fs_provider_lock_foreign_v1078:
+      '''fs_provider_lock_foreign:
         ; Fatal FILE close is already on the owner's private retry path.''',
-      '''fs_provider_lock_foreign_v1078:
+      '''fs_provider_lock_foreign:
         move    0,proc_current_slot
         caie    0,2                   ; actual fatal EXEC owner
         jrst    daimos_e10_other_closer_v1157

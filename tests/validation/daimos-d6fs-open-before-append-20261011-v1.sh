@@ -28,7 +28,7 @@ libgcc=$($cc -print-libgcc-file-name)
 "$dlink" -b 020 -o "$obj/test.dxr" -M "$obj/test.map" \
     "$obj/crt0.dobj" "$obj/syscall.dobj" "$obj/u.dobj" "$obj/test.dobj" "$libgcc"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -o "$work/pty-run" \
-    "$self/../../tools/pty-run-v1.c"
+    "$self/../../tools/pty-run.c"
 cat > "$work/probes.txt" <<'PROBES'
 probe two-preopened-append-descriptors
 command /CONFIG/APP2.TEST
@@ -56,7 +56,7 @@ PATH="$host_tools:$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp
         tail -35 "$work/image-build.log" >&2
         exit 1
     }
-"$self/../../tools/daimos-simh-harness-v6.sh" \
+"$self/../../tools/daimos-simh-harness-snapshot.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$build/system/boot/pdp6/boot.ini" \
     --pty-run "$work/pty-run" --login ROOT --probes "$work/probes.txt" \

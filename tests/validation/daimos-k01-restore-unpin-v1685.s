@@ -48,8 +48,8 @@ mm_unpin:
 unpin_ok:
         setz    1,
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     k01_invariant_calls
         movem   1,k01_error
         popj    17,

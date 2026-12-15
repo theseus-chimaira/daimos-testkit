@@ -36,19 +36,19 @@ def make_guest(root, work):
               """static int
 exec_self_v1729(void)
 {
-        kword_t block[SYS_EXEC_V1_FIXED_WORDS + RUN_PATH_WORDS];
-        struct sys_exec_v1 *req;
+        kword_t block[SYS_EXEC_FIXED_WORDS + RUN_PATH_WORDS];
+        struct sys_exec_args *req;
         unsigned int i;
 
         for (i = 0U; i < sizeof(block) / sizeof(block[0]); ++i)
                 block[i] = 0UL;
-        req = (struct sys_exec_v1 *)block;
-        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
-            SYS_EXEC_V1_FIXED_WORDS + RUN_PATH_WORDS);
+        req = (struct sys_exec_args *)block;
+        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION,
+            SYS_EXEC_FIXED_WORDS + RUN_PATH_WORDS);
         req->argc = 0UL;
         req->envc = 0UL;
         for (i = 0U; i < RUN_PATH_WORDS; ++i)
-                block[SYS_EXEC_V1_FIXED_WORDS + i] = init_path[i];
+                block[SYS_EXEC_FIXED_WORDS + i] = init_path[i];
         return dsys_exec(req);
 }
 

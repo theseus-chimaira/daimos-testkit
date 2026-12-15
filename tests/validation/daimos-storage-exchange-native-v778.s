@@ -6,22 +6,22 @@ main:
         movei 1,1
         movei 2,2
         setz 2,
-        pushj 17,proc_storage_expect_v30
+        pushj 17,proc_storage_expect
         jumpn 1,fail1
         movei 1,2
         movei 2,1
-        pushj 17,proc_storage_expect_v30
+        pushj 17,proc_storage_expect
         jumpn 1,failsecond
         movei 1,1
         movei 2,2
-        pushj 17,proc_storage_exchange_modes_v778
+        pushj 17,proc_storage_exchange_modes
         jumpn 1,fail1
         move 1,__modes
         caie 1,5
         jrst fail2
         movei 1,1
         movei 2,2
-        pushj 17,proc_storage_exchange_modes_v778
+        pushj 17,proc_storage_exchange_modes
         camn 1,[-1]
         jrst check_unchanged
         jrst fail
@@ -31,7 +31,7 @@ check_unchanged:
         jrst fail
         movei 1,1
         movei 2,1
-        pushj 17,proc_storage_exchange_modes_v778
+        pushj 17,proc_storage_exchange_modes
         camn 1,[-1]
         jrst pass
         jrst fail
@@ -56,8 +56,8 @@ finish:
         movem 1,__test_exit
         jrst 4,0
         .data
-        .globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+        .globl proc_storage_runtime
+proc_storage_runtime: .word __modes
         .word 024
 __modes: .word 021
         .word 016

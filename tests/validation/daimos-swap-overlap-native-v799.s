@@ -15,7 +15,7 @@ init:
  caige 6,0600
  jrst init
  movei 1,__req
- pushj 17,proc_swap_exchange_overlap_v772
+ pushj 17,proc_swap_exchange_overlap
  jumpn 1,fail
  setz 6,
 check:
@@ -37,8 +37,8 @@ check:
 fail: movei 1,1
 done: movem 1,__test_exit
  jrst 4,0
-.globl proc_swap_exchange_sector_v771
-proc_swap_exchange_sector_v771:
+.globl proc_swap_exchange_sector
+proc_swap_exchange_sector:
  ; AC1 is a disk block, AC2 the source, AC3 the destination.
  move 4,1
  subi 4,7

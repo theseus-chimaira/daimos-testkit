@@ -36,14 +36,14 @@ def symbols(source):
 
 
 kcore = symbols((boot / "kcore.map").read_text(encoding="ascii"))
-mres = symbols((boot / "pure-mres-v1612.map").read_text(encoding="ascii"))
-assert kcore["kcore_root_fs_io_failure_v1538"] == 0o3761
-assert kcore["kcore_critical_device_lost_v1515"] == 0o3773
-assert mres["exec_image_full_bounded_v1391"] == 0o3224
+mres = symbols((boot / "pure-mres.map").read_text(encoding="ascii"))
+assert kcore["kcore_root_fs_io_failure"] == 0o3761
+assert kcore["kcore_critical_device_lost"] == 0o3773
+assert mres["exec_image_full_bounded"] == 0o3224
 assert "vfs_namespace_root" in kcore
-full = 0o32026 + mres["exec_image_full_bounded_v1391"]
+full = 0o32026 + mres["exec_image_full_bounded"]
 image = subprocess.check_output([sys.argv[3], "-d",
-                                str(boot / "pure-mres-v1612.dxr")],
+                                str(boot / "pure-mres.dxr")],
                                encoding="ascii")
 assert re.search(r"(?m)^IMAGE  003224 200000000004$", image)
 
@@ -89,13 +89,13 @@ for i in (0, 1, 2):
     tail += "echo V1642_DETACHED_DTC%d\n" % i
     tail += "show dtc%d\n" % i
     tail += "echo V1642_END_DETACH_DTC%d\n" % i
-tail += "break %06o\ncont\n" % kcore["kcore_root_fs_io_failure_v1538"]
+tail += "break %06o\ncont\n" % kcore["kcore_root_fs_io_failure"]
 tail += "echo V1642_ROOT_FAILURE_CLASSIFIER\n"
 tail += "examine 1\nexamine 2\n"
 tail += snapshot("REAL_IO_FAILURE")
 tail += "nobreak\ncont\n"
 tail += "echo V1642_TERMINAL_ROOT_HALT\n"
-tail += "examine %06o\n" % (kcore["kcore_critical_device_lost_v1515"] + 3)
+tail += "examine %06o\n" % (kcore["kcore_critical_device_lost"] + 3)
 tail += "exit\n"
 (out / "physical.ini").write_text(head + tail, encoding="ascii")
 PY

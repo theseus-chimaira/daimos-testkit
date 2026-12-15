@@ -16,8 +16,8 @@ def main():
                          "general-build strict-build general-run strict-run")
     builds = [Path(s) for s in sys.argv[1:3]]
     runs = [Path(s) for s in sys.argv[3:5]]
-    for name in ("kcore.dxr", "pure-mres-v1612.dxr", "kcore.map",
-                 "pure-mres-v1612.map"):
+    for name in ("kcore.dxr", "pure-mres.dxr", "kcore.map",
+                 "pure-mres.map"):
         a = (builds[0] / name).read_bytes()
         b = (builds[1] / name).read_bytes()
         if a != b:

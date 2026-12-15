@@ -68,14 +68,14 @@ file_unlock_mount:
         popj    17,
 
 ; Isolated VFS frame/rename tests have no live FILE owners.
-        .globl file_mount_busy_v1523
-file_mount_busy_v1523:
+        .globl file_mount_busy
+file_mount_busy:
         setz    1,
         popj    17,
         .data
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl dtfs_media_base
-vfs_mount_aux_base_v1560: .word 0
+vfs_mount_aux_base: .word 0
 dtfs_media_base: .word 0
         .globl tsfs_file_shape_base
         .globl tsfs_extent_media_base
@@ -83,20 +83,20 @@ tsfs_file_shape_base: .word 0
 tsfs_extent_media_base: .word 0
 
         .text
-        .globl proc_exec_reserve_v1933
-proc_exec_reserve_v1933:
+        .globl proc_exec_reserve
+proc_exec_reserve:
         seto    1,
         popj    17,
 
-        .globl mfs_lookup_overlay_v20261210_16
-        .globl mfs_readdir_overlay_v20261210_16
-        .globl mfs_parent_v20261210_16
-        .globl mfs_parent_name_v20261210_16
-mfs_lookup_overlay_v20261210_16:
-mfs_readdir_overlay_v20261210_16:
-mfs_parent_v20261210_16:
-mfs_parent_name_v20261210_16:
+        .globl mfs_lookup_overlay
+        .globl mfs_readdir_overlay
+        .globl mfs_parent
+        .globl mfs_parent_name
+mfs_lookup_overlay:
+mfs_readdir_overlay:
+mfs_parent:
+mfs_parent_name:
         halt .                         ; outside STAT/RENAME fixture scope
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1

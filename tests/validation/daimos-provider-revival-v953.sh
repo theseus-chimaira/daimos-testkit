@@ -97,7 +97,7 @@ daimos_test_busy_probe_v891:
         aos     daimos_test_fd_held_v891
         move    2,proc_current_slot
         iori    2,0400
-        pushj   17,proc_control_getteardown_v886
+        pushj   17,proc_control_getteardown
         movem   1,daimos_test_query_v891
         move    4,1
         lsh     4,-017

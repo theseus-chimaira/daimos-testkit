@@ -35,7 +35,7 @@ def inject(source):
         '        move    0,(013)\n        camn    0,['+MARKERS['last']+']\n        halt    .\n'
         'rec_cut_payload_done_v180:\n')
     source = insert_once(source,
-        '        pushj   17,d6fs_reader_put_fcb\n        jumpn   1,d6fs_record_publish_failed_v172\n',
+        '        pushj   17,d6fs_reader_put_fcb\n        jumpn   1,d6fs_record_publish_failed\n',
         '        skipn   -037(17)\n        jrst    rec_cut_publish_done_v180\n'
         '        move    2,-2(17)\n        move    2,(2)\n'
         '        camn    2,['+MARKERS['publish']+']\n        halt    .\n'

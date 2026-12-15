@@ -21,7 +21,7 @@ if [ "$rc" -ne 0 ]; then
 fi
 mkdir -p "$work/fixtures/completed-v1" "$work/generation1-v1/completed-v1" "$work/candidate-v1/bootstrap-v1" "$work/reference-v1" "$work/decoded-v1"
 ln -s "$KCC_GEN2_CANDIDATE_V1/staged-v1" "$work/candidate-v1/staged-v1"
-cc -std=c99 -O2 -Wall -Wextra -I"$DAIMOS_REPO/tools/host" -o "$work/extract-path-v1" "$repo/tools/d6fs-extract-path-v1.c"
+cc -std=c99 -O2 -Wall -Wextra -I"$DAIMOS_REPO/tools/host" -o "$work/extract-path" "$repo/tools/d6fs-extract-path.c"
 s6text --decode "$work/candidate-v1/staged-v1/DAIMOS.MK" "$work/native-v1.mk"
 python3 - "$old" "$work" <<'PY'
 import hashlib,re,struct,subprocess,sys
@@ -33,7 +33,7 @@ s=(old/'run/simh.log').read_text(); first,second=s.split('MV BUILD BUILD-G1 AND 
 first=first.split('# MAKE NATIVE; ECHO STATUS:$?',1)[1]
 assert 'KIR graph write failed in nodes at 211' in second
 assert 'MAKE: RECIPE FAILED: BUILD/CCGEN2-GEN.S' in second
-extract=lambda path,out: subprocess.run([str(work/'extract-path-v1'),str(old/'boot/disk'),path,str(out)],stderr=log,check=True)
+extract=lambda path,out: subprocess.run([str(work/'extract-path'),str(old/'boot/disk'),path,str(out)],stderr=log,check=True)
 def targets(text):
     return [l.split('MAKE: BUILD BUILD/',1)[1] for l in text.splitlines() if l.startswith('MAKE: BUILD BUILD/')]
 n1=list(dict.fromkeys((old/'fixtures/completed-v1.list').read_text().splitlines()+targets(first)))
@@ -101,4 +101,4 @@ for l in (work/'probes').read_text().splitlines():
 PY
 export KCC_RESUME_G1_V1=$work/generation1-v1
 DCS_PORT=${DCS_PORT:-33211} GE_PORT=${GE_PORT:-47211} python3 "$repo/tests/validation/daimos-native-kcc-resume-assignment-v1.py" "$KCC_ORIGINAL_BUILD" "$work/fixtures" "$work" "$KCC_RESUME_RUNTIME" "$work/candidate-v1" > "$work/prepare.log" 2>&1 || { tail -12 "$work/prepare.log"; exit 1; }
-sh "$repo/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"
+sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"

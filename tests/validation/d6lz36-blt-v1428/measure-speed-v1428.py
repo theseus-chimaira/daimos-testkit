@@ -96,7 +96,7 @@ def main():
             "--start", "1000", "--timeout", "40",
             "--workdir", str(folder), "--name", name,
             "--expect", "__test_exit=0",
-            str(ROOT / "tests/validation/daimos-test-crt0-v1.s"),
+            str(ROOT / "tests/validation/daimos-test-crt0.s"),
             str(file),
             str(args.daimos / "system/kernel/core/d6lz_pdp6.s"),
             str(args.daimos / "system/stand/pdp6/common/decompressor.inc"),

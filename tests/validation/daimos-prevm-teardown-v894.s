@@ -5,22 +5,22 @@ main:
  hrli 17,-0400
  ; Slot 2: VM rollback is pending without an allocated u-area.
  movei 2,2
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,0103
  jrst fail_1
  ; A detail query must never dereference a missing u-area.
  movei 2,0402
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,0103
  jrst fail_2
  ; Slot 3 has a u-area, but its VM is still owned.
  movei 2,3
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,0103
  jrst fail_3
  ; A normal SIDL slot is not an owner waiting for teardown.
  movei 2,4
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,check_transition
  jrst fail_4
 check_transition:
@@ -28,7 +28,7 @@ check_transition:
  and 3,[-0200001]
  movem 3,__ptable+6
  movei 2,2
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,restore_transition
  jrst fail_5
 restore_transition:
@@ -38,12 +38,12 @@ restore_transition:
  move 3,[0200024,,2]
  movem 3,__ptable+010
  movei 2,2
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,check_invalid
  jrst fail_6
 check_invalid:
  movei 2,5
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  camn 1,[-1]
  jrst pass
  jrst fail_7
@@ -78,8 +78,8 @@ kret_one: movei 1,1
 proc_table: .word __ptable
 .globl proc_high_slot
 proc_high_slot: .word 5
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,01234
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,01234
 __ptable:
  .block 6
  .word 0,,0200407

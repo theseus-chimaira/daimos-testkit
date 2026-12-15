@@ -19,7 +19,7 @@ git -C "${KCC_REPO:-$HOME/git/kcc}" rev-parse HEAD > "$work/kcc.rev"
 git -C "${KCC_REPO:-$HOME/git/kcc}" diff > "$work/kcc.diff"
 sha256sum "$bootstrap"/*.dxr > "$work/bootstrap.sha256"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/pty" "$repo/tools/pty-run-v1.c"
+    -o "$work/pty" "$repo/tools/pty-run.c"
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     BUILD="$work/boot" BOOT_PROFILE=full ROOT=disk \
     BOOT_CORE_WORDS=01000000 SIMH_CPU_KWORDS=256 \
@@ -54,7 +54,7 @@ line ^F KOPT\\.DXR$
 timeout 60
 end
 EOF
-"$repo/tools/daimos-simh-harness-v4.sh" \
+"$repo/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/headless-v1.ini" \
     --pty-run "$work/pty" --login ROOT --boot-timeout 120 \
     --probes "$work/probes" --work-dir "$work/run" \

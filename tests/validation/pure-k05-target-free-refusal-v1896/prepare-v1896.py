@@ -27,23 +27,23 @@ def prepare(kit, build, probe, prior, work, dxrcheck, objdump):
         raise ValueError("v1896 parent HB must follow original child pressure")
     v1894["read"](kit, build, probe, prior, work, dxrcheck, objdump)
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     physical_base = base["read_probe"](build, probe)
     original_linked = base["source_words"](build, dxrcheck)
-    obj = build / "proc_pure_full_v1611.dobj"
+    obj = build / "proc_pure_full.dobj"
     listing = subprocess.check_output([str(objdump), "-t", str(obj)],
                                       encoding="ascii")
     orig = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,"
-                      r"([0-7]{6})\s+proc_pure_ram_restore_v1391\s*$", listing)
+                      r"([0-7]{6})\s+proc_pure_ram_restore\s*$", listing)
     relocs = subprocess.check_output([str(objdump), "-r", str(obj)],
                                      encoding="ascii")
     calls = [int(s, 8) for s in re.findall(
         r"(?m)^\.text\+([0-7]{6}) type=2 symbol=mm_free addend=", relocs)]
     if len(orig) != 1 or len(calls) != 2 or calls != sorted(calls):
         raise ValueError("original compiled FULL two mm_free calls changed")
-    target_call = (pure["proc_pure_ram_restore_v1391"] +
+    target_call = (pure["proc_pure_ram_restore"] +
                    calls[1] - int(orig[0], 8))
-    original_call = pure["proc_pure_ram_restore_v1391"] + calls[0] - int(orig[0], 8)
+    original_call = pure["proc_pure_ram_restore"] + calls[0] - int(orig[0], 8)
     if original_linked.get(target_call) != 0o260740000000 | core["mm_free"]:
         raise ValueError("original FULL cleanup call is not PUSHJ 17,mm_free")
     if target_call <= original_call or target_call >= original_call + 0o100:

@@ -33,14 +33,14 @@ def prepare(kit, build, probe, work, dxrcheck, objdump):
                   "pure-k05-secondary-physical-v1845/prepare-v1845.py"))
     prior["prepare"](kit, build, probe, work, dxrcheck, objdump)
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     old = (work / "expected-v1902.txt").read_text(encoding="ascii")
     physical_base = one(old, "pure_base")
     source_meta = one(old, "source_meta")
     if source_meta != core["mm_extents"] + 0o37:
         raise ValueError("original RAW descriptor is not exact source slot3")
     image_kcore, kcore_words = image(dxrcheck, build / "kcore.dxr")
-    image_pure, pure_words = image(dxrcheck, build / "pure-mres-v1612.dxr")
+    image_pure, pure_words = image(dxrcheck, build / "pure-mres.dxr")
     if image_kcore != 0o24165 or image_pure != 0o4615:
         raise ValueError("v1902 actual KCORE/PURE image words changed")
     # Anchored by v1900 actual runtime proc_table=045014. Both source-
@@ -50,7 +50,7 @@ def prepare(kit, build, probe, work, dxrcheck, objdump):
     uarea = 0o46133 + (table - 0o45014)
     if table != 0o45516 or uarea != 0o46635:
         raise ValueError("original runtime table/u-area relocation drifted")
-    object_path = build / "proc_pure_service_v1612.dobj"
+    object_path = build / "proc_pure_service.dobj"
     relocs = subprocess.check_output([str(objdump), "-r", str(object_path)],
                                      encoding="ascii")
     frees = [int(x, 8) for x in re.findall(
@@ -59,10 +59,10 @@ def prepare(kit, build, probe, work, dxrcheck, objdump):
         raise ValueError("compiled v1902 idle rollback must have ONE MM free")
     obj_symbols = subprocess.check_output([str(objdump), "-t", str(object_path)],
                                           encoding="ascii")
-    origins = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,([0-7]{6})\s+proc_pure_mres_service_v1612\s*$", obj_symbols)
+    origins = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,([0-7]{6})\s+proc_pure_mres_service\s*$", obj_symbols)
     if len(origins) != 1:
         raise ValueError("compiled v1902 PURE service label not unique")
-    call = pure["proc_pure_mres_service_v1612"] + frees[0] - int(origins[0], 8)
+    call = pure["proc_pure_mres_service"] + frees[0] - int(origins[0], 8)
     if pure_words.get(call) != (0o260740000000 | core["mm_free"]):
         raise ValueError("v1902 PURE recovery not the original MM PUSHJ")
     recovery = physical_base + call

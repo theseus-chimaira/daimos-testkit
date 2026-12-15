@@ -14,20 +14,20 @@ def build(source: Path, output: Path) -> None:
     assert data.count('exec_load_create_vm:\n') == 1
     assert data.count('exec_load_image_ok:\n') == 1
     assert data.count('exec_load_plain_image:\n') == 1
-    assert 'exec_image_inspect_v1386' not in data
+    assert 'exec_image_inspect' not in data
     data = data.replace(
         '        .globl  vm_space_load_file\n', '')
     data = data.replace(
         '        .globl  d6lz36_decode_vfs\n',
-        '        .globl  exec_image_inspect_v1386\n'
-        '        .globl  exec_image_apply_v1386\n')
+        '        .globl  exec_image_inspect\n'
+        '        .globl  exec_image_apply\n')
     before = data.index('exec_load_read_header:\n')
     after = data.index('exec_load_create_vm:\n', before)
     data = data[:before] + '''exec_load_read_header:
         move    1,12
         move    2,-006(17)             ; validated file size from stat
         movei   3,-010(17)             ; four contiguous parsed DXR words
-        pushj   17,exec_image_inspect_v1386
+        pushj   17,exec_image_inspect
         jumpn   1,exec_load_fail
         hlrz    14,-010(17)           ; entry
         hrrz    13,-010(17)           ; initialized image words
@@ -56,7 +56,7 @@ exec_load_rt_claim:
         addi    2,020                  ; image begins at user origin 020
         movei   3,-010(17)            ; parsed DXR descriptor
         setz    4,                    ; FULL mode
-        pushj   17,exec_image_apply_v1386
+        pushj   17,exec_image_apply
         jumpn   1,exec_load_vm_fail
 ''' + data[after:]
     assert data.count('        move    4,-007(17)') == 1

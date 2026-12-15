@@ -69,8 +69,8 @@ not_invalid:
 is_shortage:
  seto 2,
  popj 17,
-.globl proc_fatal_close_current_v879
-proc_fatal_close_current_v879:
+.globl proc_fatal_close_current
+proc_fatal_close_current:
  aos __fatal_calls
  jrst fatal_seen
 .bss

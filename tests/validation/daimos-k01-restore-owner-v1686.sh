@@ -17,12 +17,12 @@ swap="$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s"
 
 {
     printf '%s\n' '.text' '.globl mm_pin' \
-        '.globl mm_process_verify_pinned_v792' \
+        '.globl mm_process_verify_pinned' \
         '.globl proc_swap_in_verify_fragment_v1686' \
         '.equ MM_PIN_ONE,010000000' '.equ MM_PIN_FIELD,03770000000' \
         '.equ PROC_TRANSITION_RH,0200000' '.equ MM_TYPE_PROCESS,1'
     sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
-    sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
+    sed -n '/^mm_process_verify_pinned:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
     printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
     sed -n '/^mm_pin_adjust:$/,/^        \.bss$/p' "$mm" | sed '$d'
     printf '%s\n' 'proc_swap_in_verify_fragment_v1686:'
@@ -39,8 +39,8 @@ swap="$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s"
     ' "$swap"
     printf '%s\n' '        jrst k01_restore_verified_v1686'
 } > "$work/production.s"
-grep -q 'pushj   17,mm_process_verify_pinned_v792' "$work/production.s"
-grep -q 'jumpn   1,proc_swap_storage_invariant_v30' "$work/production.s"
+grep -q 'pushj   17,mm_process_verify_pinned' "$work/production.s"
+grep -q 'jumpn   1,proc_swap_storage_invariant' "$work/production.s"
 
 run()
 {
@@ -53,7 +53,7 @@ run()
         --examine k01_invariant_calls --examine k01_verified_calls \
         --examine k01_pin_fail_calls --examine k01_proc \
         --examine k01_disk_record --examine mm_extent_count \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-restore-owner-v1686.s" "$source" \
         > "$work/$name.log" 2>&1
 }
@@ -64,8 +64,8 @@ run production "$work/production.s" || {
 }
 
 # Replace only the post-verification refusal, not the physical pin guard.
-sed '/^        pushj   17,mm_process_verify_pinned_v792$/,/^        jumpn   1,proc_swap_storage_invariant_v30$/ {
-    s/jumpn   1,proc_swap_storage_invariant_v30/jumpn   1,k01_restore_verified_v1686/
+sed '/^        pushj   17,mm_process_verify_pinned$/,/^        jumpn   1,proc_swap_storage_invariant$/ {
+    s/jumpn   1,proc_swap_storage_invariant/jumpn   1,k01_restore_verified_v1686/
 }' "$work/production.s" > "$work/unsafe.s"
 if run unsafe "$work/unsafe.s"; then
     echo 'K01 v1686: unsafe swap-in owner bypass unexpectedly passed' >&2

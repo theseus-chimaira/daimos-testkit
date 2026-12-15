@@ -52,12 +52,12 @@ R = sample("R")[3]
 E = sample("E")[3]
 V = sample("V")[3]
 Z = sample("Z")[3]
-head = D[s["proc_exec_resv_head_v1933"]]
+head = D[s["proc_exec_resv_head"]]
 media_q = Q[s["dtfs_media_base"]] + 1
 media_r = R[s["dtfs_media_base"]] + 1
 root_r = R[s["vfs_mount_root_base"]] + 1
 cases = {
-    "missing-reservation": change("D", s["proc_exec_resv_head_v1933"], 0),
+    "missing-reservation": change("D", s["proc_exec_resv_head"], 0),
     "foreign-reservation-vnode": change("D", head+1, D[head+1] ^ (1<<24)),
     "held-provider-lease": change("D", s["fs_provider_ready"], 2<<18),
     "missing-quiescence": change("Q", media_q, Q[media_q] & ~0o20000),
@@ -66,7 +66,7 @@ cases = {
     "missing-pi6-progress": change("D", s["clk_tick_count"], E[s["clk_tick_count"]]),
     "retirement-barrier-leak": change("V", V[s["dtfs_media_base"]]+1,
                                       V[V[s["dtfs_media_base"]]+1]|0o20000),
-    "leaked-reservation": change("Z", s["proc_exec_resv_head_v1933"], head),
+    "leaked-reservation": change("Z", s["proc_exec_resv_head"], head),
     "wrong-halt": trace.replace("HALT instruction, PC: 000000",
                                 "HALT instruction, PC: 000001", 1),
 }

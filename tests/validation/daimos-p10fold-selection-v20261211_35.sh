@@ -5,7 +5,7 @@ set -eu
 : "${PDP10_PREFIX:?}" "${P10FOLD:?}" "${DLINK:?}"
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
-TESTKIT_CRT0=$(CDPATH= cd -- "$(dirname "$0")" && pwd)/daimos-test-crt0-v1.s
+TESTKIT_CRT0=$(CDPATH= cd -- "$(dirname "$0")" && pwd)/daimos-test-crt0.s
 w=$(mktemp -d "$TMPDIR/p10fold-selection-v20261211_35.XXXXXX")
 trap 'rm -rf "$w"' EXIT HUP INT TERM
 cd "$w"

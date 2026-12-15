@@ -8,13 +8,13 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-fatal-close-backoff-v885.XXXXXX")
 trap 'if [ "${KEEP_TEST:-0}" != 1 ]; then rm -rf "$work"; fi' EXIT HUP INT TERM
 {
-    printf '.text\n.globl proc_fatal_close_current_v879\n.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FDCTL_OFFSET,024\n'
+    printf '.text\n.globl proc_fatal_close_current\n.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FDCTL_OFFSET,024\n'
     printf '.equ PROC_FATAL_CLOSE_BIT,4\n.equ PROC_TRANSITION_RH,0200000\n.equ PROC_FINALIZE_OFFSET,067\n.equ PROC_FINALIZE_MARK_LH,0400000\n'
     printf '.equ PROC_WAIT_EVENT_LH,020000\n.equ PROC_WAIT_CHILD_LH,040000\n'
     printf '.equ CTX_PC,020\n'
     printf '.equ PROC_WAIT_LH_MASK,060000\n'
     printf '.equ PROC_STATE_LH_MASK,0700000\n.equ PROC_STATE_SLEEP,0300000\n'
-    sed -n '/^proc_fatal_close_current_v879:$/,/^\/\*\*$/p' \
+    sed -n '/^proc_fatal_close_current:$/,/^\/\*\*$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
     printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_TAG_RH,0400000\n'
     printf '.globl proc_event_apply\n'
@@ -24,7 +24,7 @@ trap 'if [ "${KEEP_TEST:-0}" != 1 ]; then rm -rf "$work"; fi' EXIT HUP INT TERM
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 20 \
     --workdir "$work/run" --name fatal-close-backoff-v885 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-fatal-close-backoff-v885.s" > "$work/log" 2>&1 || {
         printf 'v885 diagnostic workdir: %s\n' "$work" >&2
         tail -45 "$work/log" >&2

@@ -19,12 +19,12 @@ static unsigned int record(unsigned int pos,const kword_t *p)
 }
 static int launch(int fd,const char *mode)
 {
-        struct sys_run_v2 *r=(struct sys_run_v2 *)block;
-        kword_t arg[3];unsigned int pos=SYS_RUN_V2_FIXED_WORDS;
+        struct sys_run *r=(struct sys_run *)block;
+        kword_t arg[3];unsigned int pos=SYS_RUN_FIXED_WORDS;
         pos=record(pos,self);(void)u_s6_pack(arg,3,"V149");pos=record(pos,arg);
         (void)u_s6_pack(arg,3,mode);pos=record(pos,arg);
         block[pos++]=SYS_RUN_FD_MAP(1,fd);
-        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,pos);
+        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,pos);
         r->flags=SYS_RUN_PGRP_INHERIT;r->pgrp=0;r->argc=2;r->envc=0;r->fdmap_count=1;
         return dsys_run(r);
 }

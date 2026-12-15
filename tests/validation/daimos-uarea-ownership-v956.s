@@ -8,7 +8,7 @@ main:
  move 4,[033,,01001]
  movem 4,mm_extents+1
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,016
  jrst fail_1
  move 4,mm_extents+1
@@ -44,7 +44,7 @@ test_busy_snapshot:
  caie 1,1
  jrst fail_2
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,012
  jrst fail_3
  ; Exact allocated type or owner mismatch returns MM_ERR_INVAL,
@@ -65,13 +65,13 @@ v955_wrong_type_stable:
  move 4,[022,,01001]
  movem 4,mm_extents+1
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02006
  jrst fail_5
  move 4,[023,,01002]
  movem 4,mm_extents+1
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02012
  jrst fail_6
  movei 1,__uarea
@@ -94,7 +94,7 @@ v955_owner_stable:
  pushj 17,mm_unpin
  jumpn 1,fail_8
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,2
  jrst fail_9
  movei 1,__uarea
@@ -107,7 +107,7 @@ v955_owner_stable:
  jrst fail_11
 test_missing:
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02002
  jrst fail_12
  movei 1,__uarea
@@ -191,7 +191,7 @@ v956_pin_preserved:
  movem 1,mm_extents+1
  ; A published stack reservation is BUSY even with zero MM pins.
  movei 1,__uarea+070
- movem 1,proc_exec_resv_head_v1933
+ movem 1,proc_exec_resv_head
  setzm __uarea+070
  movei 1,1
  movei 2,__ptable+3
@@ -207,7 +207,7 @@ v956_pin_preserved:
  move 1,mm_extents+1
  came 1,[03,,01001]
  jrst fail_13
- setzm proc_exec_resv_head_v1933
+ setzm proc_exec_resv_head
  movei 1,1
  movei 2,__ptable+3
  pushj 17,proc_uarea_release
@@ -277,8 +277,8 @@ mm_extents:
 proc_table: .word __ptable
 .globl proc_high_slot
 proc_high_slot: .word 2
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,01234
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,01234
 __ptable:
  .block 3
  .word __uarea,,0600000
@@ -293,4 +293,4 @@ __stack: .block 0400
 .globl __test_exit
 __test_exit: .block 1
 
-.globl proc_exec_resv_head_v1933
+.globl proc_exec_resv_head

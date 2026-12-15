@@ -32,9 +32,13 @@ def main():
     r = next(int(l.split()[1], 8) for l in
              (w / "resident-v1.map").read_text().splitlines()
              if l.startswith("probe_result_v1 "))
-    bundle = read(w / "bundle-v1/DOVL01")
-    off_b, size_b = bundle[8:10]
-    off_c, size_c, entry_c = bundle[12:15]
+    bundle = read(w / "bundle-v1/DOVL")
+    # Each record immediately precedes its payload, in natural ID order.
+    off_a, size_a = bundle[4:6]
+    pos_b = off_a + size_a
+    off_b, size_b = bundle[pos_b:pos_b+2]
+    pos_c = off_b + size_b
+    off_c, size_c, entry_c = bundle[pos_c:pos_c+3]
     if size_c != 7168 or entry_c != 7164:
         raise ValueError("full-window boundary fixture incorrect")
     bad_b = bundle.copy()
@@ -46,7 +50,7 @@ def main():
         ("bad-payload", bad_b, 7),
         ("bad-full-window", bad_c, 10),
         ("bad-header", [bundle[0] ^ 1] + bundle[1:], 1),
-        ("bad-directory", bundle[:9] + [bundle[9] ^ 1] + bundle[10:], 7),
+        ("bad-directory", bundle[:pos_b+1] + [bundle[pos_b+1] ^ 1] + bundle[pos_b+2:], 7),
         ("truncated", bundle[:-1], 1),
     ]
     cases.append(("failed-parent-restore", bundle, 126))
@@ -59,7 +63,7 @@ def main():
         commands += ["deposit %06o %012o" % (0o50001+i, x)
                      for i, x in enumerate(data) if x]
         if name == "failed-parent-restore":
-            commands += ["deposit 047777 %012o" % bundle[4]]
+            commands += ["deposit 047777 %012o" % off_a]
         commands += ["go 000020", f"examine {r:06o}", "quit"]
         ini = w / f"{name}-v1.ini"
         ini.write_text("\n".join(commands) + "\n", encoding="ascii")

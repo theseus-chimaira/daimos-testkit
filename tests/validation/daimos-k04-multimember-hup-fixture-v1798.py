@@ -46,9 +46,9 @@ def generate_v1798(kernel, prior_vfs):
 k04_hup_enter_real_v1798:
         push    17,010''')
     source = once(source,
-                  '''proc_session_teardown_deliver_v905:
+                  '''proc_session_teardown_deliver:
         move    1,011''',
-                  '''proc_session_teardown_deliver_v905:
+                  '''proc_session_teardown_deliver:
         ; Witness actual attempts to signal the live session member.
         caie    011,3
         jrst    k04_hup_deliver_real_v1798

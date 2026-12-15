@@ -59,9 +59,9 @@ sed -e "s|$build/disk/|$work/media/disk/|g" \
     -e "s|$build/drum/|$work/media/drum/|g" \
     "$work/headless.ini" > "$work/boot.ini"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/pty" "$(dirname "$0")/../../tools/pty-run-v1.c"
+    -o "$work/pty" "$(dirname "$0")/../../tools/pty-run.c"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/tcp" "$(dirname "$0")/../../tools/tcp-run-v1.c"
+    -o "$work/tcp" "$(dirname "$0")/../../tools/tcp-run.c"
 cat > "$work/probes" <<EOF
 probe dsh-echo
 command ECHO DSH-V647-$cc_label-$memory-OK
@@ -76,7 +76,7 @@ command HALT
 terminal eof
 end
 EOF
-"$(dirname "$0")/../../tools/daimos-simh-harness-v4.sh" \
+"$(dirname "$0")/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot.ini" \
     --pty-run "$work/pty" --tcp-run "$work/tcp" --dcs-port 32883 \
     --login ROOT --probes "$work/probes" \

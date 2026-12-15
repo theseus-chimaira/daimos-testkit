@@ -26,7 +26,7 @@ for unit in 0 1 2; do
   test -s "$bootcopy"
   cmp "$original" "$bootcopy"
 done
-"$V1910_BUILD/tsfscheck-v1461" \
+"$V1910_BUILD/tsfscheck" \
   "$source_work/tsfs-v16380.dta" \
   "$source_work/tsfs-v16381.dta" \
   "$source_work/tsfs-v16382.dta"

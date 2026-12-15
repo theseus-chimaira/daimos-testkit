@@ -5,7 +5,7 @@
         .globl main
         .globl __test_exit
         .globl mach_kernel_sp
-        .globl mach_stack_state_v1
+        .globl mach_stack_state
         .globl pdp10_pi_level5
         .globl pdp10_pi_level6
         .globl pdp10_pi_level5_dispatch_jump
@@ -31,27 +31,27 @@ main:
         movem   1,logical_sp_v1
         movei   1,1
         movem   1,phase_v1
-        movem   1,mach_stack_state_v1
+        movem   1,mach_stack_state
         move    17,logical_sp_v1
         cono    0004,04002             ; executive PC, logical AC17
         move    1,17
         came    1,logical_sp_v1
         jrst    failed_v1
-        move    1,mach_stack_state_v1
+        move    1,mach_stack_state
         caie    1,1
         jrst    failed_v1
         move    1,logical_stack_v1
         came    1,[123456,,654321]
         jrst    failed_v1
         move    17,main_sp_v1
-        setzm   mach_stack_state_v1
+        setzm   mach_stack_state
         movei   1,2
         movem   1,phase_v1
         cono    0004,04002             ; ordinary executive stack
         move    1,17
         came    1,main_sp_v1
         jrst    failed_v1
-        skipn   mach_stack_state_v1
+        skipn   mach_stack_state
         jrst    check_counts_v1
         jrst    failed_v1
 check_counts_v1:
@@ -84,7 +84,7 @@ outer_pi_v1:
         move    1,17
         came    1,mach_kernel_sp
         aos     error_v1
-        move    1,mach_stack_state_v1
+        move    1,mach_stack_state
         caie    1,0100                ; saved PI6 logical bit only
         aos     error_v1
         jrst    outer_nested_v1
@@ -92,7 +92,7 @@ outer_physical_v1:
         move    1,17
         came    1,main_sp_v1
         aos     error_v1
-        skipn   mach_stack_state_v1
+        skipn   mach_stack_state
         jrst    outer_nested_v1
         aos     error_v1
 outer_nested_v1:
@@ -103,7 +103,7 @@ outer_nested_v1:
         jrst    pdp10_pi_handler_return
 
 nested_pi_v1:
-        move    1,mach_stack_state_v1
+        move    1,mach_stack_state
         trne    1,1
         aos     error_v1
         trne    1,040                 ; saved PI5 logical ownership

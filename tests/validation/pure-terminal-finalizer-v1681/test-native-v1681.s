@@ -15,9 +15,9 @@ main:
         movei 1,__records_v1681
         movem 1,proc_swap_records
         movei 1,__modes_v1681
-        movem 1,proc_storage_runtime_v29
+        movem 1,proc_storage_runtime
         movei 1,4
-        movem 1,proc_storage_runtime_v29+1
+        movem 1,proc_storage_runtime+1
         movei 1,040
         movem 1,__modes_v1681
         move 1,[V1681_BACKING_WORD]
@@ -32,7 +32,7 @@ main:
         ; A returning EXEC stack must exclude even unpinned RAW teardown.
         movei 1,__uarea+070
         setzm (1)
-        movem 1,proc_exec_resv_head_v1933
+        movem 1,proc_exec_resv_head
         movei 1,2
         movei 2,012345
         pushj 17,proc_finish_slot
@@ -58,7 +58,7 @@ stack_check_v1987:
         move 1,mm_extents+1
         came 1,[4,,2]
         jrst stack_bad_v1987
-        setzm proc_exec_resv_head_v1933
+        setzm proc_exec_resv_head
         jrst stack_clear_v1987
 stack_bad_v1987:
         movei 1,040
@@ -89,7 +89,7 @@ first_v1681:
         hrrz 1,1
         caie 1,012345
         jrst fail_7_v1681
-        move 1,proc_finish_last_tick_v881
+        move 1,proc_finish_last_tick
         tlnn 1,0400000           ; pending timer retry
         jrst fail_8_v1681
         move 1,mm_extent_count
@@ -104,7 +104,7 @@ first_v1681:
         move 1,__release_calls
         jumpn 1,fail_12_v1681
         ; Original idle-stack finalizer retry still refuses.
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
         jumpn 1,fail_13_v1681
         move 1,mm_extents+1
         came 1,[014,,2]
@@ -114,8 +114,8 @@ first_v1681:
         jrst fail_15_v1681
         ; Original timer/backoff advancement is invoked separately in
         ; this test harness (not a physical PI6 scheduler clock).
-        pushj 17,proc_finish_backoff_advance_v885
-        move 1,proc_finish_last_tick_v881
+        pushj 17,proc_finish_backoff_advance
+        move 1,proc_finish_last_tick
         hlrz 1,1
         andi 1,0377777
         caie 1,040              ; initial 020 -> 040 after failure
@@ -127,7 +127,7 @@ first_v1681:
         move 1,mm_extents+1
         came 1,[4,,2]
         jrst fail_17_v1681
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
         jumpn 1,fail_18_v1681
         ; VM has committed; uarea fixture refuses its first cleanup.
         move 1,__ptable+7
@@ -151,9 +151,9 @@ check_release_v1681:
         caie 1,1
         jrst fail_23_v1681
         ; Additional idle retries do not re-enter VM or detach.
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
         jumpn 1,fail_24_v1681
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
         caie 1,1
         jrst fail_25_v1681
         move 1,__hup_calls
@@ -166,8 +166,8 @@ check_release_v1681:
         jrst clear_retry_v1681
         jrst fail_28_v1681
 clear_retry_v1681:
-        pushj 17,proc_finish_backoff_advance_v885
-        move 1,proc_finish_last_tick_v881
+        pushj 17,proc_finish_backoff_advance
+        move 1,proc_finish_last_tick
         hlrz 1,1
         jumpn 1,fail_30_v1681
 pass_v1681: setz 1,

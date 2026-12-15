@@ -53,7 +53,7 @@ repaired_v1501:
         movem   1,__uarea+020
         movei   1,2
         movem   1,proc_current_slot
-        pushj   17,proc_deferred_term_check_v926
+        pushj   17,proc_deferred_term_check
         aos     __stage_v1501
         move    1,__owner_calls_v1501
         caie    1,1
@@ -70,7 +70,7 @@ repaired_v1501:
         jrst    owner_retry_v1501
         jrst    fail_v1501
 owner_retry_v1501:
-        pushj   17,proc_deferred_term_check_v926
+        pushj   17,proc_deferred_term_check
         aos     __stage_v1501
         move    1,__owner_calls_v1501
         caie    1,1
@@ -103,14 +103,14 @@ done_v1501:
         movem   1,__test_exit
         jrst    4,0
 
-        .globl proc_fatal_close_current_v879
-proc_fatal_close_current_v879:
+        .globl proc_fatal_close_current
+proc_fatal_close_current:
         aos     __owner_calls_v1501
         movem   1,__exit_status_v1501
         setz    1,
         popj    17,
-        .globl file_close_all_at_v865
-file_close_all_at_v865:
+        .globl file_close_all_at
+file_close_all_at:
         aos     __foreign_close_v1501
         setz    1,
         popj    17,
@@ -127,8 +127,8 @@ proc_finish_slot:
         .globl proc_runq_add
 proc_runq_add:
         popj    17,
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917:
+        .globl fs_provider_wait_event
+fs_provider_wait_event:
         popj    17,
         .globl proc_event_nonfatal
 proc_event_nonfatal:

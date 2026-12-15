@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Observe the exact successful process publication of each v1592 owner.
 
-Append only disposable witnesses AFTER the original proc_storage_publish_v30
+Append only disposable witnesses AFTER the original proc_storage_publish
 success and TRANSITION unlock; do not initiate swap, alter policy or I/O.
 """
 
@@ -57,7 +57,7 @@ daimos_v1593_pub_done:
                         'second_uarea_backing'))
     path.write_text(globals_ + updated)
 
-    path = root / 'storage/backstore_entry_v484.s'
+    path = root / 'storage/backstore_entry.s'
     content = path.read_text()
     anchor = 'daimos_v1592_second_woke: .block 1\n'
     extra = ''.join('        .globl daimos_v1593_%s\n'

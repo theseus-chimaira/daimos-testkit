@@ -12,11 +12,11 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -std=gnu99 -Os -fno-builtin -march=pdp6 -mcpu=pdp6 $incs -S "$self/daimos-p10super-dobj-parse-20261211-v68.c" -o "$work/test.s"
 for variant in ${V68_VARIANTS:-reference discard offset}; do
     set --
-    set -- "$lib/strlen-v1.s" "$lib/strcmp-v1.s" "$lib/strcpy-v2.s"
+    set -- "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
     for cpu in pdp6 ka10; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
           --start 1000 --step-limit 12000000 --timeout 60 --workdir "$work/$variant-$cpu" \
           --name "dobj-parse-v68-$variant-$cpu" --expect __test_exit=0 \
-          "$validation/daimos-test-crt0-v1.s" "$work/test.s" "$V68_WORK/dobj-$variant-v68.s" "$@"
+          "$validation/daimos-test-crt0.s" "$work/test.s" "$V68_WORK/dobj-$variant-v68.s" "$@"
     done
 done

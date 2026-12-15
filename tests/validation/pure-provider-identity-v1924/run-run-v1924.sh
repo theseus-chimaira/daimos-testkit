@@ -36,7 +36,7 @@ for provider in range(4,8):
 (work/'cases.s').write_text(''.join(lines))
 PY
 for variant in publish unsafe unsafe-marker-v1976; do
-    if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "run-identity-$variant-v1924" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0-v1.s" "$here/test-run-v1924.s" "$work/cases.s" "$work/$variant.s" > "$work/$variant.log" 2>&1; then
+    if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "run-identity-$variant-v1924" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0.s" "$here/test-run-v1924.s" "$work/cases.s" "$work/$variant.s" > "$work/$variant.log" 2>&1; then
         [ "$variant" = publish ] || { echo 'FAIL: missing provider copy accepted'; exit 1; }
         cat "$work/$variant.log"
     else

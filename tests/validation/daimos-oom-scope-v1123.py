@@ -25,7 +25,7 @@ def check(src):
     run, exe, vm, dispatch, memfs = src
     errors = []
     if not re.search(
-        r"(?m)^\s*\.equ\s+PROC_OOM_BRK_ENABLED_V1000," + expected_oom +
+        r"(?m)^\s*\.equ\s+PROC_OOM_BRK_ENABLED," + expected_oom +
         r"\s*$",
         dispatch,
     ):
@@ -47,7 +47,7 @@ def check(src):
             "memfs_mres_xip_admit:" not in memfs:
         errors.append("MEMFS private XIP operation 027 changed")
     if "movei   6,026" not in vm or \
-            "vm_space_destroy_xip_other_v1094:" not in vm:
+            "vm_space_destroy_xip_other:" not in vm:
         errors.append("existing XIP VM release path changed")
     return errors
 
@@ -59,8 +59,8 @@ mutants = (
     (0, "pushj   17,vm_space_startup", "pushj   17,kret_zero"),
     (1, "pushj   17,vm_space_startup", "pushj   17,kret_zero"),
     (2, "movem   3,(11)", "move    3,(11)"),
-    (3, ".equ    PROC_OOM_BRK_ENABLED_V1000," + expected_oom,
-     ".equ    PROC_OOM_BRK_ENABLED_V1000," +
+    (3, ".equ    PROC_OOM_BRK_ENABLED," + expected_oom,
+     ".equ    PROC_OOM_BRK_ENABLED," +
      ('1' if expected_oom == '0' else '0')),
     (4, "cain    6,027", "cain    6,026"),
     (0, "pushj   17,vm_space_startup",

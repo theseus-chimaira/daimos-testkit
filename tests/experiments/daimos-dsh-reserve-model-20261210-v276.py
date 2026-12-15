@@ -41,12 +41,12 @@ static int model_grow(int slot,int n)
         occupy(slot,at,need);
         return 1;
 }
-'''+s[b:];s=s.replace('current!=floor_word+end','current!=floor_word+end-R').replace('floor_word+begin[s]+HEADER_WORDS','(begin[s]<R?(kword_t)(unsigned long)dsh_heap_reserve_v276+begin[s]:floor_word+begin[s]-R)+HEADER_WORDS');s=s.replace('kword_t *a[64],before;','kword_t *a[64],before,*anchor;').replace('current!=floor_word+64U*(1U+HEADER_WORDS)','current!=floor_word');s=s.replace('        /* Mixed placement, refusal, tiny residual extent, trim and grow.', '''        anchor=dsh_heap_alloc(R-129U);
-        if(anchor!=dsh_heap_reserve_v276+129U)return 23;
+'''+s[b:];s=s.replace('current!=floor_word+end','current!=floor_word+end-R').replace('floor_word+begin[s]+HEADER_WORDS','(begin[s]<R?(kword_t)(unsigned long)dsh_heap_reserve+begin[s]:floor_word+begin[s]-R)+HEADER_WORDS');s=s.replace('kword_t *a[64],before;','kword_t *a[64],before,*anchor;').replace('current!=floor_word+64U*(1U+HEADER_WORDS)','current!=floor_word');s=s.replace('        /* Mixed placement, refusal, tiny residual extent, trim and grow.', '''        anchor=dsh_heap_alloc(R-129U);
+        if(anchor!=dsh_heap_reserve+129U)return 23;
         for(i=0;i<R-129U;++i)anchor[i]=marker(31,i);
         for(i=128;i<R;++i)occupied[i]=SLOTS+1U;
         /* Mixed placement, refusal, tiny residual extent, trim and grow.''');s=s.replace('        if(end) {','        if(end>R) {').replace('n=end-HEADER_WORDS;','n=end-R-HEADER_WORDS;').replace('if(end || current!=floor_word)','if(end!=R || current!=floor_word)');s=s.replace('        /* Short free terminal extent must remain intact on refused growth.', '''        for(i=0;i<R-129U;++i)if(anchor[i]!=marker(31,i))return 24;
         dsh_heap_free(anchor);
         anchor=dsh_heap_alloc(R-1U);
-        if(anchor!=dsh_heap_reserve_v276+1U)return 25;
-        /* Short free terminal extent must remain intact on refused growth.''').replace('        return 0;\n}', '        return 0;\n}',1);s=s.replace('        if(current!=floor_word)return 22;\n        return 0;','        if(current!=floor_word)return 22;\n        dsh_heap_free(anchor);\n        anchor=dsh_heap_alloc(R-1U);\n        if(anchor!=dsh_heap_reserve_v276+1U)return 26;\n        dsh_heap_free(anchor);\n        return 0;');s=s.replace('heap_peak_words_v243','heap_peak_words_v276').replace('heap_refusals_v243','heap_refusals_v276');q.write_text(s)
+        if(anchor!=dsh_heap_reserve+1U)return 25;
+        /* Short free terminal extent must remain intact on refused growth.''').replace('        return 0;\n}', '        return 0;\n}',1);s=s.replace('        if(current!=floor_word)return 22;\n        return 0;','        if(current!=floor_word)return 22;\n        dsh_heap_free(anchor);\n        anchor=dsh_heap_alloc(R-1U);\n        if(anchor!=dsh_heap_reserve+1U)return 26;\n        dsh_heap_free(anchor);\n        return 0;');s=s.replace('heap_peak_words_v243','heap_peak_words_v276').replace('heap_refusals_v243','heap_refusals_v276');q.write_text(s)

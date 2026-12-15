@@ -33,7 +33,7 @@ EOF
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
     --start 1000 --step-limit 20000 --timeout 15 --workdir "$work/run" \
     --name daimos-clock-fallback-v704 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$DAIMOS_REPO/system/kernel/drivers/pclk_gateway.s" "$work/probe.s" \
     > "$work/test.log" 2>&1 || { cat "$work/test.log"; exit 1; }
 echo 'v704: native PDP-6 TIME36 zero and SETTIME -1 defaults PASS'

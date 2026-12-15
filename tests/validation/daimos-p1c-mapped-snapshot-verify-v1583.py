@@ -51,7 +51,7 @@ def check(mapping, addresses, transcript, media):
                   if name == 'daimos_v1581_drm_errors' else real[name])
         assert linked[name] == target, 'stale KCORE address ' + name
 
-    leaf = real['kcore_critical_device_lost_v1515'] + 7
+    leaf = real['kcore_critical_device_lost'] + 7
     halts = re.findall(r'HALT instruction, PC: ([0-7]{6})', transcript)
     assert [int(pc, 8) for pc in halts] == [leaf], \
         'no exact original BACKSTORE reason-2 fatal HALT'

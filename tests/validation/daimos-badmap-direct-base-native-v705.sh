@@ -55,7 +55,7 @@ EOF
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
   --start 1000 --step-limit 20000 --timeout 15 \
   --workdir "$work/run" --name daimos-badmap-native-v705 --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" \
+  "$self/daimos-test-crt0.s" \
   "$DAIMOS_REPO/system/kernel/storage/badmap_dispatch.s" \
   "$work/test.s" > "$work/log" 2>&1 || { cat "$work/log"; exit 1; }
 echo 'v705: native PDP-6 singleton and direct-patched BLOCKSET mapper PASS'

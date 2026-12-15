@@ -19,6 +19,6 @@ python3 "$here/verify-physical-commit-v1902.py" "$kit" "$V1902_BUILD" \
 python3 "$here/negative-physical-commit-v1902.py" "$kit" \
     "$V1902_BUILD" "$V1902_COMMIT_WORK"
 sha256sum "$V1902_BUILD/kcore.dxr" \
-    "$V1902_BUILD/pure-mres-v1612.dxr" \
+    "$V1902_BUILD/pure-mres.dxr" \
     "$V1902_COMMIT_WORK/physical.clean"
 echo 'PASS v1902: original 48K PDP6 actual MM rollback, saved private CPU context, autonomous parent user progress'

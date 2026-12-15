@@ -38,7 +38,7 @@ FIELDS = (
 
 
 def verify(mapping, boot, console, raw, source, driver):
-    start = symbol(mapping, "kcore_critical_device_lost_v1515")
+    start = symbol(mapping, "kcore_critical_device_lost")
     root_pc, swap_pc = start + 3, start + 7
     halts = re.findall(r"HALT instruction, PC: ([0-7]{6})", console)
     raw_halts = re.findall(r"HALT instruction, PC: ([0-7]{6})", raw)
@@ -74,7 +74,7 @@ def verify(mapping, boot, console, raw, source, driver):
                  "movem   1,daimos_v1548_owner_at_arm",
                  "setom   daimos_v1511_this_read",
                  "pushj   17,fs_backing_read",
-                 "pushj   17,kcore_root_fs_io_failure_v1538"):
+                 "pushj   17,kcore_root_fs_io_failure"):
         if text not in source:
             raise AssertionError("real root path or test arm missing: " + text)
     for text in ("drm236_pi_handler:",
@@ -92,7 +92,7 @@ def verify(mapping, boot, console, raw, source, driver):
 
 def mutations(data):
     mapping, boot, console, raw, source, driver = data
-    root_pc = symbol(mapping,"kcore_critical_device_lost_v1515") + 3
+    root_pc = symbol(mapping,"kcore_critical_device_lost") + 3
     address = {name:symbol(mapping,name) for name in FIELDS}
 
     def patch_word(text, name, new):

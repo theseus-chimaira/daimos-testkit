@@ -14,13 +14,13 @@ is part of present DAIMOS `main`. Do not use the historical test results
 as current native boot, PURE swap, or end-to-end acceptance evidence.
 
 The active staged-codec check remains
-`tests/validation/d6codec-kcore-abi-v055/run-v055.sh` on testkit main.
+`tests/validation/d6codec-buffer/run.sh (ABI and stack case)` on testkit main.
 It was rerun against DAIMOS main in this consolidation and passed on
 PDP-6. No 32K-specific tests were run.
 
 To revive this work, first reconcile the format and caller ABI against
 the active DAIMOS tree and the cutover checklist in
-`system/kernel/core/D6CODEC-INTEGRATION-TODO-v054.md`. Never mix old
+`pdp10-doc/KERNEL/D6CODEC-PRODUCTION.MD#residual-production-qualification`. Never mix old
 D6LZ and experimental grouped streams in one boot image. Until the
 full cutover is tested, keep grouped-stream examples on this archived
 branch, not on the default testkit acceptance path.

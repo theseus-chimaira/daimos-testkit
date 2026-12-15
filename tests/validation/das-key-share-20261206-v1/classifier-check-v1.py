@@ -26,7 +26,7 @@ for name,source in zip(("old","new"),sys.argv[1:3]):
     start=s.index("/* Exact case-insensitive keys, never silently delete characters.")
     end=s.index("#if !defined(DAS_NATIVE_PHASE1_ONLY)",start)
     mnemonic=s[start:end]
-    decoder=between("static const das_word_t das_op_family_v18[]","\n#endif")
+    decoder=between("static const das_word_t das_op_family[]","\n#endif")
     start=s.index("/* One 36-bit word per fixed-AC alias:")
     end=s.index("#if !defined(DAS_NATIVE_PHASE1_ONLY)",start)
     aliases=s[start:end]

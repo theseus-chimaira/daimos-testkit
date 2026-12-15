@@ -34,14 +34,14 @@ mm_code = (section(mm, 'mm_extent_insert:\n', '\n; AC1=base.') +
            # that exact native leaf, not a fabricated constant-success
            # stub: the isolated v1113 fixture must retain production
            # MM error typing and its false-OOM negative controls.
-           section(mm, 'mm_arena_fits_v1260:\n',
+           section(mm, 'mm_arena_fits:\n',
                    '\n; int mm_alloc_aligned(words,align,type,owner,preference,basep)\nmm_alloc_aligned:') +
            section(mm, 'mm_alloc_aligned:\n', '\n; int mm_free('))
-vm_code = section(vm, 'vm_xip_owns_v20261210_18:\n', '\n/** @brief Program the PDP-6 APR') + section(vm, 'vm_space_brk_current:\n',
+vm_code = section(vm, 'vm_xip_owns:\n', '\n/** @brief Program the PDP-6 APR') + section(vm, 'vm_space_brk_current:\n',
                   '\n/**\n * @brief Allocate and clear one aligned')
 sc_code = section(sc, 'native_sys_brk:\n', '\n; Root may rebind')
-off = '.equ    PROC_OOM_BRK_ENABLED_V1000,0'
-on = '.equ    PROC_OOM_BRK_ENABLED_V1000,1'
+off = '.equ    PROC_OOM_BRK_ENABLED,0'
+on = '.equ    PROC_OOM_BRK_ENABLED,1'
 expected = os.environ.get('V1283_PRODUCTION_OOM_DEFAULT', '0')
 assert expected in ('0', '1'), 'invalid production OOM expectation'
 assert sc_code.count(off) + sc_code.count(on) == 1
@@ -52,7 +52,7 @@ sc_code = sc_code.replace(gate, on, 1)
 header = ('.text\n.globl native_sys_brk\n.globl vm_space_brk_current\n'
           '.globl mm_alloc_aligned\n.globl mm_alloc_aligned_noreclaim\n'
           '.globl mm_find_fit\n.globl mm_compact\n'
-          '.globl mm_arena_fits_v1260\n'
+          '.globl mm_arena_fits\n'
           '.equ MM_TYPE_PROCESS,1\n.equ MM_ALLOC_LOW,0\n'
           '.equ MM_ERR_FRAGMENTED,-2\n.equ MM_ERR_DESCRIPTORS,-3\n.equ MM_TYPE_KERNEL_DYNAMIC,3\n'
           '.equ PROC_NO_SLOT,0400\n.equ VM_EXTENT_ALIGN_WORDS,02000\n')
@@ -81,7 +81,7 @@ run_case() {
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 400000 --timeout 25 \
         --workdir "$work/run-$name" --name "oom-real-mm-v1113-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$source" "$self/daimos-oom-brk-real-mm-v1113.s" \
         > "$work/log-$name" 2>&1
 }

@@ -17,9 +17,9 @@ kernel="$DAIMOS_REPO/system/kernel"
 inc="$kernel/fs"
 mm="$kernel/mm"
 storage="$kernel/storage"
-aap="$AAP_PDP6_REPO/emu/pdp6_headless_v1"
+aap="$AAP_PDP6_REPO/emu/pdp6_headless"
 
-test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless_v1
+test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless
 "$cc" -std=c99 -Os -I"$PDP10_PREFIX/include" -I"$inc" -I"$mm" \
     -I"$storage" -I"$kernel/core" -S "$here/test.c" -o "$work/test.s"
 awk '/^vm_space_destroy:/{copy=1} /^vm_space_load_file:/{copy=0} copy {print}' \

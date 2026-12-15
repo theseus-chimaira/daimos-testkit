@@ -18,8 +18,8 @@ record_witness_init_v182()
     done
     "$witness_cc" $witness_flags $witness_incs -S "$DAIMOS_REPO/userland/libc/u.c" -o "$witness_dir/u.s"
     das -C -F -O "$witness_dir/u.dobj" "$witness_dir/u.s"
-    das -C -F -O "$witness_dir/uint-s6.dobj" "$DAIMOS_REPO/userland/libc/uint-s6-v1.s"
-    das -C -F -O "$witness_dir/s6_uint.dobj" "$DAIMOS_REPO/userland/libc/s6_uint-v1.s"
+    das -C -F -O "$witness_dir/uint-s6.dobj" "$DAIMOS_REPO/userland/libc/uint-s6.s"
+    das -C -F -O "$witness_dir/s6_uint.dobj" "$DAIMOS_REPO/userland/libc/s6_uint.s"
 }
 record_witness_link_v182()
 {

@@ -14,7 +14,7 @@ a,b,c=V['observations'](text,fixture)
 count=V['lookup'](coremap,'mm_extent_count')
 base=V['lookup'](coremap,'mm_extents')
 table=V['lookup'](coremap,'proc_table')
-mode=V['lookup'](coremap,'proc_storage_runtime_v29')
+mode=V['lookup'](coremap,'proc_storage_runtime')
 record=V['lookup'](coremap,'proc_swap_records')
 x,y=a['words'],c['words']
 assert x[count]==y[count]==9

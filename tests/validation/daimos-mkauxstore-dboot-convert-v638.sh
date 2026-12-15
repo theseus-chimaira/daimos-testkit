@@ -6,7 +6,7 @@ export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/daimos-dboot-v638.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
-tool="$DAIMOS_REPO/build/tools/host/mkauxstore"
+tool="${MKAUXSTORE:-$DAIMOS_REPO/build/tools/host/mkauxstore}"
 image="$work/aux.dsk"
 "$tool" --blank "$image" --blocks 0200
 python3 - "$image" <<'PY'
@@ -15,7 +15,7 @@ import sys
 words = [0] * 128
 words[0] = 0o444243000000
 words[5] = 0o4010000
-words[6] = 0o442654636222
+words[6] = 0o442662575764
 words[7] = (1 << 18) | 0o20
 words[8] = 0
 words[9] = 1
@@ -31,13 +31,11 @@ if "$tool" -i "$image" --confirm-destructive $args >/dev/null 2>&1; then
     echo 'v638: nonempty DBOOT accepted without conversion flag' >&2; exit 1
 fi
 cmp "$image" "$work/before"
-"$tool" -i "$image" --dry-run --convert-dboot $args >/dev/null
+if "$tool" -i "$image" --confirm-destructive --convert-dboot $args >/dev/null 2>&1; then
+    echo 'retired zero-marker DBOOT accepted' >&2; exit 1
+fi
 cmp "$image" "$work/before"
-"$tool" -i "$image" --confirm-destructive --convert-dboot $args >/dev/null
-"$tool" --inspect "$image" > "$work/inspect"
-grep -q 'BACKSTORE 21+10' "$work/inspect"
-test "$(dd if="$image" bs=1 skip=$((10 * 1024)) count=1 2>/dev/null)" = X
-# Modern D6FSR2 zero-reservation descriptors carry explicit flag 1
+# Modern D6ROOT zero-reservation descriptors carry explicit flag 1
 # at octal word 020. Both normal conversion and a dry run must
 # preserve the filesystem and reject any other 36-bit flag value.
 cp "$work/before" "$work/explicit"
@@ -54,7 +52,7 @@ cmp "$work/explicit" "$work/explicit.before"
 "$tool" -i "$work/explicit" --confirm-destructive --convert-dboot $args >/dev/null
 "$tool" --inspect "$work/explicit" | grep -q 'BACKSTORE 21+10'
 test "$(dd if="$work/explicit" bs=1 skip=$((10 * 1024)) count=1 2>/dev/null)" = X
-for flags in 2 17179869185; do
+for flags in 0 2 17179869185; do
     cp "$work/explicit.before" "$work/badflags"
     python3 - "$work/badflags" "$flags" <<'PY'
 import struct
@@ -78,7 +76,7 @@ with open(sys.argv[1], 'r+b') as f:
     w = [0] * 128
     w[0] = 0o444243000000
     w[5] = 0o4010000
-    w[6] = 0o442654636222
+    w[6] = 0o442662575764
     w[7] = (1 << 18) | 0o21
     w[9] = 1
     w[10] = 0o157

@@ -1,7 +1,7 @@
 ; Real PI5 boundary observations of CHILD and tagged timer publication.
 ; Scheduler dispatch is deliberately excluded. All numbers are octal.
         .text
-        .globl main,proc_wait_child,proc_sleep_ticks,proc_sleep_user_v130
+        .globl main,proc_wait_child,proc_sleep_ticks,proc_sleep_user
         .globl proc_slots,proc_table,proc_current_slot,proc_current_ptr
         .globl proc_runq_head,proc_sched_kick,proc_timer_clock,proc_timer_next
         .globl file_table,kret_zero,kret_neg1,__test_exit
@@ -59,7 +59,7 @@ timer_v349:
         movei 1,4
         movem 1,phase_v349
         movei 1,3
-        pushj 17,proc_sleep_user_v130
+        pushj 17,proc_sleep_user
         came 1,[-1]
         jrst bad_v349
         pushj 17,still_run_v349
@@ -97,7 +97,7 @@ positive_v349:
         movem 1,proc_timer_next
         cono 0004,000400
         movei 1,3
-        pushj 17,proc_sleep_user_v130
+        pushj 17,proc_sleep_user
         jumpn 1,bad_v349
         coni 0004,1
         trne 1,000200

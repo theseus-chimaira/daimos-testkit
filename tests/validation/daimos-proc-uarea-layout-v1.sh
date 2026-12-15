@@ -95,7 +95,7 @@ fi
 
 pl="$DAIMOS_REPO/system/kernel/proc/proc_late.c"
 ex="$DAIMOS_REPO/system/kernel/proc/proc_run.s"
-si="$DAIMOS_REPO/system/kernel/proc/syscall_procinfo_v20261211_32.s"
+si="$DAIMOS_REPO/system/kernel/proc/syscall_procinfo.s"
 if grep -q 'PROC_PID_MASK' "$pl" "$ex"; then
         echo "$tag: process creation stores redundant PID state" >&2
         exit 1

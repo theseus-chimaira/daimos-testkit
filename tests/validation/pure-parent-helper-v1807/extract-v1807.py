@@ -28,7 +28,7 @@ def main():
     ret = (kernel / "core/ret.s").read_text(encoding="ascii")
     body = extract(
         proc,
-        "proc_parent_waitable_v1768:\n",
+        "proc_parent_waitable:\n",
         "\n/**\n * @brief Release heavy process resources")
     if (body.count("        jrst    kret_one") != 1 or
             not body.rstrip().endswith("jrst    kret_one")):
@@ -41,7 +41,7 @@ def main():
         raise ValueError("production return tail boundary drifted")
     output.write_text(
         ".text\n"
-        ".globl proc_parent_waitable_v1768\n"
+        ".globl proc_parent_waitable\n"
         ".globl kret_zero\n"
         ".globl kret_one\n"
         ".equ PROC_TRANSITION_RH,0200000\n"

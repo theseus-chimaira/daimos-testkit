@@ -23,7 +23,7 @@ if text.count(first) != 1 or last not in text.split(first, 1)[1]:
     raise ValueError("original PDP-6 PREVM finalizer boundaries drifted")
 header = """.text
 .globl proc_finish_slot
-.globl proc_finish_service_v881
+.globl proc_finish_service
 .equ PROC_WORDS,3
 .equ PROC_TRANSITION_RH,0200000
 .equ PROC_STATE_LH_MASK,0700000
@@ -32,7 +32,7 @@ header = """.text
 .equ PROC_FINALIZE_OFFSET,067
 .equ PROC_FINALIZE_MARK_LH,0400000
 .equ PROC_FINALIZE_PREVM_LH,0100000
-.equ PROC_FINISH_ARMED_LH_V1763,040000
+.equ PROC_FINISH_ARMED_LH,040000
 .equ PROC_FATAL_CLOSE_BIT,4
 .equ CTX_PC,020
 .equ PROC_WAIT_LH_MASK,060000
@@ -91,7 +91,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 600000 --timeout 30 \
         --workdir "$work/$name" --name "pure-prevm-v1680-$name" \
         --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" "$leaf" \
+        "$kit/tests/validation/daimos-test-crt0.s" "$leaf" \
         "$work/production-parent-v1807.s" \
         "$work/driver-v1680.s" \
         >"$work/$name.log" 2>&1

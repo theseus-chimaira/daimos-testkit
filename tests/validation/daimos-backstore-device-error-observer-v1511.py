@@ -26,7 +26,7 @@ def replace_once(source, old, new, name):
 def inject(root):
     bridge = root / "fs/fs_mres.s"
     driver = root / "drivers/drm236_io.s"
-    backing = root / "storage/backstore_entry_v484.s"
+    backing = root / "storage/backstore_entry.s"
 
     source = bridge.read_text()
     # v1511 is valid only for a DRM-backed BACKSTORE. A future profile
@@ -103,10 +103,10 @@ def inject(root):
            "        cono    0400,DRM_DR_DESELECT\n")
     source = replace_once(source, old, new, "DRM PI2 final completion")
     old = ("        hrrz    1,drm236_active_request\n"
-           "        jumpe   1,drm236_finish_return_v1079\n"
+           "        jumpe   1,drm236_finish_return\n"
            "        movem   2,2(1)\n")
     new = ("        hrrz    1,drm236_active_request\n"
-           "        jumpe   1,drm236_finish_return_v1079\n"
+           "        jumpe   1,drm236_finish_return\n"
            "        ; A true earlier hardware error/timeout also retires\n"
            "        ; the disposable pending target, never a stale stack.\n"
            "        camn    1,daimos_v1511_target_descriptor\n"

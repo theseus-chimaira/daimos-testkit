@@ -9,9 +9,9 @@ base=$(dirname "$here")
 src="$DAIMOS_REPO/system/kernel"
 work=$(mktemp -d "$TMPDIR/pure-reload-native-v20261211-10.XXXXXX")
 echo "Evidence: $work"
-inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$base/pure-ram-lifecycle-v1377 -I$base/pure-ram-registryfree-v1379 -I$base/pure-ram-inplace-v1381 -I$base/pure-ram-prefix-v1384"
+inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$base/pure-ram-lifecycle -I$base/pure-ram-registryfree -I$base/pure-ram-inplace -I$base/pure-ram-prefix"
 flag=
-python3 - "$src/proc/proc_pure_ram_v1381.c" "$work/reload-availability.h" <<'PYHELPER'
+python3 - "$src/proc/proc_pure_ram.c" "$work/reload-availability.h" <<'PYHELPER'
 from pathlib import Path
 import sys
 s=Path(sys.argv[1]).read_text()
@@ -22,7 +22,7 @@ PYHELPER
 inc="$inc -I$work"
 {
     printf '#define DAIMOS_TEST_PURE_ROLLBACK_V1395 1\n'
-    cat "$base/pure-ram-prefix-v1384/test-native-v1384.c" "$here/test-v10.c"
+    cat "$base/pure-ram-prefix/test-prefix.c" "$here/test-v10.c"
 } > "$work/test.c"
 for compiler in kcc gcc; do
     case "$compiler" in
@@ -31,18 +31,18 @@ for compiler in kcc gcc; do
     esac
     out="$work/$compiler"
     mkdir -p "$out"
-    "$cc" $opts $inc $flag -DDAIMOS_SWAPLESS_PURE_RAM_V1381=1 -S "$src/proc/proc_pure_ram_v1381.c" -o "$out/drop.s"
-    "$cc" $opts $inc -DDAIMOS_SWAPLESS_PREFIX_V1384=1 -S "$src/proc/proc_pure_restore_v1384.c" -o "$out/prefix.s"
-    "$cc" $opts $inc $flag -DDAIMOS_PURE_FULL_V1391=1 -S "$src/proc/proc_pure_ram_restore_v1391.c" -o "$out/full.s"
+    "$cc" $opts $inc $flag -DDAIMOS_SWAPLESS_PURE_RAM=1 -S "$src/proc/proc_pure_ram.c" -o "$out/drop.s"
+    "$cc" $opts $inc -DDAIMOS_SWAPLESS_PREFIX=1 -S "$src/proc/proc_pure_restore.c" -o "$out/prefix.s"
+    "$cc" $opts $inc $flag -DDAIMOS_PURE_FULL=1 -S "$src/proc/proc_pure_ram_restore.c" -o "$out/full.s"
     "$cc" $opts $inc $flag -S "$here/reload-v10.c" -o "$out/zero.s"
     "$cc" $opts $inc $flag -S "$work/test.c" -o "$out/test.s"
     # Same native fixture CRT and real MM range/rebase and mode ASM.
     p10run --machine pdp6 --mode deposit --exec-mode go --start 1000 \
         --timeout 30 --workdir "$out/guest" --name pure-reload-only-v10 \
-        --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$base/daimos-test-crt0.s" \
         "$out/drop.s" "$out/prefix.s" "$out/full.s" "$out/zero.s" \
-        "$src/mm/mm_pure_rebase_v1381.s" "$src/mm/mm_pure_expand_v1384.s" \
-        "$src/proc/proc_storage_runtime_v30.s" "$src/drivers/device_state.s" \
+        "$src/mm/mm_pure_rebase.s" "$src/mm/mm_pure_expand.s" \
+        "$src/proc/proc_storage_runtime.s" "$src/drivers/device_state.s" \
         "$out/test.s"
     echo "$compiler: reload-only lifecycle PASS"
 done

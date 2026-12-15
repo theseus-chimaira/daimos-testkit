@@ -24,7 +24,7 @@ fi
 
 grep -qx 'set cpu 256k' "$DAIMOS_MAKE_BOOT_INI"
 grep -qx 'deposit SW 1' "$DAIMOS_MAKE_BOOT_INI"
-sh "$here/tests/validation/check-probe-format-v1.sh" "$probe"
+sh "$here/tests/validation/check-probe-format.sh" "$probe"
 
 work="$TMPDIR/daimos-make-lazy-depth-v1054-$$"
 mkdir -p "$work"
@@ -39,9 +39,9 @@ cleanup()
 trap cleanup EXIT HUP INT TERM
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/pty-run" "$here/tools/pty-run-v1.c"
+    -o "$work/pty-run" "$here/tools/pty-run.c"
 PATH="$PDP10_PREFIX/bin:$PATH" \
-    "$here/tools/daimos-simh-harness-v4.sh" \
+    "$here/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$DAIMOS_MAKE_BOOT_INI" \
     --pty-run "$work/pty-run" --login ROOT --isolate-media \

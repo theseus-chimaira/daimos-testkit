@@ -37,21 +37,21 @@ lookup = within(vfs, '\nvfs_lookup:', '\n; int vfs_readdir(')
 ordered(lookup, 'vfs_lookup_provider:', 'pushj   17,fs_provider_reg_call',
         'vfs_lookup_return:', 'pushj   17,vfs_lookup_resolve_mount')
 unmount = within(vfs, '\nvfs_unmount:', '\nvfs_mount_retire_slot:')
-ordered(unmount, 'pushj   17,vfs_unmount_owner_check_v1523',
-        'jumpn   1,vfs_unmount_fail', 'pushj   17,vfs_dtfs_quiesce_begin_v1562',
+ordered(unmount, 'pushj   17,vfs_unmount_owner_check',
+        'jumpn   1,vfs_unmount_fail', 'pushj   17,vfs_dtfs_quiesce_begin',
         'pushj   17,vfs_sync')
 owner = within(vfs, '\nvfs_unmount_owner_check_v1523:', '\nvfs_unmount_owner_return_v1523:')
 ordered(owner, 'pushj   17,pipe_fifo_mount_busy',
         'pushj   17,proc_swap_mount_busy',
-        'jumpn   1,vfs_unmount_owner_return_v1523',
-        'pushj   17,file_mount_busy_v1523')
+        'jumpn   1,vfs_unmount_owner_return',
+        'pushj   17,file_mount_busy')
 write = within(vfs, '\nvfs_write_guard_v449:', '\nvfs_write_words_ro:')
 ordered(write, 'pushj   17,proc_swap_backing_busy',
         'jumpn   1,vfs_write_words_ro', 'jrst    fs_provider_reg_call')
-body = guards.split('proc_owner_scan_v20261210_11:', 1)[1]
-assert 'jrst    proc_owner_scan_v20261210_11' in guards.split('proc_swap_backing_busy:',1)[1].split('proc_swap_mount_busy:',1)[0]
-assert 'proc_owner_scan_v20261210_11:' in guards.split('proc_swap_mount_busy:',1)[1]
-ordered(body, 'proc_owner_loop_v20261210_11:', 'proc_swap_records',
-        'proc_owner_stable_v20261210_11:', 'proc_swap_records',
-        'PROC_SWAP_BACKING_OFFSET(1)', 'proc_owner_record_v20261210_11:')
+body = guards.split('proc_owner_scan:', 1)[1]
+assert 'jrst    proc_owner_scan' in guards.split('proc_swap_backing_busy:',1)[1].split('proc_swap_mount_busy:',1)[0]
+assert 'proc_owner_scan:' in guards.split('proc_swap_mount_busy:',1)[1]
+ordered(body, 'proc_owner_loop:', 'proc_swap_records',
+        'proc_owner_stable:', 'proc_swap_records',
+        'PROC_SWAP_BACKING_OFFSET(1)', 'proc_owner_record:')
 print('v963: VFS lookup, live root attach, mount and write lifetime contract PASS')

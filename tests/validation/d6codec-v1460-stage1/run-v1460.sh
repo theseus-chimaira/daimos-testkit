@@ -17,7 +17,7 @@ python3 -B "$case_dir/register-liveness-v1460.py" \
     --work "$work/source-regression"
 
 make -C "$DAIMOS_REPO/tools/host" \
-    "$work/host/d6block-v1452" BUILD="$work/host"
+    "$work/host/d6block" BUILD="$work/host"
 
 for device in dtc mtc; do
     build="$work/build-$device"
@@ -27,7 +27,7 @@ for device in dtc mtc; do
         BOOT="$device" ROOT=disk BUILD="$build" \
         BUILD_ROOT="$work/source-$device" \
         PDP10_PREFIX="$PDP10_PREFIX" \
-        D6BLOCK_HOST="$work/host/d6block-v1452" \
+        D6BLOCK_HOST="$work/host/d6block" \
         > "$work/build-$device.log" 2>&1 || {
             tail -50 "$work/build-$device.log" >&2
             exit 1

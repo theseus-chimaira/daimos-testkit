@@ -20,11 +20,11 @@ from pathlib import Path
 import sys
 s = Path(sys.argv[1]).read_text()
 guard = ('''        skipn   proc_current_slot
-        jrst    mm_compact_candidate_ready_v1710
+        jrst    mm_compact_candidate_ready
         hrrz    3,2
         camn    3,proc_current_slot
         jrst    mm_compact_next
-mm_compact_candidate_ready_v1710:
+mm_compact_candidate_ready:
 ''')
 assert s.count(guard) == 1
 Path(sys.argv[2]).write_text(s.replace(guard, '', 1))
@@ -36,7 +36,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 120000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-compact-current-v1710-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-compact-current-v1710.s" "$source" \
         > "$work/$name.log" 2>&1
 }

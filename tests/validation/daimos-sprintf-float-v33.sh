@@ -59,13 +59,13 @@ build_guest() {
                 "$libc_build/libc/syscall.dobj" \
                 "$libc_build/libc/stdlib.dobj" \
                 "$libc_build/libc/printf.dobj" \
-        "$libc_build/libc/sprintf-v33.dobj" \
-        "$libc_build/libc/dformat-f0-v33.dobj" \
+        "$libc_build/libc/sprintf.dobj" \
+        "$libc_build/libc/dformat-f0.dobj" \
                 "$libc_build/libc/process_ctype.dobj" \
-                "$libc_build/libc/memset-v1.dobj" \
+                "$libc_build/libc/memset.dobj" \
         "$libc_build/libc/memcpy.dobj" \
-        "$libc_build/libc/strlen-v1.dobj" \
-        "$libc_build/libc/strcmp-v1.dobj" \
+        "$libc_build/libc/strlen.dobj" \
+        "$libc_build/libc/strcmp.dobj" \
                 "$obj/$stem.dobj" "$libc_build/libc/libc.a"
 }
 
@@ -73,7 +73,7 @@ build_guest "$base/daimos-sprintf-float-v33.c" float-v33
 build_guest "$PDP10_TESTKIT_REPO/tests/todo/generic/930513-1.c" orig-float-v33
 
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$base/../../tools/pty-run-v1.c"
+        "$base/../../tools/pty-run.c"
 cat >"$probes" <<'EOF_PROBES'
 probe daimos-sprintf-float-rounding-v33
 command /CONFIG/FLOATV33; ECHO STATUS:$?
@@ -96,7 +96,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         D6FS_EXTRA_ARGS="-f /CONFIG/FLOATV33:$obj/float-v33.dxr:555:dxr -f /CONFIG/ORIGFLOATV33:$obj/orig-float-v33.dxr:555:dxr" \
         >"$work/guest-build.log" 2>&1
 
-"$base/../../tools/daimos-simh-harness-v4.sh" \
+"$base/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" \
         --pty-run "$pty" --login ROOT --probes "$probes" \

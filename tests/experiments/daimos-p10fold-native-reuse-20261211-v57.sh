@@ -29,6 +29,6 @@ for variant in reference greedy exact; do
     export V57_VARIANT=$variant
     case "$variant" in reference|greedy) export V57_PLAN="$V57_WORK/dlink-1.fold";; exact) export V57_PLAN="$V57_WORK/dlink-1.exact";; esac
     for cpu in pdp6 ka10; do
-        PDP10_DLINK="$work/link-v57.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 --workdir "$work/$variant-$cpu" --name "native-reuse-v57-$variant-$cpu" --expect __test_exit=0 "$validation/daimos-test-crt0-v1.s" "$work/check.s"
+        PDP10_DLINK="$work/link-v57.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 --workdir "$work/$variant-$cpu" --name "native-reuse-v57-$variant-$cpu" --expect __test_exit=0 "$validation/daimos-test-crt0.s" "$work/check.s"
     done
 done

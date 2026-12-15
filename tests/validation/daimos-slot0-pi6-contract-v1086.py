@@ -27,7 +27,7 @@ memfs = read('fs/memfs_runtime.s')
 data = read('fs/memfs_data_pdp6.s')
 mm = read('mm/mm_pdp6.s')
 backstore = read('storage/backstore.s')
-storage = read('proc/proc_storage_runtime_v30.s')
+storage = read('proc/proc_storage_runtime.s')
 
 negative = os.environ.get('DAIMOS_V1086_NEGATIVE', '')
 if negative == 'exit':
@@ -42,11 +42,11 @@ elif negative == 'xip':
                           'memfs_mres_xip_release:\n'
                           '        pushj   17,proc_wait_event\n', 1)
 elif negative == 'idle':
-    proc = proc.replace('        pushj   17,proc_finish_service_v881\n',
+    proc = proc.replace('        pushj   17,proc_finish_service\n',
                         '        pushj   17,proc_swap_service_one\n'
-                        '        pushj   17,proc_finish_service_v881\n', 1)
+                        '        pushj   17,proc_finish_service\n', 1)
 elif negative == 'self':
-    proc = proc.replace('        jrst    proc_fatal_close_current_v879\n',
+    proc = proc.replace('        jrst    proc_fatal_close_current\n',
                         '        jrst    proc_exit_current\n', 1)
 elif negative == 'tty':
     proc = proc.replace('proc_tty_release_session:\n',
@@ -97,21 +97,21 @@ def no_wait(name, body):
 # walker. It never invokes disk-backed swap-in until PI6 has returned.
 idle = part(proc, 'proc_idle_loop:', 'proc_idle_loop_end:')
 masked = part(idle, 'cono    0004,01002', 'cono    0004,02002')
-assert 'pushj   17,proc_finish_service_v881' in masked
+assert 'pushj   17,proc_finish_service' in masked
 assert 'pushj   17,proc_swap_service_one' not in masked
 assert 'pushj   17,proc_swap_service_one' in idle.split(
     'cono    0004,02002', 1)[1]
-assert 'proc_idle_swap_v881:' in idle.split('cono    0004,02002', 1)[1]
-assert 'proc_finish_backoff_advance_v885' in masked
+assert 'proc_idle_swap:' in idle.split('cono    0004,02002', 1)[1]
+assert 'proc_finish_backoff_advance' in masked
 
-service = part(proc, 'proc_finish_service_v881:',
+service = part(proc, 'proc_finish_service:',
                '/**\n * @brief Discard an uncommitted RUN slot')
 only_calls('idle reaper', service,
            ('proc_slot_discard', 'proc_finish_slot', 'proc_has_live_user'))
 no_wait('idle reaper', service)
 for guard in ('PROC_SIDL_DISCARD_VM_RH', 'PROC_FINALIZE_PREVM_LH',
-              'PROC_FINALIZE_MARK_LH', 'proc_finish_service_check_v881:',
-              'proc_finish_service_discard_v892:'):
+              'PROC_FINALIZE_MARK_LH', 'proc_finish_service_check:',
+              'proc_finish_service_discard:'):
     # SIDL marker is described in source and encoded as bit 02.
     if guard == 'PROC_SIDL_DISCARD_VM_RH':
         assert 'trnn    4,02' in service
@@ -124,16 +124,16 @@ normal_exit = part(syscall, '%L66:', '%L67:')
 assert normal_exit.index('pushj   17,file_close_all') < normal_exit.index(
     'pushj   17,proc_session_teardown') < normal_exit.index(
     'jrst    proc_exit_current')
-assert 'jumpn   1,native_sys_exit_hup_fail_v991' in normal_exit
-fatal_owner = part(proc, 'proc_fatal_close_current_v879:',
-                   'proc_fatal_close_no_owner_v879:')
+assert 'jumpn   1,native_sys_exit_hup_fail' in normal_exit
+fatal_owner = part(proc, 'proc_fatal_close_current:',
+                   'proc_fatal_close_no_owner:')
 assert fatal_owner.index('pushj   17,file_close_all') < fatal_owner.index(
     'pushj   17,proc_session_teardown') < fatal_owner.index(
     'jrst    proc_exit_current')
-assert 'jumpe   1,proc_fatal_close_done_v879' in fatal_owner
+assert 'jumpe   1,proc_fatal_close_done' in fatal_owner
 assert 'pushj   17,proc_sleep_ticks' in fatal_owner  # PRIVATE stack only
-self_fatal = part(proc, 'proc_event_fatal:', 'proc_fatal_self_fail_v868:')
-assert 'jrst    proc_fatal_close_current_v879' in self_fatal
+self_fatal = part(proc, 'proc_event_fatal:', 'proc_fatal_self_fail:')
+assert 'jrst    proc_fatal_close_current' in self_fatal
 assert 'jrst    proc_exit_current' not in self_fatal
 
 handoff = part(proc, 'proc_exit_current:',
@@ -155,27 +155,27 @@ exit_c = part(procc, 'proc_exit_finish(int status)',
               '/**' if '/**' in procc.split('proc_exit_finish(int status)', 1)[1]
               else '\n}')
 assert 'proc_current_slot = 0UL;' in exit_c
-assert 'proc_finish_slot_owner_v932' in exit_c
+assert 'proc_finish_slot_owner' in exit_c
 
 # The marked EXIT can enter only the PREVM or post-VM finalizer,
 # bypassing HUP even when VM still exists.
 finish = part(proc, 'proc_finish_slot:',
               '/**\n * @brief Retry marked non-sleeping teardown')
-phase = part(finish, 'proc_finish_ids:', 'proc_finish_hup_new_v997:')
+phase = part(finish, 'proc_finish_ids:', 'proc_finish_hup_new:')
 for fragment in ('tlnn    4,PROC_FINALIZE_MARK_LH',
-                 'jrst    proc_finish_hup_new_v997',
+                 'jrst    proc_finish_hup_new',
                  'tlne    4,PROC_FINALIZE_PREVM_LH',
-                 'jrst    proc_finish_vm_retry_v997',
-                 'jrst    proc_finish_uarea_retry_v881'):
+                 'jrst    proc_finish_vm_retry',
+                 'jrst    proc_finish_uarea_retry'):
     assert fragment in phase
 assert phase.index('tlnn    4,PROC_FINALIZE_MARK_LH') < phase.index(
-    'jrst    proc_finish_hup_new_v997')
+    'jrst    proc_finish_hup_new')
 assert finish.count('pushj   17,proc_session_teardown') == 1
 only_calls('marked finish', finish,
            ('proc_session_teardown', 'proc_tty_release_session',
             'vm_space_destroy', 'proc_uarea_release', 'proc_runq_remove',
             'proc_adopt_children_pdp6', 'proc_notify_parent',
-            'proc_trim_high', 'proc_finish_mark_pending_v892'))
+            'proc_trim_high', 'proc_finish_mark_pending'))
 
 discard = part(proc, 'proc_slot_discard:',
                '/**\n * @brief Release one process\'s stable executive u-area')
@@ -183,23 +183,23 @@ only_calls('SIDL rollback', discard,
            ('proc_scope_id', 'proc_tty_release_session',
             'vm_space_destroy', 'proc_uarea_release',
             'proc_runq_remove', 'proc_trim_high',
-            'proc_finish_mark_pending_v892'))
+            'proc_finish_mark_pending'))
 no_wait('SIDL rollback', discard)
 assert discard.index('pushj   17,proc_tty_release_session') < discard.index(
     'pushj   17,vm_space_destroy')
-assert 'jumpn   1,proc_discard_prevm_fail_v1085' in discard
+assert 'jumpn   1,proc_discard_prevm_fail' in discard
 
 # All the actual teardown leaves reachable through the two marked
 # finalizers are non-sleeping. No user FILE close/HUP or clock gate.
 tty = part(proc, 'proc_tty_release_session:', '; Remove only trailing FREE')
 only_calls('TTY release', tty,
-           ('proc_tty_session_has', 'proc_tty_line_try_reset_v897'))
+           ('proc_tty_session_has', 'proc_tty_line_try_reset'))
 no_wait('TTY release', tty)
 tty_c = part(procc, 'proc_tty_line_reset(unsigned int tty)',
              '/** Change TTY input mode')
 assert 'mm_free(base, MM_TYPE_KERNEL_DYNAMIC,' in tty_c
 assert 'proc_tty_line_base_set(tty, 0UL)' in tty_c
-assert 'proc_tty_line_try_reset_v897(unsigned int tty)' in tty_c
+assert 'proc_tty_line_try_reset(unsigned int tty)' in tty_c
 no_wait('TTY C release', tty_c)
 
 uarea = part(proc, 'proc_uarea_release:',
@@ -210,7 +210,7 @@ no_wait('U-area release', uarea)
 vm_destroy = part(vm, 'vm_space_destroy:',
                   '/**\n * @brief Read executable words')
 only_calls('VM destroy', vm_destroy,
-           ('proc_storage_expect_v30', 'fs_provider_reg_call',
+           ('proc_storage_expect', 'fs_provider_reg_call',
             'mm_free', 'proc_swap_detach'))
 no_wait('VM destroy', vm_destroy)
 assert 'movei   6,026' in vm_destroy
@@ -253,7 +253,7 @@ no_wait('MM pin/unpin', mmpin)
 
 swap_detach = part(swap, 'proc_swap_detach(int slot)',
                    '/** Pin, write, free, and atomically publish')
-for name in ('backstore_free', 'proc_storage_publish_v30'):
+for name in ('backstore_free', 'proc_storage_publish'):
     assert name + '(' in swap_detach
 assert 'backstore_free(first, blocks) != 0' in swap_detach
 no_wait('swap detach C', swap_detach)
@@ -261,17 +261,17 @@ assert 'backstore_read(' not in swap_detach
 assert 'backstore_write(' not in swap_detach
 assert 'mm_alloc(' not in swap_detach
 bitmap_free = part(backstore, 'backstore_free:', '        .bss')
-bitmap_verify = part(backstore, 'backstore_verify_allocated_v795:',
+bitmap_verify = part(backstore, 'backstore_verify_allocated:',
                      '; int backstore_extend(first,old_blocks,new_blocks)')
 for name, body in (('bitmap free', bitmap_free),
                    ('bitmap verifier', bitmap_verify)):
-    only_calls(name, body, ('backstore_verify_allocated_v795',)
+    only_calls(name, body, ('backstore_verify_allocated',)
                if name == 'bitmap free' else ())
     no_wait(name, body)
-storage_publication = part(storage, 'proc_storage_expect_v30:',
-                           '; int proc_storage_exchange_modes_v778')
+storage_publication = part(storage, 'proc_storage_expect:',
+                           '; int proc_storage_exchange_modes')
 only_calls('swap storage mode', storage_publication,
-           ('proc_storage_expect_v30',))
+           ('proc_storage_expect',))
 no_wait('swap storage mode', storage_publication)
 
 for name, start, end, allowed in (

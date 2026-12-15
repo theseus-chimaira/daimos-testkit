@@ -14,7 +14,7 @@ mkdir -p "$work"
 
 for compiler in kcc gcc; do
         build="$work/$compiler"
-        object="$build/monitorfs_swap_v63_mres.dobj"
+        object="$build/monitorfs_swap_mres.dobj"
         log="$work/$compiler.log"
         # The invocation trace is part of this test's contract: ignore an
         # outer `make -s` while inspecting the actual selected compiler.

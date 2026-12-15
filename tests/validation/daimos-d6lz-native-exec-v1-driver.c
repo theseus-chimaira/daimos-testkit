@@ -28,14 +28,14 @@ copy_record(kword_t *dst, unsigned int *pos, const kword_t *src,
 static int
 run_wait(const kword_t *path, unsigned int argc, kword_t **argv)
 {
-        kword_t block[SYS_RUN_V2_FIXED_WORDS + 5U * U_PATH_WORDS + 3U];
-        struct sys_run_v2 *run;
+        kword_t block[SYS_RUN_FIXED_WORDS + 5U * U_PATH_WORDS + 3U];
+        struct sys_run *run;
         kword_t status;
         unsigned int total;
         unsigned int i;
         int pid;
 
-        total = SYS_RUN_V2_FIXED_WORDS;
+        total = SYS_RUN_FIXED_WORDS;
         if (copy_record(block, &total, path,
             (unsigned int)(sizeof(block) / sizeof(block[0]))) != 0)
                 return -1;
@@ -48,8 +48,8 @@ run_wait(const kword_t *path, unsigned int argc, kword_t **argv)
         block[total++] = SYS_RUN_FD_MAP(0U, 0U);
         block[total++] = SYS_RUN_FD_MAP(1U, 1U);
         block[total++] = SYS_RUN_FD_MAP(2U, 2U);
-        run = (struct sys_run_v2 *)block;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, total);
+        run = (struct sys_run *)block;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, total);
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->pgrp = 0;
         run->fdmap_count = 3U;

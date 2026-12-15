@@ -53,9 +53,9 @@ daimos_test_fs_normal_v1150:
         ; The missing-service trampoline already returns -1 normally.
         ; Invoke it under the same lease and use the common unlock path.''')
 
-patch(fs, '''fs_provider_lock_sleep_v915:
-        movei   1,fs_provider_wait_event_v917''',
-'''fs_provider_lock_sleep_v915:
+patch(fs, '''fs_provider_lock_sleep:
+        movei   1,fs_provider_wait_event''',
+'''fs_provider_lock_sleep:
         move    0,proc_current_slot
         caie    0,4                   ; pre-dispatch waiter G
         jrst    daimos_test_wait_other_v1150
@@ -65,11 +65,11 @@ daimos_test_wait_other_v1150:
         jrst    daimos_test_sleep_normal_v1150
         aos     daimos_test_ordinary_wait_v1150
 daimos_test_sleep_normal_v1150:
-        movei   1,fs_provider_wait_event_v917''')
+        movei   1,fs_provider_wait_event''')
 
-patch(fs, '''fs_provider_lock_foreign_v1078:
+patch(fs, '''fs_provider_lock_foreign:
         ; Fatal FILE close is already on the owner's private retry path.''',
-'''fs_provider_lock_foreign_v1078:
+'''fs_provider_lock_foreign:
         move    0,proc_current_slot
         caie    0,3                   ; only OOM requester
         jrst    daimos_test_foreign_other_v1150
@@ -193,11 +193,11 @@ daimos_test_gateway_sleep_v1264:
         caie    7,0300000            ; SLEEP
         setom   daimos_test_error_v1150
         hrrz    7,016(6)
-        caie    7,fs_provider_wait_event_v917
+        caie    7,fs_provider_wait_event
         setom   daimos_test_error_v1150
 daimos_test_gateway_done_v1264:
 ''' if f07 else '''        hrrz    7,016(6)             ; slot 4, scheduler word RH event
-        caie    7,fs_provider_wait_event_v917
+        caie    7,fs_provider_wait_event
         setom   daimos_test_error_v1150
         hlrz    7,016(6)
         andi    7,0700000
@@ -210,7 +210,7 @@ daimos_test_brk_done_v1150:''')
 
 p = root / dispatch
 p.write_text('''        .globl fs_provider_ready
-        .globl fs_provider_wait_event_v917
+        .globl fs_provider_wait_event
         .globl daimos_test_hold_event_v1150
         .globl proc_table
 ''' + p.read_text() + '''

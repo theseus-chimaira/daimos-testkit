@@ -14,15 +14,15 @@ static unsigned int append(kword_t *b, unsigned int p, const char *s)
 static int start(const char *out)
 {
     kword_t b[64];
-    struct sys_run_v2 *r=(struct sys_run_v2 *)b;
-    unsigned int p=SYS_RUN_V2_FIXED_WORDS;
+    struct sys_run *r=(struct sys_run *)b;
+    unsigned int p=SYS_RUN_FIXED_WORDS;
     p=append(b,p,"/CONFIG/ASOVL");
     p=append(b,p,"ASOVL"); p=append(b,p,"-A");
     p=append(b,p,"-O"); p=append(b,p,out);
     p=append(b,p,"/CONFIG/PARALLEL.A");
     b[p++]=SYS_RUN_FD_MAP(1U,1U);
     b[p++]=SYS_RUN_FD_MAP(2U,2U);
-    r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,p);
+    r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,p);
     r->flags=SYS_RUN_PGRP_INHERIT; r->pgrp=0;
     r->fdmap_count=2; r->argc=5; r->envc=0;
     return dsys_run(r);

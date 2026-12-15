@@ -52,7 +52,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
         --workdir "$work/run-$tag" --name "nonroot-$tag-v1514" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-nonroot-unmount-retry-v1514.s" \
         "$input" > "$work/$tag.log" 2>&1
 }

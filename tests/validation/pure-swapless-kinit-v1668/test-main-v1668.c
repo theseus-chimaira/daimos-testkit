@@ -40,14 +40,14 @@ reset_v1668(unsigned int root, int discovered, kword_t blocks)
         logstore_calls_v1668 = 0U;
         proc_swap_reclaim = 0UL;
         proc_swap_service_one = 0UL;
-        proc_swap_term_v1666 = 0UL;
+        proc_swap_term = 0UL;
         backstore_bitmap_words = 0UL;
         backstore_init = 0UL;
         backstore_alloc = 0UL;
         backstore_free = 0UL;
-        backstore_verify_allocated_v795 = 0UL;
-    backstore_read_jump_v20261210_8 = 0UL;
-    backstore_write_jump_v20261210_8 = 0UL;
+        backstore_verify_allocated = 0UL;
+    backstore_read_jump = 0UL;
+    backstore_write_jump = 0UL;
 }
 
 static int
@@ -63,13 +63,13 @@ check_v1668(unsigned int expected_pure, unsigned int expected_fatal,
             post_calls_v1613 != 0U ||
             (expected_pure && (proc_swap_reclaim != 06000UL ||
                 proc_swap_service_one != 06001UL ||
-                proc_swap_term_v1666 != 06002UL)) ||
+                proc_swap_term != 06002UL)) ||
             (!expected_pure && (proc_swap_reclaim ||
-                proc_swap_service_one || proc_swap_term_v1666)) ||
+                proc_swap_service_one || proc_swap_term)) ||
             backstore_bitmap_words || backstore_init ||
             backstore_alloc || backstore_free ||
-            backstore_verify_allocated_v795 ||
-            backstore_read_jump_v20261210_8 || backstore_write_jump_v20261210_8) {
+            backstore_verify_allocated ||
+            backstore_read_jump || backstore_write_jump) {
                 fprintf(stderr,
                     "FAIL v1668: root=%u discovered=%d blocks=%lu "
                     "pure=%u disk=%u fatal=%u probe=%u post=%u "
@@ -88,7 +88,7 @@ first_pass_v1668(unsigned int root, int discovered, kword_t blocks,
     unsigned int pure, unsigned int fatal, unsigned int probes)
 {
         reset_v1668(root, discovered, blocks);
-        proc_swap_minit_v481();
+        proc_swap_minit();
         return check_v1668(pure, fatal, probes);
 }
 
@@ -96,7 +96,7 @@ static int
 second_pass_v1668(unsigned int positive)
 {
         reset_v1668(KINIT_ROOT_DTC, 0, 0UL);
-        proc_swap_minit_v481();
+        proc_swap_minit();
         if (check_v1668(1U, 0U, 1U))
                 return 1;
         discover_blocks_v1613 = positive ? 0400UL : 0UL;

@@ -35,7 +35,7 @@ dlink -b 0 -A "$PURE_BRK_BUILD_V1615/kcore.map" \
     -R "$work/tape-symbols-mres.dobj" -N tape_mres_package \
     -X tape_pi_handler -X dtc_read_block -X mtc_service \
     -X dtc_write_block -X tape_dct_handler \
-    -X tape_watchdog_tick_v1089 \
+    -X tape_watchdog_tick \
     -X dtc_search_pi_found -X dtc_search_fail \
     -X dtc_search_pi_read -X tape_dct_done_keep_dtc \
     "$work/tape-symbols.dobj"

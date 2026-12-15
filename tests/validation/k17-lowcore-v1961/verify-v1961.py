@@ -22,9 +22,9 @@ def symbols(path):
 
 def check_stage1(repo, das, build, work):
     k = symbols(build / 'kcore.map')
-    assert k['d6b_image_start_v1458'] == ORIGIN
-    assert k['d6codec_block_core_v1458'] == ORIGIN
-    assert k['d6b_image_end_v1458'] == ORIGIN + WORDS
+    assert k['d6b_image_start'] == ORIGIN
+    assert k['d6codec_block_core'] == ORIGIN
+    assert k['d6b_image_end'] == ORIGIN + WORDS
     stream = [int(w, 8) for w in (build / 'kcore.stream').read_text().splitlines()[2:]]
     assert len(stream) == k['__kcore_low_init_end'] - ORIGIN
     image = stream[:WORDS]
@@ -36,7 +36,7 @@ def check_stage1(repo, das, build, work):
         subprocess.run([str(das), '-F', '-K', '-L', str(labels),
                         '-O', str(raw), str(source)], check=True)
         s = symbols(labels)
-        start, end = (s['d6b_image_start_v1458'], s['d6b_image_end_v1458'])
+        start, end = (s['d6b_image_start'], s['d6b_image_end'])
         assert end - start == WORDS, device
         # BLT copies forward, so a lower destination may overlap the
         # source (MTC). A higher overlapping destination would corrupt it.

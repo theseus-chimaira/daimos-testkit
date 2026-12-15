@@ -5,7 +5,7 @@ Inject *after* the disposable v1511 source-linked Type-167/236 observer.
 The first two post-fault reads of the actual failed BACKSTORE owner are
 transferred on hardware, but their selected PI2 drum DONE acknowledgments
 are deliberately dropped. The descriptor remains owned and active until
-production drm236_watchdog_tick_v1079 fails it after its 300-tick budget.
+production drm236_watchdog_tick fails it after its 300-tick budget.
 
 All modifications are confined to an isolated full-guest kernel copy.
 No scheduler, MM rollback, backing record or production code is edited.
@@ -24,7 +24,7 @@ def once(source, old, new, name):
 def inject(root):
     bridge = root / "fs/fs_mres.s"
     driver = root / "drivers/drm236_io.s"
-    backing = root / "storage/backstore_entry_v484.s"
+    backing = root / "storage/backstore_entry.s"
 
     source = bridge.read_text()
     source = once(source,
@@ -52,7 +52,7 @@ def inject(root):
         "        jrst    pdp10_pi_dispatch_done\n"
         "daimos_v1511_pi_normal:\n", "lost DR_DONE completion")
 
-    if source.count("drm236_watchdog_tick_v1079:\n"
+    if source.count("drm236_watchdog_tick:\n"
                     "        skipn   drm236_active_request\n") != 1:
         raise ValueError("v1512 source anchor drift: production timeout entry")
     # Only the real countdown-zero path is counted. This is deliberately
@@ -61,8 +61,8 @@ def inject(root):
         "        cono    0010,0\n"
         "        cono    0400,DRM_DR_CLEAR_DESELECT\n"
         "        seto    2,\n"
-        "        pushj   017,drm236_finish_active_v1079\n"
-        "drm236_watchdog_return_v1079:\n",
+        "        pushj   017,drm236_finish_active\n"
+        "drm236_watchdog_return:\n",
         "        cono    0010,0\n"
         "        cono    0400,DRM_DR_CLEAR_DESELECT\n"
         "        hrrz    1,drm236_active_request\n"
@@ -71,8 +71,8 @@ def inject(root):
         "        aos     daimos_v1512_watchdog_errors\n"
         "daimos_v1512_timeout_other:\n"
         "        seto    2,\n"
-        "        pushj   017,drm236_finish_active_v1079\n"
-        "drm236_watchdog_return_v1079:\n", "real PI6 timeout witness")
+        "        pushj   017,drm236_finish_active\n"
+        "drm236_watchdog_return:\n", "real PI6 timeout witness")
     driver.write_text(("        .globl daimos_v1512_lost_pi2\n"
                        "        .globl daimos_v1512_watchdog_errors\n") + source)
 

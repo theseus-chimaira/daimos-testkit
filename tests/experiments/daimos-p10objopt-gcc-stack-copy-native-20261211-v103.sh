@@ -47,6 +47,6 @@ for tag,expected in sequences.items():
 PY
 for tag in baseline candidate; do
  for cpu in pdp6 ka10; do
-  p10run --machine "$cpu" --mode deposit --exec-mode go --step-limit 2000000 --timeout 45 --workdir "$w/$tag-$cpu" --name "p10objopt-v103-site-$tag-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$tag.s"
+  p10run --machine "$cpu" --mode deposit --exec-mode go --step-limit 2000000 --timeout 45 --workdir "$w/$tag-$cpu" --name "p10objopt-v103-site-$tag-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$tag.s"
  done
 done

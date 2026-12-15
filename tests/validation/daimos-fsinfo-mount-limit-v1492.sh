@@ -32,7 +32,7 @@ run_native() {
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 300000 \
         --timeout 20 --workdir "$work/$label" --name "$label" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$source" "$self/daimos-fsinfo-mount-limit-v1492.s" \
         > "$work/$label.log" 2>&1
 }

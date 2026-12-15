@@ -121,7 +121,7 @@ proof_bad_marked_v1927:
         movem   1,reader_root_v1927+1
         movei   1,reader_root_v1927
         movei   2,2
-        pushj   17,d6fs_note_failure_v1929
+        pushj   17,d6fs_note_failure
         skipe   media_v1927+1
         jrst    fail_v1927
         ; A write failure cannot be reconciled by matching volume ID.
@@ -330,10 +330,10 @@ ordinary_poison_v1930:
         ; provider return and clear it only after root unpublication.
         movei   1,0504
         movem   1,fail_case_v1927
-        setzm   fs_namespace_epoch_v1936
+        setzm   fs_namespace_epoch
         pushj   17,unmount_v1931
         jumpn   1,fail_v1927
-        move    1,fs_namespace_epoch_v1936
+        move    1,fs_namespace_epoch
         caie    1,1
         jrst    fail_v1927
         skipe   bad_admission_v1931
@@ -491,7 +491,7 @@ admin_state_loop_v1939:
         move    1,[100200000005]
         movem   1,bcache_workspace_tag
         movem   1,cache_tag_v1927
-        setzm   fs_namespace_epoch_v1936
+        setzm   fs_namespace_epoch
         pushj   17,discard_v1939
         jumpn   1,fail_v1927
         skipe   admin_io_v1939
@@ -525,14 +525,14 @@ admin_state_loop_v1939:
         move    1,media_v1927
         caie    1,0777
         jrst    fail_v1927
-        move    1,fs_namespace_epoch_v1936
+        move    1,fs_namespace_epoch
         caie    1,1
         jrst    fail_v1927
         setz    1,
         popj    17,
 discard_v1939:
         movei   1,1
-        jrst    vfs_dtfs_discard_slot_v1531
+        jrst    vfs_dtfs_discard_slot
 admin_retained_v1939:
         skipe   freed_v1927
         jrst    admin_fail_v1939
@@ -638,7 +638,7 @@ raw_workspace_v1930:
         push    17,2
         push    17,3
         move    1,[060201012345]
-        pushj   17,vfs_dtfs_owner_admit_v1562
+        pushj   17,vfs_dtfs_owner_admit
         jumpn   1,raw_admit_refused_v1931
         setom   bad_admission_v1931
 raw_admit_refused_v1931:
@@ -751,7 +751,7 @@ vfs_mount_prevalidated:
         jrst    kret_zero
         .globl fs_mres_vector_dispatch
         .globl d6fs_provider_space
-        .globl proc_swap_storage_invariant_v30
+        .globl proc_swap_storage_invariant
 fs_mres_vector_dispatch:
         cain    6,020
         jrst    d6fs_provider_prepare_unmount
@@ -770,13 +770,13 @@ fs_mres_vector_dispatch:
         jrst    kret_neg1
         jrst    kret_zero
 d6fs_provider_space:
-proc_swap_storage_invariant_v30:
+proc_swap_storage_invariant:
         jrst    kret_neg1
         .globl fs_provider_reg_call
         .globl vfs_sync
         .globl pipe_fifo_mount_busy
         .globl proc_swap_mount_busy
-        .globl file_mount_busy_v1523
+        .globl file_mount_busy
         .globl file_unlock_mount
 fs_provider_reg_call:
         caie    7,6
@@ -787,7 +787,7 @@ fs_provider_reg_call:
 admin_lease_v1939:
         push    17,1
         push    17,6
-        pushj   17,vfs_dtfs_owner_admit_v1562
+        pushj   17,vfs_dtfs_owner_admit
         jumpn   1,admin_lease_closed_v1939
         setom   bad_admission_v1931
 admin_lease_closed_v1939:
@@ -803,13 +803,13 @@ vfs_sync:
 pipe_fifo_mount_busy:
 proc_swap_mount_busy:
         jrst    kret_zero
-file_mount_busy_v1523:
+file_mount_busy:
         move    1,busy_v1931
         popj    17,
 file_unlock_mount:
         ; Called after PREPARE success, before VFS retires the root.
         move    1,[060201012345]
-        pushj   17,vfs_dtfs_owner_admit_v1562
+        pushj   17,vfs_dtfs_owner_admit
         jumpn   1,kret_zero
         setom   bad_admission_v1931
         jrst    kret_zero
@@ -827,11 +827,11 @@ vfs_namespace_root: .word 060101000000
         .globl vfs_mount_root_base
         .globl vfs_mount_target_base
         .globl vfs_mount_policy
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
 vfs_mount_root_base: .word roots_v1931
 vfs_mount_target_base: .word targets_v1931
 vfs_mount_policy: .word 2
-vfs_mount_aux_base_v1560: .word reader_slots_v1927
+vfs_mount_aux_base: .word reader_slots_v1927
 roots_v1931:
         .word 060101000000
         .word 0
@@ -943,8 +943,8 @@ selected_a_v1931: .block 1
 inject_write_busy_v1931: .block 1
 
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1
 
 admin_io_v1939: .block 1
 inject_admin_v1939: .block 1

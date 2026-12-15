@@ -11,9 +11,9 @@ mkdir -p "$work"
   --exec-mode go --start 1000 --timeout 30 \
   --workdir "$work/native" --name d6codec-geometry-v1364 \
   --expect __test_exit=0 \
-  "$root/tests/validation/daimos-test-crt0-v1.s" \
+  "$root/tests/validation/daimos-test-crt0.s" \
   "$root/tests/validation/d6codec-stage1-geometry-v1364/test_geometry_v1364.s" \
-  "$DAIMOS_REPO/system/stand/pdp6/common/stage1-geometry-v1364.inc"
+  "$DAIMOS_REPO/system/stand/pdp6/common/stage1-geometry.inc"
 for core in 0100000 01000000; do
   dest="$work/core_$core"
   python3 "$root/tests/validation/d6codec-stage1-geometry-v1364/generate-v1364.py" \
@@ -33,9 +33,9 @@ for core in 0100000 01000000; do
       --exec-mode go --start 1000 --timeout 30 \
       --workdir "$dest/native-$kind" --name "d6codec-geom-$kind-$core-v1364" \
       --expect __test_exit=0 \
-      "$root/tests/validation/daimos-test-crt0-v1.s" \
+      "$root/tests/validation/daimos-test-crt0.s" \
       "$fixture" \
-      "$DAIMOS_REPO/system/stand/pdp6/common/stage1-geometry-v1364.inc"
+      "$DAIMOS_REPO/system/stand/pdp6/common/stage1-geometry.inc"
   done
 done
 python3 "$root/tests/validation/d6codec-stage1-geometry-v1364/inspect-v1364.py" "$work"
@@ -57,8 +57,8 @@ for kind in dtc ptr; do
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$dest/native-$kind" --name "d6codec-geom-$kind-$core-v1364" \
     --expect __test_exit=0 \
-    "$root/tests/validation/daimos-test-crt0-v1.s" \
+    "$root/tests/validation/daimos-test-crt0.s" \
     "$fixture" \
-    "$DAIMOS_REPO/system/stand/pdp6/common/stage1-geometry-v1364.inc"
+    "$DAIMOS_REPO/system/stand/pdp6/common/stage1-geometry.inc"
 done
 echo 'PASS v1364: native geometry, twelve staged builds and twelve native header guards'

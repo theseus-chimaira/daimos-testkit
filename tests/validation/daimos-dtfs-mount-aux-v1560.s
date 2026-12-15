@@ -3,8 +3,8 @@
         .text
         .globl main
         .globl __test_exit
-        .globl vfs_dtfs_aux_empty_v1560
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_dtfs_aux_empty
+        .globl vfs_mount_aux_base
         .globl vfs_mount_limit
         .globl kret_zero
         .globl kret_neg1
@@ -21,16 +21,16 @@ case_loop_v1560:
         movem   1,vfs_mount_limit
         movei   1,aux_mount_v1560
         skipn   4,4(010)               ; 1: published mount slab absent
-        movem   1,vfs_mount_aux_base_v1560
+        movem   1,vfs_mount_aux_base
         skipe   4,4(010)
-        setzm   vfs_mount_aux_base_v1560
+        setzm   vfs_mount_aux_base
         move    1,(010)                ; exact zero-based slot
         movei   2,01234                ; preserved caller registers
         movei   3,02345
         movei   4,03456
         movei   5,04567
         movei   7,06701
-        pushj   17,vfs_dtfs_aux_empty_v1560
+        pushj   17,vfs_dtfs_aux_empty
         came    1,5(010)
         jrst    bad_v1560
         caie    2,01234
@@ -65,7 +65,7 @@ kret_neg1:
         popj    17,
 
         .data
-vfs_mount_aux_base_v1560: .word aux_mount_v1560
+vfs_mount_aux_base: .word aux_mount_v1560
 vfs_mount_limit: .word 2
 aux_mount_v1560: .block 2
         .globl cases_v1560

@@ -32,7 +32,7 @@ def inject(kernel):
 
     swap_path = kernel / 'proc/proc_swap_pdp6.s'
     store_path = kernel / 'storage/backstore.s'
-    data_path = kernel / 'storage/backstore_entry_v484.s'
+    data_path = kernel / 'storage/backstore_entry.s'
     swap = swap_path.read_text()
     store = store_path.read_text()
     data = data_path.read_text()

@@ -67,7 +67,7 @@ for x in yes no options touch special parent child; do
     "$PDP10_PREFIX/bin/s6text" --encode "$work/$x.txt" "$work/$x.s6"
 done
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty" \
-    "$(dirname "$0")/../../tools/pty-run-v1.c"
+    "$(dirname "$0")/../../tools/pty-run.c"
 cat > "$work/probes" <<'EOF'
 probe make-j-dummy
 command MAKE -F /CONFIG/MKOPTS -J 4 ALL; ECHO STATUS:$?
@@ -152,7 +152,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     SIMH_DPY_MODE=HEADLESS \
     D6FS_EXTRA_ARGS="-f /CONFIG/MKYES:$work/yes.s6:644:binwords -f /CONFIG/MKNO:$work/no.s6:644:binwords -f /CONFIG/MKOPTS:$work/options.s6:644:binwords -f /CONFIG/MKTOUCH:$work/touch.s6:644:binwords -f /CONFIG/MKSPECIAL:$work/special.s6:644:binwords -f /CONFIG/MKPARENT:$work/parent.s6:644:binwords -f /CONFIG/MKCHILD:$work/child.s6:644:binwords -f /CONFIG/MKSRC.C:$work/data.words:644:words" \
     > "$work/build.log" 2>&1 || { tail -60 "$work/build.log" >&2; exit 1; }
-"$(dirname "$0")/../../tools/daimos-simh-harness-v4.sh" \
+"$(dirname "$0")/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
     --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
     --work-dir "$work/run" --markdown-report "$work/report.md"

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Assemble and execute the real v1420/v1424 decoders on ACTUAL guest RAM.
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_CODEC_REPO:?set to the v1424 isolated decoder checkout}"
 PDP10_PREFIX=${PDP10_PREFIX:-"$HOME/cross"}
 TMPDIR=${TMPDIR:-"$HOME/tmp"}
@@ -24,12 +25,12 @@ for state in idle_initial after_commands after_function; do
     for codec in grouped block; do
         case $codec in
             grouped)
-                adapter="$DAIMOS_CODEC_REPO/system/kernel/core/d6codec_vfs_v1420.s"
-                engine="$DAIMOS_CODEC_REPO/system/kernel/core/d6codec_stream_v1420.s"
+                adapter="$retired/system/kernel/core/d6codec_vfs_fastpath.s"
+                engine="$retired/system/kernel/core/d6codec_stream_fastpath.s"
                 ;;
             block)
-                adapter="$DAIMOS_CODEC_REPO/system/kernel/core/d6codec_block_vfs_v1424.s"
-                engine="$DAIMOS_CODEC_REPO/system/kernel/core/d6codec_block_core_v1424.s"
+                adapter="$retired/system/kernel/core/d6codec_block_vfs_register.s"
+                engine="$retired/system/kernel/core/d6codec_block_core_register.s"
                 ;;
         esac
         name="$state-$codec-live-v1426"
@@ -37,7 +38,7 @@ for state in idle_initial after_commands after_function; do
             --exec-mode go --start 1000 --timeout 65 \
             --workdir "$work/run-$name" --name "$name" \
             --expect __test_exit=0 \
-            "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+            "$testkit/tests/validation/daimos-test-crt0.s" \
             "$work/measure/${state}_${codec}_live_v1426.s" \
             "$adapter" "$engine"
     done
@@ -46,7 +47,7 @@ for state in idle_initial after_commands after_function; do
         --exec-mode go --start 1000 --timeout 65 \
         --workdir "$work/run-$name" --name "$name" \
         --expect __test_exit=0 \
-        "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+        "$testkit/tests/validation/daimos-test-crt0.s" \
         "$work/measure/${state}_ram_rle_live_v1426.s" \
         "$work/kpack-ram-native-v1426.s"
 done

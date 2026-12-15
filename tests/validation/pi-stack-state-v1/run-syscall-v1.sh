@@ -31,7 +31,7 @@ for cpu in pdp6 ka10; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit \
             --exec-mode go --start 1000 --timeout 20 \
             --workdir "$work/$cpu-$profile" --name "pi-syscall-$profile-v1" \
-            --expect __test_exit=0 "$self/../daimos-test-crt0-v1.s" \
+            --expect __test_exit=0 "$self/../daimos-test-crt0.s" \
             "$test" "$pi" "$source" > "$work/$cpu-$profile.log" 2>&1 || {
             cat "$work/$cpu-$profile.log"; exit 1;
         }

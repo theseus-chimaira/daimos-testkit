@@ -49,13 +49,13 @@ def run_fixture(work, testkit, daimos, sim, name, task):
         adapter = work / "d6codec_vfs_baseline_v1422.s"
     elif name == "grouped":
         fixture = work / "grouped" / ("%s_bench_v1420.s" % task)
-        engine = daimos / "system/kernel/core/d6codec_stream_v1420.s"
-        adapter = daimos / "system/kernel/core/d6codec_vfs_v1420.s"
+        engine = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_stream_fastpath.s')
+        adapter = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_vfs_fastpath.s')
     else:
         fixture = work / "block" / ("%s_bench_v1421.s" % task)
-        engine = daimos / "system/kernel/core/d6codec_block_stream_v1421.s"
-        adapter = daimos / "system/kernel/core/d6codec_block_vfs_v1421.s"
-    crt = testkit / "tests/validation/daimos-test-crt0-v1.s"
+        engine = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_block_stream.s')
+        adapter = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_block_vfs_state.s')
+    crt = testkit / "tests/validation/daimos-test-crt0.s"
     path = work / ("step-%s-%s" % (name, task))
     cmd = [
         str(Path.home() / "cross/bin/p10run"),

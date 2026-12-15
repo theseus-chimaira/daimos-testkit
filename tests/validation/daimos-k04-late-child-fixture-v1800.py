@@ -19,7 +19,7 @@ def install(kernel):
         move    2,10
         pushj   17,vm_space_destroy
         jumpe   1,proc_finish_vm_done
-proc_finish_prevm_fail_v1081:'''
+proc_finish_prevm_fail:'''
     replacement = '''        ; This subset is non-sleeping: MEMFS direct XIP dispatch,
         ; validated MM extent deletion, and swap backing bitmap detach.
         ; v1800-A: only PID2 owns this physical PREVM pin.
@@ -60,13 +60,13 @@ k04_prevm_pin_bad_v1800:
         pop     17,4
 k04_prevm_bad_v1800:
         seto    1,
-        jrst    proc_finish_prevm_fail_v1081
+        jrst    proc_finish_prevm_fail
 k04_prevm_real_v1800:
         move    1,12
         move    2,10
         pushj   17,vm_space_destroy
         jumpe   1,proc_finish_vm_done
-proc_finish_prevm_fail_v1081:'''
+proc_finish_prevm_fail:'''
     if source.count(anchor) != 1:
         raise ValueError('production PREVM anchor changed')
     source = source.replace(anchor, replacement, 1)

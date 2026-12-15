@@ -27,9 +27,9 @@ def patch(before, after):
         raise SystemExit('v1723: physical hook drift: ' + repr(before))
     source = source.replace(before, after, 1)
 
-patch('''pipe_close_free_v870:
+patch('''pipe_close_free:
         move    1,010
-        movei   2,3''', '''pipe_close_free_v870:
+        movei   2,3''', '''pipe_close_free:
         ; Test-only instrumentation for the first final-close object.
         ; Parent RUN inheritance keeps that object alive until child EXIT.
         skipn   daimos_test_target_v1723

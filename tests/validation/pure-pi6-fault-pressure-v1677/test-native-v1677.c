@@ -93,8 +93,8 @@ case_two_owners_v1677(unsigned int fault)
         if (PROC_TRANSITION(p) || VM_PDP6_BASE(p) ||
             PROC_TRANSITION(q) != (fault == 2U) ||
             VM_PDP6_BASE(q) ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) ||
-            proc_storage_expect_v30(SLOT2_V1677,
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) ||
+            proc_storage_expect(SLOT2_V1677,
                 PROC_STORAGE_PACKED) ||
             pi_depth_v1381 ||
             pi_disable_count_v1381 != pi_restore_count_v1381)

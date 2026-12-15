@@ -39,8 +39,8 @@ boot, backing, out = (Path(p) for p in sys.argv[1:])
 src = boot.read_text()
 mutations = (
     ('drop-v2-version',
-     'h[1] != MEMFS_SNAPSHOT_VERSION_V1480',
-     'h[1] == MEMFS_SNAPSHOT_VERSION_V1480'),
+     'h[1] != MEMFS_SNAPSHOT_VERSION',
+     'h[1] == MEMFS_SNAPSHOT_VERSION'),
     ('skip-commit-last',
      'h[2] + h[3] != blocks',
      'h[2] + h[3] == blocks'),
@@ -65,15 +65,15 @@ def section(start, end):
 
 alloc = section('backstore_alloc:\n',
                 '\n; int backstore_extend(first,old_blocks,new_blocks)')
-verify = section('backstore_verify_allocated_v795:\n',
+verify = section('backstore_verify_allocated:\n',
                  '\n; int backstore_extend(first,old_blocks,new_blocks)\n'
                  '; The existing run must be fully allocated')
 release = section('backstore_free:\n', '\n        .bss\n')
 assert 'backstore_alloc_mark:' in alloc
-assert 'backstore_verify_loop_v795:' in verify
+assert 'backstore_verify_loop:' in verify
 assert 'backstore_free_loop:' in release
 assembled = ('.text\n.globl backstore_alloc\n'
-    '.globl backstore_verify_allocated_v795\n.globl backstore_free\n'
+    '.globl backstore_verify_allocated\n.globl backstore_free\n'
     + alloc + '\n' + verify + '\n' + release + '\n')
 (out / 'source-v1536.s').write_text(assembled)
 negatives = (
@@ -82,7 +82,7 @@ negatives = (
     ('lose-allocation-accounting',
      '        addm    010,backstore_blocks_used',
      '        move    010,010'),
-    ('disable-owner-check', '        pushj   17,backstore_verify_allocated_v795',
+    ('disable-owner-check', '        pushj   17,backstore_verify_allocated',
      '        setz    1,'),
 )
 for name, before, after in negatives:
@@ -119,7 +119,7 @@ run_native()
         --exec-mode step --start 1000 --step-limit 1000000 \
         --timeout 40 --workdir "$work/run-$name" \
         --name "snapshot-swap-$name-v1536" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$source" "$native" > "$work/native-$name.log" 2>&1
 }
 if ! run_native baseline "$work/source-v1536.s"; then

@@ -63,7 +63,7 @@ run()
         --mode deposit --exec-mode step --start 1000 \
         --step-limit 200000 --timeout 25 --workdir "$work/run-$name" \
         --name "mm-free-pi6-v39-$name" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-mm-free-pi6-20261207-v39.s" "$work/$name.s" \
         > "$work/$name.log" 2>&1
 }

@@ -40,7 +40,7 @@ cleanup()
 }
 trap cleanup EXIT HUP INT TERM
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/pty-run" "$kit/tools/pty-run-v1.c"
+    -o "$work/pty-run" "$kit/tools/pty-run.c"
 
 fixture=${V1673_FIXTURE_BUILD:-$work/fixture}
 if [ -z "${V1673_FIXTURE_BUILD:-}" ]; then
@@ -108,7 +108,7 @@ for variant in general strict; do
             BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
             TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
             DAIMOS_PURE_MRES_ENABLED=1 \
-            DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
+            DAIMOS_SWAPLESS_ONLY="$strict" \
             SYSTEM_INIT_DXR="$fixture/v1673-test-init.dxr" \
             SYSTEM_MOUNTALL_DXR="$fixture/v1673-test-sleep.dxr" \
             > "$work/$variant-build.log" 2>&1 || {
@@ -129,10 +129,10 @@ for variant in general strict; do
         echo 'FAIL v1673: TSFS root does not contain exact tiny child' >&2
         exit 1
     }
-    grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$build/kinit.map"
+    grep -q '^proc_pure_mres_package[[:space:]]' "$build/kinit.map"
     if [ "$strict" = 0 ]; then
-        grep -q '^proc_swap_mres_package_v481[[:space:]]' "$build/kinit.map"
-    elif grep -q '^proc_swap_mres_package_v481[[:space:]]' \
+        grep -q '^proc_swap_mres_package[[:space:]]' "$build/kinit.map"
+    elif grep -q '^proc_swap_mres_package[[:space:]]' \
         "$build/kinit.map"; then
         echo 'FAIL v1673: strict TSFS still links DISK SWAP MRES' >&2
         exit 1

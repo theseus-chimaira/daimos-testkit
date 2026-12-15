@@ -15,25 +15,25 @@ python3 - "$DAIMOS_REPO" "$work" <<'PY'
 from pathlib import Path
 import sys
 repo,work=(Path(s) for s in sys.argv[1:])
-source=(repo/'system/kernel/fs/dtfs_intent_first_write_v1553.s').read_text()
-assert source.count('pushj   17,dtfs_intent_owned_verify_v1554')==1
-assert source.count('pushj   17,dtfs_first_post_io_check_v1554')==2
+source=(repo/'system/kernel/fs/dtfs_intent_first_write.s').read_text()
+assert source.count('pushj   17,dtfs_intent_owned_verify')==1
+assert source.count('pushj   17,dtfs_first_post_io_check')==2
 mutants=(
     ('bypass-already-armed-physical-check',
-     'pushj   17,dtfs_intent_owned_verify_v1554',
+     'pushj   17,dtfs_intent_owned_verify',
      'setz    1,                      ; false physical verification'),
     ('ignore-physical-readback-failure',
-     'pushj   17,dtfs_intent_owned_verify_v1554\n'
-     '        jumpn   1,dtfs_first_refuse_v1553',
-     'pushj   17,dtfs_intent_owned_verify_v1554\n'
-     '        jumpe   1,dtfs_first_refuse_v1553'),
+     'pushj   17,dtfs_intent_owned_verify\n'
+     '        jumpn   1,dtfs_first_refuse',
+     'pushj   17,dtfs_intent_owned_verify\n'
+     '        jumpe   1,dtfs_first_refuse'),
     ('skip-post-readback-owner-check',
-     'pushj   17,dtfs_first_post_io_check_v1554\n'
-     '        jumpn   1,dtfs_first_refuse_v1553\n'
-     '        jrst    dtfs_first_allowed_v1553',
+     'pushj   17,dtfs_first_post_io_check\n'
+     '        jumpn   1,dtfs_first_refuse\n'
+     '        jrst    dtfs_first_allowed',
      'setz    1, ; post-readback owner and media check lost\n'
-     '        jumpn   1,dtfs_first_refuse_v1553\n'
-     '        jrst    dtfs_first_allowed_v1553'),
+     '        jumpn   1,dtfs_first_refuse\n'
+     '        jrst    dtfs_first_allowed'),
     ('skip-post-readback-high-ID',
      'came    2,015',
      'came    2,2'),
@@ -44,14 +44,14 @@ mutants=(
      'came    1,013',
      'came    1,1'),
     ('skip-post-readback-retained-scratch',
-     'dtfs_first_post_io_check_v1554:\n',
-     'dtfs_first_post_io_check_v1554:\n'
+     'dtfs_first_post_io_check:\n',
+     'dtfs_first_post_io_check:\n'
      '        setzm   (011) ; incorrectly abandon unfreed MM owner\n'),
     ('skip-post-readback-lower-ID-pointer',
      'move    1,tsfs_extent_media_base\n'
-     '        jumpe   1,dtfs_first_post_refuse_v1554',
+     '        jumpe   1,dtfs_first_post_refuse',
      'move    1,tsfs_file_shape_base\n'
-     '        jumpe   1,dtfs_first_post_refuse_v1554'),
+     '        jumpe   1,dtfs_first_post_refuse'),
 )
 for name,old,new in mutants:
     assert source.count(old)==1,(name,source.count(old))
@@ -66,12 +66,12 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 320000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-gate-$label-v1554" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-armed-gate-v1554.s" \
         "$source" > "$work/$label.log" 2>&1
 }
 
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_first_write_v1553.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_first_write.s"; then
     tail -65 "$work/baseline.log" >&2
     echo 'FAIL v1554: native already-armed gate' >&2
     exit 1

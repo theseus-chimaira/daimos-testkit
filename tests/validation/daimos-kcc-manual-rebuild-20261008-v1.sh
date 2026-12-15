@@ -23,7 +23,7 @@ contains STATUS:0
 timeout $KCC_TIMEOUT
 end
 EOF_PROBES
-cc -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty" "$os_testkit/tools/pty-run-v1.c"
+cc -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty" "$os_testkit/tools/pty-run.c"
 printf '%s\n' 'Building DAIMOS disk image and native compiler bootstrap...'
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     BUILD="$work/boot" PDP10_PREFIX="$PDP10_PREFIX" \
@@ -34,7 +34,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         exit 1
     }
 printf '%s\n' 'Running real KCC CC.C source compilation through target MAKE...'
-"$os_testkit/tools/daimos-simh-harness-v4.sh" \
+"$os_testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
     --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
     --work-dir "$work/run" --markdown-report "$work/report.md"

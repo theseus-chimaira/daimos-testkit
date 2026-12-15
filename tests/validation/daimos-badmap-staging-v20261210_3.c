@@ -8,7 +8,7 @@
 static struct blockset blockset_boot_state;
 static kword_t blockset_boot_badmap_start = 1UL;
 static kword_t blockset_boot_badmap_blocks = 1UL;
-kword_t kinit_block_scratch_v20261210_1[BLOCKSET_BLOCK_WORDS];
+kword_t kinit_block_scratch[BLOCKSET_BLOCK_WORDS];
 static kword_t sector[BLOCKSET_BLOCK_WORDS];
 static unsigned int reads;
 static unsigned int fail_read;
@@ -35,8 +35,8 @@ static void
 setup(void)
 {
         memset(sector, 0, sizeof(sector));
-        memset(kinit_block_scratch_v20261210_1, 0,
-            sizeof(kinit_block_scratch_v20261210_1));
+        memset(kinit_block_scratch, 0,
+            sizeof(kinit_block_scratch));
         blockset_boot_state.members = 1U;
         blockset_boot_badmap_blocks = 1UL;
         sector[0] = BADMAP_MAGIC;
@@ -63,7 +63,7 @@ main(void)
         if (stage() != 0 || reads != 3U)
                 return 1;
         staged = blockset_boot_badmap_staged();
-        if (staged != kinit_block_scratch_v20261210_1 + BADMAP_HEADER_WORDS ||
+        if (staged != kinit_block_scratch + BADMAP_HEADER_WORDS ||
             staged[0] != sector[4] || staged[1] != sector[5])
                 return 2;
         setup(); sector[5] = sector[4];

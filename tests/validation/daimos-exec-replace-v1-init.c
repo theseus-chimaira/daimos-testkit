@@ -15,8 +15,8 @@ fail(void)
 int
 main(void)
 {
-        kword_t exec_block[SYS_EXEC_V1_FIXED_WORDS + 2U * U_PATH_WORDS];
-        struct sys_exec_v1 *exec;
+        kword_t exec_block[SYS_EXEC_FIXED_WORDS + 2U * U_PATH_WORDS];
+        struct sys_exec_args *exec;
         unsigned int path_words;
         unsigned int total;
         unsigned int i;
@@ -37,13 +37,13 @@ main(void)
         if (u_s6_pack(path_dsh, U_PATH_WORDS, "/SYSTEM/EXEC/DSH") != 0)
                 fail();
         path_words = 1U + ((unsigned int)path_dsh[0] + 5U) / 6U;
-        total = SYS_EXEC_V1_FIXED_WORDS;
+        total = SYS_EXEC_FIXED_WORDS;
         for (i = 0U; i < path_words; ++i)
                 exec_block[total++] = path_dsh[i];
         for (i = 0U; i < path_words; ++i)
                 exec_block[total++] = path_dsh[i];
-        exec = (struct sys_exec_v1 *)exec_block;
-        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, total);
+        exec = (struct sys_exec_args *)exec_block;
+        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION, total);
         exec->argc = 1UL;
         exec->envc = 0UL;
         if (!malformed_v190_check(exec_block, total, path_words))

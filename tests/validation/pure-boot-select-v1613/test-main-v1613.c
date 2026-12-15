@@ -1,4 +1,4 @@
-/* Appended after real source-linked proc_swap_minit_v481(). */
+/* Appended after real source-linked proc_swap_minit(). */
 static int
 check_case_v1613(int rc, kword_t blocks, unsigned int expect_pure,
     unsigned int expect_disk, unsigned int expect_discover)
@@ -15,16 +15,16 @@ check_case_v1613(int rc, kword_t blocks, unsigned int expect_pure,
     pure_diag_v1613 = 0U;
     proc_swap_reclaim = 0UL;
     proc_swap_service_one = 0UL;
-    proc_swap_term_v1666 = 0UL;
+    proc_swap_term = 0UL;
     backstore_bitmap_words = 0UL;
     backstore_init = 0UL;
     backstore_alloc = 0UL;
     backstore_free = 0UL;
-    backstore_verify_allocated_v795 = 0UL;
-    backstore_read_jump_v20261210_8 = 0UL;
-    backstore_write_jump_v20261210_8 = 0UL;
+    backstore_verify_allocated = 0UL;
+    backstore_read_jump = 0UL;
+    backstore_write_jump = 0UL;
 
-    proc_swap_minit_v481();
+    proc_swap_minit();
 
     if (fatals_v1613 || discover_calls_v1613 != expect_discover ||
         pure_installs_v1613 != expect_pure ||
@@ -41,15 +41,15 @@ check_case_v1613(int rc, kword_t blocks, unsigned int expect_pure,
     }
     if ((expect_pure && (proc_swap_reclaim != 06000UL ||
         proc_swap_service_one != 06001UL ||
-        proc_swap_term_v1666 != 06002UL)) ||
+        proc_swap_term != 06002UL)) ||
         (expect_disk && (proc_swap_reclaim != 07000UL ||
         proc_swap_service_one != 07001UL ||
-        proc_swap_term_v1666 != 07007UL ||
-            backstore_read_jump_v20261210_8 != 07010UL ||
-            backstore_write_jump_v20261210_8 != 07011UL)) ||
+        proc_swap_term != 07007UL ||
+            backstore_read_jump != 07010UL ||
+            backstore_write_jump != 07011UL)) ||
         (!expect_pure && !expect_disk &&
         (proc_swap_reclaim || proc_swap_service_one ||
-         proc_swap_term_v1666))) {
+         proc_swap_term))) {
         fputs("FAIL KINIT v1613: wrong resident trampoline patches\n",
             stderr);
         return 1;

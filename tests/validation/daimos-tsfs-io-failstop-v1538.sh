@@ -16,31 +16,31 @@ import sys
 
 repo, work, tests = (Path(s) for s in sys.argv[1:])
 src = (repo / 'system/kernel/fs/tsfs_runtime.s').read_text()
-proc = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
+proc = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
 table = src[src.index('tsfs_file_record:\n'):
             src.index('; kword_t *tsfs_node_record(', src.index('tsfs_file_record:\n'))]
 data = src[src.index('tsfs_read_words:\n'):src.index('tsfs_mount_set:\n')]
-gate = proc[proc.index('kcore_root_fs_io_failure_v1538:\n'):]
-assert table.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
-assert data.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
-assert data.count('jumpn   1,tsfs_read_words_io_error_v1538') == 2
+gate = proc[proc.index('kcore_root_fs_io_failure:\n'):]
+assert table.count('pushj   17,kcore_root_fs_io_failure') == 1
+assert data.count('pushj   17,kcore_root_fs_io_failure') == 1
+assert data.count('jumpn   1,tsfs_read_words_io_error') == 2
 assert gate.count('halt    .') == 3
 header = ('.text\n.globl tsfs_file_record\n.globl tsfs_read_words\n'
           '.equ TSFS_EXT_BLOCK,1\n.equ TSFS_RESTART_WORDS,0400\n'
           '.equ TSFS_DECODE_OWNER,011\n'
-          '.globl kcore_critical_media_root_halt_v1515\n'
-          '.globl kcore_critical_media_swap_halt_v1515\n')
+          '.globl kcore_critical_media_root_halt\n'
+          '.globl kcore_critical_media_swap_halt\n')
 linked = header + table + data + gate
 (work / 'linked-v1538.s').write_text(linked)
 mutations = (
-    ('no-table-owner', 'move    2,011\n        pushj   17,kcore_root_fs_io_failure_v1538',
+    ('no-table-owner', 'move    2,011\n        pushj   17,kcore_root_fs_io_failure',
      'move    2,011\n        pushj   17,test_no_halt_v1538'),
-    ('wrong-table-owner', 'move    2,011\n        pushj   17,kcore_root_fs_io_failure_v1538',
-     'movei   2,2\n        pushj   17,kcore_root_fs_io_failure_v1538'),
-    ('no-stored-gate', 'jumpn   1,tsfs_read_words_io_error_v1538',
+    ('wrong-table-owner', 'move    2,011\n        pushj   17,kcore_root_fs_io_failure',
+     'movei   2,2\n        pushj   17,kcore_root_fs_io_failure'),
+    ('no-stored-gate', 'jumpn   1,tsfs_read_words_io_error',
      'jumpn   1,tsfs_read_words_fail'),
-    ('no-root-classification', 'camn    1,2\n        jrst    kcore_root_fs_io_halt_v1538',
-     'camn    1,1\n        jrst    kcore_root_fs_io_halt_v1538'),
+    ('no-root-classification', 'camn    1,2\n        jrst    kcore_root_fs_io_halt',
+     'camn    1,1\n        jrst    kcore_root_fs_io_halt'),
 )
 for label, old, new in mutations:
     n = linked.count(old)
@@ -105,7 +105,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
         --workdir "$work/run-$label" --name "tsfsio-$label-v1538" \
         --expect "__test_exit=$expect" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$testname-v1538.s" "$source" \
         > "$work/$label.log" 2>&1
 }
@@ -121,8 +121,8 @@ halt = re.search(r'HALT instruction, PC: ([0-7]{6})', report)
 assert halt is not None, 'no native HALT'
 syms = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$', labels))
 pc = halt.group(1)
-assert pc == syms['kcore_critical_media_root_halt_v1515']
-assert pc != syms['kcore_critical_media_swap_halt_v1515']
+assert pc == syms['kcore_critical_media_root_halt']
+assert pc != syms['kcore_critical_media_swap_halt']
 print('v1538 TSFS: root HALT PC=' + pc)
 PY
 }

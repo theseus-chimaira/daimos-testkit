@@ -155,7 +155,7 @@ daimos_v1584_dr_done_normal:
 ''' + source)
     driver.write_text(source)
 
-    store = root / 'storage/backstore_entry_v484.s'
+    store = root / 'storage/backstore_entry.s'
     source = store.read_text()
     anchor = 'backstore_enabled: .block 1\n'
     new = anchor + '; Test-only physical v1584 overlap counters.\n'

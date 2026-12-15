@@ -15,7 +15,7 @@ def prepare(kit, build, probe, work, prefix):
                         "pure-k05-secondary-physical-v1845/prepare-v1845.py"))
     core = link["symbols"](build / "kcore.map")
     for name in ("proc_exit_current", "proc_idle_loop", "proc_sched_pi_tick",
-                 "proc_finish_service_v881", "proc_has_live_user",
+                 "proc_finish_service", "proc_has_live_user",
                  "proc_timer_clock",
                  "proc_current_slot", "proc_high_slot", "proc_table"):
         if name not in core:
@@ -70,7 +70,7 @@ def prepare(kit, build, probe, work, prefix):
     # post-VM scan itself must not release a foreign target.
     for i in range(1,4):
         new += ("nobreak all\nbreak %06o\ncont\n" %
-                core["proc_finish_service_v881"] +
+                core["proc_finish_service"] +
                 "echo V1911_ORIGINAL_IDLE_RETRY_%d\n" % i +
                 snapshot("IDLE_RETRY_%d" % i) +
                 "nobreak all\nbreak %06o\ncont\n" % core["proc_idle_loop"] +
@@ -83,7 +83,7 @@ def prepare(kit, build, probe, work, prefix):
             snapshot("LAST_PI6") +
             "echo V1911_OPERATOR_STOP_NO_CHILD_HALT\nexit\n")
     if new.count("break %06o\n" % core["proc_exit_current"])!=3 or \
-       new.count("break %06o\n" % core["proc_finish_service_v881"])!=3 or \
+       new.count("break %06o\n" % core["proc_finish_service"])!=3 or \
        new.count("break %06o\n" % core["proc_idle_loop"])!=6:
         raise ValueError("last-child original exit/idle trace gates wrong")
     script = script[:-len(old_tail)] + new
@@ -99,7 +99,7 @@ def prepare(kit, build, probe, work, prefix):
         "pending %06o\nclock %06o\n"
         "live_check %06o\n" %
         (core["proc_exit_current"],core["proc_idle_loop"],
-         core["proc_finish_service_v881"],core["proc_sched_pi_tick"],
+         core["proc_finish_service"],core["proc_sched_pi_tick"],
          pending,core["proc_timer_clock"],
          core["proc_has_live_user"]),encoding="ascii")
     print("v1911: original nonquarantined child EXIT x3, then last-user idle x3")

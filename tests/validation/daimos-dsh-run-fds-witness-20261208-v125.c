@@ -21,7 +21,7 @@ int main(int argc,kword_t **argv,kword_t **envp)
 {
         unsigned int mask,off,maps,mode;
         kword_t block[48], status;
-        struct sys_run_v2 *run=(struct sys_run_v2 *)block;
+        struct sys_run *run=(struct sys_run *)block;
         int fd,pid,m;
         char arg[2];
         (void)envp;
@@ -41,7 +41,7 @@ int main(int argc,kword_t **argv,kword_t **envp)
         arg[1]=0;
         for(mode=0;mode<2;++mode)for(mask=0;mask<8;++mask){
                 arg[0]=(char)('0'+mask);
-                off=append(block,SYS_RUN_V2_FIXED_WORDS,"/SYSTEM/EXEC/DSH");
+                off=append(block,SYS_RUN_FIXED_WORDS,"/SYSTEM/EXEC/DSH");
                 off=append(block,off,"DSH");
                 off=append(block,off,mode?"/CONFIG/V125REDIR":"/CONFIG/V125RUN");
                 off=append(block,off,arg);
@@ -50,7 +50,7 @@ int main(int argc,kword_t **argv,kword_t **envp)
                         block[off++]=SYS_RUN_FD_MAP(fd,fd);++maps;
                 }
                 block[off++]=SYS_RUN_FD_MAP(7,1);
-                run->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,off);
+                run->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,off);
                 run->flags=SYS_RUN_PGRP_INHERIT;run->pgrp=0;
                 run->fdmap_count=maps;run->argc=3U;run->envc=0;
                 pid=dsys_run(run);

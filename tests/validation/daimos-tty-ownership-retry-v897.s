@@ -140,13 +140,13 @@ done: movem 1,__test_exit
  ; reset entry returns void, intentionally discarding the MM error.
 .globl proc_tty_line_reset
 proc_tty_line_reset:
- pushj 17,proc_tty_line_try_reset_v897
+ pushj 17,proc_tty_line_try_reset
  popj 17,
 
 ; The test helper models the exact ownership contract of the real C
 ; wrapper: a failed mm_free keeps a nonzero line base and returns -1.
-.globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+.globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
  aos __reset_calls
  jumpe 1,try_valid
  jrst bad_tty

@@ -45,7 +45,7 @@ trap cleanup EXIT HUP INT TERM
 mkdir -p "$work"
 touch "$media"
 "$host_cc" -std=c99 -O2 -Wall -Wextra -Werror -o "$tcp" \
-        "$(dirname "$0")/../../tools/tcp-run-v1.c"
+        "$(dirname "$0")/../../tools/tcp-run.c"
 
 # Build once to create the system disk and userland.  DTC0 is deliberately
 # wired to media outside the build tree so the formatted tape survives the

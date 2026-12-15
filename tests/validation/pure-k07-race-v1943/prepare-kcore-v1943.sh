@@ -34,9 +34,9 @@ k=repo/'system/kernel'
 p=b/'kcore-asm/vfs.s'
 s=(k/'fs/vfs.s').read_text()
 assert p.read_text()==s
-a='vfs_unmount_sync_v1931:\n        move    1,-1(17)'
+a='vfs_unmount_sync:\n        move    1,-1(17)'
 assert s.count(a)==1
-p.write_text('.globl proc_sleep_ticks\n'+s.replace(a,'''vfs_unmount_sync_v1931:
+p.write_text('.globl proc_sleep_ticks\n'+s.replace(a,'''vfs_unmount_sync:
         ; Test only: hold actual DTFS barrier during real PI6 sleep.
         skipe   -2(17)
         jrst    v1943_quiesce_sleep
@@ -73,8 +73,8 @@ cmp "$work/vfs-test-v1943.s" "$b/kcore-asm/vfs.s"
 cmp "$work/exec-test-v1943.s" "$b/kcore-asm/exec.s"
 grep '^v1943_.*done' "$b/kcore.map"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/mkdtfs-v1943" "$DAIMOS_REPO/tools/host/mkdtfs.c"
-rm "$b/media/dtc3-home-v22.tap"
-"$work/mkdtfs-v1943" --durable-v1550 -o "$b/media/dtc3-home-v22.tap"
-python3 "$kit/tests/diagnostics/pure-quiesce-run-v1646/check-v2-v1647.py" "$b/media/dtc3-home-v22.tap"
+rm "$b/media/dtc3-home.tap"
+"$work/mkdtfs-v1943" --durable -o "$b/media/dtc3-home.tap"
+python3 "$kit/tests/diagnostics/pure-quiesce-run-v1646/check-v2-v1647.py" "$b/media/dtc3-home.tap"
 sh "$kit/tests/diagnostics/pure-full-restore-v1638/prepare-media-v1638.sh" "$work" "$b"
 echo "V1943_BUILD=$b"

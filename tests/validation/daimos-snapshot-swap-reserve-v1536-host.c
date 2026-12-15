@@ -10,7 +10,7 @@
 #include <string.h>
 
 #include "proc_swap.h"
-#include "proc_storage_map_v28.h"
+#include "proc_storage_map.h"
 #include "fs_mres.h"
 #include "bstore.h"
 #include "bcache.h"
@@ -26,7 +26,7 @@
 
 struct proc_swap_record *proc_swap_records;
 kword_t proc_swap_blocks_used;
-struct proc_storage_map_v28 proc_storage_runtime_v29;
+struct proc_storage_map proc_storage_runtime;
 kword_t *backstore_bitmap;
 kword_t backstore_blocks;
 kword_t backstore_blocks_used;
@@ -135,8 +135,8 @@ v1536_reset(kword_t version)
     memset(v1536_header, 0, sizeof(v1536_header));
     proc_swap_records = 0;
     proc_swap_blocks_used = 999UL;
-    proc_storage_runtime_v29.words = 0;
-    proc_storage_runtime_v29.slots = 0U;
+    proc_storage_runtime.words = 0;
+    proc_storage_runtime.slots = 0U;
     backstore_bitmap = 0;
     backstore_blocks = V1536_BLOCKS;
     backstore_blocks_used = 777UL;
@@ -162,8 +162,8 @@ v1536_check(int expect_reserved, const char *description)
     v1536_require(v1536_reads == 1U, "exact header read");
     v1536_require(v1536_invalidates == 1U, "cache invalidation");
     v1536_require(proc_swap_records != 0, "swap table installed");
-    v1536_require(proc_storage_runtime_v29.words != 0 &&
-        proc_storage_runtime_v29.slots == 16U, "slot map installed");
+    v1536_require(proc_storage_runtime.words != 0 &&
+        proc_storage_runtime.slots == 16U, "slot map installed");
     v1536_require(proc_swap_blocks_used == 0UL, "zero swap usage");
     v1536_require(backstore_blocks == V1536_BLOCKS, "backing capacity");
     v1536_require(backstore_blocks_used ==

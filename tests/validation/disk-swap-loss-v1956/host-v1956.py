@@ -44,7 +44,7 @@ def before_release(token, coremap, examine, read):
     assert read(base+read_pc)==opcode
     # Dedicated fail-stop leaf: CONO PI OFF, CAIE/JRST for root,
     # root HALT/JRST, CAIE/JRST for backing, then backing HALT.
-    halt = sym('kcore_critical_device_lost_v1515')+7
+    halt = sym('kcore_critical_device_lost')+7
     assert read(halt) == (0o254200 << 18) | halt
     state.update(base=base, pc=base+read_pc+1, active=base+active_off,
                  halt=halt)
@@ -68,7 +68,7 @@ def after_release(token, coremap, examine, read, read_range, send, wait, output,
     assert read(sym('backstore_blocks_used'))==64
     ptr=read(sym('proc_table'))
     records=read(sym('proc_swap_records'))
-    mode=read(sym('proc_storage_runtime_v29'))
+    mode=read(sym('proc_storage_runtime'))
     meta=read(ptr+6)
     vm=read(ptr+7)
     record=read(records+2)

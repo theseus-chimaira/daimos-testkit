@@ -35,9 +35,9 @@ python3 "$self/daimos-simh-aap-hardware-v24.py" \
     "$boot_ini" "$work/aap-like-v34.ini"
 
 cc -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty-run-v34" \
-    "$testkit/tools/pty-run-v1.c"
+    "$testkit/tools/pty-run.c"
 
-"$testkit/tools/daimos-simh-harness-v4.sh" \
+"$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$work/aap-like-v34.ini" \
     --simh "$simh" --pty-run "$work/pty-run-v34" \

@@ -18,7 +18,7 @@ def once(source, old, new, name):
 def inject(root):
     proc = root / "proc/proc_pdp6.s"
     swap = root / "proc/proc_swap_pdp6.s"
-    backing = root / "storage/backstore_entry_v484.s"
+    backing = root / "storage/backstore_entry.s"
 
     source = proc.read_text()
     anchor = ("daimos_test_sleep_normal_v1150:\n"
@@ -40,10 +40,10 @@ def inject(root):
 
     source = swap.read_text()
     for start_label, end_label, counter in (
-        ("proc_swap_service_restore_done_v842:",
+        ("proc_swap_service_restore_done:",
          "proc_swap_service_pressure:", "daimos_v1510_restore_count"),
-        ("proc_swap_service_exchanged_v834:",
-         "proc_swap_service_no_pair_v834:", "daimos_v1510_exchange_count"),
+        ("proc_swap_service_exchanged:",
+         "proc_swap_service_no_pair:", "daimos_v1510_exchange_count"),
     ):
         if source.count(start_label) != 1 or source.count(end_label) != 1:
             raise ValueError("v1510: ambiguous service branch: " + start_label)

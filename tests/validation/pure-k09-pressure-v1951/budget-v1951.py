@@ -19,7 +19,7 @@ GLOBALS = ('mm_core_words', 'mm_extent_capacity', 'mm_extent_count',
            'mm_arena_count', 'sys_resident_words_immediate',
            'vfs_namespace_root', 'backstore_blocks', 'proc_current_slot',
            'proc_high_slot', 'proc_swap_reclaim', 'proc_swap_service_one',
-           'proc_swap_term_v1666')
+           'proc_swap_term')
 
 
 def digest(path):
@@ -91,9 +91,9 @@ def verify(build, work, prefix, core, pure, trace=None, write=True):
     resident = get('sys_resident_words_immediate') & MASK
     assert get('sys_resident_words_immediate') >> 18 == 0o201140
     if pure:
-        m = symbols(build/'pure-mres-v1612.map')
-        targets = ('proc_pure_mres_reclaim_v1612','proc_pure_mres_service_v1612',
-                   'pdp6_pure_detach_v1609')
+        m = symbols(build/'pure-mres.map')
+        targets = ('proc_pure_mres_reclaim','proc_pure_mres_service',
+                   'pdp6_pure_detach')
         bases = [ (get(n)&MASK)-m[q] for n,q in zip(GLOBALS[-3:],targets)]
         assert len(set(bases)) == 1 and bases[0] >= s['__kcore_low_end']
         assert all(get(n)>>18 == 0o254000 for n in GLOBALS[-3:])
@@ -123,7 +123,7 @@ def verify(build, work, prefix, core, pure, trace=None, write=True):
     # SYS_MEMINFO includes the fixed table between KCORE and MRES.
     # Subtract it to report linked resident code/data without double count.
     table=2*capacity
-    assert core*1024-managed == s['d6b_image_start_v1458']+resident
+    assert core*1024-managed == s['d6b_image_start']+resident
     # Reconcile the observed resident interval with actual lowmem packages.
     # PCLK boot uses no software-clock fallback; no auxiliary medium means
     # DISK SWAP is not installed even if present in disposable KINIT.
@@ -133,10 +133,10 @@ def verify(build, work, prefix, core, pure, trace=None, write=True):
         hdr=subprocess.check_output([str(prefix/'bin/pdp10-objdump'),'-h',
                                      str(build/(name+'-mres.dobj'))],text=True)
         packages[name]=int(re.search(r'\bresident=(\d+)',hdr)[1])
-    fixed=s['__kcore_low_end']-s['d6b_image_start_v1458']
+    fixed=s['__kcore_low_end']-s['d6b_image_start']
     assert 'PCLK                                  OK' in t
     assert fixed+table+sum(packages.values())==resident
-    report=dict(core=core,pure=pure,fixed_kcore=s['__kcore_low_end']-s['d6b_image_start_v1458'],
+    report=dict(core=core,pure=pure,fixed_kcore=s['__kcore_low_end']-s['d6b_image_start'],
                 fixed_resident=resident-table,mm_table=table,managed=managed,
                 allocated=allocated,free=managed-allocated,
                 boot_kernel_dynamic=kernel_dynamic,

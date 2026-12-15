@@ -10,7 +10,7 @@
 #endif
 
 #define V1077_PATH_WORDS 3U
-#define V1077_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define V1077_PATH_OFF SYS_RUN_FIXED_WORDS
 #define V1077_ARG0_OFF (V1077_PATH_OFF + V1077_PATH_WORDS)
 #define V1077_ARG1_OFF (V1077_ARG0_OFF + V1077_PATH_WORDS)
 #define V1077_MAP_OFF (V1077_ARG1_OFF + 2U)
@@ -39,13 +39,13 @@ static int
 run_child(int mode, int input_fd)
 {
         kword_t block[V1077_REQ_WORDS];
-        struct sys_run_v2 *req;
+        struct sys_run *req;
         unsigned int i;
 
         for (i = 0U; i < V1077_REQ_WORDS; ++i)
                 block[i] = 0UL;
-        req = (struct sys_run_v2 *)block;
-        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        req = (struct sys_run *)block;
+        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             V1077_REQ_WORDS);
         req->flags = SYS_RUN_PGRP_INHERIT;
         req->argc = 2UL;

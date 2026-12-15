@@ -17,8 +17,7 @@ mkdir -p "$work"
 # Extract the exact production rename body.  Supply only the shared restore tail
 # which normally precedes it in dtfs_runtime.s.
 {
-    printf '%s\n' '.set DTFS_ENABLE_TENEX,1' '.set DTFS_ENABLE_ITS,1' \
-        '.set DTFS_ENABLE_FOREIGN,1'
+    printf '%s\n' '.text'
     cat <<'ASM'
 .text
 ; The extracted routine references the shared resident stack constant.
@@ -43,5 +42,5 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
     --start 1000 --step-limit 1000000 --timeout 20 \
     --workdir "$work/run" --name daimos-dtfs-rename-v1 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/oracle.s" "$work/rename.s" >/dev/null
-printf '%s\n' 'dtfs-rename: PASS (native/TENEX/ITS, destination-exists, cross-mount reject)'
+    "$self/daimos-test-crt0.s" "$work/oracle.s" "$work/rename.s" >/dev/null
+printf '%s\n' 'dtfs-rename: PASS (native, destination-exists, cross-mount reject)'

@@ -160,8 +160,8 @@ scan_bad_v1082:
         setz    1,
         popj    17,
 
-        .globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+        .globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
         aos     __reset_calls
         jumpn   1,reset_bad_v1082
         skipn   __blocked

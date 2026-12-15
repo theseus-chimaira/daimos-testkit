@@ -65,7 +65,7 @@ EOF
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
   --start 1000 --step-limit 25000 --timeout 15 --workdir "$work/run" \
   --name daimos-disk-bridge-v710 --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" \
+  "$self/daimos-test-crt0.s" \
   "$DAIMOS_REPO/system/kernel/drivers/dsk270.s" \
   "$DAIMOS_REPO/system/kernel/drivers/drm236.s" "$work/probe.s" \
   > "$work/log" 2>&1 || { cat "$work/log"; exit 1; }

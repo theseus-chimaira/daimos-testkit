@@ -140,7 +140,7 @@ old='''dpy_list_done:
 new='''dpy_list_done:
         move 4,dpy_list_base
         movem 4,daimos_test_active_v913
-        move 4,dpy_list_orphan_v912
+        move 4,dpy_list_orphan
         movem 4,daimos_test_orphan_v913
         pop 17,011'''
 if source.count(old)!=1:

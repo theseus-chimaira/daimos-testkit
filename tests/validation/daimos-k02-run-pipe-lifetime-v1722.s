@@ -79,7 +79,7 @@ check_child_map:
         jrst    fail_4
 
         movei   1,child_uarea+026
-        pushj   17,file_commit_refs_v142
+        pushj   17,file_commit_refs
         move    1,pipe_obj+3
         camn    1,[3,,2]
         jrst    check_false_tsfs
@@ -94,7 +94,7 @@ child_close:
         ; TSFS sync refuses after PIPE closes have already committed.
         ; Retain only the TSFS FILE entry across that independent failure.
         movei   1,child_uarea+026
-        pushj   17,file_close_all_at_v865
+        pushj   17,file_close_all_at
         camn    1,[-1]
         jrst    child_refused
         jrst    fail_7
@@ -133,7 +133,7 @@ check_child_witness:
 
 child_retry:
         movei   1,child_uarea+026
-        pushj   17,file_close_all_at_v865
+        pushj   17,file_close_all_at
         jumpe   1,child_closed
         jrst    fail_34
 child_closed:
@@ -159,7 +159,7 @@ parent_close:
         ; writer then refuses exact MM release. FILE must retain that FD
         ; and the PIPE counts unchanged for another teardown pass.
         movei   1,parent_uarea+026
-        pushj   17,file_close_all_at_v865
+        pushj   17,file_close_all_at
         camn    1,[-1]
         jrst    check_parent_failed
         jrst    fail_13
@@ -195,7 +195,7 @@ retry_parent:
         ; Only the still-owned writer should be replayed after release
         ; becomes possible. The closed reader and TSFS fd stay closed.
         movei   1,parent_uarea+026
-        pushj   17,file_close_all_at_v865
+        pushj   17,file_close_all_at
         jumpe   1,check_final_clear
         jrst    fail_21
 check_final_clear:

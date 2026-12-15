@@ -60,7 +60,7 @@ D6FS 1+5367 SUPER 0/1
 Existing relevant independently rerun accepted components:
 `daimos-snapshot-swap-reserve-v1536.sh` (KINIT v1/v2 snapshot
 reservation, real PDP-6 BACKSTORE alloc/free, seven rejected unsafe
-mutations); `daimos-swap-in-real-transaction-v1316.sh` (real PDP-6
+mutations); `daimos-swap-in-real-transaction.sh` (real PDP-6
 MM pin/restore/free and three rejected unsafe mutants but TEST-controlled
 backing read); `daimos-logstore-append-v1.sh` and
 `daimos-logstore-direct-read-native-v706.sh` (PDP-6 native LOGSTORE

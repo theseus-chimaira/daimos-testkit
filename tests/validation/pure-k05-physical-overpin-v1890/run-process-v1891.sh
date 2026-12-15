@@ -33,6 +33,6 @@ if [ "$rc" -ne 0 ]; then
     exit 1
 fi
 python3 "$here/verify-process-v1891.py" "$kit" "$V1891_BUILD" "$work"
-sha256sum "$V1891_BUILD/kcore.dxr" "$V1891_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1891_BUILD/kcore.dxr" "$V1891_BUILD/pure-mres.dxr" \
     "$work/physical.clean"
 echo "v1891 exact physical process-table evidence: $work"

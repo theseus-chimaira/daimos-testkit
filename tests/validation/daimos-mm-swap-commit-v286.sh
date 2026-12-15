@@ -66,7 +66,7 @@ printf 'break %s;examine %s;go\n' "$insert_addr" "$extent_addr" >> "$simh_ini"
 slot_addr=$(awk '$1=="proc_current_slot" {print $2;exit}' "$boot/kcore.map")
 sched_addr=$(awk '$1=="proc_sched_cursor" {print $2;exit}' "$boot/kcore.map")
 [ -n "$slot_addr" ] && [ -n "$sched_addr" ] || exit 1
-for sym in proc_swap_out proc_swap_in proc_swap_service_one backstore_read backstore_write proc_storage_publish_v30 proc_storage_expect_v30 backstore_free mm_unpin mm_free; do
+for sym in proc_swap_out proc_swap_in proc_swap_service_one backstore_read backstore_write proc_storage_publish proc_storage_expect backstore_free mm_unpin mm_free; do
     pc=$(awk -v x="$sym" '$1==x {print $2;exit}' "$boot/kcore.map")
     [ -n "$pc" ] || exit 1
     printf 'break %s;examine %s;examine %s;examine 1;go\n' "$pc" "$slot_addr" "$sched_addr" >> "$simh_ini"

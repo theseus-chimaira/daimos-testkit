@@ -17,14 +17,14 @@ boot="$DAIMOS_REPO/system/boot/pdp6"
 if ! make -s -C "$boot" BUILD="$work" ROOT=tape \
     BOOT_PROFILE=lowmem COMPILER=gcc \
     DAIMOS_PURE_MRES_ENABLED=1 \
-    "$work/purev1612-mres.dobj" >"$work/build.log" 2>&1; then
+    "$work/pure-mres.dobj" >"$work/build.log" 2>&1; then
     tail -60 "$work/build.log" >&2
     exit 1
 fi
-test -s "$work/pure-mres-v1612.fold"
-grep -q '^FOLD[[:space:]]' "$work/pure-mres-v1612.fold"
+test -s "$work/pure-mres.fold"
+grep -q '^FOLD[[:space:]]' "$work/pure-mres.fold"
 section=$("$PDP10_PREFIX/bin/pdp10-objdump" -h \
-    "$work/purev1612-mres.dobj" | grep '^mres:')
+    "$work/pure-mres.dobj" | grep '^mres:')
 echo "$section" | grep -q 'resident=1758' || {
     echo "FAIL v1612: GCC PURE MRES is not 1758 words: $section" >&2
     exit 1

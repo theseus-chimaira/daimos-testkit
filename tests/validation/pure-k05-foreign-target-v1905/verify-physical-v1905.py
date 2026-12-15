@@ -39,7 +39,7 @@ def verify(kit, build, work):
     script = (work / "physical.ini").read_text(encoding="ascii")
     trace = (work / "physical.clean").read_text(encoding="ascii")
     kcore_hash = hashlib.sha256((build/"kcore.dxr").read_bytes()).hexdigest()
-    pure_hash = hashlib.sha256((build/"pure-mres-v1612.dxr").read_bytes()).hexdigest()
+    pure_hash = hashlib.sha256((build/"pure-mres.dxr").read_bytes()).hexdigest()
     if kcore_hash != \
             "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
             pure_hash != \

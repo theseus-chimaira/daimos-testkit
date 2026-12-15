@@ -23,9 +23,9 @@ def main():
     w = a.work
     n = w / "negative-v1"
     n.mkdir()
-    tool = [sys.executable, str(a.das_root / "das_overlay_pack_v1.py")]
-    common = ["--resident-map", str(w / "resident-pre-v1.map"),
-              "--resident-image", str(w / "resident-pre-v1.dxr"),
+    tool = [str(a.prefix / "bin/ovlpack"), "--manifest-symbol", "das_overlay_manifest", "--window-symbol", "das_overlay_window"]
+    common = ["--resident-map", str(w / "resident-pre.map"),
+              "--resident-image", str(w / "resident-pre.dxr"),
               "--capacity", "7168", "--dlink", str(a.prefix / "bin/dlink")]
     prefix = ".text\n.entry bad_v1\nbad_v1: POPJ 17,\n"
     for name, body in (("data", prefix + ".data\n.word 1\n"),
@@ -44,9 +44,9 @@ def main():
     raw = bytearray(original.read_bytes())
     raw[3*8] ^= 1
     modified.write_bytes(raw)
-    verify = ["--verify-bundle", str(w / "bundle-v1/DOVL01"),
-              "--resident-map", str(w / "resident-pre-v1.map"),
-              "--resident-image", str(w / "resident-pre-v1.dxr"),
+    verify = ["--verify-bundle", str(w / "bundle-v1/DOVL"),
+              "--resident-map", str(w / "resident-pre.map"),
+              "--resident-image", str(w / "resident-pre.dxr"),
               "--final-map", str(w / "resident-v1.map")]
     expect_fail(tool + verify + ["--final-image", str(modified)],
                 n / "changed-resident-code.log")
@@ -59,12 +59,20 @@ def main():
     expect_fail(tool + verify[:-2] + ["--final-map", str(changed_map),
                 "--final-image", str(original)], n / "moved-resident-map.log")
     broken = n / "corrupt-bundle"
-    raw = bytearray((w / "bundle-v1/DOVL01").read_bytes())
+    raw = bytearray((w / "bundle-v1/DOVL").read_bytes())
     raw[-8] ^= 1
     broken.write_bytes(raw)
     expect_fail(tool + ["--verify-bundle", str(broken)] + verify[2:] +
                 ["--final-image", str(original)], n / "bad-bundle-checksum.log")
-    print("PASS: six packer negative controls")
+    # Neither retired format identity is accepted by the canonical packer.
+    for suffix, magic in (("01", 0o445766542021), ("02", 0o445766542022)):
+        legacy = n / ("legacy-magic-" + suffix)
+        raw = bytearray((w / "bundle-v1/DOVL").read_bytes())
+        struct.pack_into("<Q", raw, 0, magic)
+        legacy.write_bytes(raw)
+        expect_fail(tool + ["--verify-bundle", str(legacy)] + verify[2:] +
+                    ["--final-image", str(original)], n / ("retired-magic-" + suffix + ".log"))
+    print("PASS: eight packer negative controls")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__pair
-        pushj 17,proc_swap_exchange_stage_v784
+        pushj 17,proc_swap_exchange_stage
         jumpn 1,fail
         move 1,__prepared
         caie 1,1
@@ -15,7 +15,7 @@ main:
         movei 1,2
         movem 1,__reject
         movei 1,__pair
-        pushj 17,proc_swap_exchange_stage_v784
+        pushj 17,proc_swap_exchange_stage
         camn 1,[-1]
         jrst test_cancel
         jrst fail
@@ -26,7 +26,7 @@ test_cancel:
         movei 1,5
         movem 1,__transfer+4
         movei 1,__pair
-        pushj 17,proc_swap_exchange_stage_v784
+        pushj 17,proc_swap_exchange_stage
         camn 1,[-1]
         jrst test_unchanged
         jrst fail
@@ -39,13 +39,13 @@ test_unchanged:
 fail:   movei 1,1
 done:   movem 1,__test_exit
         jrst 4,0
-        .globl proc_swap_exchange_prepare_v781
-proc_swap_exchange_prepare_v781:
+        .globl proc_swap_exchange_prepare
+proc_swap_exchange_prepare:
         aos __prepared
         setz 1,
         popj 17,
-        .globl proc_swap_exchange_checked_v783
-proc_swap_exchange_checked_v783:
+        .globl proc_swap_exchange_checked
+proc_swap_exchange_checked:
         aos __transferred
         skipn __reject
         jrst ok
@@ -53,13 +53,13 @@ proc_swap_exchange_checked_v783:
         popj 17,
 ok:     setz 1,
         popj 17,
-        .globl proc_swap_exchange_cancel_v782
-proc_swap_exchange_cancel_v782:
+        .globl proc_swap_exchange_cancel
+proc_swap_exchange_cancel:
         aos __canceled
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __pair: .word __prep

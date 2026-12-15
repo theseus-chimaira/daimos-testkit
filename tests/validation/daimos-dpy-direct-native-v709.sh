@@ -55,6 +55,6 @@ EOF
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
   --start 1000 --step-limit 20000 --timeout 15 --workdir "$work/run" \
   --name daimos-file-direct-native-v709 --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" "$work/calls.s" "$work/probe.s" \
+  "$self/daimos-test-crt0.s" "$work/calls.s" "$work/probe.s" \
   > "$work/test.log" 2>&1 || { cat "$work/test.log"; exit 1; }
 echo 'v709/v871: native PDP-6 absent close no-op, absent write error, patched call-site behavior PASS'

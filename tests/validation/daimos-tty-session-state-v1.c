@@ -10,7 +10,7 @@
 
 #define RUN_PATH_WORDS       3U
 #define RUN_ARG_WORDS        2U
-#define RUN_PATH_OFF         SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF         SYS_RUN_FIXED_WORDS
 #define RUN_ARG0_OFF         (RUN_PATH_OFF + RUN_PATH_WORDS)
 #define RUN_ARG1_OFF         (RUN_ARG0_OFF + RUN_PATH_WORDS)
 #define RUN_MAP_OFF          (RUN_ARG1_OFF + RUN_ARG_WORDS)
@@ -39,12 +39,12 @@ static int
 spawn_child(int command_fd, int report_fd)
 {
         kword_t block[RUN_BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->pgrp = 0UL;
         run->fdmap_count = 5UL;
@@ -64,7 +64,7 @@ spawn_child(int command_fd, int report_fd)
             (unsigned int)command_fd);
         block[RUN_MAP_OFF + 4U] = SYS_RUN_FD_MAP(4U,
             (unsigned int)report_fd);
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_BLOCK_WORDS);
         return dsys_run(run);
 }
@@ -78,12 +78,12 @@ static int
 spawn_bystander(int ready_fd)
 {
         kword_t block[RUN_BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = SYS_RUN_PGRP_NEW;
         run->pgrp = 0UL;
         run->fdmap_count = 4UL;
@@ -100,7 +100,7 @@ spawn_bystander(int ready_fd)
                 block[RUN_MAP_OFF + i] = SYS_RUN_FD_MAP(i, i);
         block[RUN_MAP_OFF + 3U] = SYS_RUN_FD_MAP(3U,
             (unsigned int)ready_fd);
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_MAP_OFF + 4U);
         return dsys_run(run);
 }

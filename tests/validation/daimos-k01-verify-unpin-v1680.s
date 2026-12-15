@@ -100,8 +100,8 @@ k01_verify_entry:
 
 ; Branch target in production is a fail-stop. This fixture records its
 ; invocation and leaves the untouched MM descriptor available to inspect.
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     k01_invariant_calls
         jrst    k01_landed
 

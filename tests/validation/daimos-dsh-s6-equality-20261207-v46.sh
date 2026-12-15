@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+s6_test_source=$(CDPATH= cd -- "$(dirname "$0")/../fixtures/native-c-reference" && pwd)/dsh_s6_test.c
 : "${DAIMOS_REPO:?}" "${PDP10_PREFIX:?}" "${PDP10_GCC:?}"
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
@@ -11,7 +12,7 @@ for dir in boot core drivers fs mm modules proc storage; do
     incs="$incs -I$DAIMOS_REPO/system/kernel/$dir"
 done
 src="$base/daimos-dsh-s6-equality-20261207-v46.c"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections $incs -I"$PDP10_PREFIX/include" "$src" "$DAIMOS_REPO/userland/dsh/dsh_s6.c" -o "$w/host"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections $incs -I"$PDP10_PREFIX/include" "$src" "$s6_test_source" -o "$w/host"
 "$w/host"
 echo 'PASS host: counted equality, all widths and significant-bit mutations'
 for compiler in gcc kcc; do
@@ -23,7 +24,7 @@ for compiler in gcc kcc; do
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --emulator simh \
         --mode deposit --exec-mode go --start 1000 --timeout 60 \
         --workdir "$w/$compiler" --name "dsh-s6-equality-v46-$compiler" \
-        --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" \
-        "$w/$compiler.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$compiler.log" 2>&1 || { tail -40 "$w/$compiler.log"; exit 1; }
+        --expect __test_exit=0 "$base/daimos-test-crt0.s" \
+        "$w/$compiler.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$compiler.log" 2>&1 || { tail -40 "$w/$compiler.log"; exit 1; }
     echo "PASS $compiler: native equality, all widths and significant-bit mutations"
 done

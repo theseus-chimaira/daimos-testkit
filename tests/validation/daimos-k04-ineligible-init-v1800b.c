@@ -7,7 +7,7 @@
 
 #define PATH_WORDS 3U
 #define ARG_WORDS 2U
-#define PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define PATH_OFF SYS_RUN_FIXED_WORDS
 #define ARG0_OFF (PATH_OFF + PATH_WORDS)
 #define ARG1_OFF (ARG0_OFF + PATH_WORDS)
 #define MAP_OFF (ARG1_OFF + ARG_WORDS)
@@ -49,13 +49,13 @@ static int
 spawn(int role, int source5, int source6)
 {
         kword_t block[BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
         unsigned int count;
 
         for (i = 0U; i < BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->argc = 2UL;
         for (i = 0U; i < PATH_WORDS; ++i) {
@@ -87,7 +87,7 @@ spawn(int role, int source5, int source6)
                     (unsigned int)source5);
         }
         run->fdmap_count = count;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             MAP_OFF + count);
         return dsys_run(run);
 }

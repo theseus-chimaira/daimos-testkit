@@ -18,16 +18,16 @@ case_uncertain_v1654(unsigned int kind)
         fault_kind_v1395 = 0U;
         fault_calls_v1395 = 0U;
         reset_prefix_v1384();
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
         fault_kind_v1395 = kind;
-        rc = proc_pure_ram_restore_v1391(SLOT, accept_payload_v1395);
+        rc = proc_pure_ram_restore(SLOT, accept_payload_v1395);
         if (rc != MM_ERR_BUSY || VM_PDP6_BASE(p) ||
             !PROC_TRANSITION(p) ||
             u[PROC_SWAP_BACKING_OFFSET] != BACKING ||
             proc_swap_records[SLOT].state != BACKING ||
-            proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED) != 0 ||
+            proc_storage_expect(SLOT, PROC_STORAGE_PACKED) != 0 ||
             !check_suffix_v1384())
                 return 2;
         if (kind == 10U) {

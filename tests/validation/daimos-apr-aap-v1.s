@@ -13,7 +13,7 @@
         .globl  proc_sched_pi_resched
         .globl  proc_sched_kick
         .globl  storage_clock_tick
-        .globl  proc_fatal_close_current_v879
+        .globl  proc_fatal_close_current
         .globl  __test_result
         .globl  clk_pi_service
 
@@ -66,7 +66,7 @@ proc_sched_pi_resched:
 storage_clock_tick:
         popj    17,
 /* Reaching the owned-stack fatal continuation proves APR dismissed PI6. */
-proc_fatal_close_current_v879:
+proc_fatal_close_current:
         movei   1,1
         movem   1,__test_result
         halt    .

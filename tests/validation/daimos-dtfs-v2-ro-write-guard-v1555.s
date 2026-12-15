@@ -5,7 +5,7 @@
         .globl __test_exit
         .globl dtfs_dtc_write
         .globl dtfs_dtc_write_jump
-        .globl dtfs_mark_unit_suspect_v1522
+        .globl dtfs_mark_unit_suspect
         .globl bcache_invalidate_all
         .globl vfs_mount_root_base
         .globl vfs_mount_limit
@@ -13,7 +13,7 @@
         .globl dtfs_cache_mount
         .globl kret_zero
         .globl kret_neg1
-        .globl dtfs_intent_mount_gate_v1561
+        .globl dtfs_intent_mount_gate
 
 main:
         movei   010,case_table_v1555
@@ -84,7 +84,7 @@ wrong_io_v1555:
 ; physically verified intent bridge has independent native acceptance;
 ; this stub intentionally ALLOWS, so bypassing the earlier RO veto is
 ; still caught by the old v1555 unsafe-source mutation suite.
-dtfs_intent_mount_gate_v1561:
+dtfs_intent_mount_gate:
         ; Real MM allocator and physical DTC can clobber both arguments;
         ; the production veneer MUST restore the exact pending block/buffer.
         movei   2,0777
@@ -95,7 +95,7 @@ dtfs_intent_mount_gate_v1561:
 bcache_invalidate_all:
         aos     flush_calls_v1555
         popj    17,
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         caie    1,3
         jrst    wrong_poison_v1555
         caie    2,0400000

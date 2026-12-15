@@ -4,12 +4,12 @@ main:
  movei 17,__stack-1
  hrli 17,-0400
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  jumpn 1,fail
  movei 1,4
  movem 1,__b_record
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  camn 1,[-1]
  jrst restore
  jrst fail
@@ -18,7 +18,7 @@ restore:
  movem 1,__b_record
  setzm __b
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  camn 1,[-1]
  jrst pass
  jrst fail
@@ -53,8 +53,8 @@ __a: .word 0200000
 __b: .word 0200000
  .word 06000,,0
 __b_record: .word 010,,2
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes
  .word 4
 __modes: .word 020
 .bss

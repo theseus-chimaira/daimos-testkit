@@ -33,7 +33,7 @@ def prepare_v1797(asm_dir):
         raise ValueError('renaming incomplete')
     if 'caige   5,014' not in s:
         raise ValueError('12-attempt release missing')
-    if s.count('iorm    5,proc_finish_last_tick_v881 ; pending; no extra RAM word\n'
+    if s.count('iorm    5,proc_finish_last_tick ; pending; no extra RAM word\n'
                '        popj    17,') != 1:
         raise ValueError('missing original pending helper POPJ')
     p.write_text(s)

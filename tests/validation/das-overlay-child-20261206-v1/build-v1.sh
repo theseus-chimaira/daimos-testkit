@@ -21,7 +21,7 @@ assemble() {
     "$das" -F -C -O "$2" "$1"
 }
 compile "$here/guest-v1.c" "$WORK/guest-v1.s"
-compile "$DAS_ROOT/das_overlay_v1.c" "$WORK/loader-v1.s"
+compile "$DAS_ROOT/das_overlay.c" "$WORK/loader-v1.s"
 assemble "$DAIMOS_REPO/userland/libc/crt0.s" "$WORK/crt0.dobj"
 if [ "${CPU_ONLY:-0}" = 1 ]; then
     assemble "$here/cpu-monitor-v1.s" "$WORK/cpu-monitor-v1.dobj"
@@ -51,16 +51,16 @@ link_resident() {
         "$WORK/guest-v1.dobj" \
         "$WORK/loader-v1.dobj" "$WORK/$manifest.dobj"
 }
-python3 "$DAS_ROOT/das_overlay_pack_v1.py" --placeholder "$WORK/placeholder-v1.s" --count 3
+"${PDP10_PREFIX:?}/bin/ovlpack" --manifest-symbol das_overlay_manifest --window-symbol das_overlay_window --placeholder "$WORK/placeholder-v1.s" --count 3
 assemble "$WORK/placeholder-v1.s" "$WORK/placeholder-v1.dobj"
-link_resident resident-pre-v1 placeholder-v1 "$@"
-python3 "$DAS_ROOT/das_overlay_pack_v1.py" --capacity 7168 \
-    --resident-map "$WORK/resident-pre-v1.map" --resident-image "$WORK/resident-pre-v1.dxr" \
+link_resident resident-pre placeholder-v1 "$@"
+"${PDP10_PREFIX:?}/bin/ovlpack" --manifest-symbol das_overlay_manifest --window-symbol das_overlay_window --capacity 7168 \
+    --resident-map "$WORK/resident-pre.map" --resident-image "$WORK/resident-pre.dxr" \
     --dlink "$dlink" \
     --out "$WORK/bundle-v1" "$WORK/overlay-a-v1.dobj" "$WORK/overlay-b-v1.dobj" "$WORK/overlay-c-v1.dobj"
-assemble "$WORK/bundle-v1/manifest-v1.s" "$WORK/manifest-v1.dobj"
+assemble "$WORK/bundle-v1/manifest.s" "$WORK/manifest-v1.dobj"
 link_resident resident-v1 manifest-v1 "$@"
-python3 "$DAS_ROOT/das_overlay_pack_v1.py" --verify-bundle "$WORK/bundle-v1/DOVL01" \
-    --resident-map "$WORK/resident-pre-v1.map" --resident-image "$WORK/resident-pre-v1.dxr" \
+"${PDP10_PREFIX:?}/bin/ovlpack" --manifest-symbol das_overlay_manifest --window-symbol das_overlay_window --verify-bundle "$WORK/bundle-v1/DOVL" \
+    --resident-map "$WORK/resident-pre.map" --resident-image "$WORK/resident-pre.dxr" \
     --final-map "$WORK/resident-v1.map" --final-image "$WORK/resident-v1.dxr"
 "$PDP10_PREFIX/bin/dxrcheck" "$WORK/resident-v1.dxr"

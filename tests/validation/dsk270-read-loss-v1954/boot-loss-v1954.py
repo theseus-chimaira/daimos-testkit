@@ -45,10 +45,10 @@ def main():
     err=[x for x,y in image.items() if y==0o727200030200 and
          mod['dsk_pi_handler']<=x<mod['dsk_dct_handler']]
     assert len(datao)==2 and len(err)==1
-    shared_address='dsk_address_wait_v1959' in mod
+    shared_address='dsk_address_wait' in mod
     if shared_address:
-        assert set(datao)=={mod['dsk_address_adt_datao_v1959'],
-                            mod['dsk_address_idle_v1959']}
+        assert set(datao)=={mod['dsk_address_adt_datao'],
+                            mod['dsk_address_idle']}
     else:
         assert all(image[x+1]==0o727200000125 for x in datao)
     copies={}
@@ -137,7 +137,7 @@ def main():
                 count=d[core['storage_count']]-(1<<36)
                 tick=d[core['wall_clock_ticks']]
                 assert -300<=count<0
-                timeout_pc=base+mod['dsk_boot_timeout_v1954']
+                timeout_pc=base+mod['dsk_boot_timeout']
                 start=send('detach dsk0\nnobreak all\nbreak %06o\nbreak %06o\ncont\necho V1954_TIMEOUT\nexamine %06o\nexamine %06o\nexamine %06o\necho V1954_TIMEOUT_END\n'%(
                     timeout_pc,base+err[0],core['storage_count'],core['storage_state'],core['wall_clock_ticks']))
                 t=wait('V1954_TIMEOUT_END',start)

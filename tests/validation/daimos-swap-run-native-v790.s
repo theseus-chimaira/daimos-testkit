@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__request
-        pushj 17,proc_swap_exchange_run_v790
+        pushj 17,proc_swap_exchange_run
         jumpn 1,fail
         move 1,__order
         caie 1,012
@@ -13,7 +13,7 @@ main:
         movei 1,1
         movem 1,__reject
         movei 1,__request
-        pushj 17,proc_swap_exchange_run_v790
+        pushj 17,proc_swap_exchange_run
         camn 1,[-1]
         jrst check_reject
         jrst fail
@@ -26,16 +26,16 @@ check_reject:
 fail:   movei 1,1
 done:   movem 1,__test_exit
         jrst 4,0
-        .globl proc_swap_exchange_stage_v784
-        .globl proc_swap_exchange_preflight_v791
-proc_swap_exchange_preflight_v791:
+        .globl proc_swap_exchange_stage
+        .globl proc_swap_exchange_preflight
+proc_swap_exchange_preflight:
         setz 1,
         popj 17,
-        .globl proc_swap_exchange_live_v794
-proc_swap_exchange_live_v794:
+        .globl proc_swap_exchange_live
+proc_swap_exchange_live:
         setz 1,
         popj 17,
-proc_swap_exchange_stage_v784:
+proc_swap_exchange_stage:
         movei 4,1
         movem 4,__order
         skipn __reject
@@ -45,16 +45,16 @@ proc_swap_exchange_stage_v784:
 stage_ok:
         setz 1,
         popj 17,
-        .globl proc_swap_exchange_commit_v789
-proc_swap_exchange_commit_v789:
+        .globl proc_swap_exchange_commit
+proc_swap_exchange_commit:
         move 4,__order
         imuli 4,010
         addi 4,2
         movem 4,__order
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __request: .word 1

@@ -40,7 +40,7 @@ for count in 1 2; do
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 150000 --timeout 25 \
         --workdir "$work/run-$count" --name "$name" \
-        --expect __test_exit=1 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=1 "$self/daimos-test-crt0.s" \
         "$work/case-$count.s" "$work/injected.s" > "$work/$count.log" 2>&1 || :
     python3 - "$work/run-$count/$name.report.txt" \
         "$work/run-$count/$name.labels" "$count" <<'PY'
@@ -53,8 +53,8 @@ count = int(sys.argv[3])
 match = re.search(r'HALT instruction, PC: ([0-7]{6})', report)
 assert match, 'relocation returned instead of halting on MM owner loss'
 symbols = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$', labels))
-label = ('mm_move_rollback_lost_v1690' if count == 1
-         else 'mm_move_publish_lost_v1690')
+label = ('mm_move_rollback_lost' if count == 1
+         else 'mm_move_publish_lost')
 assert match.group(1) == symbols[label], (match.group(1), symbols[label])
 print('K01 v1690: injected insertion refusal %d halted at %s' % (count, label))
 PY

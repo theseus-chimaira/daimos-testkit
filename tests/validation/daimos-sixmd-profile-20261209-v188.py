@@ -23,7 +23,7 @@ def main():
     subprocess.run([os.environ.get('HOST_CC', 'cc'), '-std=c99', '-O2', '-Wall',
                     '-Wextra', '-Werror', '-I'+str(root / 'userland/libhelp'),
                     str(root / 'tools/host/sixmd-check.c'),
-                    str(root / 'userland/libhelp/sixmd-desc-v189.c'),
+                    str(root / 'userland/libhelp/sixmd-desc.c'),
                     '-o', str(checker)], check=True)
     main_pages = sorted((root / 'userland/manual').glob('*.SIXMD'))
     assert not (root / 'userland/optional/asmutils').exists()

@@ -18,7 +18,7 @@ class Observer:
 
     names = ('proc_sched_pi_tick', 'pdp10_pi_level6',
              'proc_swap_pressure_ticks', 'proc_timer_next', 'proc_sched_kick',
-             'proc_storage_runtime_v29', 'proc_runq_head',
+             'proc_storage_runtime', 'proc_runq_head',
              'fs_dtfs_service_jump', 'fs_tsfs_service_jump',
              'sys_dtc_read_block_jump', 'storage_pi_tape_jump',
              'storage_dct_tape_jump', 'storage_clock_tape_jump')
@@ -86,7 +86,7 @@ class Observer:
         elif stage == 'RECOVER':
             # Resolve the actual idle-loop service call from installed
             # instructions, not the earlier build's absolute return PC.
-            lo,hi=sym['proc_idle_loop'],sym['proc_finish_backoff_advance_v885']
+            lo,hi=sym['proc_idle_loop'],sym['proc_finish_backoff_advance']
             start=send('examine %06o-%06o\necho V1946_IDLE_CODE\n'%(lo,hi-1))
             code=words(wait('V1946_IDLE_CODE',start))
             hits=[i+1 for i,v in code.items()
@@ -103,7 +103,7 @@ class Observer:
                     assert not meta&TRANSITION and sched>>33==2
                     assert vm&MASK and any(q[0]==vm&MASK and q[2:]==(1,0,3) for q in e)
                     assert not any(q[2]==4 and q[4]==3 for q in e)
-                    assert (d[d[sym['proc_storage_runtime_v29']]]>>6)&3==0
+                    assert (d[d[sym['proc_storage_runtime']]]>>6)&3==0
                     break
                 command='cont\n'
             else:

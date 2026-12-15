@@ -38,9 +38,9 @@ def main():
     for mp, bundle in a.pair:
         magic, ident = struct.unpack("<2Q", bundle.read_bytes()[:16])
         d = read_map(mp)
-        entry = d.get("das_overlay_open_chain_v32", d.get("das_overlay_open_v1"))
-        pairs.append((d["das_overlay_manifest_v1"], magic, ident,
-            entry, d["das_overlay_close_v1"], d["dsys_open"],
+        entry = d.get("das_overlay_open_chain", d.get("das_overlay_open"))
+        pairs.append((d["das_overlay_manifest"], magic, ident,
+            entry, d["das_overlay_close"], d["dsys_open"],
             d["dsys_close"], d["dsys_seek"], d["dsys_read_words"]))
     assert len(set(pairs)) == len(pairs)
     (a.work/"pairs.txt").write_text("\n".join(str(x) for x in pairs)+"\n")

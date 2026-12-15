@@ -40,7 +40,7 @@ ALL:
 EOF_MAKE_PARSE
 "$PDP10_PREFIX/bin/s6text" --encode "$work/parsemake.txt" "$work/parsemake.s6"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty" \
-        "$os_testkit/tools/pty-run-v1.c"
+        "$os_testkit/tools/pty-run.c"
 
 cat > "$work/probes" <<'EOF_PROBES'
 probe native-kcc-direct
@@ -95,7 +95,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         exit 1
 }
 
-"$os_testkit/tools/daimos-simh-harness-v4.sh" \
+"$os_testkit/tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
         --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
         --work-dir "$work/run" --markdown-report "$work/report.md"

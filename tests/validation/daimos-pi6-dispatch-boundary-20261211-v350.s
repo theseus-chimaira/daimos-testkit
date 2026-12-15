@@ -2,14 +2,14 @@
 ; endpoints. Real software PI6 for executive tests; synthetic saved PC
 ; for user-mode and coincident-clock cases. No context switch is simulated.
         .text
-        .globl main,proc_sched_resched_current,proc_sched_resume_v350
+        .globl main,proc_sched_resched_current,proc_sched_resume
         .globl clk_pi_service,clk_pi_kick,clk_pi_tick
         .globl proc_save_kernel,proc_save_user,proc_sched_restore_selected
         .globl proc_sched_resched_select,proc_sched_tick_select,proc_timer_service
         .globl proc_idle_loop,proc_idle_loop_end,storage_clock_tick,clk_pi_fault
         .globl proc_table,proc_current_slot,proc_sched_cursor,proc_sched_kick
         .globl proc_timer_clock,proc_timer_next,proc_swap_pressure_ticks
-        .globl proc_sched_deferred_ticks,proc_rt_owner,mach_stack_state_v1
+        .globl proc_sched_deferred_ticks,proc_rt_owner,mach_stack_state
         .globl pdp10_pi_level6,clk_tick_count,clk_pi_saved_ac2,clk_pi_saved_ac3
         .globl __test_exit
 main:
@@ -59,7 +59,7 @@ sleep_v350:
         pushj 17,reset_v350
         ; Logical stack at executive PC must never suspend.
         movei 1,0100
-        movem 1,mach_stack_state_v1
+        movem 1,mach_stack_state
         setom proc_sched_kick
         cono 0004,04002
         skipe kernel_v350
@@ -75,7 +75,7 @@ sleep_v350:
         move 1,[010000,,01000]
         movem 1,pdp10_pi_level6
         movei 1,0100
-        movem 1,mach_stack_state_v1
+        movem 1,mach_stack_state
         setom proc_sched_kick
         pushj 17,clk_pi_kick
         move 1,user_v350
@@ -89,7 +89,7 @@ user_bad_v350:
         iorm 1,errors_v350
 clock_explicit_v350:
         pushj 17,reset_v350
-        movei 1,proc_sched_resume_v350
+        movei 1,proc_sched_resume
         movem 1,pdp10_pi_level6
         setom proc_sched_kick
         pushj 17,clk_pi_tick
@@ -105,7 +105,7 @@ clock_user_v350:
         move 1,[010000,,01000]
         movem 1,pdp10_pi_level6
         movei 1,0100
-        movem 1,mach_stack_state_v1
+        movem 1,mach_stack_state
         setom proc_sched_kick
         pushj 17,clk_pi_tick
         move 1,user_v350
@@ -173,7 +173,7 @@ reset_v350:
         move 1,[0200024,,0]
         movem 1,table_v350+5
         setzm proc_sched_kick
-        setzm mach_stack_state_v1
+        setzm mach_stack_state
         setzm proc_sched_deferred_ticks
         setzm proc_rt_owner
         setzm proc_timer_next
@@ -225,7 +225,7 @@ proc_timer_next: .block 1
 proc_swap_pressure_ticks: .block 1
 proc_sched_deferred_ticks: .block 1
 proc_rt_owner: .block 1
-mach_stack_state_v1: .block 1
+mach_stack_state: .block 1
 clk_tick_count: .block 1
 clk_pi_saved_ac2: .block 1
 clk_pi_saved_ac3: .block 1

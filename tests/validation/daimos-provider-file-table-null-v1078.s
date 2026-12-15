@@ -12,7 +12,7 @@ proc_swap_backing_busy:
         popj    17,
 
         .text
-        .globl proc_exec_reserve_v1933
-proc_exec_reserve_v1933:
+        .globl proc_exec_reserve
+proc_exec_reserve:
         seto    1,
         popj    17,

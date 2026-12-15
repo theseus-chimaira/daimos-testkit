@@ -20,7 +20,7 @@ test -s "$work/vfs-parent.s"
     --exec-mode step --start 1000 --step-limit 150000 --timeout 15 \
     --workdir "$work/run" --name daimos-vfs-parent-ac3-v1037 \
     --expect __test_exit=0 \
-    "$here/daimos-test-crt0-v1.s" \
+    "$here/daimos-test-crt0.s" \
     "$here/daimos-vfs-parent-ac3-v1037.s" \
     "$work/vfs-parent.s"
 echo 'PASS: VFS mount-parent path preserves AC3 and resolves root'

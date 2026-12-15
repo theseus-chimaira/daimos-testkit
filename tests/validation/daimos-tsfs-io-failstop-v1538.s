@@ -18,8 +18,8 @@
         .globl kconst_1_1
         .globl mm_alloc
         .globl mm_free
-        .globl proc_swap_storage_invariant_v30
-        .globl d6codec_decode_buffer_v1458
+        .globl proc_swap_storage_invariant
+        .globl d6codec_decode_buffer
         .globl kret_zero
         .globl kret_neg1
 
@@ -102,14 +102,14 @@ fs_copy_done_v1538:
 ; These are deliberately unreachable on a failed stored/BLOCK DTC read.
 mm_alloc:
 mm_free:
-d6codec_decode_buffer_v1458:
+d6codec_decode_buffer:
         seto    1,
         popj    17,
 
 ; v1707: the real TSFS decode buffer free now fail-stops when its only
 ; local MM owner cannot be released. This existing I/O test does not
 ; exercise that cleanup; unexpected entry must be a distinct HALT.
-proc_swap_storage_invariant_v30:
+proc_swap_storage_invariant:
         halt    .
 
         .data

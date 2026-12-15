@@ -3,15 +3,15 @@
         .text
         .globl main
         .globl __test_exit
-        .globl dtfs_intent_owned_arm_v1552
+        .globl dtfs_intent_owned_arm
         .globl mm_alloc_aligned_noreclaim
         .globl mm_pin
         .globl mm_unpin
         .globl mm_free
-        .globl dtfs_intent_arm_v1551
-        .globl dtfs_intent_verify_v1554
-        .globl dtfs_intent_clean_v1566
-        .globl dtfs_mark_unit_suspect_v1522
+        .globl dtfs_intent_arm
+        .globl dtfs_intent_verify
+        .globl dtfs_intent_clean
+        .globl dtfs_mark_unit_suspect
 
 main:
         movei   014,case_table_v1552
@@ -41,7 +41,7 @@ case_begin_v1552:
         jrst    case_call_v1552
         setz    4,
 case_call_v1552:
-        pushj   17,dtfs_intent_owned_arm_v1552
+        pushj   17,dtfs_intent_owned_arm
         came    1,1(014)
         jrst    case_bad_v1552
         move    1,alloc_calls_v1552
@@ -170,7 +170,7 @@ mm_free_good_v1552:
 
 ; The real v1551 arm is covered separately in native v1551 tests.
 ; Here it enforces a correct pin across the entire physical I/O call.
-dtfs_intent_arm_v1551:
+dtfs_intent_arm:
         aos     arm_calls_v1552
         caie    1,2
         jrst    bad_mm_call_v1552
@@ -194,16 +194,16 @@ arm_good_v1552:
 
 ; v1552 baseline invokes ARM only. The shared-MM VERIFY operation
 ; is exercised by the dedicated v1554 acceptance matrix.
-dtfs_intent_verify_v1554:
+dtfs_intent_verify:
         seto    1,
         popj    17,
 
 ; v1566 adds a CLEAN mode to the shared MM lease, but this historical
 ; matrix exercises ARM only. Refuse any unexpected physical CLEAN call.
-dtfs_intent_clean_v1566:
+dtfs_intent_clean:
         seto    1,
         popj    17,
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         seto    1,
         popj    17,
 

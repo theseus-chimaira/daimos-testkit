@@ -5,7 +5,7 @@ main:
  hrli 17,-0400
  ; When DPY MRES is absent, no list is owned; close succeeds.
  movei 1,__fd_missing
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,missing_closed
  jrst fail_1
 missing_closed:
@@ -17,7 +17,7 @@ patch_provider:
  hrrm 1,dpy_close_words_call
  ; First stop is rejected by MM, and must preserve list ownership.
  movei 1,__fd_active
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  camn 1,[-5]
  jrst release_failed
  jrst fail_3
@@ -48,7 +48,7 @@ refresh_stopped:
  ; Retry after unpin/free failure clears: same extent is finally released.
  setzm __fail_free
  movei 1,__fd_active
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,released
  jrst fail_10
 released:
@@ -69,7 +69,7 @@ check_mm:
  jrst fail_14
  ; With no raw list, a subsequent device close needs no MM operation.
  movei 1,__fd_empty
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,empty_closed
  jrst fail_15
 empty_closed:

@@ -12,11 +12,11 @@ for dir in boot core drivers fs mm modules proc storage; do
 done
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
     -ffunction-sections -fdata-sections -Wl,--gc-sections \
-    -DU_TEXT_SINK_ALLOC_V369=sink_alloc_v369 \
-    -DU_TEXT_SINK_FREE_V369=sink_free_v369 \
+    -DU_TEXT_SINK_ALLOC=sink_alloc_v369 \
+    -DU_TEXT_SINK_FREE=sink_free_v369 \
     "$@" -I"$DAIMOS_REPO/userland/libc" -I"$PDP10_PREFIX/include" \
     -o "$work/test-v369" "$here/test-v369.c" \
-    "$DAIMOS_REPO/userland/libc/cat_stream_v1814.c" \
-    "$DAIMOS_REPO/userland/libc/cat-copy-line-v20261212-3.c" \
+    "$DAIMOS_REPO/userland/libc/cat_stream.c" \
+    "$DAIMOS_REPO/userland/libc/cat-copy-line.c" \
     "$DAIMOS_REPO/userland/libc/text.c" "$DAIMOS_REPO/userland/libc/u.c"
 "$work/test-v369"

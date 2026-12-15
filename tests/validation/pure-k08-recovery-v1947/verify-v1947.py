@@ -21,7 +21,7 @@ def verify(b, w, prefix, trace=None):
     B,Z = data('B'),data('Z')
     assert B[s['proc_high_slot']]==7, 'five-child pressure fixture required'
     assert Z[s['proc_high_slot']]==2, 'child process slots not retired'
-    assert Z[Z[s['proc_storage_runtime_v29']]]==0, 'stale storage modes'
+    assert Z[Z[s['proc_storage_runtime']]]==0, 'stale storage modes'
     assert Z[Z[s['proc_swap_records']]]==0, 'idle backing not empty'
     assert Z[Z[s['dtfs_media_base']]+1]==0o100003, 'retired medium unhealthy'
     p0,p1=B[s['proc_table']]+3,Z[s['proc_table']]+3
@@ -53,7 +53,7 @@ def mutations(b,w,prefix):
         return a+'V1945_STAGE_'+label+'\n'+x+'V1945_END_'+label+'\n'+z
     cases=[
         ('repeated foreign stop',foreign,s['proc_timer_clock'],M[s['proc_timer_clock']]),
-        ('stale packed mode','Z',Z[s['proc_storage_runtime_v29']],0o200),
+        ('stale packed mode','Z',Z[s['proc_storage_runtime']],0o200),
         ('unhealthy retired medium','Z',Z[s['dtfs_media_base']]+1,0o300003),
         ('lost parent backing','Z',Z[s['proc_swap_records']]+1,0),
     ]

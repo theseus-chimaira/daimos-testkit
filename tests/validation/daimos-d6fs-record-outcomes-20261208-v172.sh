@@ -13,7 +13,7 @@ cc=$PDP10_PREFIX/bin/pdp10-dec-none-gcc
 (cd "$w"; TERM=dumb kcc -S -v=nostats -Pgnu99 -O -x=pdp6 -m=gas $incs -R=kcc "$base/daimos-d6fs-record-outcomes-20261208-v172.c")
 for compiler in gcc kcc; do
  for emu in simh aap; do
-  p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode step --step-limit 1500000 --timeout 60 --workdir "$w/$compiler-$emu" --name "record-v172-$compiler-$emu" --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" "$w/provider.s" "$w/$compiler.s" > "$w/$compiler-$emu.log" 2>&1 || { tail -45 "$w/$compiler-$emu.log"; exit 1; }
+  p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode step --step-limit 1500000 --timeout 60 --workdir "$w/$compiler-$emu" --name "record-v172-$compiler-$emu" --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/provider.s" "$w/$compiler.s" > "$w/$compiler-$emu.log" 2>&1 || { tail -45 "$w/$compiler-$emu.log"; exit 1; }
   echo "Record outcomes $compiler $emu: 12/12 PASS"
  done
 done

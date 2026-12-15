@@ -21,7 +21,7 @@ def prepare(kit, build, probe, accepted, work, dxrcheck, objdump):
     free = runpy.run_path(str(kit / "tests/validation/"
                        "pure-k05-source-free-reply-physical-v1893/prepare-v1893.py"))
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != KCORE_SHA or \
-            hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != PURE_SHA:
+            hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != PURE_SHA:
         raise ValueError("v1900 must use exact newly rebuilt source-matched 48K PURE")
     # The source-built image has a test-only /SYSTEM/COMP installed
     # AFTER the main image link. A subsequent make image can silently
@@ -36,7 +36,7 @@ def prepare(kit, build, probe, accepted, work, dxrcheck, objdump):
         expected = build.parent / ("tsfs-v1638%d.dta" % unit)
         if selected.read_bytes() != expected.read_bytes():
             raise ValueError("TSFS compressed test media replaced after MRES relink")
-    terminal = (build / "pure-terminal-v1666.s").read_text(encoding="ascii")
+    terminal = (build / "pure-terminal.s").read_text(encoding="ascii")
     for key in ("ppure_detach_target_v1900:",
                 "camle   4,mm_extent_capacity", "ppure_detach_postfree_scan_v1900:"):
         if terminal.count(key) != 1:
@@ -83,7 +83,7 @@ def prepare(kit, build, probe, accepted, work, dxrcheck, objdump):
     old_values = re.findall(r"(?m)^%o:\s*([0-7]{12})\s*$" % core["proc_table"],
                             old_block)
     dump = subprocess.check_output([str(dxrcheck), "-d",
-                                    str(build / "pure-mres-v1612.dxr")],
+                                    str(build / "pure-mres.dxr")],
                                    encoding="ascii")
     new_values = re.findall(r"(?m)^DXR magic=DXR entry=[0-7]+ image=([0-7]+)", dump)
     if len(old_values) != 1 or len(new_values) != 1 or \

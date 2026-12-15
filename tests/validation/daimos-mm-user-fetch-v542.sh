@@ -17,12 +17,12 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
  sed -n '/^vm_extent_move:/,/^\/\*\*/p' "$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s" | sed '$d'
  sed -n '/^fs_copy_words:/,/^        \.globl  fs_zero_words/p' "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
  sed -n '/^proc_runq_add:/,/^\/\*\*/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
- sed -n '/^        \.globl  kret_restore6_v20261211_34$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
+ sed -n '/^        \.globl  kret_restore6$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
  printf '%s\n' '.data' '.globl kconst_6_6' 'kconst_6_6: .word 6,,6'
 } > "$work/production.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step --start 1000 \
  --step-limit 300000 --timeout 25 --workdir "$work/run" --name daimos-mm-user-fetch-v542 \
- --set "break 0102" --expect __test_exit=1 --examine 020200 --report "$work/v542.report" "$self/daimos-test-crt0-v1.s" \
+ --set "break 0102" --expect __test_exit=1 --examine 020200 --report "$work/v542.report" "$self/daimos-test-crt0.s" \
  "$self/daimos-mm-user-fetch-v542.s" "$work/production.s" >/dev/null
 grep -Eq 'Breakpoint, PC: 000102' "$work/v542.report" || {
  echo 'v542: relocated user instructions did not reach logical 0102' >&2; exit 1;

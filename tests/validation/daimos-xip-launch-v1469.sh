@@ -63,7 +63,7 @@ if [ -n "${XIP_V1469_WORK:-}" ]; then
 fi
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -o "$work/pty-run" \
-    "$self/../../tools/pty-run-v1.c"
+    "$self/../../tools/pty-run.c"
 cat > "$work/probes.txt" <<'PROBES'
 probe real-root-xip-run-exec
 command /CONFIG/XIP1469.TEST; ECHO STATUS:$?
@@ -287,7 +287,7 @@ if [ "${XIP_V1475_FAULT_MODE:-0}" = 1 ]; then
         "$build/system/boot/pdp6/memfs-mres.map"
 fi
 
-"$self/../../tools/daimos-simh-harness-v6.sh" \
+"$self/../../tools/daimos-simh-harness-snapshot.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$build/system/boot/pdp6/boot.ini" \
     --pty-run "$work/pty-run" --login ROOT --probes "$work/probes.txt" \

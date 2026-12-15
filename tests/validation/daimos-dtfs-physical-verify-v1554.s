@@ -3,10 +3,10 @@
 ; The physical media words come from genuine opt-in host mkdtfs images.
         .text
         .globl main
-        .globl dtfs_intent_verify_v1554
+        .globl dtfs_intent_verify
         .globl dtfs_dtc_read_jump
         .globl dtfs_dtc_write_jump
-        .globl dtfs_mark_unit_suspect_v1522
+        .globl dtfs_mark_unit_suspect
         .globl bcache_invalidate_all
         .globl __test_exit
 
@@ -126,7 +126,7 @@ case_not_zero_lo_v1554:
         jrst    case_call_v1554
         setz    4,
 case_call_v1554:
-        pushj   17,dtfs_intent_verify_v1554
+        pushj   17,dtfs_intent_verify
         came    1,1(014)                ; exact return
         jrst    case_bad_v1554
         move    1,read_count_v1554
@@ -196,7 +196,7 @@ bcache_invalidate_all:
         aos     flush_count_v1554
         popj    17,
 
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         caie    1,2
         jrst    poison_wrong_v1554
         caie    2,0400000              ; sticky WRITE_UNCERTAIN

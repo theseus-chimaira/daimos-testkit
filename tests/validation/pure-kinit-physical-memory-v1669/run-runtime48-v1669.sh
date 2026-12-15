@@ -31,15 +31,15 @@ if [ -z "${V1669_STRICT_BUILD:-}" ]; then
         BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
         TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
         DAIMOS_PURE_MRES_ENABLED=1 \
-        DAIMOS_SWAPLESS_ONLY_V1668=1 \
+        DAIMOS_SWAPLESS_ONLY=1 \
         > "$work/build.log" 2>&1 || {
         tail -70 "$work/build.log" >&2; keep=1; exit 1;
     }
 fi
 test -s "$boot/boot.ini"
 test -s "$boot/kinit.dxr"
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
-if grep -q '^proc_swap_mres_package_v481[[:space:]]' \
+grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
+if grep -q '^proc_swap_mres_package[[:space:]]' \
     "$boot/kinit.map"; then
     echo 'FAIL v1669: runtime48 image contains DISK SWAP candidate' >&2
     exit 1

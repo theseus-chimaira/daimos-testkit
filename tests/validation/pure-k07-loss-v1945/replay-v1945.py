@@ -21,7 +21,7 @@ NEG4 = 0o777777777774
 NAMES = ('proc_current_slot', 'proc_high_slot', 'proc_sched_cursor',
          'proc_table', 'proc_swap_records', 'dtfs_media_base',
          'vfs_mount_root_base', 'vfs_namespace_root', 'tsfs_file_shape_base',
-         'tsfs_extent_media_base', 'proc_exec_resv_head_v1933',
+         'tsfs_extent_media_base', 'proc_exec_resv_head',
          'proc_timer_clock', 'mm_extent_count', 'mm_extent_capacity',
          'mm_arena_count', 'proc_swap_service_one', 'proc_swap_reclaim')
 
@@ -44,21 +44,21 @@ def main(observer=None):
     media = w / 'media'
     media.mkdir()
     s = symbols(b / 'kcore.map')
-    m = symbols(b / 'pure-mres-v1612.map')
+    m = symbols(b / 'pure-mres.map')
     image = subprocess.check_output([str(prefix / 'bin/dxrcheck'), '-d',
-                                     str(b / 'pure-mres-v1612.dxr')], text=True)
+                                     str(b / 'pure-mres.dxr')], text=True)
     instructions = {int(x, 8): int(y, 8) for x, y in re.findall(
         r'(?m)^IMAGE\s+([0-7]{6}) ([0-7]{12})$', image)}
-    service = m['proc_pure_mres_service_v1612']
-    full = m['exec_image_full_bounded_v1391']
+    service = m['proc_pure_mres_service']
+    full = m['exec_image_full_bounded']
     def return_offset(name):
         hits = [i+1 for i, v in instructions.items()
                 if service <= i < service + 0o400 and
                 v == (0o260740000000 | m[name])]
         assert len(hits) == 1, name
         return hits[0]
-    pr = return_offset('proc_pure_restore_v1384')
-    fr = return_offset('proc_pure_ram_restore_v1391')
+    pr = return_offset('proc_pure_restore')
+    fr = return_offset('proc_pure_ram_restore')
     lines = []
     for line in (b / 'boot.ini').read_text().splitlines():
         f = line.split()
@@ -82,7 +82,7 @@ def main(observer=None):
     assert original.read_bytes()[:24] != foreign.read_bytes()[:24]
     (w / 'images.sha256').write_text(''.join(
         digest(b / n) + '  ' + n + '\n' for n in
-        ('kcore.dxr', 'kinit.lowmem.words', 'pure-mres-v1612.dxr')))
+        ('kcore.dxr', 'kinit.lowmem.words', 'pure-mres.dxr')))
     (w / 'media.sha256').write_text(orig_hash+'  dtc3.tap\n'+foreign_hash+'  foreign.tap\n')
     ini = '\n'.join(lines)+'\n'
     assert ini.count('go 020\nexit\n') == 1 and 'set pclk REALTIME' in ini
@@ -139,7 +139,7 @@ def main(observer=None):
                 cmd += examine(d[s[n]],2)
             cmd += examine(s['mm_extents'],2*count)+examine(s['mm_arenas'],d[s['mm_arena_count']])
             if observer is not None:
-                cmd += examine(d[s['proc_storage_runtime_v29']],1)
+                cmd += examine(d[s['proc_storage_runtime']],1)
             start2 = send(cmd+'echo '+namespace+'_TABLES_'+label+'\n')
             t2 = wait(namespace+'_TABLES_'+label, start2)
             d.update(words(t2))
@@ -164,7 +164,7 @@ def main(observer=None):
             source = next(q for q in e if q[2] == 4 and q[4] == 3 and q[3] == 0)
             base = (d[s['proc_swap_service_one']] & MASK)-service
             assert d[s['proc_swap_service_one']] >> 18 == 0o254000
-            assert d[s['proc_swap_reclaim']] == 0o254000000000 | (base+m['proc_pure_mres_reclaim_v1612'])
+            assert d[s['proc_swap_reclaim']] == 0o254000000000 | (base+m['proc_pure_mres_reclaim'])
             full += base; pr += base; fr += base
             print('v1945 actual FULL %06o prefix-return %06o full-return %06o' % (full,pr,fr),flush=True)
             _,d2,e2 = capture('A',send('expect "[A"\ncont\n'+scalar('A')))
@@ -239,7 +239,7 @@ def main(observer=None):
             assert t.split('V1945_STAGE_Z\n')[0].endswith('Z')
             assert not any(q[2] in (1,4) and q[4]>=2 or q[2]==3 and q[4]>=0o1002 for q in e)
             assert not d[d[s['vfs_mount_root_base']]+1]
-            assert not d[s['proc_exec_resv_head_v1933']]
+            assert not d[s['proc_exec_resv_head']]
             start = send('cont\nexit\n')
             wait('HALT instruction, PC: 000000',start); wait('Goodbye',start)
             assert proc.wait(timeout=10)==0

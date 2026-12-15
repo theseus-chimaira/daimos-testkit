@@ -46,10 +46,10 @@ modern = (work / "modern-v1655.log").read_text(encoding="ascii")
 assert "39 separately executed unsafe source mutants rejected" in modern
 source = (repo / "system/kernel/fs/dtfs_runtime.s").read_text(
     encoding="ascii")
-gate = (repo / "system/kernel/fs/dtfs_intent_mount_gate_v1561.s"
+gate = (repo / "system/kernel/fs/dtfs_intent_mount_gate.s"
         ).read_text(encoding="ascii")
-assert source.count("pushj   17,dtfs_intent_mount_gate_v1561") == 1
-assert gate.count("dtfs_intent_mount_gate_v1561:") == 1
+assert source.count("pushj   17,dtfs_intent_mount_gate") == 1
+assert gate.count("dtfs_intent_mount_gate:") == 1
 print("PASS v1656: original 2 integration tests, 82 modern cases, "
       "51 executed unsafe mutations")
 PY

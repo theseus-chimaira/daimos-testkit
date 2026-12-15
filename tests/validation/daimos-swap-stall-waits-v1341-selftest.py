@@ -38,7 +38,7 @@ def main():
         raw = path / 'simh.raw'
         linked.write_text('proc_table 025353\nproc_high_slot 025357\n'
                           'proc_timer_clock 023741\n'
-                          'fs_provider_wait_event_v917 023433\n'
+                          'fs_provider_wait_event 023433\n'
                           'daimos_test_hold_event_v1150 023731\n')
         raw.write_text(sample(0) + sample(1))
         snapshots = MODULE['decode'](MODULE['symbols'](linked), raw)
@@ -47,7 +47,7 @@ def main():
         assert states[1]['kind'] == 'CHILD'
         assert states[2]['kind'] == 'INTR'
         assert states[3]['kind'] == 'TIMER'
-        assert states[4]['symbol'] == ['fs_provider_wait_event_v917']
+        assert states[4]['symbol'] == ['fs_provider_wait_event']
         assert states[5]['kind'] == 'TIMER'
         assert states[6]['symbol'] == ['daimos_test_hold_event_v1150']
         for name, broken in (

@@ -15,7 +15,7 @@ set +e
 sh "$self/daimos-mm-swap-scheduler-v669.sh" > "$TMPDIR/$tag.log" 2>&1
 rc=$?
 set -e
-boot=$(find "$TMPDIR" -maxdepth 9 -name swap-mres-v481.map \
+boot=$(find "$TMPDIR" -maxdepth 9 -name swap-mres.map \
     -path '*daimos-mm-swap-scheduler-v669-*' \
     -exec stat -c '%Y %n' {} \; | sort -nr | head -1 | cut -d' ' -f2-)
 if [ -z "$boot" ]; then
@@ -43,7 +43,7 @@ simh="${dir%/build/system/boot/pdp6}/simh.out"
         done
     fi
     echo 'SWAP MRES link-map symbols (overlay addresses are NOT permanent):'
-    for sym in proc_swap_mres_service_v481 proc_swap_service_pressure proc_swap_service_candidate_v834 proc_swap_exchange_pair_v826 proc_swap_exchange_execute_v832 proc_swap_exchange_run_v790; do
+    for sym in proc_swap_mres_service proc_swap_service_pressure proc_swap_service_candidate proc_swap_exchange_pair proc_swap_exchange_execute proc_swap_exchange_run; do
         awk -v sym="$sym" '$1==sym {print; found=1} END {if (!found) print sym " NOT FOUND"}' "$boot"
     done
 } > "$report"

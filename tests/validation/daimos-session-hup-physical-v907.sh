@@ -95,8 +95,8 @@ daimos_test_deliver_v907:
         movei   2,2                    ; default-fatal HUP
         pushj   17,proc_event_apply
         jumpn   1,proc_session_teardown_fail''')
-patch('''proc_session_teardown_commit_v875:
-        ; No member can have an unclosed FD after successful HUP.''','''proc_session_teardown_commit_v875:
+patch('''proc_session_teardown_commit:
+        ; No member can have an unclosed FD after successful HUP.''','''proc_session_teardown_commit:
         skipn   daimos_test_first_v907
         jrst    daimos_test_commit_done_v907
         move    4,daimos_test_leader_v907
@@ -223,7 +223,7 @@ daimos_test_swap_arm_v1107:
     patch('''        aos     daimos_test_second_v907
         jrst    daimos_test_deliver_v907''',
           '''        aos     daimos_test_second_v907
-        move    4,proc_finish_last_tick_v881
+        move    4,proc_finish_last_tick
         movem   4,daimos_test_swap_tick_v1107
         move    4,proc_table
         move    4,014(4)               ; slot-4 descriptor
@@ -248,9 +248,9 @@ daimos_test_swap_slot_done_v1107:
               '''        setom   daimos_test_swap_armed_v1107
         setom   daimos_test_dpy_armed_v1105
         jrst    daimos_test_deliver_v907''')
-    patch('''proc_session_teardown_commit_v875:
+    patch('''proc_session_teardown_commit:
         skipn   daimos_test_first_v907''',
-          '''proc_session_teardown_commit_v875:
+          '''proc_session_teardown_commit:
         move    4,daimos_test_swap_outs_v1107
         jumpe   4,daimos_test_swap_commit_done_v1107
         move    4,daimos_test_leader_v907
@@ -269,20 +269,20 @@ daimos_test_swap_slot_done_v1107:
         aos     daimos_test_swap_commits_v1107
 daimos_test_swap_commit_done_v1107:
         skipn   daimos_test_first_v907''')
-    patch('''proc_finish_service_v881:
+    patch('''proc_finish_service:
         push    17,10''',
-          '''proc_finish_service_v881:
+          '''proc_finish_service:
         aos     daimos_test_swap_reaper_v1107
         push    17,10''')
-    patch('''proc_finish_mark_pending_v892:
+    patch('''proc_finish_mark_pending:
         move    5,PROC_FINALIZE_OFFSET(3)''',
-          '''proc_finish_mark_pending_v892:
+          '''proc_finish_mark_pending:
         aos     daimos_test_swap_mark_v1107
         move    5,PROC_FINALIZE_OFFSET(3)''')
     # Use the installed SWAP MRES through the original KCORE gateway.
     # Force selection of job2 only in this isolated test; proc_swap_out
     # still enforces actual admission, writes backing and frees VM.
-    victim_path = path.with_name('proc_swap_victim_v20261210_2.s')
+    victim_path = path.with_name('proc_swap_victim.s')
     fixed_source = source
     if victim_path.is_file():
         source = victim_path.read_text()
@@ -304,8 +304,8 @@ if sys.argv[2]=='1':
     old='''        ; A previous HUP may have committed its fatal exit but deferred
         ; u-area MM release.'''
     start=source.index(old)
-    end=source.index('proc_session_teardown_deliver_v905:\n',start)
-    source=source[:start]+source[end+len('proc_session_teardown_deliver_v905:\n'):]
+    end=source.index('proc_session_teardown_deliver:\n',start)
+    source=source[:start]+source[end+len('proc_session_teardown_deliver:\n'):]
 source+='''
         .globl mm_pin
         .globl mm_unpin
@@ -438,9 +438,9 @@ import sys
 
 path = Path(sys.argv[1])
 source = path.read_text()
-old = '''backstore_verify_allocated_v795:
+old = '''backstore_verify_allocated:
         skipn   backstore_enabled'''
-new = '''backstore_verify_allocated_v795:
+new = '''backstore_verify_allocated:
         skipn   daimos_test_swap_armed_v1107
         jrst    backstore_verify_original_v1107
         move    4,proc_swap_records

@@ -21,7 +21,7 @@ m={n:int(v,8) for n,v in (l.split() for l in
 assert (work/'retune/dsh.map').read_bytes()==(old/'retune/dsh.map').read_bytes()
 _,h,_=struct.unpack_from('<3Q',raw)
 image,bss=h>>18,h&0o77777
-lo=m['dsh_heap_padding_v378']
+lo=m['dsh_heap_padding']
 assert h&0o200000 and lo==16+image+bss
 def word(pc):
     return struct.unpack_from('<Q',raw,8*(3+pc-16))[0]

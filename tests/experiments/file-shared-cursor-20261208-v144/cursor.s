@@ -4,11 +4,11 @@
 ; two-word descriptor and canonical vnode stay intact. Ordinary FILEs
 ; need no allocation. MM_DYNAMIC owner 015 is provisional in this test.
         .text
-        .globl  file_share_cursor_v142
-        .globl  file_cursor_lock_v142
-        .globl  file_cursor_unlock_v142
-        .globl  file_cursor_drop_v142
-        .globl  file_commit_refs_v142
+        .globl  file_share_cursor
+        .globl  file_cursor_lock
+        .globl  file_cursor_unlock
+        .globl  file_cursor_drop
+        .globl  file_commit_refs
         .globl  mm_alloc
         .globl  mm_free
         .globl  proc_wait_event_intr
@@ -16,7 +16,7 @@
         .globl  pipe_add_refs
 ; AC1 = validated stable descriptor entry. Returns 0 on success.
 ; Promotion is a separate transaction: no target is closed first.
-file_share_cursor_v142:
+file_share_cursor:
         move    2,(1)
         tlnn    2,030
         jrst    kret_zero              ; positionless/nonregular: no-op
@@ -50,7 +50,7 @@ fscr_promote_done:
 ; AC1=descriptor entry; return offset address, zero on interruption.
 ; Preserve AC5, the bulk READ/WRITE selector, across scheduler wait.
 ; No sleeping with provider lock already held. No pointer to user VM.
-file_cursor_lock_v142:
+file_cursor_lock:
         move    2,(1)
         tlne    2,040
         jrst    fscr_lock_shared
@@ -76,7 +76,7 @@ fscr_lock_done:
         pop     17,010
         popj    17,
 ; AC10 descriptor, AC11 offset pointer, AC1 return value. Preserve result.
-file_cursor_unlock_v142:
+file_cursor_unlock:
         jumpe   011,fscr_unlock_done
         move    2,(010)
         tlnn    2,040
@@ -91,7 +91,7 @@ fscr_unlock_done:
 ; AC1 descriptor; ordinary close has already synced. Nonfinal close
 ; cannot free the object even if another descriptor owns its lock.
 ; Final free refusal leaves reference and descriptor unchanged.
-file_cursor_drop_v142:
+file_cursor_drop:
         move    2,(1)
         tlnn    2,040
         jrst    kret_zero
@@ -112,7 +112,7 @@ fscr_drop_nonfinal:
         jrst    kret_zero
 ; Child table is provisional until ALL maps validate. Publish shared
 ; refs only at the existing pipe-reference commit boundary.
-file_commit_refs_v142:
+file_commit_refs:
         move    2,1
         movei   3,020
 fscr_commit_loop:

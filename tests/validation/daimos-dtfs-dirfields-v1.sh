@@ -23,5 +23,5 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
     --start 1000 --step-limit 1000000 --timeout 20 \
     --workdir "$work/run" --name daimos-dtfs-dirfields-v1 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/oracle.s" "$work/dirfields.s" >/dev/null
+    "$self/daimos-test-crt0.s" "$work/oracle.s" "$work/dirfields.s" >/dev/null
 printf '%s\n' 'dtfs-dirfields: PASS (clear slot, last-word count, executable bit)'

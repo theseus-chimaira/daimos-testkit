@@ -35,7 +35,7 @@ das="$PDP10_PREFIX/bin/das"
 dlink="$PDP10_PREFIX/bin/dlink"
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-    "$(dirname "$0")/../../tools/pty-run-v1.c"
+    "$(dirname "$0")/../../tools/pty-run.c"
 extra=
 if test "$lowmem" = 1; then extra=-DDAIMOS_TTY_DRAIN_V20261210_6; fi
 "$cc" -std=c99 -Os $extra \
@@ -64,7 +64,7 @@ if test "$lowmem" = 1; then
         export PATH="$PDP10_PREFIX/bin:$PATH"
         make -s -C "$DAIMOS_REPO/system/boot/pdp6" BUILD="$boot" \
             DAIMOS_MACHINE=pdp6 COMPILER=gcc BOOT_PROFILE=lowmem ROOT=disk \
-            BOOT=dsk BOOT_CORE_WORDS="$core" KINIT_OVERLAP_BOOT_V20261210_5="$overlap" \
+            BOOT=dsk BOOT_CORE_WORDS="$core" KINIT_OVERLAP_BOOT="$overlap" \
             "$boot/kinit.lowmem.words" "$boot/stage1-dsk.pt"
         disk="$boot/disk"
         mkdir -p "$disk"

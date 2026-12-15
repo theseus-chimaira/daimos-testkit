@@ -49,24 +49,24 @@ code = (header + test + '\nvm_space_destroy:' + vm + '\n'
 (out / 'production-and-mocks-v1471.s').write_text(code)
 # Mutant: invert the pre-release detach refusal guard. A broken release
 # may not silently pass the positive retry matrix.
-anchor = '        jumpn   1,vm_space_destroy_xip_detach_fail_v1471'
+anchor = '        jumpn   1,vm_space_destroy_xip_detach_fail'
 assert code.count(anchor) == 1
 (out / 'unsafe-detach-v1471.s').write_text(
     code.replace(anchor,
-        '        jumpe   1,vm_space_destroy_xip_detach_fail_v1471', 1))
-anchor = ('vm_space_destroy_release_normal_v1471:\n'
+        '        jumpe   1,vm_space_destroy_xip_detach_fail', 1))
+anchor = ('vm_space_destroy_release_normal:\n'
           '        move    1,(17)                 ; saved base, query clobbered AC3')
 assert code.count(anchor) == 1
 (out / 'unsafe-normal-base-v1471.s').write_text(
     code.replace(anchor,
-        'vm_space_destroy_release_normal_v1471:\n'
+        'vm_space_destroy_release_normal:\n'
         '        movei   1,017777              ; wrong physical base', 1))
 PY
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 32000 --timeout 15 \
     --workdir "$work/run" --name daimos-xip-detach-retry-v1471 \
     --expect __test_exit=0 \
-    "$here/daimos-test-crt0-v1.s" \
+    "$here/daimos-test-crt0.s" \
     "$work/production-and-mocks-v1471.s" > "$work/log" 2>&1 || {
         tail -75 "$work/log" >&2
         exit 1
@@ -76,7 +76,7 @@ for mutant in unsafe-detach unsafe-normal-base; do
         --exec-mode step --start 1000 --step-limit 32000 --timeout 15 \
         --workdir "$work/$mutant" --name "daimos-xip-$mutant-v1471" \
         --expect __test_exit=0 \
-        "$here/daimos-test-crt0-v1.s" \
+        "$here/daimos-test-crt0.s" \
         "$work/$mutant-v1471.s" > "$work/$mutant-log" 2>&1; then
         echo "FAIL: $mutant unexpectedly passed" >&2
         exit 1

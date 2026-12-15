@@ -20,9 +20,9 @@ def check_image(directory, vm, window):
     bss=words[1]&0o77777
     logical=image+bss+1024+16
     assert (logical+1023)//1024*1024==vm
-    bundle=(directory/"DOVL02").read_bytes()
+    bundle=(directory/"DOVL").read_bytes()
     assert len(bundle)%8==0
-    # DOVL02 header stores window capacity in RH of word 2.
+    # DOVL header stores window capacity in RH of word 2.
     assert struct.unpack_from("<Q",bundle,16)[0]&0o777777==window
     return logical
 
@@ -61,7 +61,7 @@ def verify(work, kernel_map, version):
             assert len(obs)==10
         if complete:
             assert (run/"build/kcore.map").read_bytes()==kernel_map
-            for f in ("das.dxr","DOVL02"):
+            for f in ("das.dxr","DOVL"):
                 assert (run/"build/external/das"/f).read_bytes()==(pair/f).read_bytes()
         print(name, "%d/%d"%(passed,total), "exits",len(obs),
               "stack",max([x[4]-x[1]+1025 for x in obs] or [0]),

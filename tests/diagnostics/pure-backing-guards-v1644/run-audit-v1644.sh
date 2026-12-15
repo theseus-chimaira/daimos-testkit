@@ -22,9 +22,9 @@ files = (root / "system/kernel/fs/file_runtime.s").read_text()
 dtfs = (root / "system/kernel/fs/dtfs_runtime.s").read_text()
 for phrase in ("proc_swap_backing_busy:", "proc_swap_mount_busy:"):
     assert phrase in proc
-for phrase in ("vfs_write_guard_v449:",
+for phrase in ("vfs_write_guard:",
                "pushj   17,proc_swap_backing_busy",
-               "vfs_unmount_owner_check_v1523:",
+               "vfs_unmount_owner_check:",
                "pushj   17,proc_swap_mount_busy"):
     assert phrase in vfs
 assert "pushj   17,proc_swap_backing_busy" in files

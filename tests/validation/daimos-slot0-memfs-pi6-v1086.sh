@@ -96,12 +96,12 @@ work = Path(sys.argv[2])
 mutants = {
     'unsafe-mm-fallback': (
         '        caie    1,1\n'
-        '        jrst    vm_space_destroy_xip_detach_fail_v1471',
+        '        jrst    vm_space_destroy_xip_detach_fail',
         '        caie    1,1\n'
         '        jrst    vm_space_destroy_maybe_process'),
     'unsafe-vm-commit': (
-        '        jumpn   1,vm_space_destroy_xip_detach_fail_v1471',
-        '        jumpe   1,vm_space_destroy_xip_detach_fail_v1471'),
+        '        jumpn   1,vm_space_destroy_xip_detach_fail',
+        '        jumpe   1,vm_space_destroy_xip_detach_fail'),
 }
 for name, (before, after) in mutants.items():
     if leaf.count(before) != 1:
@@ -117,7 +117,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 250000 --timeout 25 \
         --workdir "$work/run-$name" --name "slot0-memfs-v1108-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$source" \
+        "$self/daimos-test-crt0.s" "$source" \
         "$fixture" > "$work/log-$name" 2>&1
 }
 if ! run_case positive "$work/leaf.s"; then

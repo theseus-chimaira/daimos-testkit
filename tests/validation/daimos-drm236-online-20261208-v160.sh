@@ -34,7 +34,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --timeout 20 --workdir "$work/run" \
         --name daimos-drm236-online-v160 --ini "$ini" \
         --expect __test_exit=0 --expect fail_id=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-drm236-online-20261208-v160.s" \
         "$DAIMOS_REPO/system/kernel/drivers/drm236.s" \
         "$DAIMOS_REPO/system/kernel/drivers/drm236_io.s" \

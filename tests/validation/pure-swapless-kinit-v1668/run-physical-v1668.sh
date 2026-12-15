@@ -30,7 +30,7 @@ if [ -z "${V1668_BOOT_BUILD:-}" ]; then
         BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
         TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
         DAIMOS_PURE_MRES_ENABLED=1 \
-        DAIMOS_SWAPLESS_ONLY_V1668=1 \
+        DAIMOS_SWAPLESS_ONLY=1 \
         BUILD="$boot" PDP10_PREFIX="$PDP10_PREFIX" \
         > "$work/build.log" 2>&1 || {
         tail -85 "$work/build.log" >&2; keep=1; exit 1;
@@ -40,15 +40,15 @@ fi
 test -s "$boot/kinit.dxr"
 test -s "$boot/boot.ini"
 test -s "$boot/kinit.map"
-test -s "$boot/purev1612-mres.dobj"
+test -s "$boot/pure-mres.dobj"
 grep -q '^__kcore_low_end[[:space:]]*024076' "$boot/kcore.map"
-grep -q '^proc_swap_term_v1666[[:space:]]' "$boot/kcore.map"
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
-if grep -q '^proc_swap_mres_package_v481[[:space:]]' "$boot/kinit.map"; then
+grep -q '^proc_swap_term[[:space:]]' "$boot/kcore.map"
+grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
+if grep -q '^proc_swap_mres_package[[:space:]]' "$boot/kinit.map"; then
     echo 'FAIL v1668: disk-swap candidate linked into strict KINIT' >&2
     exit 1
 fi
-grep -q '^.set DAIMOS_SWAPLESS_ONLY_V1668,1$' \
+grep -q '^.set DAIMOS_SWAPLESS_ONLY,1$' \
     "$boot/module-table-runtime.s"
 grep -qx 'set cpu 64k' "$boot/boot.ini"
 for n in 0 1 2; do

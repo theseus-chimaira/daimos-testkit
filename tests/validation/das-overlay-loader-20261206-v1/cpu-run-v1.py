@@ -32,9 +32,13 @@ def main():
     r = next(int(l.split()[1], 8) for l in
              (w / "resident-v1.map").read_text().splitlines()
              if l.startswith("probe_result_v1 "))
-    bundle = read(w / "bundle-v1/DOVL01")
-    off_b, size_b = bundle[8:10]
-    off_c, size_c, entry_c = bundle[12:15]
+    bundle = read(w / "bundle-v1/DOVL")
+    # Each record immediately precedes its payload, in natural ID order.
+    off_a, size_a = bundle[4:6]
+    pos_b = off_a + size_a
+    off_b, size_b = bundle[pos_b:pos_b+2]
+    pos_c = off_b + size_b
+    off_c, size_c, entry_c = bundle[pos_c:pos_c+3]
     if size_c != 7168 or entry_c != 7164:
         raise ValueError("full-window boundary fixture incorrect")
     bad_b = bundle.copy()
@@ -46,7 +50,7 @@ def main():
         ("bad-payload", bad_b, 4),
         ("bad-full-window", bad_c, 8),
         ("bad-header", [bundle[0] ^ 1] + bundle[1:], 1),
-        ("bad-directory", bundle[:9] + [bundle[9] ^ 1] + bundle[10:], 4),
+        ("bad-directory", bundle[:pos_b+1] + [bundle[pos_b+1] ^ 1] + bundle[pos_b+2:], 4),
         ("truncated", bundle[:-1], 1),
     ]
     for name, data, expected in cases:

@@ -9,12 +9,12 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-pipe-typed-v1099.XXXXXX")
 trap 'if [ "${KEEP_TEST:-0}" != 1 ]; then rm -rf "$work"; else echo "v1099 work: $work"; fi' EXIT HUP INT TERM
 {
-    printf '.text\n.globl file_close_entry_v865\n'
+    printf '.text\n.globl file_close_entry\n'
     # Keep DTFS administrative-abandon outside this PIPE-only leaf test.
-    printf '.globl file_cursor_drop_v142\n'
-    sed -n '/^file_cursor_drop_v142:$/,/^; Child table is provisional/p' \
+    printf '.globl file_cursor_drop\n'
+    sed -n '/^file_cursor_drop:$/,/^; Child table is provisional/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
-    sed -n '/^file_close_entry_v865:$/,/^; Root explicitly abandons/p' \
+    sed -n '/^file_close_entry:$/,/^; Root explicitly abandons/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     printf '.globl pipe_fifo_unlink_object\n'
     sed -n '/^pipe_fifo_unlink_object:$/,/^; kword_t pipe_create/p' \
@@ -44,7 +44,7 @@ fixture = fixture.replace(old, new)
 (work / 'fixture.s').write_text(fixture)
 
 production = (work / 'production.s').read_text()
-assert 'pipe_close_free_v870:' in production
+assert 'pipe_close_free:' in production
 assert 'jumpe   1,pipe_close_ok' in production
 assert 'move    3,pipe_fifo_head' in production
 assert 'movem   3,(010)' in production
@@ -68,8 +68,8 @@ mutants = {
         '        setzm   pipe_fifo_head\n'
         '        jrst    pipe_close_done'),
     'premature-refs': (
-        '        jumpn   011,pipe_close_publish_v870',
-        '        jrst    pipe_close_publish_v870'),
+        '        jumpn   011,pipe_close_publish',
+        '        jrst    pipe_close_publish'),
 }
 for name, (old, new) in mutants.items():
     assert production.count(old) == 1, name + ' source anchor drift'
@@ -83,7 +83,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 250000 --timeout 20 \
         --workdir "$work/run-$name" --name "pipe-typed-v1099-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$leaf" "$work/fixture.s" \
+        "$self/daimos-test-crt0.s" "$leaf" "$work/fixture.s" \
         > "$work/log-$name" 2>&1; then
         return 0
     fi

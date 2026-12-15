@@ -46,7 +46,7 @@ for caller in kcc base pdp6; do
         "$dlink" --daimos-uuo-relax -b 020 -o "$work/$id.dxr" -M "$work/$id.map" \
             "$work/crt-v107.dobj" "$work/startup-v107.dobj" "$work/client-$caller.dobj" \
             "$work/lib-$library/libc/libc.a" "$libgcc"
-        for sym in sprintf vsprintf printf vprintf __daimos_fround0_v33; do grep -q "^$sym[[:space:]]" "$work/$id.map"; done
+        for sym in sprintf vsprintf printf vprintf __daimos_fround0; do grep -q "^$sym[[:space:]]" "$work/$id.map"; done
         if [ "$caller" != kcc ]; then
             for sym in __muldf3 __adddf3 __divdf3 __subdf3; do
                 grep -q "^$sym[[:space:]]" "$work/$id.map"
@@ -63,14 +63,14 @@ for arch in base pdp6; do
     id=C107$arch
     "$gcc" -std=c99 -ffreestanding -fno-builtin -march="$arch" -O2 -I "$PDP10_PREFIX/pdp10-dec-none/include" -c "$base/daimos-gcc-stdio-console-guest-v1.c" -o "$work/$id.dobj"
     libgcc=$("$gcc" -march="$arch" -print-libgcc-file-name)
-    "$dlink" --daimos-uuo-relax -b 020 -o "$work/$id.dxr" -M "$work/$id.map" "$work/crt-v107.dobj" "$work/startup-v107.dobj" "$work/$id.dobj" "$stdio/libp10stdio-daimos-v1.a" "$stdio/libp10stdio-v2.a" "$work/syscall-v107.dobj" "$libgcc"
-    for sym in printf vprintf puts putchar sprintf __p10stdio_vformat_v2; do grep -q "^$sym[[:space:]]" "$work/$id.map"; done
+    "$dlink" --daimos-uuo-relax -b 020 -o "$work/$id.dxr" -M "$work/$id.map" "$work/crt-v107.dobj" "$work/startup-v107.dobj" "$work/$id.dobj" "$stdio/libp10stdio-daimos.a" "$stdio/libp10stdio-integer.a" "$work/syscall-v107.dobj" "$libgcc"
+    for sym in printf vprintf puts putchar sprintf __p10stdio_vformat; do grep -q "^$sym[[:space:]]" "$work/$id.map"; done
     # D6FS SIXBIT names are uppercase.
     name=$(printf '%s' "$id" | tr '[:lower:]' '[:upper:]')
     extras="$extras -f /CONFIG/$name:$work/$id.dxr:555:dxr"
     printf 'probe console-%s\ncommand /CONFIG/%s; ECHO STATUS:$?\ncontains GCC-DAIMOS-STDIO-V1-PASS\ncontains STATUS:0\nend\n' "$arch" "$name" >> "$probes"
 done
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty-v107" "$base/../../tools/pty-run-v1.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty-v107" "$base/../../tools/pty-run.c"
 make -C "$DAIMOS_REPO/system/boot/pdp6" -j"${JOBS:-4}" image \
     BUILD="$work/boot-v107" PDP10_PREFIX="$PDP10_PREFIX" \
     DAS_REPO="${DAS_REPO:-$DAIMOS_REPO/../das}" \
@@ -81,7 +81,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" -j"${JOBS:-4}" image \
 # Default to SDL's headless drivers for automated guest tests. A caller
 # can explicitly select another driver. The guest hardware is unchanged.
 SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-dummy} SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-dummy} \
-"$base/../../tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" \
+"$base/../../tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" \
     --dofile "$work/boot-v107/boot.ini" --pty-run "$work/pty-v107" --login ROOT \
     --boot-timeout 120 --timeout 30 --probes "$probes" --work-dir "$work/run" \
     --markdown-report "$work/report.md" --isolate-media

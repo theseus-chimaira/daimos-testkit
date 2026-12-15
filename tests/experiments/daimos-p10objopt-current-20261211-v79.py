@@ -15,7 +15,7 @@ with (p/'data/current-v79.tsv').open('w') as f:
      dxr=plan.with_suffix(plan.suffix+'.dxr');mp=dxr.with_suffix('.map');subprocess.run([str(v76/'dlink-v76b'),'--strip-unused','--daimos-uuo-relax','-b','020','--fold-plan',str(plan),'-o',str(dxr),'-M',str(mp),*paths],check=True,capture_output=True);subprocess.run([str(prefix/'dxrcheck'),str(dxr)],check=True,capture_output=True);_,h,_=struct.unpack('<3Q',dxr.read_bytes()[:24]);images.append(h>>18);bss.append(h&0o777777)
     assert bss[0]==bss[1];assert images[1]<=images[0];
     if x.stem=='dsh-v73':
-     sy={k:int(v,8) for k,v in (l.split() for l in e.with_suffix('.exact.map').read_text().splitlines())};assert sy['dsh_receive_end_v313']==sy['dsh_login_begin_v314'] and sy['dsh_login_end_v314']==sy['dsh_init_begin_v305'] and sy['dsh_init_end_v305']==sy['dsh_heap_reserve_v276']==16+images[1]
+     sy={k:int(v,8) for k,v in (l.split() for l in e.with_suffix('.exact.map').read_text().splitlines())};assert sy['dsh_receive_end_v313']==sy['dsh_login_begin_v314'] and sy['dsh_login_end_v314']==sy['dsh_init_begin_v305'] and sy['dsh_init_end_v305']==sy['dsh_heap_reserve']==16+images[1]
      if n==1:assert images[1]==10277 and bss[1]==933
    else:images=['',''];bss=['']
    row=[x.stem,n,greedy,gain,exact,nodes,*images,bss[0],'PASS'];o.writerow(row);f.flush();print(*row,flush=True)

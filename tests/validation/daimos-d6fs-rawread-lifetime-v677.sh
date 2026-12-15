@@ -7,11 +7,11 @@ from pathlib import Path
 import sys
 r = Path(sys.argv[1]) / 'system/kernel'
 s = (r/'proc/syscall_dispatch_pdp6.s').read_text()
-f = (r/'fs/d6fs_runtime.s').read_text().split('d6fs_sys_rawread_v20261210_16:',1)[1].split('; D6FS-only userspace mount handoff',1)[0]
+f = (r/'fs/d6fs_runtime.s').read_text().split('d6fs_sys_rawread:',1)[1].split('; D6FS-only userspace mount handoff',1)[0]
 assert 'jumpe   1,native_sys_d6fs_read_unmapped' in f
-if 'native_sys_map_span_v20261210_7' in f:
-    assert f.count('native_sys_map_span_v20261210_7') == 1
-    helper = s.split('native_sys_map_span_v20261210_7:',1)[1].split('; EXEC AC2 points',1)[0]
+if 'native_sys_map_span' in f:
+    assert f.count('native_sys_map_span') == 1
+    helper = s.split('native_sys_map_span:',1)[1].split('; EXEC AC2 points',1)[0]
     assert 'pushj   17,native_sys_map_one' in helper
     assert 'jumpe   1,kret_zero' in helper
     assert 'camg    0,3\n        popj    17,' in helper

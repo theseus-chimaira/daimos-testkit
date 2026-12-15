@@ -43,7 +43,7 @@ for variant in general strict; do
             BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
             TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
             DAIMOS_PURE_MRES_ENABLED=1 \
-            DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
+            DAIMOS_SWAPLESS_ONLY="$strict" \
             KINIT_STACK_WATERMARK=1 KINIT_STACK_RESERVE_WORDS=0400 \
             > "$work/$variant-build.log" 2>&1 || {
             tail -70 "$work/$variant-build.log" >&2; keep=1; exit 1;
@@ -57,15 +57,15 @@ for variant in general strict; do
         grep -q "^$name[[:space:]]" "$build/kinit.map"
     done
     grep -q '^kinit_stack_highwater[[:space:]]' "$build/kcore.map"
-    grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$build/kinit.map"
+    grep -q '^proc_pure_mres_package[[:space:]]' "$build/kinit.map"
     if [ "$strict" = 1 ]; then
-        if grep -q '^proc_swap_mres_package_v481[[:space:]]' \
+        if grep -q '^proc_swap_mres_package[[:space:]]' \
             "$build/kinit.map"; then
             echo 'FAIL v1671: strict diagnostic linked DISK MRES' >&2
             exit 1
         fi
     else
-        grep -q '^proc_swap_mres_package_v481[[:space:]]' "$build/kinit.map"
+        grep -q '^proc_swap_mres_package[[:space:]]' "$build/kinit.map"
     fi
 
     begin=$(awk '$1=="kinit_stack_watermark_begin" {print $2;exit}' \

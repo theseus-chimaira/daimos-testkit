@@ -34,7 +34,7 @@ static int verify_fds(int replaced)
 int main(int argc, kword_t **argv, kword_t **envp)
 {
         kword_t block[32], path[U_PATH_WORDS], id[3], word[U_PATH_WORDS];
-        struct sys_exec_v1 *req = (struct sys_exec_v1 *)block;
+        struct sys_exec_args *req = (struct sys_exec_args *)block;
         unsigned int off, path_words;
         int fd, pid, pgrp;
         (void)envp;
@@ -58,30 +58,30 @@ int main(int argc, kword_t **argv, kword_t **envp)
         if (dsys_close(5) != 0 || verify_fds(0) != 0) return fail(3);
         if (u_s6_pack(path, U_PATH_WORDS, "/CONFIG/EXECV117") ||
             u_s6_pack(word, U_PATH_WORDS, "NEXT")) return fail(4);
-        off = append(block, SYS_EXEC_V1_FIXED_WORDS, path);
-        path_words = off - SYS_EXEC_V1_FIXED_WORDS;
+        off = append(block, SYS_EXEC_FIXED_WORDS, path);
+        path_words = off - SYS_EXEC_FIXED_WORDS;
         off = append(block, off, path);
         off = append(block, off, word);
         u_uint_s6(id, (kword_t)dsys_getpid());
         off = append(block, off, id);
         u_uint_s6(id, (kword_t)dsys_procctl(SYS_PROCCTL_GETPGRP, 0U));
         off = append(block, off, id);
-        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, off);
+        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION, off);
         req->argc = 4U;
         req->envc = 0U;
         if (!malformed_v190_check(block, off, path_words) || verify_fds(0))
                 return fail(5);
-        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, off);
-        req->argc = SYS_EXEC_V2_ARGC(4U, MASK | 0200000UL);
+        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION, off);
+        req->argc = SYS_EXEC_ARGC(4U, MASK | 0200000UL);
         if (dsys_exec(req) != -1 || verify_fds(0)) return fail(6);
-        req->argc = SYS_EXEC_V2_ARGC(4U, MASK | 0400000UL);
+        req->argc = SYS_EXEC_ARGC(4U, MASK | 0400000UL);
         if (dsys_exec(req) != -1 || verify_fds(0)) return fail(7);
-        req->argc = SYS_EXEC_V2_ARGC(4U, MASK);
+        req->argc = SYS_EXEC_ARGC(4U, MASK);
         /* Same-length missing path, with valid record lengths. */
         if (u_s6_pack(word, U_PATH_WORDS, "/CONFIG/MISSV117")) return fail(8);
-        (void)append(block, SYS_EXEC_V1_FIXED_WORDS, word);
+        (void)append(block, SYS_EXEC_FIXED_WORDS, word);
         if (dsys_exec(req) != -1 || verify_fds(0)) return fail(9);
-        (void)append(block, SYS_EXEC_V1_FIXED_WORDS, path);
+        (void)append(block, SYS_EXEC_FIXED_WORDS, path);
         (void)dsys_exec(req);
         return fail(12);
 }

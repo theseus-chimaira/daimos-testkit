@@ -35,7 +35,7 @@ ASM
     --exec-mode step --start 1000 --step-limit 350000 --timeout 25 \
     --workdir "$work/run" --name backstore-term-classify-v1498 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/event.s" \
+    "$self/daimos-test-crt0.s" "$work/event.s" \
     "$self/daimos-backstore-term-classify-v1498.s" \
     > "$work/test.log" 2>&1 || {
         tail -55 "$work/test.log" >&2
@@ -52,19 +52,19 @@ import sys
 
 source = Path(sys.argv[1]).read_text()
 old = ('        tlnn    2,010000               ; no saved executive continuation\n'
-       '        jrst    proc_event_fatal_other_defer_term_v926\n')
+       '        jrst    proc_event_fatal_other_defer_term\n')
 if source.count(old) != 1:
     raise AssertionError('v1498: saved-PC guard source moved')
 # Jump past the deferral branch to foreign close; it must be detected.
 new = ('        jrst    .+2\n'
-       '        jrst    proc_event_fatal_other_defer_term_v926\n')
+       '        jrst    proc_event_fatal_other_defer_term\n')
 Path(sys.argv[2]).write_text(source.replace(old, new, 1))
 PY
 if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 350000 --timeout 25 \
     --workdir "$work/unguarded" --name unguarded-term-v1498 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/unguarded.s" \
+    "$self/daimos-test-crt0.s" "$work/unguarded.s" \
     "$self/daimos-backstore-term-classify-v1498.s" \
     > "$work/unguarded.log" 2>&1; then
     echo 'FAIL v1498: unsafe foreign finalization mutation passed' >&2

@@ -14,6 +14,6 @@ if raw.replace(b'\r',b'')!=(p/'physical.clean').read_bytes():
 PY
 python3 "$here/verify-process-v1891.py" "$kit" "$V1891_BUILD" "$V1891_WORK"
 python3 "$here/negative-process-v1891.py" "$kit" "$V1891_BUILD" "$V1891_WORK"
-sha256sum "$V1891_BUILD/kcore.dxr" "$V1891_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1891_BUILD/kcore.dxr" "$V1891_BUILD/pure-mres.dxr" \
     "$V1891_WORK/physical.clean"
 echo 'PASS v1891: original PDP6 quarantined process table and healthy peer descriptors'

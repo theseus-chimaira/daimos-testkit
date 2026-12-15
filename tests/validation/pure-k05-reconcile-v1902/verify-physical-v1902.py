@@ -30,7 +30,7 @@ def word(text, addr):
 def verify(kit, build, work):
     expected_images = (
         ("kcore.dxr", "aa80ea2d98778298c13ae96de76c52815cfd40ad5486030e5056b436f85072f5"),
-        ("pure-mres-v1612.dxr", "2dd7b7f7340d5b1b9542a97d0e8aca8478ac32afc3c555f0ae1ab38d0cd39a6b"),
+        ("pure-mres.dxr", "2dd7b7f7340d5b1b9542a97d0e8aca8478ac32afc3c555f0ae1ab38d0cd39a6b"),
     )
     for name, digest in expected_images:
         if hashlib.sha256((build/name).read_bytes()).hexdigest() != digest:

@@ -11,7 +11,7 @@ testkit=$(CDPATH= cd -- "$here/../../.." && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-pure-boundary-v1604.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 src="$DAIMOS_REPO/system/kernel"
-if grep -Eq 'VM_PDP6_|PDP6_PURE_|EXEC_USER_ORIGIN' "$src/proc/proc_pure_lifecycle_v1604.h"; then
+if grep -Eq 'VM_PDP6_|PDP6_PURE_|EXEC_USER_ORIGIN' "$src/proc/proc_pure_lifecycle.h"; then
     echo 'FAIL: generic P1-E preflight depends on PDP-6 mapping' >&2
     exit 1
 fi
@@ -24,6 +24,6 @@ fi
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/guest" --name pure-ram-boundary-v1604 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/test-native-v1604.s"
 echo 'PASS P1-E v1604: portable lifecycle and PDP-6 retained range'

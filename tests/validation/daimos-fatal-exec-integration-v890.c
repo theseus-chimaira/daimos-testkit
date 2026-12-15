@@ -17,10 +17,10 @@
 #define E10_FOREIGN_BUSY_V1157 0777753UL
 #endif
 
-#define EXEC_BLOCK_WORDS   (SYS_EXEC_V1_FIXED_WORDS + RUN_PATH_WORDS)
+#define EXEC_BLOCK_WORDS   (SYS_EXEC_FIXED_WORDS + RUN_PATH_WORDS)
 #define RUN_PATH_WORDS     3U
 #define RUN_ARG_WORDS      2U
-#define RUN_PATH_OFF       SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF       SYS_RUN_FIXED_WORDS
 #define RUN_ARG0_OFF       (RUN_PATH_OFF + RUN_PATH_WORDS)
 #define RUN_ARG1_OFF       (RUN_ARG0_OFF + RUN_PATH_WORDS)
 #define RUN_MAP_OFF        (RUN_ARG1_OFF + RUN_ARG_WORDS)
@@ -49,18 +49,18 @@ static int
 exec_self_v890(void)
 {
         kword_t block[EXEC_BLOCK_WORDS];
-        struct sys_exec_v1 *req;
+        struct sys_exec_args *req;
         unsigned int i;
 
         for (i = 0U; i < EXEC_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        req = (struct sys_exec_v1 *)block;
+        req = (struct sys_exec_args *)block;
         req->version_words =
-            SYS_RUN_HEADER(SYS_EXEC_VERSION_2, EXEC_BLOCK_WORDS);
+            SYS_RUN_HEADER(SYS_EXEC_VERSION, EXEC_BLOCK_WORDS);
         req->argc = 0UL;
         req->envc = 0UL;
         for (i = 0U; i < RUN_PATH_WORDS; ++i)
-                block[SYS_EXEC_V1_FIXED_WORDS + i] = init_path[i];
+                block[SYS_EXEC_FIXED_WORDS + i] = init_path[i];
         return dsys_exec(req);
 }
 
@@ -68,12 +68,12 @@ static int
 spawn_exec(int invalid_fd, int apr_child, int holder_child)
 {
         kword_t block[RUN_BLOCK_WORDS + 1U];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
+        run = (struct sys_run *)block;
         run->flags = SYS_RUN_PGRP_NEW;
         run->argc = 2UL;
         run->fdmap_count = 3UL;
@@ -92,7 +92,7 @@ spawn_exec(int invalid_fd, int apr_child, int holder_child)
                 block[RUN_MAP_OFF + 3U] = SYS_RUN_FD_MAP(3U, 15U);
         run->fdmap_count = invalid_fd ? 4UL : 3UL;
         run->version_words =
-            SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+            SYS_RUN_HEADER(SYS_RUN_VERSION,
                 RUN_BLOCK_WORDS + (invalid_fd ? 1U : 0U));
         return dsys_run(run);
 }

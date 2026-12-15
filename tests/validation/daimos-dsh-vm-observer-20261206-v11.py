@@ -143,7 +143,7 @@ static void das_obs_instruction_v1(void)
         "CURRENT_SLOT": m["proc_current_slot"],
         "PROC_TABLE": m["proc_table"],
         "PROC_SLOTS": m["proc_slots"],
-        "MANIFEST": d["das_overlay_manifest_v1"],
+        "MANIFEST": d["das_overlay_manifest"],
         "MAGIC_WORD": magic, "ID_WORD": ident,
         "MM_COUNT": m["mm_extent_count"], "MM_EXTENTS": m["mm_extents"],
         "EXIT_PC": m["proc_exit_current"],

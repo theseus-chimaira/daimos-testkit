@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_REPO:?}"
 PDP10_PREFIX=${PDP10_PREFIX:-$HOME/cross}
 TMPDIR=${TMPDIR:-$HOME/tmp}
@@ -54,7 +55,7 @@ test ! -f "$work/rejected-already-compressed-v1369.dxr"
 # EXEC/PURE/TSFS assembler source files are linked unchanged.
 sed -e 's/d6codec_decode_vfs_v1367/d6lz36_decode_vfs/g' \
     -e 's/d6codec_decode_buffer_v1367/d6lz36_decode_buffer/g' \
-    "$core/core/d6codec_vfs_v1367.s" > "$work/decoder-alias-v1369.s"
+    "$retired/system/kernel/core/d6codec_vfs_compact.s" > "$work/decoder-alias-v1369.s"
 
 for stem in marker tape; do
     case "$stem" in
@@ -70,10 +71,10 @@ for stem in marker tape; do
         --start 1000 --timeout 50 \
         --workdir "$work/$stem-exec-native" \
         --name "d6codec-exec-$stem-v1369" --expect __test_exit=0 \
-        "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+        "$testkit/tests/validation/daimos-test-crt0.s" \
         "$fixture" "$core/proc/exec_load.s" "$pure" \
         "$work/decoder-alias-v1369.s" \
-        "$core/core/d6codec_stream_v1367.s" "$here/kconst-v1369.s"
+        "$retired/system/kernel/core/d6codec_stream_compact.s" "$here/kconst-v1369.s"
 done
 
 # The real TSFS read/copy/free code consumes one-block grouped restart
@@ -87,10 +88,10 @@ for kind in good bad; do
         --start 1000 --timeout 40 \
         --workdir "$work/tsfs-$kind" \
         --name "d6codec-tsfs-$kind-v1369" --expect __test_exit=0 \
-        "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+        "$testkit/tests/validation/daimos-test-crt0.s" \
         "$fixture" "$core/fs/tsfs_runtime.s" \
         "$work/decoder-alias-v1369.s" \
-        "$core/core/d6codec_stream_v1367.s" "$here/kconst-v1369.s"
+        "$retired/system/kernel/core/d6codec_stream_compact.s" "$here/kconst-v1369.s"
 done
 
 echo 'PASS v1369: compiled grouped EXEC, actual PURE reload, actual TSFS restart and failure rollback'

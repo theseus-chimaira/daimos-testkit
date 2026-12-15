@@ -1,0 +1,33 @@
+probe reject-tenex-format
+command MKFS.DTFS -O TENEX /DEV/DTC3; ECHO STATUS:$?
+contains STATUS:1
+end
+probe reject-its-format
+command MKFS.DTFS -O ITS /DEV/DTC3; ECHO STATUS:$?
+contains STATUS:1
+end
+probe reject-tenex-check
+command FSCK.DTFS -O TENEX /DEV/DTC3; ECHO STATUS:$?
+contains STATUS:1
+end
+probe reject-its-mount
+command MOUNT.DTFS -O ITS /DEV/DTC3 /MOUNT/DT0; ECHO STATUS:$?
+contains STATUS:1
+end
+probe retired-probe-option
+command /SYSTEM/EXEC/DTFSPROBE /DEV/DTC3 DEEP; ECHO STATUS:$?
+contains STATUS:1
+end
+probe native-probe
+command /SYSTEM/EXEC/DTFSPROBE /DEV/DTC3; ECHO STATUS:$?
+contains STATUS:8
+end
+probe native-fsck
+command FSCK.DTFS /DEV/DTC3; ECHO STATUS:$?
+contains NATIVE OK
+contains STATUS:0
+end
+probe halt
+command HALT
+terminal eof
+end

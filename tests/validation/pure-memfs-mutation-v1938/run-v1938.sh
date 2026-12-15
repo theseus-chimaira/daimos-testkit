@@ -22,9 +22,9 @@ s=(k/'proc/vm_pdp6.s').read_text()
 s=(k/'fs/memfs_runtime.s').read_text()
 (w/'base.s').write_text(s)
 for name,old,new in [
- ('unsafe-write','memfs_write_words:\n        pushj   17,memfs_owner_guard_v1938\n        jumpn   0,kret_neg1','memfs_write_words:'),
- ('unsafe-truncate','memfs_truncate_words:\n        pushj   17,memfs_owner_guard_v1938\n        jumpn   0,kret_neg1','memfs_truncate_words:'),
- ('unsafe-unlink','        pushj   17,memfs_owner_guard_v1938\n        jumpn   0,memfs_restore4_fail',''),
+ ('unsafe-write','memfs_write_words:\n        pushj   17,memfs_owner_guard\n        jumpn   0,kret_neg1','memfs_write_words:'),
+ ('unsafe-truncate','memfs_truncate_words:\n        pushj   17,memfs_owner_guard\n        jumpn   0,kret_neg1','memfs_truncate_words:'),
+ ('unsafe-unlink','        pushj   17,memfs_owner_guard\n        jumpn   0,memfs_restore4_fail',''),
  ('unsafe-unmount','        pushj   17,proc_swap_mount_busy\n        jumpn   1,memfs_mres_unmount_pinned',''),
  ('unsafe-alias','        hrr     1,-1(17)','        move    1,-1(17)')]:
     assert s.count(old)==1,name

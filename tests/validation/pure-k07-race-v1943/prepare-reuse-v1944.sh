@@ -16,7 +16,7 @@ work=$(mktemp -d "$TMPDIR/pure-k07-race-reuse-v1944.XXXXXX")
 trap 'echo "v1944 reuse fixture: $work"' EXIT
 b="$work/build"
 mkdir -p "$b" "$work/user"
-python3 "$here/check-reel-v1944.py" "$old/media/dtc3-home-v22.tap" \
+python3 "$here/check-reel-v1944.py" "$old/media/dtc3-home.tap" \
     "$seed/media/dtc3.tap" "$old/../user/comp-v1638.dxr"
 python3 - "$seed/physical.clean" "$old/../user/init-v1943.c" "$work/user/init-v1944.c" <<'PY'
 from pathlib import Path
@@ -64,7 +64,7 @@ cp "$old/../user/crt0.dobj" "$old/../user/syscall.dobj" "$work/user/"
 "$PDP10_PREFIX/bin/dxrcheck" "$work/user/init.dxr"
 cp "$old/../user/comp-v1638.dxr" "$work/user/comp-v1638.dxr"
 cp -a "$old/." "$b/"
-cp "$seed/media/dtc3.tap" "$b/media/dtc3-home-v22.tap"
+cp "$seed/media/dtc3.tap" "$b/media/dtc3-home.tap"
 python3 - "$old" "$work" "$b" <<'PY'
 from pathlib import Path
 import sys
@@ -78,13 +78,13 @@ s+="F /SYSTEM/COMP "+str(w/"user/comp-v1638.dxr")+" 0555 0 0\n"
 (w/"tsfs-root-v1944.manifest").write_text(s)
 (b/"boot.ini").write_text((old/"boot.ini").read_text().replace(str(old)+"/",str(b)+"/"))
 PY
-"$b/mktsfs-v1461" -n 3 -i 1:1 -g 1 -m "$work/tsfs-root-v1944.manifest" \
+"$b/mktsfs" -n 3 -i 1:1 -g 1 -m "$work/tsfs-root-v1944.manifest" \
     -b "$b/kinit.lowmem.words" -o "$work/tsfs-v1944"
-"$b/tsfscheck-v1461" "$work/tsfs-v1944"0.dta "$work/tsfs-v1944"1.dta "$work/tsfs-v1944"2.dta
+"$b/tsfscheck" "$work/tsfs-v1944"0.dta "$work/tsfs-v1944"1.dta "$work/tsfs-v1944"2.dta
 for unit in 0 1 2; do cp "$work/tsfs-v1944$unit.dta" "$b/media/dtc$unit.tap"; done
-for n in kcore.dxr kinit.lowmem.words pure-mres-v1612.dxr; do cmp "$old/$n" "$b/$n"; done
+for n in kcore.dxr kinit.lowmem.words pure-mres.dxr; do cmp "$old/$n" "$b/$n"; done
 cmp "$old/../user/comp-v1638.dxr" "$work/user/comp-v1638.dxr"
-python3 "$here/check-reel-v1944.py" "$old/media/dtc3-home-v22.tap" \
-    "$b/media/dtc3-home-v22.tap" "$work/user/comp-v1638.dxr"
+python3 "$here/check-reel-v1944.py" "$old/media/dtc3-home.tap" \
+    "$b/media/dtc3-home.tap" "$work/user/comp-v1638.dxr"
 echo "PASS v1944: actual guest-seeded reel reused, same kernel and compressed child"
 echo "V1943_BUILD=$b"

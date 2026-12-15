@@ -37,7 +37,7 @@ trap cleanup EXIT HUP INT TERM
 mkdir -p "$work"
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -Werror -o "$tcp" \
-        "$(dirname "$0")/../../tools/tcp-run-v1.c"
+        "$(dirname "$0")/../../tools/tcp-run.c"
 
 PATH="$PDP10_PREFIX/bin:$PATH" \
     "$make_cmd" -C "$DAIMOS_REPO/system/boot/pdp6" image \

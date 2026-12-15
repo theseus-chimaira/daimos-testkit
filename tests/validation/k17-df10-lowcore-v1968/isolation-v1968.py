@@ -28,8 +28,8 @@ def main():
     a = parser.parse_args()
     a.work.mkdir(parents=True)
     sym = symbols(a.build / 'kcore.map')
-    assert sym['d6b_image_start_v1458'] == BASE
-    assert sym['d6b_image_end_v1458'] == sym['vm_pdp6_apr'] == APR
+    assert sym['d6b_image_start'] == BASE
+    assert sym['d6b_image_end'] == sym['vm_pdp6_apr'] == APR
     assert sym['ka10_df10_cia'] == CIA
     assert sym['ka10_df10_completion'] == COMPLETION
     cia = CIA + 2 * a.pair

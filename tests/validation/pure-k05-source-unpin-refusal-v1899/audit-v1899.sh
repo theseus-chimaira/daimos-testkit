@@ -14,6 +14,6 @@ if original.replace(b'\r', b'') != (w / 'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1899.py" "$kit" "$V1899_BUILD" "$V1899_WORK"
 python3 "$here/negative-v1899.py" "$kit" "$V1899_BUILD" "$V1899_WORK"
-sha256sum "$V1899_BUILD/kcore.dxr" "$V1899_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1899_BUILD/kcore.dxr" "$V1899_BUILD/pure-mres.dxr" \
   "$V1899_WORK/physical.clean"
 echo 'PASS v1899: original source native -4, full target deleted, source retained; five child WAIT/HALT'

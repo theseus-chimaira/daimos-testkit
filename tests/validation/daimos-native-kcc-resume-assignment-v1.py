@@ -117,7 +117,7 @@ for phase in ('KCC', 'KCPP', 'KPARSE', 'KGEN', 'KOPT'):
     found = [i for i, x in enumerate(args) if x.startswith(path + ':')]
     assert len(found) == 1, phase
     args[found[0]] = path + ':' + str(exe) + ':555:dxr'
-staged = oldboot / 'kcc-source-v2'
+staged = oldboot / 'kcc-source'
 replacements = 0
 for i, arg in enumerate(args):
     if not arg.startswith('/OPTION/SOURCE/KCC/') or args[i-1] != '-f':

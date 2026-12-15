@@ -12,9 +12,9 @@ mm="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
 {
     printf '%s\n' '.text' '.equ MM_TYPE_PROCESS,1' \
         '.equ MM_PIN_FIELD,03770000000' '.equ MM_PIN_ONE,010000000' \
-        '.globl mm_process_verify_pinned_v792'
+        '.globl mm_process_verify_pinned'
     sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
-    sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
+    sed -n '/^mm_process_verify_pinned:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
     printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
 } > "$work/base.s"
 python3 - "$work/base.s" "$work/production.s" "$work/unsafe.s" <<'PY'
@@ -49,7 +49,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 170000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-verify-pi-v1700-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-verify-pi-v1700.s" "$source" \
         > "$work/$name.log" 2>&1
 }

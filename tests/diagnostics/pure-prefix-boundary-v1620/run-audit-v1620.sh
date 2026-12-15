@@ -16,8 +16,8 @@ audit()
 {
     python3 "$here/audit-v1620.py" \
         "$PURE_BRK_BUILD_V1615/kcore.map" \
-        "$PURE_BRK_BUILD_V1615/pure-mres-v1612.map" \
-        "$PURE_BRK_BUILD_V1615/pure-mres-v1612.dxr" \
+        "$PURE_BRK_BUILD_V1615/pure-mres.map" \
+        "$PURE_BRK_BUILD_V1615/pure-mres.dxr" \
         "$1" "$PDP10_PREFIX/bin/dxrcheck"
 }
 

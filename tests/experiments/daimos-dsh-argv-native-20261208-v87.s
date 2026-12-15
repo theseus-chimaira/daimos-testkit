@@ -26,65 +26,65 @@ dsh_argv_store:
         move    14,1(10)
         add     14,13
         camg    14,2(10)
-         jrst   av_pack_v87
+         jrst   av_pack
         addi    14,017
         andi    14,0777760
         move    1,(10)
         movei   2,034(10)
         camn    1,2
-         jrst   av_alloc_v87
+         jrst   av_alloc
         move    2,14
         pushj   17,dsh_heap_grow
-        jumpn   1,av_capacity_v87
-av_alloc_v87:
+        jumpn   1,av_capacity
+av_alloc:
         move    1,14
         pushj   17,dsh_heap_alloc
-        jumpe   1,av_fail_v87
+        jumpe   1,av_fail
         move    15,1
         skipn   6,1(10)
-         jrst   av_rebase_v87
+         jrst   av_rebase
         move    5,(10)
         hrl     5,5
         hrr     5,15
         add     6,15
         blt     5,-1(6)
-av_rebase_v87:
+av_rebase:
         move    6,15
         sub     6,(10)
         move    7,3(10)
-        jumpe   7,av_free_v87
+        jumpe   7,av_free
         movei   5,4(10)
-av_rebase_loop_v87:
+av_rebase_loop:
         skipn   (5)
-         jrst   av_rebase_next_v87
+         jrst   av_rebase_next
         addm    6,(5)
-av_rebase_next_v87:
+av_rebase_next:
         addi    5,1
-        sojg    7,av_rebase_loop_v87
-av_free_v87:
+        sojg    7,av_rebase_loop
+av_free:
         move    1,(10)
         movei   2,034(10)
         came    1,2
          pushj  17,dsh_heap_free
         movem   15,(10)
-av_capacity_v87:
+av_capacity:
         movem   14,2(10)
-av_pack_v87:
+av_pack:
         move    15,(10)
         add     15,1(10)
         move    1,12
         move    2,15
         move    3,13
         pushj   17,dsh_s6_pack
-        jumpn   1,av_fail_v87
+        jumpn   1,av_fail
         add     11,10
         movem   15,4(11)
         addm    13,1(10)
         setz    1,
-        jrst    av_return_v87
-av_fail_v87:
+        jrst    av_return
+av_fail:
         seto    1,
-av_return_v87:
+av_return:
         pop     17,15
         pop     17,14
         pop     17,13
@@ -97,22 +97,22 @@ av_return_v87:
 dsh_argv_insert:
         move    4,3(1)
         caile   4,027
-         jrst   av_insert_full_v87
+         jrst   av_insert_full
         move    5,4
         sub     5,2
         add     4,1
         addi    4,4
-        jumpe   5,av_insert_slot_v87
-av_insert_loop_v87:
+        jumpe   5,av_insert_slot
+av_insert_loop:
         move    6,-1(4)
         movem   6,(4)
         subi    4,1
-        sojg    5,av_insert_loop_v87
-av_insert_slot_v87:
+        sojg    5,av_insert_loop
+av_insert_slot:
         setzm   (4)
         aos     3(1)
         jrst    dsh_argv_store
-av_insert_full_v87:
+av_insert_full:
         seto    1,
         popj    17,
 
@@ -131,16 +131,16 @@ dsh_argv_erase:
         move    6,(1)
         add     6,1(1)
         camg    6,3
-         jrst   av_erase_index_v87
+         jrst   av_erase_index
         move    5,3
         add     5,4
         hrl     5,5
         hrr     5,3
         blt     5,-1(6)
-av_erase_index_v87:
+av_erase_index:
         sos     6,3(1)
         camg    6,2
-         jrst   av_erase_rebase_v87
+         jrst   av_erase_rebase
         move    5,1
         add     5,2
         addi    5,4
@@ -149,15 +149,15 @@ av_erase_index_v87:
         move    7,1
         add     7,6
         blt     5,3(7)
-av_erase_rebase_v87:
-        jumpe   6,av_erase_done_v87
+av_erase_rebase:
+        jumpe   6,av_erase_done
         movei   5,4(1)
-av_erase_loop_v87:
+av_erase_loop:
         move    7,(5)
         camle   7,3
          sub    7,4
         movem   7,(5)
         addi    5,1
-        sojg    6,av_erase_loop_v87
-av_erase_done_v87:
+        sojg    6,av_erase_loop
+av_erase_done:
         popj    17,

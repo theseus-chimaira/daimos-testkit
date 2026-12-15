@@ -34,7 +34,7 @@ def read(kit, build, work):
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
             "33bf700218a73fefcb36ebb1f1d835c1817f3a291a642898ccb3cbd5d9039d8b":
         raise ValueError("not accepted original KCORE")
-    if hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+    if hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
             "a0fb25c51cf1c57f4bc70ca1dc83d8b9ea39b1ac3ddb3bba7b9ffcea17e5b3fd":
         raise ValueError("not accepted original opt-in MRES")
     marks = ["V1845_BOUNDED_FULL_SECONDARY\n",

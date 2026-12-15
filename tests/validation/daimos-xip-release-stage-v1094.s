@@ -5,7 +5,7 @@
         .globl __test_exit
         .globl vm_space_destroy
         .globl memfs_mres_xip_release
-        .globl proc_storage_expect_v30
+        .globl proc_storage_expect
         .globl fs_provider_reg_call
         .globl proc_swap_detach
         .globl mm_free
@@ -296,7 +296,7 @@ good_process_free_v1094:
 
 ; Stub leafs provide exact MM and backing error codes and maintain their
 ; resource-owner witnesses. No simulated failure may silently clear one.
-proc_storage_expect_v30:
+proc_storage_expect:
         caie    1,2
         jrst    invariant_v1094
         came    2,storage_mode_v1094

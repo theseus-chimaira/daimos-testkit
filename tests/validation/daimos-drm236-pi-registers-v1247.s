@@ -2,7 +2,7 @@
 ; AC4..AC6 must survive even when a pending DMA is started in the handler.
         .text
         .globl main
-        .globl drm236_finish_active_v1079
+        .globl drm236_finish_active
         .globl drm236_active_request
         .globl drm236_pending_request
         .globl mfsdev_drm_reads
@@ -28,7 +28,7 @@ main:
         movei   4,022222              ; caller-owned register
         movei   5,033333
         movei   6,044444
-        pushj   17,drm236_finish_active_v1079
+        pushj   17,drm236_finish_active
         caie    3,011111
         jrst    failed_3_v1247
         caie    4,022222
@@ -59,7 +59,7 @@ check_wakeup_v1247:
         ; A second completion with no pending DMA must also preserve the
         ; caller's PI return stub and all unsaved user registers.
         movei   2,1
-        pushj   17,drm236_finish_active_v1079
+        pushj   17,drm236_finish_active
         caie    3,011111
         jrst    failed_3_v1247
         caie    4,022222

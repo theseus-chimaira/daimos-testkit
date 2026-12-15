@@ -14,7 +14,7 @@ for name in control candidate; do
     SIMH_PDP6="$sim" "$PDP10_PREFIX/bin/p10run" --machine pdp6 \
         --emulator simh --mode deposit --exec-mode go --start 1000 \
         --timeout 20 --workdir "$work/$name" --name "cty-pia-v352-$name" \
-        --expect "__test_exit=$result" "$self/daimos-test-crt0-v1.s" \
+        --expect "__test_exit=$result" "$self/daimos-test-crt0.s" \
         "$self/daimos-cty-pia-20261211-v352.s" > "$work/$name.log" 2>&1 || {
             cat "$work/$name.log"; exit 1;
         }

@@ -181,8 +181,8 @@ def run(argv):
                "untracked production original-MM mutation pattern " + opcode)
     pure_mm = Path(root) / "system/kernel/mm"
     for name, opcode, expected in (
-        ("mm_pure_rebase_v1381.s", "movem   2,mm_extents(3)", 1),
-        ("mm_pure_expand_v1384.s", "movem   2,mm_extents(013)", 2)):
+        ("mm_pure_rebase.s", "movem   2,mm_extents(3)", 1),
+        ("mm_pure_expand.s", "movem   2,mm_extents(013)", 2)):
         original = (pure_mm / name).read_text(encoding="ascii")
         expect(original.count(opcode) == expected,
                "untracked PURE MRES span mutation in " + name)
@@ -280,7 +280,7 @@ def run(argv):
     # relocations between two builds made minutes apart, making the
     # original PURE MRES differ by 88 resident words. Require identical
     # linked PURE service images before comparing general and strict.
-    pure_image = coremap.parent / "pure-mres-v1612.dxr"
+    pure_image = coremap.parent / "pure-mres.dxr"
     expect(pure_image.is_file(), "missing source-built PURE MRES image")
     report = dict(kernel_map_sha256=hashlib.sha256(coremap.read_bytes()).hexdigest(),
                   pure_mres_sha256=hashlib.sha256(pure_image.read_bytes()).hexdigest(),

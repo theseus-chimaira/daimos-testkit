@@ -19,7 +19,7 @@ repo, tests, work = (Path(x) for x in sys.argv[1:])
 fs = (repo / 'system/kernel/fs/d6fs_runtime.s').read_text()
 adapter = (repo / 'system/kernel/storage/fs_backing.s').read_text()
 swap = (repo / 'system/kernel/fs/fs_mres.s').read_text()
-proc = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
+proc = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
 
 def part(text, start, end):
     assert text.count(start) == 1, (start, text.count(start))
@@ -28,23 +28,23 @@ def part(text, start, end):
 
 read = part(fs, 'd6fs_reader_get_block:\n',
             '        .globl  d6fs_reader_fcb\n')
-note = fs[fs.index('d6fs_note_failure_v1929:'):fs.index('; AC1=reader; physically read')]
+note = fs[fs.index('d6fs_note_failure:'):fs.index('; AC1=reader; physically read')]
 restore = part(fs, 'd6fs_restore3:\n',
                '        .globl  d6fs_reader_commit_cache\n')
 sys.path.insert(0, str(tests.parent/'lib'))
-from backing_source_v20261210_8 import backing_source
+from backing_source import backing_source
 storage = backing_source(repo/'system/kernel')
-gate = proc[proc.index('kcore_root_fs_io_failure_v1538:\n'):]
-assert read.count('pushj   17,kcore_root_fs_io_failure_v1538') == 1
-assert storage.count('jrst    kcore_critical_device_lost_v1515') == 1
+gate = proc[proc.index('kcore_root_fs_io_failure:\n'):]
+assert read.count('pushj   17,kcore_root_fs_io_failure') == 1
+assert storage.count('jrst    kcore_critical_device_lost') == 1
 assert gate.count('halt    .') == 3
 assert adapter.count('fs_backing_direct_read_jump:') == 1
 golden = ('.text\n.globl d6fs_reader_get_block\n.globl backstore_read\n'
           '.globl blockset_runtime_service_call\n'
-          '.globl kcore_root_fs_io_failure_v1538\n'
-          '.globl kcore_critical_device_lost_v1515\n'
-          '.globl kcore_critical_media_root_halt_v1515\n'
-          '.globl kcore_critical_media_swap_halt_v1515\n'
+          '.globl kcore_root_fs_io_failure\n'
+          '.globl kcore_critical_device_lost\n'
+          '.globl kcore_critical_media_root_halt\n'
+          '.globl kcore_critical_media_swap_halt\n'
           + read + restore + adapter + storage + gate + note)
 (work / 'linked-v1546.s').write_text(golden)
 fixture = (tests / 'daimos-shared-root-backstore-v1546.s').read_text()
@@ -114,12 +114,12 @@ for name, changes, result, count in cases:
 
 mutations = (
     ('swap-misroute-root',
-     'movei   1,2\n        jrst    kcore_critical_device_lost_v1515',
-     'movei   1,1\n        jrst    kcore_critical_device_lost_v1515',
+     'movei   1,2\n        jrst    kcore_critical_device_lost',
+     'movei   1,1\n        jrst    kcore_critical_device_lost',
      'swap-first-device'),
     ('root-misroute-swap',
-     'kcore_root_fs_io_halt_v1538:\n        movei   1,1',
-     'kcore_root_fs_io_halt_v1538:\n        movei   1,2',
+     'kcore_root_fs_io_halt:\n        movei   1,1',
+     'kcore_root_fs_io_halt:\n        movei   1,2',
      'root-first-device'),
     ('swap-ignores-owned',
      ('skipe' if 'skipe   backstore_blocks_used' in storage else 'skipn')+'   backstore_blocks_used',
@@ -130,8 +130,8 @@ mutations = (
      'jumpl   1,kret_neg1',
      'swap-mapper-fail'),
     ('root-bypasses-mount',
-     'camn    1,2\n        jrst    kcore_root_fs_io_halt_v1538',
-     'came    1,2\n        jrst    kcore_root_fs_io_halt_v1538',
+     'camn    1,2\n        jrst    kcore_root_fs_io_halt',
+     'came    1,2\n        jrst    kcore_root_fs_io_halt',
      'root-first-device'),
 )
 for name, old, new, case in mutations:
@@ -157,7 +157,7 @@ run_case() {
         --expect "backstore_blocks_used=$expected_owner" \
         --expect "root_calls_v1546=$root_calls" \
         --expect "swap_calls_v1546=$swap_calls" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$case-v1546.s" "$source" \
         > "$work/$label.log" 2>&1
 }
@@ -174,8 +174,8 @@ type = sys.argv[3]
 halt = re.findall(r'HALT instruction, PC: ([0-7]{6})', report)
 assert len(halt) == 1, halt
 symbols = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$', labels))
-expected = symbols['kcore_critical_media_' + type + '_halt_v1515']
-other = symbols['kcore_critical_media_' + ('swap' if type == 'root' else 'root') + '_halt_v1515']
+expected = symbols['kcore_critical_media_' + type + '_halt']
+other = symbols['kcore_critical_media_' + ('swap' if type == 'root' else 'root') + '_halt']
 assert halt[0] == expected and halt[0] != other, (halt,expected,other)
 print('PASS v1546: exact ' + type + ' HALT PC=' + expected)
 PY

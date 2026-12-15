@@ -19,7 +19,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 1000000 --timeout 15 \
         --workdir "$work/run" --name daimos-badmap-map-v1 \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/oracle.s" "$kernel/storage/badmap_dispatch.s" \
         "$kernel/core/ret.s" \
         "$self/daimos-badmap-map-v1-stubs.s" >/dev/null

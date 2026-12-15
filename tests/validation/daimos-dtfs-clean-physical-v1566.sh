@@ -1,6 +1,6 @@
 #!/bin/sh
 # Real PDP-6 Type-551 physical DIRTY arm then production CLEAN/unmount.
-# Production v1555 DTVOL2 RO veto remains UNCHANGED: this test modifies
+# Production v1555 DTVOL RO veto remains UNCHANGED: this test modifies
 # ONLY a disposable compiled KCORE/MRES copy, never a source checkout.
 set -eu
 : "${DAIMOS_REPO:?}" "${PDP10_PREFIX:?}"
@@ -94,7 +94,7 @@ if os.environ.get('V1567_PHYSICAL_CLEAN_PARTIAL') == '1':
         '        pushj   17,vfs_sync\n')
 vfs_injected = vfs.replace(anchor,insert,1)
 if os.environ.get('V1567_PHYSICAL_CLEAN_PARTIAL') == '1':
-    before_clean=('        movei   6,027                   ; private DTFS SEAL_CLEAN_V1566\n'
+    before_clean=('        movei   6,027                   ; private DTFS SEAL_CLEAN\n'
                   '        movei   7,5                     ; DTFS_PROVIDER\n'
                   '        pushj   17,fs_provider_reg_call\n')
     assert vfs_injected.count(before_clean)==1
@@ -104,12 +104,12 @@ if os.environ.get('V1567_PHYSICAL_CLEAN_PARTIAL') == '1':
         'vfs_test_before_clean_v1567:\n'
         '        pushj   17,fs_provider_reg_call\n'),1)
     failed_clean=('        trne    3,0400000              ; partial/ambiguous physical CLEAN\n'
-                  '        jrst    vfs_unmount_fail_done_v1562\n')
+                  '        jrst    vfs_unmount_fail_done\n')
     assert vfs_injected.count(failed_clean)==1
     vfs_injected=vfs_injected.replace(failed_clean,
-        failed_clean.replace('        jrst    vfs_unmount_fail_done_v1562\n',
+        failed_clean.replace('        jrst    vfs_unmount_fail_done\n',
         '        jrst    vfs_test_after_failed_clean_v1567\n'),1)
-    failed_exit=('vfs_unmount_fail_done_v1562:\n'
+    failed_exit=('vfs_unmount_fail_done:\n'
                  '        sub     17,kconst_3_3\n'
                  '        jrst    kret_neg1\n')
     assert vfs_injected.count(failed_exit)==1
@@ -117,21 +117,21 @@ if os.environ.get('V1567_PHYSICAL_CLEAN_PARTIAL') == '1':
         failed_exit+
         '        .globl vfs_test_after_failed_clean_v1567\n'
         'vfs_test_after_failed_clean_v1567:\n'
-        '        jrst    vfs_unmount_fail_done_v1562\n',1)
+        '        jrst    vfs_unmount_fail_done\n',1)
 vfs_target.write_text(vfs_injected)
 
-file_names=('dtfs_runtime.s','dtfs_intent_validate_v1550.s',
-            'dtfs_v2_mount_exclusive_v1557.s',
-            'dtfs_intent_mount_gate_v1561.s',
-            'dtfs_intent_first_write_v1553.s',
-            'dtfs_intent_owned_arm_v1552.s',
-            'dtfs_intent_arm_v1551.s',
-            'dtfs_intent_verify_v1554.s',
-            'dtfs_intent_clean_v1566.s',
-            'dtfs_intent_mount_seal_v1566.s')
-source=('.set DTFS_ENABLE_TENEX,0\n'
-        '.set DTFS_ENABLE_ITS,0\n'
-        '.set DTFS_ENABLE_FOREIGN,0\n'+
+file_names=('dtfs_runtime.s','dtfs_intent_validate.s',
+            'dtfs_durable_mount_exclusive.s',
+            'dtfs_intent_mount_gate.s',
+            'dtfs_intent_first_write.s',
+            'dtfs_intent_owned_arm.s',
+            'dtfs_intent_arm.s',
+            'dtfs_intent_verify.s',
+            'dtfs_intent_clean.s',
+            'dtfs_intent_mount_seal.s')
+source=(''
+        ''
+        ''+
         ''.join((repo/'system/kernel/fs'/name).read_text() for name in
                 file_names))
 dtfs_target=build/'kcore-asm/dtfs_runtime.s'
@@ -167,7 +167,7 @@ grep -q 'dtfs_test_physical_arm_v1566' "$build/dtfs-mres.map" || {
     echo 'FAIL v1566: test-only physical arm not in DTFS MRES map' >&2
     exit 1
 }
-grep -q 'dtfs_intent_mount_seal_v1566' "$build/dtfs-mres.map" || {
+grep -q 'dtfs_intent_mount_seal' "$build/dtfs-mres.map" || {
     echo 'FAIL v1566: production CLEAN provider missing' >&2
     exit 1
 }
@@ -217,5 +217,5 @@ else
     export DAIMOS_TSFS_GATE_STAGES_V1526='START RW_REFUSED MOUNTED CROSS_CWD_REFUSED CROSS_FILE_REFUSED CROSS_RETIRED REMOUNTED PASS'
     echo 'v1566: real Type-551 DIRTY arm -> CLEAN readback twice in PDP-6 guest'
     sh "$self/daimos-dtfs-kcore-physical-fullguest-v1525.sh"
-    echo 'PASS v1566: physical DTVOL2 DIRTY->CLEAN under exclusive owner seal'
+    echo 'PASS v1566: physical DTVOL DIRTY->CLEAN under exclusive owner seal'
 fi

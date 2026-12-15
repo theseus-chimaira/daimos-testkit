@@ -30,7 +30,7 @@ import sys
 s = Path(sys.argv[1]).read_text()
 guard = ('        move    1,1(15)\n'
          '        camn    1,[-1]\n'
-         '        jrst    exec_lowmem_fatal_v1720\n')
+         '        jrst    exec_lowmem_fatal_load\n')
 assert s.count(guard) == 1
 Path(sys.argv[2]).write_text(s.replace(guard, '', 1))
 release = ('        came    16,[-1]                ; ordinary failure retains old map\n'
@@ -47,7 +47,7 @@ run_case()
         --exec-mode step --start 1000 --step-limit 400000 --timeout 30 \
         --workdir "$work/run-$name" --name "k02-exec-lowmem-v1720-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k02-exec-lowmem-owner-v1720.s" "$source" \
         > "$work/$name.log" 2>&1
 }

@@ -85,7 +85,7 @@ EOF
 } > "$work/index.txt"
 "$PDP10_PREFIX/bin/s6text" --encode "$work/index.txt" "$work/index.s6"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty" \
-    "$(dirname "$0")/../../tools/pty-run-v1.c"
+    "$(dirname "$0")/../../tools/pty-run.c"
 make -C "$DAIMOS_REPO/tools/host" build \
     BUILD_ROOT="$DAIMOS_REPO/build" > "$work/tools.log" 2>&1 || {
     tail -40 "$work/tools.log" >&2
@@ -133,7 +133,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     SIMH_DPY_MODE=HEADLESS \
     D6FS_EXTRA_ARGS="-f /CONFIG/MAKETOP:$work/top.s6:644:binwords -f /CONFIG/MAKEINC:$work/fragment.s6:644:binwords -f /CONFIG/MAKEBIG:$work/large.s6:644:binwords -f /CONFIG/MAKEINDEX:$work/index.s6:644:binwords" \
     > "$work/build.log" 2>&1 || { tail -40 "$work/build.log" >&2; exit 1; }
-"$(dirname "$0")/../../tools/daimos-simh-harness-v4.sh" \
+"$(dirname "$0")/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
     --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
     --work-dir "$work/run" --markdown-report "$work/report.md"

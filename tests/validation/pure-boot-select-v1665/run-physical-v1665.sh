@@ -41,11 +41,11 @@ fi
 
 test -s "$boot/boot.ini"
 test -s "$boot/kinit.dxr"
-test -s "$boot/purev1612-mres.dobj"
+test -s "$boot/pure-mres.dobj"
 for n in 0 1 2; do
     test -s "$boot/media/dtc$n.tap"
 done
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
+grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
 # The v1664 base already reports 024255; no fixed source changes.
 # v1665's source snapshot had this exact fixed end. The v1807
 # consolidated source has additional accepted K01-K04 code, so an

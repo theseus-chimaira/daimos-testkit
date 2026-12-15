@@ -70,22 +70,22 @@ PYV1900
   printf '.equ PROC_SWAP_TEXT_MASK,037777\n'
   printf '.equ PROC_SWAP_BACKING_OFFSET,0506\n'
   printf '.equ EXEC_USER_ORIGIN,020\n'
-  cat "$src/proc/proc_pure_packed_detach_v1609.s"
+  cat "$src/proc/proc_pure_packed_detach.s"
 } > "$work/pure-terminal.s"
 cat >"$work/pure-term-entry.s" <<'EOF'
         .text
-        .globl proc_swap_term_v1666
-proc_swap_term_v1666:
-        jrst pdp6_pure_detach_v1609
+        .globl proc_swap_term
+proc_swap_term:
+        jrst pdp6_pure_detach
 EOF
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode go --start 1000 --timeout 40 \
     --workdir "$work/guest" --name daimos-k05-terminal-dual-owner-v1900 \
     --expect __test_exit=0 \
-    "$kit/tests/validation/daimos-test-crt0-v1.s" \
+    "$kit/tests/validation/daimos-test-crt0.s" \
     "$work/swap.s" "$work/vm-leaf.s" "$work/pure-term-entry.s" \
     "$work/pure-terminal.s" "$src/core/ret.s" \
-    "$src/proc/proc_storage_runtime_v30.s" \
+    "$src/proc/proc_storage_runtime.s" \
     "$src/drivers/device_state.s" "$work/fixture.s" \
     >"$work/native.log" 2>&1 || {
         tail -75 "$work/native.log" >&2
@@ -108,10 +108,10 @@ for case in 'unsafe-source-pin-v1900 000000001103' \
     if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode go --start 1000 --timeout 40 \
         --workdir "$work/$name" --name "$name" --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" \
+        "$kit/tests/validation/daimos-test-crt0.s" \
         "$work/swap.s" "$work/vm-leaf.s" "$work/pure-term-entry.s" \
         "$work/unsafe/$name.s" "$src/core/ret.s" \
-        "$src/proc/proc_storage_runtime_v30.s" \
+        "$src/proc/proc_storage_runtime.s" \
         "$src/drivers/device_state.s" "$work/fixture.s" \
         >"$work/$name.log" 2>&1; then
         echo "FAIL v1900 unsafe native $name unexpectedly passed" >&2

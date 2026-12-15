@@ -12,7 +12,7 @@ import re
 import struct
 import sys
 
-MAGIC_DTVOL1 = 0o446466575421
+MAGIC_DTVOL1 = 0o446451440000
 MASK36 = (1 << 36) - 1
 
 BASE_STAGES = (
@@ -82,7 +82,7 @@ def check(text, root_sizes, media, mode):
     for name in expected:
         data = media[name]
         records = words_at_start(data)
-        assert records[0] == MAGIC_DTVOL1, 'not original DTVOL1 ' + name
+        assert records[0] == MAGIC_DTVOL1, 'not original DTID ' + name
         assert records[1] != 0 and records[2] != 0, 'missing physical ID'
         assert records[3] == ((~(records[0] ^ records[1] ^ records[2])) & MASK36), \
             'false physical identity checksum ' + name

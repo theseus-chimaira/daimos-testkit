@@ -16,7 +16,7 @@ if [ "${DAIMOS_V1085_NEGATIVE:-0}" = 1 ]; then
     expect=1
 fi
 {
-    printf '.text\n.globl proc_slot_discard\n.globl proc_finish_service_v881\n'
+    printf '.text\n.globl proc_slot_discard\n.globl proc_finish_service\n'
     printf '.equ PROC_WORDS,3\n.equ PROC_TRANSITION_RH,0200000\n'
     printf '.equ PROC_STATE_LH_MASK,0700000\n'
     printf '.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FDCTL_OFFSET,024\n'
@@ -27,13 +27,13 @@ fi
     sed -n '/^proc_finish_slot:$/,/^proc_uarea_release:$/p' \
         "$source_file" | sed '$d'
     printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_CLOCK_MASK,0377777\n'
-    printf '.equ PROC_FINISH_ARMED_LH_V1763,040000\n.equ PROC_SWAP_RETRY_LH,040000\n'
-    sed -n '/^proc_parent_waitable_v1768:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
+    printf '.equ PROC_FINISH_ARMED_LH,040000\n.equ PROC_SWAP_RETRY_LH,040000\n'
+    sed -n '/^proc_parent_waitable:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
+    sh "$self/pure-stack-lifetime/extract-stack.sh"
     sed -n '/^proc_slot_ptr:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    printf '.text\nproc_scope_drain_v152: halt .\nproc_swap_service_one: halt .\n'
+    printf '.text\nproc_scope_drain: halt .\nproc_swap_service_one: halt .\n'
     sed -n '/^kret_zero:$/,/^kret_neg1:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
-    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+    sed -n '/^        \.globl  kret_restore7$/,/^        popj    17,$/p' \
         "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/leaf.s"
 
@@ -94,7 +94,7 @@ cat "$self/daimos-discard-tty-prevm-v1085.s" "$work/stubs.s" \
     --exec-mode step --start 1000 --step-limit 450000 --timeout 25 \
     --workdir "$work/run" --name discard-tty-prevm-v1085 \
     --expect __test_exit="$expect" \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" "$work/test.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" "$work/test.s" \
     > "$work/log" 2>&1 || {
         tail -70 "$work/log" >&2
         exit 1

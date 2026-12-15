@@ -24,12 +24,12 @@ repo = Path(sys.argv[1])
 src = (repo / 'system/kernel/proc/proc_pure_attach.c').read_text()
 exec_src = (repo / 'system/kernel/proc/exec_load.s').read_text()
 vfs = (repo / 'system/kernel/fs/vfs.s').read_text()
-assert src.count('vfs_dtfs_owner_admit_v1562(backing)') == 1
-assert src.index('vfs_dtfs_owner_admit_v1562(backing)') < src.index(
+assert src.count('vfs_dtfs_owner_admit(backing)') == 1
+assert src.index('vfs_dtfs_owner_admit(backing)') < src.index(
     'proc_swap_records[slot].state = packed')
-assert src.index('vfs_dtfs_owner_admit_v1562(backing)') < src.index(
+assert src.index('vfs_dtfs_owner_admit(backing)') < src.index(
     'PROC_CRED_WORD(&proc_table[slot]) =')
-assert src.index('vfs_dtfs_owner_admit_v1562(backing)') < src.index(
+assert src.index('vfs_dtfs_owner_admit(backing)') < src.index(
     'proc_table[slot].sched =')
 assert exec_src.count('pushj   17,proc_swap_attach') == 2
 assert vfs.count('pushj   17,proc_swap_mount_busy') == 1
@@ -38,5 +38,5 @@ PY
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
     $includes -S "$DAIMOS_REPO/system/kernel/proc/proc_pure_attach.c" \
     -o "$work/proc_pure_attach_v1563.s"
-grep -q 'vfs_dtfs_owner_admit_v1562' "$work/proc_pure_attach_v1563.s"
+grep -q 'vfs_dtfs_owner_admit' "$work/proc_pure_attach_v1563.s"
 echo 'PASS v1563: real KCC PDP-6 attachment invokes DTFS gate'

@@ -12,22 +12,22 @@ import sys
 def errors(dispatch, process):
     failures = []
     checks = (
-        (dispatch, r'(?m)^\s*\.equ\s+PROC_OOM_BRK_ENABLED_V1000,1\s*$',
+        (dispatch, r'(?m)^\s*\.equ\s+PROC_OOM_BRK_ENABLED,1\s*$',
          'accepted requester-only OOM must remain enabled'),
         (dispatch, r'(?s)native_sys_brk:\s*move\s+1,2\s*'
          r'pushj\s+17,vm_space_brk_current\s*'
-         r'\.equ\s+PROC_OOM_BRK_ENABLED_V1000,1\s*'
-         r'\.if\s+PROC_OOM_BRK_ENABLED_V1000\s*'
+         r'\.equ\s+PROC_OOM_BRK_ENABLED,1\s*'
+         r'\.if\s+PROC_OOM_BRK_ENABLED\s*'
          r'camn\s+1,\[-1\]\s*'
-         r'jrst\s+native_sys_brk_check_cause_v1000\s*'
+         r'jrst\s+native_sys_brk_check_cause\s*'
          r'popj\s+17,\s*'
-         r'native_sys_brk_check_cause_v1000:\s*'
+         r'native_sys_brk_check_cause:\s*'
          r'camn\s+2,\[-1\]\s*'
-         r'jrst\s+native_sys_brk_oom_v1000\s*'
+         r'jrst\s+native_sys_brk_oom\s*'
          r'popj\s+17,\s*'
-         r'native_sys_brk_oom_v1000:\s*'
+         r'native_sys_brk_oom:\s*'
          r'movei\s+1,1\s*'
-         r'jrst\s+proc_fatal_close_current_v879\s*'
+         r'jrst\s+proc_fatal_close_current\s*'
          r'\.endif\s*popj\s+17,',
          'BRK cause or current-owner fatal dispatch changed'),
         (process, r'(?s)proc_swap_victim:\s*.*?'
@@ -40,7 +40,7 @@ def errors(dispatch, process):
             failures.append(message)
     region = process.split('proc_swap_victim:', 1)[-1].split(
         'proc_swap_victim_return:', 1)[0]
-    if re.search(r'\b(?:proc_fatal_close_current_v879|'
+    if re.search(r'\b(?:proc_fatal_close_current|'
                  r'proc_event_apply|proc_finish_slot)\b', region):
         failures.append('swap selector unexpectedly calls fatal teardown')
     return failures
@@ -51,18 +51,18 @@ def main():
                                str(Path.home() / 'git' / 'DAIMOS')))
     dispatch = (root / 'system/kernel/proc/syscall_dispatch_pdp6.s').read_text()
     proc = root / 'system/kernel/proc'
-    victim = proc / 'proc_swap_victim_v20261210_2.s'
+    victim = proc / 'proc_swap_victim.s'
     process = (victim if victim.is_file() else proc / 'proc_pdp6.s').read_text()
     assert not errors(dispatch, process), errors(dispatch, process)
     mutants = (
-        (dispatch.replace('PROC_OOM_BRK_ENABLED_V1000,1',
-                          'PROC_OOM_BRK_ENABLED_V1000,0', 1), process),
+        (dispatch.replace('PROC_OOM_BRK_ENABLED,1',
+                          'PROC_OOM_BRK_ENABLED,0', 1), process),
         (dispatch.replace('camn    2,[-1]', 'camn    2,[-2]', 1), process),
         (dispatch.replace('camn    1,[-1]', 'camn    1,[-2]', 1), process),
-        (dispatch.replace('jrst    proc_fatal_close_current_v879',
+        (dispatch.replace('jrst    proc_fatal_close_current',
                           'jrst    proc_swap_victim', 1), process),
         (dispatch, process.replace('proc_swap_victim_done:',
-                   'pushj   17,proc_fatal_close_current_v879\n'
+                   'pushj   17,proc_fatal_close_current\n'
                    'proc_swap_victim_done:', 1)),
     )
     for index, pair in enumerate(mutants):

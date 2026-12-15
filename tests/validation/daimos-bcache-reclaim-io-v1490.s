@@ -18,14 +18,14 @@
         .globl vfs_mount_limit
         .globl dtfs_media_base
         .globl vfs_mount_policy
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl tsfs_file_shape_base
         .globl tsfs_extent_media_base
 
 main:
         setzm   failure_stage_v1590
         ; v1590: authentic mounted V1 Type-551 selector for production
-        ; dtfs_intent_mount_gate_v1561. Never fake its success return.
+        ; dtfs_intent_mount_gate. Never fake its success return.
         movei   1,mount_root_v1590
         movem   1,vfs_mount_root_base
         movei   1,mount_media_v1590
@@ -261,7 +261,7 @@ vfs_mount_root_base: .word 0
 vfs_mount_limit: .word 0
 dtfs_media_base: .word 0
 vfs_mount_policy: .word 0
-vfs_mount_aux_base_v1560: .word 0
+vfs_mount_aux_base: .word 0
 tsfs_file_shape_base: .word 0
 tsfs_extent_media_base: .word 0
 failure_stage_v1590: .word 0

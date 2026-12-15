@@ -16,19 +16,19 @@ def section(src, first, last):
 
 assert 'int proc_tty_release_session(' in header
 tty = section(proc, 'proc_tty_release_session:', '; Remove only trailing FREE')
-assert 'pushj   17,proc_tty_line_try_reset_v897' in tty
-assert 'jumpn   1,proc_tty_release_fail_v1081' in tty
-assert 'proc_tty_release_fail_v1081:' in tty
-assert 'proc_tty_release_fail_v1081:\n        seto    1,' in tty
+assert 'pushj   17,proc_tty_line_try_reset' in tty
+assert 'jumpn   1,proc_tty_release_fail' in tty
+assert 'proc_tty_release_fail:' in tty
+assert 'proc_tty_release_fail:\n        seto    1,' in tty
 
-finish = section(proc, 'proc_finish_vm_retry_v997:', 'proc_finish_uarea_retry_v881:')
+finish = section(proc, 'proc_finish_vm_retry:', 'proc_finish_uarea_retry:')
 tty_idx = finish.index('pushj   17,proc_tty_release_session')
 vm_idx = finish.index('pushj   17,vm_space_destroy')
 assert tty_idx < vm_idx, 'TTY must release before VM can become VM_NONE'
-assert 'jumpn   1,proc_finish_prevm_fail_v1081' in finish
-failure = section(proc, 'proc_finish_prevm_fail_v1081:', 'proc_finish_defer_uarea_v881:')
+assert 'jumpn   1,proc_finish_prevm_fail' in finish
+failure = section(proc, 'proc_finish_prevm_fail:', 'proc_finish_defer_uarea:')
 assert 'PROC_FINALIZE_MARK_LH+PROC_FINALIZE_PREVM_LH' in failure
-assert 'pushj   17,proc_finish_mark_pending_v892' in failure
+assert 'pushj   17,proc_finish_mark_pending' in failure
 
 # Prove why we retain the serialized gateway/owner retry but do not
 # invent a generic I/O-abort path for current FILE close implementations.

@@ -1,5 +1,5 @@
 /* Exercise the actual native renderer and S6REC scanner, with bounded I/O. */
-#include "sixmd-v1.h"
+#include "sixmd.h"
 #include "text.h"
 kword_t __test_exit;
 static kword_t records[256];
@@ -54,13 +54,13 @@ int dsys_write_words(int fd,kword_t *b,unsigned int n)
 static void reset(void){outn=0;output[0]=0;}
 static int render(const char *src,const char *expected,int status)
 {
-        reset();return sixmd_render_line_v1(1,src)==status&&equal(output,expected);
+        reset();return sixmd_render_line(1,src)==status&&equal(output,expected);
 }
 static int topic(const char *name,int short_help,int rc,const char *expected)
 {
         kword_t t[U_ARG_WORDS];
         if(u_s6_pack(t,U_ARG_WORDS,name))return 0;
-        reset();return sixmd_render_topic_v1("/PAGES",t,1,short_help)==rc&&
+        reset();return sixmd_render_topic("/PAGES",t,1,short_help)==rc&&
             !active&&opens==closes&&equal(output,expected);
 }
 int main(void)

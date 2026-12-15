@@ -29,11 +29,11 @@ def guest_marker(trace, marker, label):
 
 
 names = ("proc_current_slot","proc_high_slot","proc_table",
-         "proc_swap_records","proc_exec_resv_head_v1933",
+         "proc_swap_records","proc_exec_resv_head",
          "vfs_mount_root_base","dtfs_media_base","vfs_namespace_root",
          "vfs_mount_policy","mm_extent_count","mm_extent_capacity",
          "mm_arena_count","clk_tick_count","proc_timer_clock",
-         "fs_provider_ready","fs_namespace_epoch_v1936")
+         "fs_provider_ready","fs_namespace_epoch")
 
 
 def main():
@@ -79,7 +79,7 @@ def main():
                     str(w/"headless.ini"),str(port),str(port+12000)],check=True)
     (w/"images.sha256").write_text("".join(
         hashlib.sha256((b/n).read_bytes()).hexdigest()+"  "+n+"\n"
-        for n in ("kcore.dxr","kinit.lowmem.words","pure-mres-v1612.dxr")))
+        for n in ("kcore.dxr","kinit.lowmem.words","pure-mres.dxr")))
     proc=subprocess.Popen(["stdbuf","-o0","-e0",str(prefix/"bin/pdp6"),
                           str(w/"headless.ini")],cwd=b,stdin=subprocess.PIPE,
                          stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
@@ -121,7 +121,7 @@ def main():
                 cmd+=examine(d[sym["dtfs_media_base"]],2)
                 cmd+=examine(sym["mm_extents"],2*count)
                 cmd+=examine(sym["mm_arenas"],d[sym["mm_arena_count"]])
-                head=d[sym["proc_exec_resv_head_v1933"]]
+                head=d[sym["proc_exec_resv_head"]]
                 if head:
                     cmd+=examine(head,2)
                 start=send(cmd+"echo V1943_END_"+label+"\n")

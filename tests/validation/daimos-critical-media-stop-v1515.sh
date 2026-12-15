@@ -14,8 +14,8 @@ from pathlib import Path
 import sys
 
 repo, work, tests = (Path(x) for x in sys.argv[1:])
-source = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
-start = 'kcore_critical_device_lost_v1515:\n'
+source = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
+start = 'kcore_critical_device_lost:\n'
 assert source.count(start) == 1, 'v1515 missing critical media source'
 tail = source[source.index(start):]
 assert tail.count('cono    0004,000400') == 1, 'must inhibit global PI'
@@ -24,21 +24,21 @@ assert not any(x in tail for x in ('halt    4', 'halt    5', 'halt    6'))
 assert tail.count('jrst    .-1') == 3, 'continue-after-HALT guard'
 assert not any(x in tail for x in ('popj', 'proc_exit_current',
                                    'backstore_free', 'vfs_unmount'))
-head = ('.text\n.globl kcore_critical_device_lost_v1515\n'
-        '.globl kcore_critical_media_root_halt_v1515\n'
-        '.globl kcore_critical_media_swap_halt_v1515\n'
-        '.globl kcore_critical_media_bad_reason_v1515\n')
+head = ('.text\n.globl kcore_critical_device_lost\n'
+        '.globl kcore_critical_media_root_halt\n'
+        '.globl kcore_critical_media_swap_halt\n'
+        '.globl kcore_critical_media_bad_reason\n')
 (work / 'media-stop-v1515.s').write_text(head + tail)
 for label, old, new in (
         ('no-root-halt',
-         'kcore_critical_media_root_halt_v1515:\n        halt    .',
-         'kcore_critical_media_root_halt_v1515:\n        popj    17,'),
+         'kcore_critical_media_root_halt:\n        halt    .',
+         'kcore_critical_media_root_halt:\n        popj    17,'),
         ('no-swap-halt',
-         'kcore_critical_media_swap_halt_v1515:\n        halt    .',
-         'kcore_critical_media_swap_halt_v1515:\n        popj    17,'),
+         'kcore_critical_media_swap_halt:\n        halt    .',
+         'kcore_critical_media_swap_halt:\n        popj    17,'),
         ('no-unknown-halt',
-         'kcore_critical_media_bad_reason_v1515:\n        halt    .',
-         'kcore_critical_media_bad_reason_v1515:\n        popj    17,')):
+         'kcore_critical_media_bad_reason:\n        halt    .',
+         'kcore_critical_media_bad_reason:\n        popj    17,')):
     assert tail.count(old) == 1, 'missing unique mutation anchor: ' + label
     (work / ('mutant-' + label + '-v1515.s')).write_text(
         head + tail.replace(old, new, 1))
@@ -62,7 +62,7 @@ run_native() {
         --exec-mode step --start 1000 --step-limit 10000 --timeout 15 \
         --workdir "$work/run-$label" --name "critical-$label-v1515" \
         --expect __test_exit=1 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/reason-$reason-v1515.s" \
         "$leaf" > "$work/$label.log" 2>&1
 }
@@ -76,9 +76,9 @@ for spec in root:1 swap:2 invalid:0; do
         exit 1
     }
     case "$label" in
-        root) symbol=kcore_critical_media_root_halt_v1515 ;;
-        swap) symbol=kcore_critical_media_swap_halt_v1515 ;;
-        invalid) symbol=kcore_critical_media_bad_reason_v1515 ;;
+        root) symbol=kcore_critical_media_root_halt ;;
+        swap) symbol=kcore_critical_media_swap_halt ;;
+        invalid) symbol=kcore_critical_media_bad_reason ;;
     esac
     python3 - "$work/run-$label/critical-$label-v1515.report.txt" \
         "$work/run-$label/critical-$label-v1515.labels" "$symbol" <<'PY'

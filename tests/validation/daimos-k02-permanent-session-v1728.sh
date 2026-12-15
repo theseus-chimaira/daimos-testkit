@@ -53,9 +53,9 @@ mutants = {
         '        jumpe   1,proc_session_teardown_fail'),
     'ignore-fatal-owner': (
         '        trne    1,PROC_FATAL_CLOSE_BIT\n'
-        '        jrst    proc_event_fatal_close_busy_v879',
+        '        jrst    proc_event_fatal_close_busy',
         '        trnn    1,PROC_FATAL_CLOSE_BIT\n'
-        '        jrst    proc_event_fatal_close_busy_v879'),
+        '        jrst    proc_event_fatal_close_busy'),
     'redeliver-finalized': (
         '        tlne    6,PROC_FINALIZE_MARK_LH\n'
         '        jrst    proc_session_teardown_next',
@@ -74,7 +74,7 @@ run_case() {
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 300000 --timeout 25 \
         --workdir "$work/run-$name" --name "session-v1728-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" "$leaf" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" "$leaf" \
         "$self/daimos-k02-permanent-session-v1728.s" \
         > "$work/log-$name" 2>&1
 }

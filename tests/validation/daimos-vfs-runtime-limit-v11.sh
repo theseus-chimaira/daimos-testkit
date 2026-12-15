@@ -24,7 +24,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 1000000 --timeout 15 \
         --workdir "$work/run" --name daimos-vfs-runtime-limit-v11 \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-vfs-runtime-limit-v11.s" \
         "$work/vfs-mutation.s" >/dev/null
 

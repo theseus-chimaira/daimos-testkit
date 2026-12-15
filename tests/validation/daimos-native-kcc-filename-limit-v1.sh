@@ -18,7 +18,7 @@ chmod +x "$w/converter"
 for stem in ABCDEFGHIJKLMNOPQRS ABCDEFGHIJKLMNOPQRST; do
     printf 'BUILD/%s.S: CC.C\n\t@KCC -S -O $@ CC.C\n' "$stem" > "$w/source/daimos.mk"
     rc=0
-    sh "$DAIMOS_REPO/scripts/stage-kcc-sources-v1.sh" "$w/source" "$w/out" "$w/converter" "$w/converter" "$DAIMOS_REPO" "$w/native" > "$w/log" 2>&1 || rc=$?
+    sh "$DAIMOS_REPO/scripts/stage-kcc-sources.sh" "$w/source" "$w/out" "$w/converter" "$w/converter" "$DAIMOS_REPO" "$w/native" > "$w/log" 2>&1 || rc=$?
     case $stem in
         ABCDEFGHIJKLMNOPQRS)
             test "$rc" -eq 41
@@ -32,7 +32,7 @@ done
 # Also check an explicit overlong dependency on a continued line.
 printf 'BUILD/A.DARC: BUILD/A.DOBJ \\\n    BUILD/ABCDEFGHIJKLMNOPQRST.DOBJ\n' > "$w/source/daimos.mk"
 rc=0
-sh "$DAIMOS_REPO/scripts/stage-kcc-sources-v1.sh" "$w/source" "$w/out" "$w/converter" "$w/converter" "$DAIMOS_REPO" "$w/native" > "$w/log" 2>&1 || rc=$?
+sh "$DAIMOS_REPO/scripts/stage-kcc-sources.sh" "$w/source" "$w/out" "$w/converter" "$w/converter" "$DAIMOS_REPO" "$w/native" > "$w/log" 2>&1 || rc=$?
 test "$rc" -ne 0
 grep -q '^Native KCC filename exceeds 24 characters: ABCDEFGHIJKLMNOPQRST.DOBJ$' "$w/log"
 ! grep -q CONVERTER_REACHED "$w/log"

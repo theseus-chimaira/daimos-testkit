@@ -9,7 +9,7 @@
 #error TEST_RT_STAGE must be defined
 #endif
 
-#define EXEC_TEST_WORDS (SYS_EXEC_V1_FIXED_WORDS + U_PATH_WORDS)
+#define EXEC_TEST_WORDS (SYS_EXEC_FIXED_WORDS + U_PATH_WORDS)
 
 static void
 fail(int code)
@@ -25,20 +25,20 @@ static int
 replace_with(const char *path)
 {
         kword_t words[EXEC_TEST_WORDS];
-        struct sys_exec_v1 *req;
+        struct sys_exec_args *req;
         unsigned int i;
         unsigned int path_words;
 
         for (i = 0U; i < EXEC_TEST_WORDS; ++i)
                 words[i] = 0UL;
-        if (u_s6_pack(&words[SYS_EXEC_V1_FIXED_WORDS], U_PATH_WORDS,
+        if (u_s6_pack(&words[SYS_EXEC_FIXED_WORDS], U_PATH_WORDS,
             path) != 0)
                 return -1;
         path_words = 1U +
-            ((unsigned int)words[SYS_EXEC_V1_FIXED_WORDS] + 5U) / 6U;
-        req = (struct sys_exec_v1 *)words;
-        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
-            SYS_EXEC_V1_FIXED_WORDS + path_words);
+            ((unsigned int)words[SYS_EXEC_FIXED_WORDS] + 5U) / 6U;
+        req = (struct sys_exec_args *)words;
+        req->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION,
+            SYS_EXEC_FIXED_WORDS + path_words);
         req->argc = 0UL;
         req->envc = 0UL;
         return dsys_exec(req);

@@ -70,7 +70,7 @@ def verify(kit, build, work):
     # JRST. DXRCheck's abbreviated IMAGE dump cannot be used to infer
     # a module boundary, so bracket the offset in the ORIGINAL MRES map.
     offset = interrupted_pc - old_expected["base"]
-    mres_map = parser["symbols"]((build / "pure-mres-v1612.map").read_text(
+    mres_map = parser["symbols"]((build / "pure-mres.map").read_text(
         encoding="ascii"))
     prior = [(addr, name) for name, addr in mres_map.items() if addr <= offset]
     later = [(addr, name) for name, addr in mres_map.items() if addr > offset]

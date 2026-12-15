@@ -27,7 +27,7 @@ def verify(kit, build, work):
     section = old["section"]
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
        "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
-       hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+       hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
        "09f65d0ca272986b462c63580eae3c4006490004cd060529ce40f10a55949351":
         raise ValueError("not the source-identical v1906 fixed KCORE/PURE")
     if x != {"exit_gate":0o130000+user["v1910_exit_gate"],
@@ -35,7 +35,7 @@ def verify(kit, build, work):
              "wait_gate":0o130000+user["v1901_term_gate"],
              "exit_value":0o65432107654,"parent_meta":0o45703,
              "parent_uarea":0o45761,"exit_pc":core["proc_exit_current"],
-             "owner_pc":core["proc_finish_slot_owner_v932"],
+             "owner_pc":core["proc_finish_slot_owner"],
              "idle_pc":core["proc_idle_loop"],
              "pi6_pc":core["proc_sched_pi_tick"]}:
         raise ValueError("original physical parent EXIT source/map drift")
@@ -168,7 +168,7 @@ def verify(kit, build, work):
                          "V1910_STAGE_POST_EXIT_PI6"),core["pdp10_pi_level6"])
     if pi_saved&(0o10000<<18) or \
        not core["proc_idle_loop"]<=(pi_saved&0o777777)<core[
-           "proc_finish_backoff_advance_v885"]:
+           "proc_finish_backoff_advance"]:
         raise ValueError("post-parent original PI6 did not interrupt idle")
     print("PASS v1910: genuine parent USER EXIT and fixed-KCORE finalizer")
     print("PASS v1910: parent slot1 retired; unrepaired foreign child remains live")

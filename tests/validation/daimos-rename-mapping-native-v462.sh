@@ -21,6 +21,6 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
   --start 1000 --step-limit 1000000 --timeout 20 \
   --workdir "$work/run" --name daimos-rename-mapping-v462 \
   --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" "$work/test.s" "$work/mapper.s" \
+  "$self/daimos-test-crt0.s" "$work/test.s" "$work/mapper.s" \
   "$self/daimos-rename-mapping-native-v462.s" >/dev/null
 printf '%s\n' 'daimos-rename-mapping-native-v462: PASS'

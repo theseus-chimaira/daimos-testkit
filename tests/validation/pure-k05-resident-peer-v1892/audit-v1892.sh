@@ -14,6 +14,6 @@ if raw.replace(b'\r',b'') != (root/'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1892.py" "$kit" "$V1892_BUILD" "$V1892_WORK"
 python3 "$here/negative-v1892.py" "$kit" "$V1892_BUILD" "$V1892_WORK"
-sha256sum "$V1892_BUILD/kcore.dxr" "$V1892_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1892_BUILD/kcore.dxr" "$V1892_BUILD/pure-mres.dxr" \
     "$V1892_BUILD/../user/init.dxr" "$V1892_WORK/physical.clean"
 echo 'PASS v1892: original physical resident parent user progress after pinned FULL MM failure'

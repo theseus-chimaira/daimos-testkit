@@ -17,7 +17,7 @@ init:
  movei 1,7
  movei 2,__ram_a
  movei 3,__ram_b
- pushj 17,proc_swap_exchange_sector_v771
+ pushj 17,proc_swap_exchange_sector
  jumpn 1,fail
  setz 6,
 check:

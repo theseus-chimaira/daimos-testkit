@@ -14,7 +14,7 @@ trap 'if [ "${DAIMOS_SWAP_KEEP_V670:-0}" = 1 ]; then echo "$tag: retained $work"
 
 [ -f "$source_boot/boot.ini" ] &&
 [ -f "$source_boot/kcore.map" ] &&
-[ -f "$source_boot/swap-mres-v481.map" ] &&
+[ -f "$source_boot/swap-mres.map" ] &&
 [ -d "$source_boot/disk" ] || {
     echo "$tag: incomplete full-system boot fixture" >&2
     exit 1
@@ -33,7 +33,7 @@ cp -a "$source_boot/disk" "$boot/disk"
 if [ -d "$source_boot/drum" ]; then
     cp -a "$source_boot/drum" "$boot/drum"
 fi
-for name in kcore.map swap-mres-v481.map; do
+for name in kcore.map swap-mres.map; do
     cp "$source_boot/$name" "$boot/$name"
 done
 if [ -f "$source_boot/swap-pressure-init-v737.sha256" ]; then

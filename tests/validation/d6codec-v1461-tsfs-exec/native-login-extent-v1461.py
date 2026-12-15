@@ -63,9 +63,9 @@ def main():
     run_args = SimpleNamespace(daimos=args.daimos, boot=args.boot,
                                prefix=args.prefix, work=args.work)
     image = (args.daimos / "system/stand/pdp6/common/"
-             "block_decompressor_v1458.inc")
+             "block_decompressor.inc")
     adapter = (args.daimos / "system/kernel/core/"
-               "d6block_vfs_fixed_v1458.s")
+               "d6block_vfs_fixed.s")
     vfs_native.run(run_args, "real_tsfs_login_last_extent", fixture,
                    adapter, image)
     print("PASS real LOGIN TSFS compressed restart in native PDP-6")

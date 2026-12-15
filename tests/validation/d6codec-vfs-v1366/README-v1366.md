@@ -10,11 +10,11 @@ DAIMOS_REPO=/path/to/DAIMOS sh tests/validation/d6codec-vfs-v1366/run-v1366.sh
 
 The test exercises two versioned staged assembler components:
 
-- `system/kernel/core/d6codec_stream_v1366.s`: group decoder v1361
+- `system/kernel/core/d6codec_stream_trusted.s`: group decoder v1361
   extended with DS_REMAIN=-1 for trusted immutable VFS input of unknown
   exact length. Nonnegative compressed counts still require complete,
   exact consumption; malformed negative values are refused.
-- `system/kernel/core/d6codec_vfs_v1366.s`: normal C ABI-compatible
+- `system/kernel/core/d6codec_vfs_trusted.s`: normal C ABI-compatible
   AC1..AC4 entry and complete-buffer entry (same caller convention
   as `d6lz36_decode_vfs` and `d6lz36_decode_buffer`). It preserves
   AC10..AC16 and uses only per-call stack storage, no static state.

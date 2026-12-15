@@ -115,8 +115,8 @@ mm_pin:
         aos     __pins_v1405
         setz    1,
         popj    17,
-        .globl mm_process_verify_pinned_v792
-mm_process_verify_pinned_v792:
+        .globl mm_process_verify_pinned
+mm_process_verify_pinned:
         caie    1,0306000             ; physical base returned by fixture
         jrst    verify_bad_v1405
         caie    2,2                   ; expected incoming owner
@@ -163,8 +163,8 @@ read_fail_v1405:
         aos     __read_bad_v1405
         seto    1,
         popj    17,
-        .globl proc_storage_expect_v30
-proc_storage_expect_v30:
+        .globl proc_storage_expect
+proc_storage_expect:
         aos     __expect_calls_v1405
         caie    1,2
         jrst    store_fail_v1405
@@ -175,8 +175,8 @@ proc_storage_expect_v30:
         jrst    store_fail_v1405
         setz    1,
         popj    17,
-        .globl proc_storage_publish_v30
-proc_storage_publish_v30:
+        .globl proc_storage_publish
+proc_storage_publish:
         caie    1,2
         jrst    store_fail_v1405
         caie    2,1
@@ -198,8 +198,8 @@ proc_swap_reload_pure:
 fs_zero_words:
         seto    1,
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     __invariant_calls_v1405
         halt    .
 

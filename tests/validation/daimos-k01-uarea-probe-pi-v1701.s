@@ -37,7 +37,7 @@ check_pi_v1701:
         jumpn   1,fail7_v1701
         movei   1,03000              ; base absent from MM table
         movei   2,3
-        pushj   17,mm_uarea_probe_v887
+        pushj   17,mm_uarea_probe
         caie    1,0400
         jrst    fail8_v1701
 
@@ -54,7 +54,7 @@ check_pi_v1701:
 probe_v1701:
         movei   1,02000
         movei   2,3
-        pushj   17,mm_uarea_probe_v887
+        pushj   17,mm_uarea_probe
         popj    17,
 setup_v1701:
         movei   1,1

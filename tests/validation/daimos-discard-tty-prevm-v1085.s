@@ -70,13 +70,13 @@ check_sidl_v1085:
         move 1,__ptable+010
         trnn 1,02            ; SIDL VM retry marker
         jrst fail_10_v1085
-        move 1,proc_finish_last_tick_v881
+        move 1,proc_finish_last_tick
         tlnn 1,0400000       ; existing shared retry clock armed
         jrst fail_11_v1085
 
         ; MM pin now releasable. The reaper retries the same TTY,
         ; then destroys the VM and releases the u-area just once.
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
         jumpe 1,check_committed_v1085
         jrst fail_12_v1085
 check_committed_v1085:
@@ -113,7 +113,7 @@ verify_no_notify_v1085:
         jrst retry_noop_v1085
         jrst fail_21_v1085
 retry_noop_v1085:
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
         move 1,__tty_calls
         caie 1,2
         jrst fail_22_v1085

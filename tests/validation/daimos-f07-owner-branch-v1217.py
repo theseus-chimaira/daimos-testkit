@@ -2,7 +2,7 @@
 """Record the exact missing-owner branch before the PDP-6 fatal HALT.
 
 Only a disposable guest is modified. Both original failure branches
-still terminate in proc_fatal_close_no_owner_v879; the normal owner
+still terminate in proc_fatal_close_no_owner; the normal owner
 path and permanent kernel contain none of these counters.
 """
 
@@ -13,13 +13,13 @@ import sys
 def inject(kernel):
     path = kernel / 'proc/proc_pdp6.s'
     source = path.read_text()
-    begin = source.index('proc_fatal_close_current_v879:\n')
+    begin = source.index('proc_fatal_close_current:\n')
     end = source.index('\nproc_fatal_close_retry_v879:', begin)
     segment = source[begin:end]
     branches = ('        skipn   proc_current_slot\n'
-                '        jrst    proc_fatal_close_no_owner_v879\n'
+                '        jrst    proc_fatal_close_no_owner\n'
                 '        skipn   file_table\n'
-                '        jrst    proc_fatal_close_no_owner_v879\n')
+                '        jrst    proc_fatal_close_no_owner\n')
     if segment.count(branches) != 1:
         raise ValueError('v1217: fatal owner branch moved')
     replacement = ('        skipn   proc_current_slot\n'
@@ -28,11 +28,11 @@ def inject(kernel):
                    '        jrst    daimos_f07o_missing_file_v1217\n')
     source = source[:begin] + segment.replace(branches, replacement, 1) + source[end:]
 
-    anchor = ('proc_fatal_close_no_owner_v879:\n'
+    anchor = ('proc_fatal_close_no_owner:\n'
               '        halt    3\n')
     if source.count(anchor) != 1:
         raise ValueError('v1217: fatal no-owner HALT moved')
-    capture = '''proc_fatal_close_no_owner_v879:
+    capture = '''proc_fatal_close_no_owner:
         ; Disposable-only snapshot of the already-failing owner path.
         move    7,proc_current_slot
         movem   7,daimos_f07o_slot_v1217
@@ -58,10 +58,10 @@ daimos_f07o_no_desc_v1217:
         raise ValueError('v1217: original fatal HALT retry moved')
     source = source.replace(anchor, anchor + '''daimos_f07o_missing_slot_v1217:
         aos     daimos_f07o_no_slot_v1217
-        jrst    proc_fatal_close_no_owner_v879
+        jrst    proc_fatal_close_no_owner
 daimos_f07o_missing_file_v1217:
         aos     daimos_f07o_no_file_v1217
-        jrst    proc_fatal_close_no_owner_v879
+        jrst    proc_fatal_close_no_owner
 ''', 1)
     source += '\n        .bss\n'
     for name in ('slot', 'files', 'ptr', 'meta', 'vm', 'sched',

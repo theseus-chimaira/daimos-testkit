@@ -35,7 +35,7 @@ check_owner_v1494:
         hrrz    1,1
         caie    1,012345
         jrst    fail_v1494
-        move    1,proc_finish_last_tick_v881
+        move    1,proc_finish_last_tick
         tlnn    1,0400000              ; pending idle retry
         jrst    fail_v1494
         move    1,__hup_calls
@@ -46,7 +46,7 @@ check_owner_v1494:
         jrst    fail_v1494
 
         ; Retry the retained PREVM owner with actual idle finalizer.
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,vm_retry_v1494
         jrst    fail_v1494
 vm_retry_v1494:
@@ -65,7 +65,7 @@ after_vm_v1494:
         caie    1,1                    ; no repeat sleeping HUP
         jrst    fail_v1494
 
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,second_retry_v1494
         jrst    fail_v1494
 second_retry_v1494:
@@ -75,7 +75,7 @@ second_retry_v1494:
         move    1,__vm_calls
         caie    1,2                    ; no repeated backing free
         jrst    fail_v1494
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         caie    1,1                    ; last live slot retired
         jrst    fail_v1494
         move    1,__release_calls
@@ -94,7 +94,7 @@ second_retry_v1494:
         lsh     1,-041
         caie    1,4                    ; ZOMB
         jrst    fail_v1494
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,pass_v1494
         jrst    fail_v1494
 pass_v1494:

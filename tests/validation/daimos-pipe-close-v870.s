@@ -5,7 +5,7 @@ main:
  hrli 17,-0400
  ; Failed anonymous final free retains FD and original reader count.
  movei 1,__fd_anon
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  camn 1,[-1]
  jrst anon_failed
  jrst fail_1
@@ -25,7 +25,7 @@ anon_refs_held:
  jrst fail_4
  setzm __fail_free
  movei 1,__fd_anon
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,anon_recovered
  jrst fail_5
 anon_recovered:
@@ -36,7 +36,7 @@ fifo_fail:
  movei 1,1
  movem 1,__fail_free
  movei 1,__fd_fifo
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  camn 1,[-1]
  jrst fifo_failed
  jrst fail_7
@@ -59,7 +59,7 @@ fifo_refs_held:
  jrst fail_11
  setzm __fail_free
  movei 1,__fd_fifo
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,fifo_recovered
  jrst fail_12
 fifo_recovered:
@@ -76,7 +76,7 @@ fifo_head_check:
 nonfinal:
  ; Normal non-final close decrements refs and never frees MM.
  movei 1,__fd_live
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,nonfinal_closed
  jrst fail_16
 nonfinal_closed:

@@ -100,8 +100,8 @@ kconst_7_7: .word 7,,7
 ; sleeps on a separate event word (not on the owner-encoded lock).
         .globl proc_current_slot
 proc_current_slot: .word 2
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 1
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 1
         .bss
 fs_provider_ready: .block 1
 fs_block_workspace: .block 0200

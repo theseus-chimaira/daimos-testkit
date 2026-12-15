@@ -17,7 +17,7 @@ main:
         move    1,waits_v1933
         caie    1,1
         jrst    fail_v1933
-        move    1,proc_exec_resv_head_v1933
+        move    1,proc_exec_resv_head
         caie    1,r1_v1933
         jrst    fail_v1933
         movei   1,2
@@ -84,8 +84,8 @@ main:
         pushj   17,fs_provider_reg_call
         jumpn   1,fail_v1933
         movei   1,r1_v1933
-        pushj   17,proc_exec_release_v1933
-        move    1,proc_exec_resv_head_v1933
+        pushj   17,proc_exec_release
+        move    1,proc_exec_resv_head
         caie    1,r2_v1933
         jrst    fail_v1933
         skipe   r2_v1933
@@ -98,8 +98,8 @@ main:
         pushj   17,proc_swap_backing_busy
         jumpn   1,fail_v1933
         movei   1,r2_v1933
-        pushj   17,proc_exec_release_v1933
-        skipe   proc_exec_resv_head_v1933
+        pushj   17,proc_exec_release
+        skipe   proc_exec_resv_head
         jrst    fail_v1933
         ; Loader cases: success, lookup failure, STAT failure,
         ; access failure, short header, NOMEM, payload and attach error.
@@ -129,7 +129,7 @@ load_nomem_v1933:
 load_good_v1933:
         jumpn   1,fail_v1933
 load_check_v1933:
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    fail_v1933
         aoj     010,
         caig    010,7
@@ -146,7 +146,7 @@ mutation_ok_v1933:
 
         .globl proc_wait_event
 proc_wait_event:
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    invariant_v1933
         aos     waits_v1933
         setom   fs_provider_ready
@@ -178,8 +178,8 @@ invariant_v1933:
         move    1,case_v1933
         movem   1,__test_exit
         halt    .
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         jrst    invariant_v1933
         .globl file_lookup_path
 file_lookup_path:
@@ -258,8 +258,8 @@ vm_space_destroy:
         pushj   17,check_live_v1933
         setom   1(1)
         jrst    kret_zero
-        .globl d6codec_decode_vfs_v1458
-d6codec_decode_vfs_v1458:
+        .globl d6codec_decode_vfs
+d6codec_decode_vfs:
         jrst    invariant_v1933
         .globl fs_mres_no_service
         .globl kret_neg1
@@ -288,8 +288,8 @@ proc_current_ptr: .word 0
 file_table: .word 0
         .globl fs_provider_ready
 fs_provider_ready: .word 1
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 1
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 1
         .globl proc_high_slot
 proc_high_slot: .word 1
         .globl proc_table

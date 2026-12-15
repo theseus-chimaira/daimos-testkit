@@ -71,18 +71,18 @@ src = src.replace(anchor, '\n'.join(lines), 1)
 
 # Observe the actual fatal branch, after the production MM-cause check.
 # The disabled guest assembles this out; it must have zero selections.
-fatal = ('native_sys_brk_oom_v1000:\n'
+fatal = ('native_sys_brk_oom:\n'
          '        movei   1,1\n'
-         '        jrst    proc_fatal_close_current_v879')
+         '        jrst    proc_fatal_close_current')
 assert src.count(fatal) == 1, 'v1159: fatal decision changed'
-src = src.replace(fatal, '''native_sys_brk_oom_v1000:
+src = src.replace(fatal, '''native_sys_brk_oom:
         move    0,proc_current_slot
         movem   0,daimos_e12_selected_v1159
         aos     daimos_e12_select_calls_v1159
         caie    0,3
         setom   daimos_e12_error_v1159
         movei   1,1
-        jrst    proc_fatal_close_current_v879''', 1)
+        jrst    proc_fatal_close_current''', 1)
 
 names = ['requester', 'init', 'witness', 'waiter', 'spinner',
          'holder', 'error', 'snapshots', 'selected', 'select_calls']

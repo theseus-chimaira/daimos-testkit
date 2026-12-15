@@ -16,10 +16,10 @@
 
 /* Production KINIT owns this transient workspace. This fixture links
  * only the TSFS consumer, not D6FS or the full boot image. */
-kword_t kinit_block_scratch_v20261210_1[0200];
+kword_t kinit_block_scratch[0200];
 
 static kword_t media[8][6][0200];
-static kword_t captured_handoff[TSFS_BOOT_HANDOFF_V1928];
+static kword_t captured_handoff[TSFS_BOOT_HANDOFF];
 static unsigned int logical_to_unit[8] = { 4U, 1U, 6U, 2U, 5U, 3U, 0U, 7U };
 static unsigned int active_members = 8U;
 static unsigned int table_member = 7U;
@@ -134,7 +134,7 @@ kinit_call_fs_request(unsigned int address, const void *vp)
 
 int tsfs_boot_select(unsigned int ordinal);
 int tsfs_boot_mount_root(void);
-unsigned int tsfs_boot_unit_mask_v22(void);
+unsigned int tsfs_boot_unit_mask(void);
 
 int
 main(void)
@@ -162,7 +162,7 @@ main(void)
             (unsigned int)(hi & 077777U) != 1U ||
             (captured_handoff[0] & 0777777UL) != 4U ||
             captured_handoff[1] != (expected_map | ((kword_t)unit_mask << 24)) ||
-            tsfs_boot_unit_mask_v22() != unit_mask ||
+            tsfs_boot_unit_mask() != unit_mask ||
             captured_handoff[2] != 0U ||
             captured_handoff[3] != 01234567UL ||
             captured_handoff[4] != 07654321UL ||
@@ -180,7 +180,7 @@ main(void)
         make_member(0U, 0U, tdir_sum);
         if (tsfs_boot_select(0U) != 0 || tsfs_boot_mount_root() != 0 ||
             captured_handoff[1] != ((kword_t)1U << 24) ||
-            tsfs_boot_unit_mask_v22() != 1U ||
+            tsfs_boot_unit_mask() != 1U ||
             captured_handoff[6] != 3UL || captured_handoff[7] != tdir_sum)
                 return 1;
 
@@ -197,7 +197,7 @@ main(void)
         make_member(5U, 1U, tdir_sum);
         if (tsfs_boot_select(0U) != 0 || tsfs_boot_mount_root() != 0 ||
             captured_handoff[1] != (((kword_t)041U << 24) | 050U) ||
-            tsfs_boot_unit_mask_v22() != 041U ||
+            tsfs_boot_unit_mask() != 041U ||
             captured_handoff[6] != ((1UL << 18) | 3UL) ||
             captured_handoff[7] != tdir_sum)
                 return 1;

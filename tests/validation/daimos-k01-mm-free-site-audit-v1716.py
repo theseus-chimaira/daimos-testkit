@@ -16,49 +16,49 @@ import sys
 SITES = {
     "drivers/dpy_io.s": (
         "jumpn 1,dpy_list_done",
-        "jumpn 1,dpy_list_rollback_v874",
-        "jumpn 1,dpy_list_rollback_bad_v874",
+        "jumpn 1,dpy_list_rollback",
+        "jumpn 1,dpy_list_rollback_bad",
         "jumpe 1,dpy_list_stopped",
     ),
     "fs/d6fs_runtime.s": (
-        "jumpn 1,proc_swap_storage_invariant_v30",
+        "jumpn 1,proc_swap_storage_invariant",
         "jumpn 1,d6fs_provider_unmount_free_fail",
     ),
-    "fs/dtfs_intent_owned_arm_v1552.s": (
-        "jumpn 1,dtfs_owned_arm_release_fail_v1552",
-        "jumpn 1,dtfs_owned_arm_fail_v1552",
+    "fs/dtfs_intent_owned_arm.s": (
+        "jumpn 1,dtfs_owned_arm_release_fail",
+        "jumpn 1,dtfs_owned_arm_fail",
     ),
     "fs/memfs_data_pdp6.s": (
-        "jumpn 1,memfs_data_free_fail_v1401",
+        "jumpn 1,memfs_data_free_fail",
         "jumpn 1,memfs_evict_zero",
-        "jumpn 1,memfs_data_destroy_invariant_v1400",
+        "jumpn 1,memfs_data_destroy_invariant",
     ),
     "fs/memfs_runtime.s": (
         "jumpn 1,memfs_mres_mount_bad",
         "jumpn 1,memfs_mres_unmount_bad",
     ),
     "fs/tsfs_runtime.s": (
-        "jumpn 1,proc_swap_storage_invariant_v30",
-        "jumpn 1,proc_swap_storage_invariant_v30",
+        "jumpn 1,proc_swap_storage_invariant",
+        "jumpn 1,proc_swap_storage_invariant",
     ),
     "ipc/pipe.s": (
-        "jumpn 1,proc_swap_storage_invariant_v30",
+        "jumpn 1,proc_swap_storage_invariant",
         "jumpe 1,pipe_close_ok",
     ),
     "proc/exec_lowmem_pdp6.s": (
-        "jumpn 1,proc_swap_storage_invariant_v30",
+        "jumpn 1,proc_swap_storage_invariant",
     ),
     "proc/proc_pdp6.s": (
         "jumpn 1,proc_uarea_release_fail",
     ),
     "proc/proc_swap_pdp6.s": (
-        "jumpn 1,proc_swap_storage_invariant_v30",
-        "jumpn 1,proc_swap_storage_invariant_v30",
-        "jumpn 1,proc_swap_storage_invariant_v30",
+        "jumpn 1,proc_swap_storage_invariant",
+        "jumpn 1,proc_swap_storage_invariant",
+        "jumpn 1,proc_swap_storage_invariant",
     ),
     "proc/vm_pdp6.s": (
         "jumpe 1,vm_brk_commit",
-        "jumpn 1,proc_swap_storage_invariant_v30",
+        "jumpn 1,proc_swap_storage_invariant",
         "jumpn 1,vm_space_destroy_fail",
     ),
     "storage/bcache_pdp6.s": (
@@ -111,7 +111,7 @@ def check_source(root):
         for (line, after), guard in zip(actual, expected):
             count += 1
             first = after[0] if after else ""
-            if filename == "fs/memfs_data_pdp6.s" and "memfs_data_free_fail_v1401" in guard:
+            if filename == "fs/memfs_data_pdp6.s" and "memfs_data_free_fail" in guard:
                 if first != "pop 17,4" or len(after) < 2:
                     raise ValueError("%s:%d lost saved-AC4 return" % (filename, line))
                 first = after[1]

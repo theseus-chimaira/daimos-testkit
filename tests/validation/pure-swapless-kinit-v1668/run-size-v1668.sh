@@ -45,18 +45,18 @@ new_fixed=symbol(strict,'kcore.map','__kcore_low_end')
 if new_fixed!=old_fixed:
     raise SystemExit('FAIL v1668: fixed KCORE footprint changed')
 
-old_pure=resident(general,'purev1612-mres.dobj')
-new_pure=resident(strict,'purev1612-mres.dobj')
+old_pure=resident(general,'pure-mres.dobj')
+new_pure=resident(strict,'pure-mres.dobj')
 if old_pure!=new_pure:
     raise SystemExit('FAIL v1668: installed PURE MRES changed')
 
-disk_words=resident(general,'swapv481-mres.dobj')
+disk_words=resident(general,'swap-mres.dobj')
 if disk_words<=0:
     raise SystemExit('FAIL v1668: invalid general disk MRES reference')
-symbol(general,'kinit.map','proc_swap_mres_package_v481')
-symbol(strict,'kinit.map','proc_swap_mres_package_v481',missing=True)
-symbol(general,'kinit.map','proc_pure_mres_package_v1612')
-symbol(strict,'kinit.map','proc_pure_mres_package_v1612')
+symbol(general,'kinit.map','proc_swap_mres_package')
+symbol(strict,'kinit.map','proc_swap_mres_package',missing=True)
+symbol(general,'kinit.map','proc_pure_mres_package')
+symbol(strict,'kinit.map','proc_pure_mres_package')
 
 old_end=symbol(general,'kinit.map','__kinit_image_end')
 new_end=symbol(strict,'kinit.map','__kinit_image_end')
@@ -65,8 +65,8 @@ if saving<=0 or saving<disk_words:
     raise SystemExit('FAIL v1668: linked image did not reclaim DISK MRES')
 
 table=(strict/'module-table-runtime.s').read_text(encoding='ascii')
-if '.set DAIMOS_SWAPLESS_ONLY_V1668,1' not in table or \
-    '.word proc_swap_minit_v481,,0' not in table:
+if '.set DAIMOS_SWAPLESS_ONLY,1' not in table or \
+    '.word proc_swap_minit,,0' not in table:
     raise SystemExit('FAIL v1668: strict MINIT table not assembled')
 
 print('PASS v1668: KCORE unchanged (%06o octal)'%new_fixed)

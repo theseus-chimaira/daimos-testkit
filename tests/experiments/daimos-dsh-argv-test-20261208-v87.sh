@@ -22,10 +22,10 @@ for compiler in gcc kcc; do
     "$cc" $flags $incs -S "$w/init.c" -o "$w/$compiler-init.s"
     for variant in old new; do
         if [ "$variant" = old ]; then set -- "$w/$compiler-old.s"; else set -- "$w/$compiler-init.s" "$base/daimos-dsh-argv-native-20261208-v87.s"; fi
-        p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/$compiler-$variant-simh" --name argv_v87 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$compiler.s" "$@" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$compiler-$variant-simh.log" 2>&1 || { tail -30 "$w/$compiler-$variant-simh.log"; exit 1; }
+        p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/$compiler-$variant-simh" --name argv_v87 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$compiler.s" "$@" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$compiler-$variant-simh.log" 2>&1 || { tail -30 "$w/$compiler-$variant-simh.log"; exit 1; }
         echo "$compiler $variant SIMH PASS"
         if [ "$compiler" = gcc ]; then
-            p10run --machine pdp6 --emulator aap --mode deposit --exec-mode step --step-limit 15000000 --start 1000 --timeout 120 --workdir "$w/$compiler-$variant-aap" --name argv_v87 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$compiler.s" "$@" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$compiler-$variant-aap.log" 2>&1 || { tail -30 "$w/$compiler-$variant-aap.log"; exit 1; }
+            p10run --machine pdp6 --emulator aap --mode deposit --exec-mode step --step-limit 15000000 --start 1000 --timeout 120 --workdir "$w/$compiler-$variant-aap" --name argv_v87 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$compiler.s" "$@" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$compiler-$variant-aap.log" 2>&1 || { tail -30 "$w/$compiler-$variant-aap.log"; exit 1; }
             printf '%s ' "$variant"; grep '^P10RUN_STOP_V1' "$w/$compiler-$variant-aap/argv_v87.report.txt"
         fi
     done

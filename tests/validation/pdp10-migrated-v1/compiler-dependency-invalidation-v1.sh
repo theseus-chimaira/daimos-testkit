@@ -79,6 +79,6 @@ make -C "$DAS_ROOT" native PDP10_PREFIX="$prefix" \
     >"$tmp/das-rebuild.log" 2>&1
 d_after=$(stat -c %Y "$resident")
 test "$d_after" -gt "$d_before"
-grep -q 'kcc .*das_native_stage_v1.c' "$tmp/das-rebuild.log"
+grep -q 'kcc .*das_native_stage.c' "$tmp/das-rebuild.log"
 
 echo "compiler dependency invalidation regression passed"

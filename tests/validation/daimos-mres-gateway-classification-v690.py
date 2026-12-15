@@ -9,7 +9,7 @@ def main():
     root = Path(sys.argv[1]) / 'system/kernel'
     fs = (root / 'fs/fs_mres.s').read_text()
     router = (root / 'storage/storage_router.s').read_text()
-    monitor = (root / 'fs/monitorfs_dispatch_v14.s').read_text()
+    monitor = (root / 'fs/monitorfs_dispatch.s').read_text()
     syscall = (root / 'proc/syscall_dispatch_pdp6.s').read_text()
     minit = (root / 'modules/module_minit.c').read_text()
 
@@ -20,7 +20,7 @@ def main():
         'context_operation_selector': ('fs_mres_context_vector_dispatch', fs),
         'hardware_interrupt_router': ('storage_pi_handler', router),
         'hardware_completion_router': ('storage_dct_handler', router),
-        'direct_kinit_patchable': ('mfsdev_lookup_entry_v16', monitor),
+        'direct_kinit_patchable': ('mfsdev_lookup_entry', monitor),
         'optional_syscall_service': ('sys_logstore_service_jump', syscall),
         'optional_other_service': ('sys_mtc_service_jump', syscall),
         'conditional_backing_mapper': ('blockset_runtime_service_jump', fs),
@@ -31,7 +31,7 @@ def main():
         assert re.search(r'^' + re.escape(sym) + r':', source, re.M), cls
         print(f'{cls}: {sym}')
     for sym in ('sys_logstore_service_jump', 'fs_d6fs_service_jump',
-                'mfsdev_lookup_entry_v16', 'blockset_runtime_service_jump'):
+                'mfsdev_lookup_entry', 'blockset_runtime_service_jump'):
         assert '&' + sym in minit, sym
     assert 'proc_wait_event' in fs and 'proc_wakeup_event' in fs
     assert 'volume_data_blocks' in fs and 'blockset_direct_tail_error' in fs

@@ -8,7 +8,7 @@
  */
 #include "proc.h"
 #include "proc_swap.h"
-#include "proc_storage_map_v28.h"
+#include "proc_storage_map.h"
 #include "vm_pdp6.h"
 #include "vm.h"
 #include "mm.h"
@@ -28,7 +28,7 @@
 kword_t __test_exit;
 static struct proc process_v1609[V1609_SLOTS];
 static struct proc_swap_record records_v1609[V1609_SLOTS];
-static kword_t modes_v1609[PROC_STORAGE_MAP_WORDS_V28(V1609_SLOTS)];
+static kword_t modes_v1609[PROC_STORAGE_MAP_WORDS(V1609_SLOTS)];
 struct proc *proc_table = process_v1609;
 struct mm_extent mm_extents[MM_MAX_EXTENTS];
 int mm_extent_count;
@@ -51,8 +51,8 @@ unsigned int backstore_enabled;
 vnode_t *vfs_mount_root_base;
 kword_t vfs_mount_limit;
 
-extern int proc_storage_expect_v30(unsigned int, unsigned int);
-extern int proc_storage_publish_v30(unsigned int, unsigned int,
+extern int proc_storage_expect(unsigned int, unsigned int);
+extern int proc_storage_publish(unsigned int, unsigned int,
     unsigned int);
 
 int
@@ -62,7 +62,7 @@ fs_provider_reg_call(void)
 }
 
 int
-vfs_dtfs_owner_admit_v1562(vnode_t node)
+vfs_dtfs_owner_admit(vnode_t node)
 {
         (void)node;
         return -1;
@@ -78,7 +78,7 @@ backstore_free(kword_t first, kword_t blocks)
 }
 
 void
-proc_swap_storage_invariant_v30(void)
+proc_swap_storage_invariant(void)
 {
         ++failed_invariant_v1609;
         __test_exit = 077UL;
@@ -133,11 +133,11 @@ prepare_v1609(void)
                 process_v1609[i].sched = 0UL;
                 records_v1609[i].state = 0UL;
         }
-        for (i = 0U; i < PROC_STORAGE_MAP_WORDS_V28(V1609_SLOTS); ++i)
+        for (i = 0U; i < PROC_STORAGE_MAP_WORDS(V1609_SLOTS); ++i)
                 modes_v1609[i] = 0UL;
         proc_swap_records = records_v1609;
-        proc_storage_runtime_v29.words = modes_v1609;
-        proc_storage_runtime_v29.slots = V1609_SLOTS;
+        proc_storage_runtime.words = modes_v1609;
+        proc_storage_runtime.slots = V1609_SLOTS;
         p->meta = (V1609_UAREA << PROC_HALF_SHIFT) |
             ((kword_t)(PROC_F_UAREA | PROC_F_TRANSITION) <<
                 PROC_FLAGS_SHIFT);
@@ -167,7 +167,7 @@ prepare_v1609(void)
         backstore_blocks_used = 0UL;
         backstore_enabled = 0U;
         proc_swap_blocks_used = 0UL;
-        if (proc_storage_publish_v30(V1609_SLOT,
+        if (proc_storage_publish(V1609_SLOT,
             PROC_STORAGE_RESIDENT, PROC_STORAGE_PACKED) != 0)
                 __test_exit = 076UL;
 }
@@ -183,7 +183,7 @@ unchanged_v1609(void)
             MM_EXTENT_BASE(&mm_extents[0]) == V1609_BASE &&
             records_v1609[V1609_SLOT].state == V1609_BACKING &&
             u[PROC_SWAP_BACKING_OFFSET] == V1609_BACKING &&
-            proc_storage_expect_v30(V1609_SLOT,
+            proc_storage_expect(V1609_SLOT,
                 PROC_STORAGE_PACKED) == 0 &&
             PROC_TRANSITION(p) &&
             disk_free_count_v1609 == 0 && !failed_invariant_v1609;
@@ -278,7 +278,7 @@ main(void)
             records_v1609[V1609_SLOT].state ||
             u[PROC_SWAP_BACKING_OFFSET] ||
             (u[PROC_CRED_OFFSET] & PROC_SWAP_MOUNT_EXT_BIT) ||
-            proc_storage_expect_v30(V1609_SLOT,
+            proc_storage_expect(V1609_SLOT,
                 PROC_STORAGE_RESIDENT) != 0 ||
             free_count_v1609 != 1 || disk_free_count_v1609 ||
             failed_invariant_v1609)

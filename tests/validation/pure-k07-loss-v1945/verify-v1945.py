@@ -16,11 +16,11 @@ SUSPECT = 0o200000
 
 
 def verify(b, w, prefix, trace=None, refusal_only=False):
-    s, m = symbols(b/'kcore.map'), symbols(b/'pure-mres-v1612.map')
+    s, m = symbols(b/'kcore.map'), symbols(b/'pure-mres.map')
     if trace is None:
         trace = (w/'physical.clean').read_text(encoding='ascii')
     for name, directory, required in (
-            ('images.sha256',b,{'kcore.dxr','kinit.lowmem.words','pure-mres-v1612.dxr'}),
+            ('images.sha256',b,{'kcore.dxr','kinit.lowmem.words','pure-mres.dxr'}),
             ('media.sha256',w/'media',{'dtc3.tap','foreign.tap'})):
         hashes = {}
         for line in (w/name).read_text().splitlines():
@@ -30,7 +30,7 @@ def verify(b, w, prefix, trace=None, refusal_only=False):
             hashes[filename] = digest
         assert set(hashes) == required
     original, foreign = w/'media/dtc3.tap', w/'media/foreign.tap'
-    reel['verify'](b/'media/dtc3-home-v22.tap',original,b/'../user/comp-v1638.dxr')
+    reel['verify'](b/'media/dtc3-home.tap',original,b/'../user/comp-v1638.dxr')
     reel['seal'](foreign)
     oi, fi = reel['read_reel'](original)[1:3], reel['read_reel'](foreign)[1:3]
     assert oi != fi, 'foreign reel has original identity'
@@ -63,7 +63,7 @@ def verify(b, w, prefix, trace=None, refusal_only=False):
         last = end
         d = words(trace[begin:end]); tables[label] = d
         spans[label] = extents(d,s)
-        assert not d[s['proc_exec_resv_head_v1933']]
+        assert not d[s['proc_exec_resv_head']]
     B,A,F,M = (tables[l] for l in ('B','A','FULL','MISSING'))
     foreign_label = faults[-1]; R = tables[foreign_label]
     assert spans['B'] == spans['A']
@@ -112,18 +112,18 @@ def verify(b, w, prefix, trace=None, refusal_only=False):
         assert (u,u+0o410,3,0,0o1003) in spans[l]
     # Resolve both original transaction return PCs from the linked code,
     # and check the actually installed FULL opcode independently.
-    base=(B[s['proc_swap_service_one']]&MASK)-m['proc_pure_mres_service_v1612']
+    base=(B[s['proc_swap_service_one']]&MASK)-m['proc_pure_mres_service']
     assert B[s['proc_swap_service_one']]>>18==0o254000
-    assert B[s['proc_swap_reclaim']]==0o254000000000|(base+m['proc_pure_mres_reclaim_v1612'])
-    full=base+m['exec_image_full_bounded_v1391']
-    dump=subprocess.check_output([str(prefix/'bin/dxrcheck'),'-d',str(b/'pure-mres-v1612.dxr')],text=True)
+    assert B[s['proc_swap_reclaim']]==0o254000000000|(base+m['proc_pure_mres_reclaim'])
+    full=base+m['exec_image_full_bounded']
+    dump=subprocess.check_output([str(prefix/'bin/dxrcheck'),'-d',str(b/'pure-mres.dxr')],text=True)
     code={int(x,8):int(y,8) for x,y in re.findall(r'(?m)^IMAGE\s+([0-7]{6}) ([0-7]{12})$',dump)}
     assert words(trace[ranges['A'][1]:trace.index('V1945_OPCODE\n')])[full]==code[full-base]
     def callret(name):
-        hits=[base+i+1 for i,v in code.items() if m['proc_pure_mres_service_v1612']<=i<m['proc_pure_mres_service_v1612']+0o400 and v==0o260740000000|m[name]]
+        hits=[base+i+1 for i,v in code.items() if m['proc_pure_mres_service']<=i<m['proc_pure_mres_service']+0o400 and v==0o260740000000|m[name]]
         assert len(hits)==1
         return hits[0]
-    pr,fr=callret('proc_pure_restore_v1384'),callret('proc_pure_ram_restore_v1391')
+    pr,fr=callret('proc_pure_restore'),callret('proc_pure_ram_restore')
     def before(label):
         i=labels.index(label)
         return trace[ranges[labels[i-1]][1]:ranges[label][0]]

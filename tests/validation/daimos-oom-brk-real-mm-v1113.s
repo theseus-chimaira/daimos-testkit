@@ -154,12 +154,12 @@ mm_move_extent:
         aos     __compact_calls_v1113
         movni   1,2
         popj    17,
-        .globl proc_fatal_close_current_v879
-proc_fatal_close_current_v879:
+        .globl proc_fatal_close_current
+proc_fatal_close_current:
         aos     __fatal_calls_v1113
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     __fatal_calls_v1113
         popj    17,
         .globl mm_free

@@ -28,24 +28,24 @@ run_large_child_v199(void)
                 TEST_SIX6('/', 'T', 'S', 'F', 'S', 'P'),
                 TEST_SIX6('R', 'O', 'B', 'E', ' ', ' ')
         };
-        kword_t block[SYS_RUN_V2_FIXED_WORDS + 5U + 3U];
-        struct sys_run_v2 *req;
+        kword_t block[SYS_RUN_FIXED_WORDS + 5U + 3U];
+        struct sys_run *req;
         unsigned int i;
 
         for (i = 0U; i < sizeof(block) / sizeof(block[0]); ++i)
                 block[i] = 0UL;
-        req = (struct sys_run_v2 *)block;
-        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        req = (struct sys_run *)block;
+        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             sizeof(block) / sizeof(block[0]));
         req->flags = SYS_RUN_PGRP_INHERIT;
         req->fdmap_count = 3UL;
         req->argc = 0UL;
         req->envc = 0UL;
         for (i = 0U; i < 5U; ++i)
-                block[SYS_RUN_V2_FIXED_WORDS + i] = large_path[i];
-        block[SYS_RUN_V2_FIXED_WORDS + 5U] = SYS_RUN_FD_MAP(0U, 0U);
-        block[SYS_RUN_V2_FIXED_WORDS + 6U] = SYS_RUN_FD_MAP(1U, 1U);
-        block[SYS_RUN_V2_FIXED_WORDS + 7U] = SYS_RUN_FD_MAP(2U, 2U);
+                block[SYS_RUN_FIXED_WORDS + i] = large_path[i];
+        block[SYS_RUN_FIXED_WORDS + 5U] = SYS_RUN_FD_MAP(0U, 0U);
+        block[SYS_RUN_FIXED_WORDS + 6U] = SYS_RUN_FD_MAP(1U, 1U);
+        block[SYS_RUN_FIXED_WORDS + 7U] = SYS_RUN_FD_MAP(2U, 2U);
         return dsys_run(req);
 }
 

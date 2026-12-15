@@ -11,7 +11,8 @@ make -s -C "$DAIMOS_REPO/tools/host" \
     BUILD_ROOT="$work/build" \
     "$work/build/tools/host/mkdsk" \
     "$work/build/tools/host/mkd6fs" \
-    "$work/build/tools/host/d6fsck"
+    "$work/build/tools/host/d6fsck" \
+    "$work/build/tools/host/d6swap"
 tools="$work/build/tools/host"
 : > "$work/empty.words"
 
@@ -22,23 +23,54 @@ tools="$work/build/tools/host"
     --member-sectors 02000
 "$tools/mkd6fs" -n 1 -d "$work/modern" > "$work/modern.mklog" 2>&1
 "$tools/d6fsck" -n 1 -d "$work/modern" > "$work/modern.cklog" 2>&1
+"$tools/d6swap" -n 1 -d "$work/modern" --show > "$work/modern.swaplog"
 ! grep -qi 'legacy' "$work/modern.mklog" "$work/modern.cklog"
 grep -q ': clean$' "$work/modern.cklog"
 
-# A zero marker remains a readable legacy header, including its warning.
-cp -R "$work/modern" "$work/legacy"
-python3 - "$work/legacy/dsk0.dsk" 0 <<'PY'
-import struct
-import sys
+# The retired zero marker and old magic are not admitted.
+for field in marker magic; do
+    cp -R "$work/modern" "$work/$field"
+    python3 - "$work/$field/dsk0.dsk" "$field" <<'PYM'
+import struct,sys
 with open(sys.argv[1], 'r+b') as f:
-    f.seek(0o20 * 8)
-    f.write(struct.pack('<Q', int(sys.argv[2])))
-PY
-"$tools/mkd6fs" -n 1 -d "$work/legacy" > "$work/legacy.mklog" 2>&1
-"$tools/d6fsck" -n 1 -d "$work/legacy" > "$work/legacy.cklog" 2>&1
-grep -q 'warning: legacy D6FSR2 layout' "$work/legacy.mklog"
-grep -q 'note: legacy layout' "$work/legacy.cklog"
-grep -q ': clean$' "$work/legacy.cklog"
+    f.seek((0o20 if sys.argv[2]=='marker' else 6)*8)
+    f.write(struct.pack('<Q', 0 if sys.argv[2]=='marker' else 0o442654636222))
+PYM
+    cp "$work/$field/dsk0.dsk" "$work/before"
+    for tool in mkd6fs d6fsck d6swap; do
+        set --
+        [ "$tool" != d6swap ] || set -- --show
+        if "$tools/$tool" -n 1 -d "$work/$field" "$@" > "$work/$field.$tool.log" 2>&1; then
+            echo "retired layout accepted by $tool" >&2; exit 1
+        fi
+        cmp "$work/$field/dsk0.dsk" "$work/before"
+    done
+done
+
+# The current superblock schema has a separate numeric version field.
+# Retired magic words must not pass even inside a canonical root layout.
+cp -R "$work/modern" "$work/old-super"
+python3 - "$work/old-super/dsk0.dsk" <<'PYSUPER'
+import struct,sys
+with open(sys.argv[1], 'r+b') as f:
+    header=struct.unpack('<128Q',f.read(1024))
+    assert header[6]==0o442662575764 and header[16]==1
+    base=header[7]>>18
+    for n in header[8:10]:
+        f.seek((base+n)*1024)
+        assert struct.unpack('<Q',f.read(8))[0]==0o442646630002
+        f.seek((base+n)*1024)
+        f.write(struct.pack('<Q',0o44066263602))
+PYSUPER
+cp "$work/old-super/dsk0.dsk" "$work/before"
+for tool in d6fsck d6swap; do
+    set --
+    [ "$tool" != d6swap ] || set -- --show
+    if "$tools/$tool" -n 1 -d "$work/old-super" "$@" > "$work/old-super.$tool.log" 2>&1; then
+        echo "retired superblock magic accepted by $tool" >&2; exit 1
+    fi
+    cmp "$work/old-super/dsk0.dsk" "$work/before"
+done
 
 # Unknown extension flags cannot be mistaken for either accepted format.
 cp -R "$work/modern" "$work/invalid"
@@ -99,4 +131,4 @@ if "$tools/d6fsck" -n 2 -d "$work/mixed" > "$work/mixed.cklog" 2>&1; then
     exit 1
 fi
 
-echo 'v1192: explicit zero, legacy, invalid/high bits and mixed markers PASS'
+echo 'v1192: explicit zero, retired layout/superblock magic and marker rejection, invalid/high bits and mixed markers PASS'

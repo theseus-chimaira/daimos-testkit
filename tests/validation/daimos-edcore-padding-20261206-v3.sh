@@ -31,7 +31,7 @@ for emu in simh aap; do
     p10run --machine pdp6 --emulator "$emu" --mode deposit \
         --exec-mode "$mode" --step-limit 1000000 --timeout 60 \
         --workdir "$work/kcc-$emu" --name edcore_padding_kcc_v3 \
-        --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$base/daimos-test-crt0.s" \
         "$work/exit.s" "$work/test-v3.s" "$work/s6-v3.s" "$work/a7-v3.s" \
         > "$work/kcc-$emu.log" 2>&1 || { tail -45 "$work/kcc-$emu.log"; exit 1; }
     echo "EDCORE dirty padding KCC $emu: PASS"
@@ -39,7 +39,7 @@ for emu in simh aap; do
         --exec-mode "$mode" --step-limit 1000000 --timeout 60 \
         --workdir "$work/gcc-$emu" --name edcore_padding_gcc_v3 \
         --gcc-extra -Os --gcc-extra "-I$src" --gcc-extra "-I$core" \
-        --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$base/daimos-test-crt0.s" \
         "$work/exit.s" "$testsrc" "$src/edcore_s6.c" "$src/edcore_a7.c" \
         > "$work/gcc-$emu.log" 2>&1 || { tail -45 "$work/gcc-$emu.log"; exit 1; }
     echo "EDCORE dirty padding GCC $emu: PASS"

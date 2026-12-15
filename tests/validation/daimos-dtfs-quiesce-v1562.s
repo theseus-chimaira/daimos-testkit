@@ -3,12 +3,12 @@
         .text
         .globl main
         .globl __test_exit
-        .globl vfs_dtfs_owner_admit_v1562
-        .globl vfs_dtfs_quiesce_begin_v1562
-        .globl vfs_dtfs_quiesce_end_v1562
+        .globl vfs_dtfs_owner_admit
+        .globl vfs_dtfs_quiesce_begin
+        .globl vfs_dtfs_quiesce_end
         .globl vfs_mount_root_base
         .globl dtfs_media_base
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl vfs_mount_limit
         .globl kret_zero
         .globl kret_neg1
@@ -37,14 +37,14 @@ case_loop_v1562:
         movei   1,media_v1562
         movem   1,dtfs_media_base
         movei   1,aux_v1562
-        movem   1,vfs_mount_aux_base_v1560
+        movem   1,vfs_mount_aux_base
         move    012,011(010)           ; missing pointers / wrong original root
         trne    012,1
         setzm   vfs_mount_root_base
         trne    012,2
         setzm   dtfs_media_base
         trne    012,4
-        setzm   vfs_mount_aux_base_v1560
+        setzm   vfs_mount_aux_base
         move    1,1(010)               ; raw vnode or zero-based slot
         move    2,roots_v1562
         skipn   (010)                   ; mode 0 uses a vnode, not slot
@@ -65,13 +65,13 @@ case_root_ready_v1562:
         jumpe   013,case_admit_v1562
         caie    013,1
         jrst    case_end_v1562
-        pushj   17,vfs_dtfs_quiesce_begin_v1562
+        pushj   17,vfs_dtfs_quiesce_begin
         jrst    case_return_v1562
 case_end_v1562:
-        pushj   17,vfs_dtfs_quiesce_end_v1562
+        pushj   17,vfs_dtfs_quiesce_end
         jrst    case_return_v1562
 case_admit_v1562:
-        pushj   17,vfs_dtfs_owner_admit_v1562
+        pushj   17,vfs_dtfs_owner_admit
 case_return_v1562:
         came    1,012(010)
         jrst    case_bad_return_v1562
@@ -135,7 +135,7 @@ kret_neg1:
         .data
 vfs_mount_root_base: .word roots_v1562
 dtfs_media_base: .word media_v1562
-vfs_mount_aux_base_v1560: .word aux_v1562
+vfs_mount_aux_base: .word aux_v1562
 vfs_mount_limit: .word 2
 kconst_1_1: .word 1,,1
 roots_v1562: .block 2

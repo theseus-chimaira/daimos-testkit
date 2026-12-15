@@ -4,11 +4,11 @@
         .globl main
         ; DTFS-specific services are not exercised by this FIFO-only
         ; regression. Keep their native FILE-layer link boundaries explicit.
-        .globl vfs_dtfs_poisoned_slot_v1531
-        .globl vfs_dtfs_owner_admit_v1562
-vfs_dtfs_poisoned_slot_v1531:
+        .globl vfs_dtfs_poisoned_slot
+        .globl vfs_dtfs_owner_admit
+vfs_dtfs_poisoned_slot:
         jrst kret_neg1
-vfs_dtfs_owner_admit_v1562:
+vfs_dtfs_owner_admit:
         jrst kret_zero
 main:
         movei 17,__stack-1
@@ -43,7 +43,7 @@ pinned_refs_v1084:
         ; A second refusal through the descriptor close also retains
         ; the same owner and reader count.
         movei 1,__fdtable
-        pushj 17,file_close_entry_v865
+        pushj 17,file_close_entry
         ; Current native PIPE close preserves MM's exact physical-pin
         ; refusal (-5) rather than folding all errors into -1.
         camn 1,[-5]
@@ -59,7 +59,7 @@ unpin_v1084:
         pushj 17,mm_unpin
         jumpn 1,fail_8_v1084
         movei 1,__fdtable
-        pushj 17,file_close_entry_v865
+        pushj 17,file_close_entry
         jumpe 1,freed_v1084
         jrst fail_9_v1084
 freed_v1084:
@@ -202,8 +202,8 @@ file_access_stat:
 file_parent_path:
         seto 1,
         popj 17,
-        .globl file_parent_write_access_v367
-file_parent_write_access_v367:
+        .globl file_parent_write_access
+file_parent_write_access:
         seto 1,
         popj 17,
         .globl vfs_create

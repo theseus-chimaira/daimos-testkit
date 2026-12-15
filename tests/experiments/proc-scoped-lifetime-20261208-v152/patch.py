@@ -39,18 +39,18 @@ edit('proc_run.s',run)
 def proc(s):
  # Scoped parent holds its stable u-area and slot until all direct children
  # have finished. Descendant invariant follows transitively from RUN.
- s=rep(s,'proc_finish_uarea_retry_v881:\n        move    1,10', '''proc_finish_uarea_retry_v881:
+ s=rep(s,'proc_finish_uarea_retry:\n        move    1,10', '''proc_finish_uarea_retry:
         hlrz    3,(12)
         move    4,PROC_CRED_OFFSET(3)
-        jumpl   4,proc_finish_scope_v152
-proc_finish_scope_ready_v152:
+        jumpl   4,proc_finish_scope
+proc_finish_scope_ready:
         move    1,10''')
- s=rep(s,'proc_finish_check_parent_v1768:\n','''proc_finish_scope_v152:
+ s=rep(s,'proc_finish_check_parent:\n','''proc_finish_scope:
         move    1,10
-        pushj   17,proc_scope_drain_v152
-        jumpn   1,proc_finish_defer_uarea_v881
-        jrst    proc_finish_scope_ready_v152
-proc_finish_check_parent_v1768:
+        pushj   17,proc_scope_drain
+        jumpn   1,proc_finish_defer_uarea
+        jrst    proc_finish_scope_ready
+proc_finish_check_parent:
 ''')
  s=rep(s,'        jumpn   1,proc_finish_zombie\n        ; Match orphan adoption:', '''        jumpn   1,proc_finish_zombie
         ; A scoped parent may be in terminal or swap transition, but its
@@ -58,18 +58,18 @@ proc_finish_check_parent_v1768:
         ; Keep the zombie linked for its finalizer (or later WAIT).
         move    1,13
         caml    1,proc_high_slot
-        jrst    proc_finish_default_adopt_v152
+        jrst    proc_finish_default_adopt
         pushj   17,proc_slot_ptr
         move    2,(1)
         trnn    2,0400000
-        jrst    proc_finish_default_adopt_v152
+        jrst    proc_finish_default_adopt
         hlrz    2,2
-        jumpe   2,proc_finish_default_adopt_v152
+        jumpe   2,proc_finish_default_adopt
         skipge  PROC_CRED_OFFSET(2)
         jrst    proc_finish_zombie
-proc_finish_default_adopt_v152:
+proc_finish_default_adopt:
         ; Match orphan adoption:''')
- a='proc_event_fatal_other_defer_term_v926:\n        hlrz    1,(012)';s=rep(s,a,'''proc_scope_queue_v152:
+ a='proc_event_fatal_other_defer_term:\n        hlrz    1,(012)';s=rep(s,a,'''proc_scope_queue:
         push    17,010
         push    17,011
         push    17,012
@@ -85,7 +85,7 @@ proc_finish_default_adopt_v152:
 ; represents a fully finished subtree. A SIDL discard retains the slot
 ; until its own exact rollback succeeds. Return 1 while any live child
 ; remains, to reuse the existing post-VM finalizer retry clock.
-proc_scope_drain_v152:
+proc_scope_drain:
         push    17,010
         push    17,011
         push    17,012
@@ -95,45 +95,45 @@ proc_scope_drain_v152:
         move    012,proc_table
         addi    012,PROC_WORDS
         setz    013,
-proc_scope_scan_v152:
+proc_scope_scan:
         caml    011,proc_high_slot
-        jrst    proc_scope_done_v152
+        jrst    proc_scope_done
         move    1,2(012)
         lsh     1,-041
-        jumpe   1,proc_scope_next_v152
+        jumpe   1,proc_scope_next
         move    2,(012)
         lsh     2,-010
         andi    2,0377
         came    2,010
-        jrst    proc_scope_next_v152
+        jrst    proc_scope_next
         cain    1,4
-        jrst    proc_scope_reap_v152
+        jrst    proc_scope_reap
         movei   013,1
         ; Unpublished or transitioning children must retain ownership.
         cain    1,1
-        jrst    proc_scope_next_v152
+        jrst    proc_scope_next
         move    2,(012)
         trne    2,PROC_TRANSITION_RH
-        jrst    proc_scope_next_v152
+        jrst    proc_scope_next
         trnn    2,0400000
-        jrst    proc_scope_next_v152
+        jrst    proc_scope_next
         hlrz    2,2
-        jumpe   2,proc_scope_next_v152
+        jumpe   2,proc_scope_next
         move    3,PROC_FDCTL_OFFSET(2)
         trne    3,PROC_FATAL_CLOSE_BIT
-        jrst    proc_scope_next_v152
+        jrst    proc_scope_next
         move    1,011
         move    2,012
-        pushj   17,proc_scope_queue_v152
-        jrst    proc_scope_next_v152
-proc_scope_reap_v152:
+        pushj   17,proc_scope_queue
+        jrst    proc_scope_next
+proc_scope_reap:
         setzm   (012)
         setom   1(012)
         setzm   2(012)
-proc_scope_next_v152:
+proc_scope_next:
         addi    012,PROC_WORDS
-        aoja    011,proc_scope_scan_v152
-proc_scope_done_v152:
+        aoja    011,proc_scope_scan
+proc_scope_done:
         pushj   17,proc_trim_high
         move    1,013
         pop     17,013

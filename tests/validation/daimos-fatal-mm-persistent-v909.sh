@@ -203,8 +203,8 @@ daimos_test_errors_v1125: .block 1
 ''')
 # Instrument actual maintenance work, not clock interrupts.
 patch('proc/proc_pdp6.s',
-      'proc_finish_service_v881:\n        push    17,10',
-      '''proc_finish_service_v881:
+      'proc_finish_service:\n        push    17,10',
+      '''proc_finish_service:
         aos     daimos_test_reaper_v909
         push    17,10''')
 patch('proc/proc_pdp6.s',

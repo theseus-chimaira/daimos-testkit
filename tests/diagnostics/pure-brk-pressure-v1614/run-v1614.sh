@@ -118,9 +118,9 @@ if [ -n "${PURE_TSFS_PRE_SIM_V1638:-}" ]; then
     }
 fi
 if [ "$pure_enabled" = 1 ]; then
-    grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
+    grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
 else
-    if grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"; then
+    if grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"; then
         echo 'FAIL v1631: off-build unexpectedly includes PURE MRES' >&2
         keep=1
         exit 1

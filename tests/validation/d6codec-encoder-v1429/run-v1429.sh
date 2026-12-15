@@ -34,7 +34,7 @@ python3 -B "$testkit/tests/validation/d6codec-encoder-v1429/generate-v1429.py" \
     --d6lz-library "$work/libd6lz36-v1429.so" \
     --rle-library "$work/librle-v1429.so" \
     --output "$work/fixtures"
-crt="$testkit/tests/validation/daimos-test-crt0-v1.s"
+crt="$testkit/tests/validation/daimos-test-crt0.s"
 for fixture in "$work/fixtures/"*-verify-v1429.s; do
     name=$(basename "$fixture" .s)
     case "$name" in

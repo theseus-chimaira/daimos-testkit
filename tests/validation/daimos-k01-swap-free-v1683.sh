@@ -35,7 +35,7 @@ run()
         --exec-mode step --start 1000 --step-limit 200000 \
         --timeout 25 --workdir "$work/run-$name" \
         --name "daimos-k01-swap-free-v1683-$name" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-swap-free-v1683.s" "$source" \
         > "$work/$name.log" 2>&1
 }
@@ -43,7 +43,7 @@ run production "$work/production.s" || {
     tail -25 "$work/production.log" >&2
     exit 1
 }
-sed 's/jumpn   1,proc_swap_storage_invariant_v30/jumpn   1,proc_swap_out_record_fail/' \
+sed 's/jumpn   1,proc_swap_storage_invariant/jumpn   1,proc_swap_out_record_fail/' \
     "$work/production.s" > "$work/unsafe.s"
 if run unsafe "$work/unsafe.s"; then
     echo 'K01 v1683: unsafe free-refusal branch unexpectedly passed' >&2

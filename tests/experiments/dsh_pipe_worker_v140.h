@@ -93,12 +93,12 @@ dsh_launch_pipeline_worker(struct dsh_state *st,unsigned int argc,
         static const kword_t prefix[]={020UL,0176371636445UL,0551745704543UL,
                 0174463500000UL,3UL,0446350000000UL,5UL,0156021242000UL};
         struct dsh_pipe_writer w;
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int used,words,chunks,fdmask=0U,i;
         int pid;
         kword_t *block;
         for(i=0U;i<3U;++i) if(dsys_dup2((int)i,(int)i)>=0) fdmask|=1U<<i;
-        w.block=0; w.base=SYS_RUN_V2_FIXED_WORDS+sizeof(prefix)/sizeof(prefix[0]);
+        w.block=0; w.base=SYS_RUN_FIXED_WORDS+sizeof(prefix)/sizeof(prefix[0]);
         w.limit=DSH_RUN_WORDS-3U; w.count=0U;
         if(dsh_pipe_snapshot(&w,st,argc,argv)) return DSH_ERROR;
         chunks=(w.count+DSH_PIPE_CHUNK-1U)/DSH_PIPE_CHUNK;
@@ -108,7 +108,7 @@ dsh_launch_pipeline_worker(struct dsh_state *st,unsigned int argc,
         block=words<=DSH_RUN_LOCAL_WORDS?dsh_run_block:dsh_heap_alloc(words);
         if(!block) return DSH_ERROR;
         for(i=0U;i<sizeof(prefix)/sizeof(prefix[0]);++i)
-                block[SYS_RUN_V2_FIXED_WORDS+i]=prefix[i];
+                block[SYS_RUN_FIXED_WORDS+i]=prefix[i];
         w.block=block;w.count=0U;w.limit=used;
         if(dsh_pipe_snapshot(&w,st,argc,argv) ||
             w.base+w.count+(w.count+DSH_PIPE_CHUNK-1U)/DSH_PIPE_CHUNK!=used) {
@@ -116,8 +116,8 @@ dsh_launch_pipeline_worker(struct dsh_state *st,unsigned int argc,
                 return DSH_ERROR;
         }
         for(i=0U;i<3U;++i) if(fdmask&(1U<<i)) block[used++]=SYS_RUN_FD_MAP(i,i);
-        run=(struct sys_run_v2 *)block;
-        run->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,used);
+        run=(struct sys_run *)block;
+        run->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,used);
         run->flags=mode;run->pgrp=pgrp;
         run->fdmap_count=(fdmask&1U)+((fdmask>>1U)&1U)+((fdmask>>2U)&1U);
         run->argc=chunks+2U;run->envc=0U;
@@ -159,7 +159,7 @@ dsh_pipe_s6(const kword_t **p,const kword_t *end,struct dsh_s6 *v)
  * are counted positional/command arguments in this worker's own block.
  * Even malformed manually-invoked worker records cannot create pointers. */
 int
-dsh_pipeline_worker_v140(struct dsh_state *st,int argc,kword_t **argv)
+dsh_pipeline_worker(struct dsh_state *st,int argc,kword_t **argv)
 {
         struct dsh_s6 name,value;
         kword_t *block,*posargs[DSH_MAX_ARGS],*cmdargs[DSH_MAX_ARGS];

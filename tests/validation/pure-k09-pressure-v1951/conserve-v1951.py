@@ -27,7 +27,7 @@ def verify(build,work,prefix,core,children,trace=None):
     managed=sum(y-x for x,y in a)
     report={}
     for l in d:
-        assert d[l][s['proc_exec_resv_head_v1933']]==0
+        assert d[l][s['proc_exec_resv_head']]==0
         ext=e[l]
         allocated=sum(y-x for x,y,*_ in ext)
         gaps=[]

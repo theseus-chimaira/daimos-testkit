@@ -15,7 +15,7 @@ static struct dsh_s6 arg[3], values[3];
 static kword_t args[3][12], *counted[3];
 static unsigned long cases;
 
-const kword_t *dsh_var_view_v209(const struct dsh_state *st,
+const kword_t *dsh_var_view(const struct dsh_state *st,
     const struct dsh_s6 *name,unsigned int *len)
 {
         unsigned int i;
@@ -85,7 +85,7 @@ static void lex_compare(const char *p,unsigned int n)
         do {
                 memset(a,0,sizeof(a));memset(b,0,sizeof(b));
                 ra=old_lex_next(&l,&x,a);
-                rb=dsh_lex_next_v216(&l,&y,b);
+                rb=dsh_lex_next(&l,&y,b);
                 if(ra!=rb || x!=y ||
                     (ra>0 && memcmp(a,b,(size_t)ra*sizeof(kword_t))))
                         abort();

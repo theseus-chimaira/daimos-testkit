@@ -30,7 +30,7 @@ def inject(root):
             ('selector_ready', 'proc_select_runq_start:\n'),
             ('selector_resident', 'proc_select_return_best:\n'),
             ('selector_none', 'proc_select_none:\n'),
-            ('idle', 'proc_idle_swap_v881:\n')):
+            ('idle', 'proc_idle_swap:\n')):
         src = replace_once(src, anchor, anchor +
                            '        aos     daimos_f07q_%s_v1238\n' % name)
     for name, anchor in (('timer', 'proc_sched_tick_select:\n'),):
@@ -42,8 +42,8 @@ def inject(root):
 
     swap = root / 'proc/proc_swap_pdp6.s'
     src = swap.read_text()
-    anchor = 'proc_swap_mres_service_v481:\n'
-    body = '''proc_swap_mres_service_v481:
+    anchor = 'proc_swap_mres_service:\n'
+    body = '''proc_swap_mres_service:
         aos     daimos_f07q_services_v1238
         push    17,7
         move    7,proc_sched_cursor

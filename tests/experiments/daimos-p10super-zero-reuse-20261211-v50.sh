@@ -21,6 +21,6 @@ for variant in historical zero reuse-reference reuse; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
           --start 1000 --step-limit 8000000 --timeout 40 --workdir "$work/$variant-$cpu" \
           --name "zero-reuse-v50-$variant-$cpu" --expect __test_exit=0 \
-          "$validation/daimos-test-crt0-v1.s" "$work/test.s" "$work/u.s" "$work/d.s"
+          "$validation/daimos-test-crt0.s" "$work/test.s" "$work/u.s" "$work/d.s"
     done
 done

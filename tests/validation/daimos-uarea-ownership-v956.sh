@@ -8,7 +8,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-uarea-ownership-v956.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
-    printf '.text\n.globl mm_free\n.globl mm_unpin\n.globl proc_control_getteardown_v886\n.globl proc_uarea_release\n'
+    printf '.text\n.globl mm_free\n.globl mm_unpin\n.globl proc_control_getteardown\n.globl proc_uarea_release\n'
     printf '.equ MM_PIN_FIELD,03770000000\n.equ MM_PIN_ONE,010000000\n'
     sed -n '/^mm_delete:$/,/^; int mm_extent_insert/p' \
         "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
@@ -18,7 +18,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
         "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
     sed -n '/^mm_pin_adjust:$/,/^[[:space:]]*\.bss$/p' \
         "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
-    sed -n '/^mm_uarea_probe_v887:$/,/^; Find a fitting free gap/p' \
+    sed -n '/^mm_uarea_probe:$/,/^; Find a fitting free gap/p' \
         "$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s" | sed '$d'
     printf '.equ PROC_STATE_LH_MASK,0700000\n.equ PROC_FDCTL_OFFSET,024\n'
     printf '.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FATAL_CLOSE_BIT,4\n'
@@ -26,11 +26,11 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.equ PROC_FINALIZE_MARK_LH,0400000\n'
     sed -n '/^proc_uarea_release:$/,/^proc_tty_release_session:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    printf 'proc_control_getteardown_v886:\n'
-    sed -n '/^mfs_teardown_query_v20261210_24:$/,$p' \
-        "$DAIMOS_REPO/system/kernel/fs/monitorfs_teardown_v20261210_24.s"
+    printf 'proc_control_getteardown:\n'
+    sed -n '/^mfs_teardown_query:$/,$p' \
+        "$DAIMOS_REPO/system/kernel/fs/monitorfs_teardown.s"
     printf '.equ PROC_FINALIZE_PREVM_LH,0100000\n'
-    sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
+    sh "$self/pure-stack-lifetime/extract-stack.sh"
 } > "$work/leaf.s"
 printf '.text\n' >> "$work/leaf.s"
 sed -n '/^        \.globl mach_pi_disable$/,$p' \
@@ -57,8 +57,8 @@ options = {
         '        jumpn   1,proc_uarea_release_fail',
         '        jumpe   1,proc_uarea_release_fail'),
     'base': (
-        'proc_uarea_release_invalid_v1097:\n        movni   1,4',
-        'proc_uarea_release_invalid_v1097:\n        seto    1,'),
+        'proc_uarea_release_invalid:\n        movni   1,4',
+        'proc_uarea_release_invalid:\n        seto    1,'),
 }
 assert mode in options, 'unknown negative test mode'
 old, new = options[mode]
@@ -69,7 +69,7 @@ fi
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 220000 --timeout 25 \
     --workdir "$work/run" --name uarea-ownership-v956 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-uarea-ownership-v956.s" > "$work/log" 2>&1 || {
         tail -54 "$work/log" >&2
         exit 1

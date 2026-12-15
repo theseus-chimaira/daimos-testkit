@@ -7,7 +7,7 @@ th="$DAIMOS_REPO/system/kernel/drivers/tty.h"
 ti="$DAIMOS_REPO/system/kernel/drivers/tty_io.s"
 pm="$DAIMOS_REPO/system/kernel/modules/module_minit.c"
 ph="$DAIMOS_REPO/system/kernel/proc/proc.h"
-ps="$DAIMOS_REPO/system/kernel/drivers/tty_canon_v20261210_6.s"
+ps="$DAIMOS_REPO/system/kernel/drivers/tty_canon.s"
 
 # Generic terminal input must exist beside generic output.  The syscall layer
 # obtains the attached logical TTY from process state and hands it to the TTY

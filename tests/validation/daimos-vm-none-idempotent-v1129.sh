@@ -40,7 +40,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 120000 --timeout 20 \
         --workdir "$work/run-$name" --name "vm-none-v1129-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$source" \
+        "$self/daimos-test-crt0.s" "$source" \
         "$self/daimos-vm-none-idempotent-v1129.s" \
         > "$work/$name.log" 2>&1
 }

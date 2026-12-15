@@ -56,7 +56,7 @@ Path(output).write_text(data.replace(old, new))
 PY
 
 echo 'V1405 PHASE 2: guest compiler and native DASIR2 metadata gates'
-sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1405.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$here/probes-v1405.txt" --isolate-media \

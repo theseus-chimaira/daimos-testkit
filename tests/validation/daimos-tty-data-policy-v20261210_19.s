@@ -50,11 +50,11 @@ main:
         pushj 17,proc_tty_output
         caie 1,0501
         jrst bad3_v19
-        pushj 17,tty_sys_getchar_v20261210_19
+        pushj 17,tty_sys_getchar
         caie 1,0102
         jrst bad3_v19
         movei 1,0103
-        pushj 17,tty_sys_putchar_v20261210_19
+        pushj 17,tty_sys_putchar
         jumpn 1,bad3_v19
         move 1,out_v19
         caie 1,0503
@@ -212,8 +212,8 @@ bad9_v25: movei 1,011
         popj 17,
 bad10_v25: movei 1,012
         popj 17,
-        .globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+        .globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
         caie 1,2
         halt .
         move 1,reset_result_v25
@@ -229,15 +229,15 @@ proc_event_send:
         dpb 1,[POINT 8,proc_tty_records+1,27]
         setz 1,
         popj 17,
-        .globl tty_canon_input_v20261210_6
-tty_canon_input_v20261210_6:
+        .globl tty_canon_input
+tty_canon_input:
         hrlz 3,1
         hrr 3,2
         movem 3,canon_v19
         movni 1,3
         popj 17,
-        .globl tty_line_take_v20261210_6
-tty_line_take_v20261210_6:
+        .globl tty_line_take
+tty_line_take:
         movni 1,3
         popj 17,
         .globl native_sys_getchar_call

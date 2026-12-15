@@ -29,7 +29,7 @@ def install(kernel):
         move    2,10
         pushj   17,vm_space_destroy
         jumpe   1,proc_finish_vm_done
-proc_finish_prevm_fail_v1081:'''
+proc_finish_prevm_fail:'''
     replacement = '''        ; This subset is non-sleeping: MEMFS direct XIP dispatch,
         ; validated MM extent deletion, and swap backing bitmap detach.
         ; v1800b scratch: pin only PID3's real physical VM owner.
@@ -71,16 +71,16 @@ k04_prevm_pin_bad_v1800b:
 k04_prevm_bad_v1800b:
         aos     k04_prevm_bad_count_v1800b
         seto    1,
-        jrst    proc_finish_prevm_fail_v1081
+        jrst    proc_finish_prevm_fail
 k04_prevm_real_v1800b:
         move    1,12
         move    2,10
         pushj   17,vm_space_destroy
         jumpe   1,proc_finish_vm_done
-proc_finish_prevm_fail_v1081:'''
+proc_finish_prevm_fail:'''
     s = one(s, anchor, replacement)
-    s = one(s, '''proc_finish_orphan_free_v1768:
-        setzm   (12)''', '''proc_finish_orphan_free_v1768:
+    s = one(s, '''proc_finish_orphan_free:
+        setzm   (12)''', '''proc_finish_orphan_free:
         ; Count only PID4's actual no-eligible-parent FREE decision.
         caie    10,4
         jrst    k04_orphan_free_real_v1800b

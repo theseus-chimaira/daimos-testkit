@@ -92,10 +92,10 @@ sys_dtfs_format_jump: .block 1
 sys_dtfs_mount_jump: .block 1
         .globl fs_d6fs_service_jump
 fs_d6fs_service_jump: .block 1
-        .globl sys_d6fs_rawread_jump_v20261210_16
-sys_d6fs_rawread_jump_v20261210_16: .block 1
-        .globl sys_d6fs_mount_jump_v20261210_16
-sys_d6fs_mount_jump_v20261210_16: .block 1
+        .globl sys_d6fs_rawread_jump
+sys_d6fs_rawread_jump: .block 1
+        .globl sys_d6fs_mount_jump
+sys_d6fs_mount_jump: .block 1
         .globl fs_tsfs_service_jump
 fs_tsfs_service_jump: .block 1
         .globl memfs_reclaim_jump

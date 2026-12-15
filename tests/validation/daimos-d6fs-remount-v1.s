@@ -98,7 +98,7 @@ main:
         movem   1,d6fs_active_reader
         ; The full integrated v1931 gate exercises VFS quiescence.
         ; Here seed the same controlled selected proof before the leaf.
-        pushj   17,d6fs_pure_media_v1927
+        pushj   17,d6fs_pure_media
         pushj   17,d6fs_provider_prepare_unmount
         jumpn   1,remount_fail_unmount_call
         move    1,freed_reader
@@ -179,11 +179,11 @@ d6fs_provider_space:
 ; Controlled identity proof: seed the verified selected header.
 d6fs_reader_get_block:
         jrst    kret_neg1
-d6fs_pure_media_v1927:
+d6fs_pure_media:
         move    4,phase
         addi    4,1
         movem   4,get_seen
-        move    4,[044066263662]
+        move    4,[0442646630002]
         movem   4,fs_block_workspace
         move    4,[012345670123]
         movem   4,fs_block_workspace+3
@@ -211,7 +211,7 @@ write_target_done_v1931:
         caie    3,fs_block_workspace
         jrst    write_block_fail
         move    4,fs_block_workspace
-        came    4,[044066263662]
+        came    4,[0442646630002]
         jrst    write_block_fail
         move    4,fs_block_workspace+3
         came    4,[012345670123]
@@ -320,7 +320,7 @@ __test_exit:
         .block  1
 
         .text
-        .globl d6fs_pure_media_v1927
+        .globl d6fs_pure_media
         .globl d6fs_provider_recovery_read
 d6fs_provider_recovery_read:
         jrst    kret_neg1
@@ -337,18 +337,18 @@ uuid_shape_v1927: .block 4
 uuid_extent_v1927: .block 4
 
         .text
-        .globl vfs_unmount_owner_check_v1523
-vfs_unmount_owner_check_v1523:
+        .globl vfs_unmount_owner_check
+vfs_unmount_owner_check:
         jrst    kret_zero
 
         .text
-        .globl d6fs_note_failure_v1929
-        .globl kcore_root_fs_io_failure_v1538
-d6fs_note_failure_v1929:
-kcore_root_fs_io_failure_v1538:
+        .globl d6fs_note_failure
+        .globl kcore_root_fs_io_failure
+d6fs_note_failure:
+kcore_root_fs_io_failure:
         popj    17,
 
         .text
-        .globl vfs_dtfs_poisoned_slot_v1531
-vfs_dtfs_poisoned_slot_v1531:
+        .globl vfs_dtfs_poisoned_slot
+vfs_dtfs_poisoned_slot:
         jrst    kret_neg1

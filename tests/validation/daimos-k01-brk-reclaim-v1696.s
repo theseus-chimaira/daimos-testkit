@@ -151,8 +151,8 @@ fs_move_words:
 fs_copy_words:
         aos     copy_calls_v1696
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt    .
 
         .data

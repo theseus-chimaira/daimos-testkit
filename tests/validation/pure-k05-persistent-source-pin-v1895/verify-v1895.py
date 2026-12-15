@@ -34,7 +34,7 @@ def read(kit, build, work,
         (work / "expected-v1895.txt").read_text(encoding="ascii")))
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
             "33bf700218a73fefcb36ebb1f1d835c1817f3a291a642898ccb3cbd5d9039d8b" or \
-            hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+            hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
             expected_pure_sha:
         raise ValueError("original production PDP6 KCORE/PURE image changed")
     guest = (build.parent / "user/init-v1614.c").read_text(encoding="ascii")

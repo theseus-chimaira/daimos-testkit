@@ -8,7 +8,7 @@ export PDP10_PREFIX
 : "${TMPDIR:=$HOME/tmp}"
 export TMPDIR
 mkdir -p "$TMPDIR"
-. "$root/install-priv-v1.sh"
+. "$root/install-priv.sh"
 : "${JOBS:=2}"
 case "$JOBS" in ''|*[!0-9]*|0) echo "invalid JOBS" >&2; exit 2;; esac
 # This repository contains tests/documentation, not a host executable.
@@ -32,7 +32,7 @@ for raw in files.split(b"\0"):
     shutil.copy2(src, out, follow_symlinks=False)
 # Include this build entry point even before its initial commit.
 shutil.copy2(root / "build.sh", dest / "build.sh")
-shutil.copy2(root / "install-priv-v1.sh", dest / "install-priv-v1.sh")
+shutil.copy2(root / "install-priv.sh", dest / "install-priv.sh")
 (dest / "SOURCE-COMMIT-v1.txt").write_bytes(
     subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"]))
 PYDATA

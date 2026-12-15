@@ -8,7 +8,7 @@ s = (Path(sys.argv[1]) / 'system/kernel/fs/vfs.s').read_text()
 start = s.index('vfs_mutate2:\n')
 end = s.index('; CHMOD is the compact', start)
 block = s[start:end]
-for pattern in (r'vfs_mutate3:\s+move\s+7,1\s+pushj\s+17,vfs_readonly_probe_v20261211_26',
+for pattern in (r'vfs_mutate3:\s+move\s+7,1\s+pushj\s+17,vfs_readonly_probe',
                 r'jumpn\s+0,kret_neg1\s+ldb\s+7,\[POINT 6,1,5\]\s+jrst\s+fs_provider_reg_call'):
     if not re.search(pattern, block):
         raise SystemExit('FAIL common mutation admission ' + pattern)

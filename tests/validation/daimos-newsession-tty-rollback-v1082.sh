@@ -41,7 +41,7 @@ fi
     --expect __scan_error=0 \
     --expect __scan_calls="$scans" \
     --expect __seen_session=5 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-newsession-tty-rollback-v1082.s" > "$work/log" 2>&1 || {
         tail -70 "$work/log" >&2
         exit 1

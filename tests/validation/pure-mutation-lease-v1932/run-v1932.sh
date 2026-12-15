@@ -42,15 +42,15 @@ prefix=''' .text
 base=prefix+gateway+scan+ro+unlink
 (work/'base.s').write_text(base)
 for name,old,new in [
- ('unsafe-owner','        pushj   17,proc_swap_backing_busy\n        jumpe   1,fs_provider_dispatch_v1932','        jrst    fs_provider_dispatch_v1932'),
- ('unsafe-ro','        pushj   17,vfs_readonly\n        jumpn   1,fs_provider_write_refuse_v1932',''),
+ ('unsafe-owner','        pushj   17,proc_swap_backing_busy\n        jumpe   1,fs_provider_dispatch','        jrst    fs_provider_dispatch'),
+ ('unsafe-ro','        pushj   17,vfs_readonly\n        jumpn   1,fs_provider_write_refuse',''),
  ('unsafe-unlink','        pushj   17,proc_swap_backing_busy\n        jumpn   1,d6fs_unlink_fail',''),
  ('unsafe-child','        hrr     1,013\n        pushj   17,proc_swap_backing_busy','        pushj   17,proc_swap_backing_busy')]:
     assert base.count(old)==1,name
     (work/(name+'.s')).write_text(base.replace(old,new,1))
 PY
 for variant in base unsafe-owner unsafe-ro unsafe-unlink unsafe-child; do
- if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "pure-mutation-$variant-v1932" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0-v1.s" "$here/test-native-v1932.s" "$work/$variant.s" > "$work/$variant.log" 2>&1; then
+ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$variant" --name "pure-mutation-$variant-v1932" --expect __test_exit=0 "$kit/tests/validation/daimos-test-crt0.s" "$here/test-native-v1932.s" "$work/$variant.s" > "$work/$variant.log" 2>&1; then
   [ "$variant" = base ] || { echo "FAIL: unsafe $variant accepted"; exit 1; }
   cat "$work/$variant.log"
  else

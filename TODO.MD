@@ -1,5 +1,150 @@
 # DAIMOS testkit - open work
 
+## Current consolidation blockers
+
+- WCNSLS row 030 resolved: the restored Make target now passes an
+  actual fresh PDP-6 guest. Canonical fixture and runner
+  tests/validation/daimos-wcnsls-raw.c and .sh; original C and all
+  assertions unchanged. The HEADLESS boot template disables WCNSLS;
+  the test explicitly enables it without the color-scope window.
+  No kernel credential or device policy change.
+- Standard DSH live editor/completion/variable-heap acceptance passes
+  31/31 probes at 96K, logical VM 16384, orderly HALT and CLEAN D6FS.
+  Current semantic completion policy requires ECHO STRING operands
+  not to complete paths. Canonical completion probe retains the old
+  path assertions using an unannotated shell function and checks the
+  STRING refusal separately. Full maximum-pressure, timing, history
+  and other compiler/CPU configurations remain open.
+- Existing cross-repository boundary audit fails with 51 issues
+  (16 missing relocated paths, 34 unregistered native files and one
+  changed fixture). Review canonical names, source ownership and
+  original assertions jointly with pdp10-testkit. Keep static fixture
+  and dispatcher PASS distinct from an execution result.
+- The serial regression runner resumes past old PASS rows and does
+  not bind every external dependency or untracked source file into
+  the checkpoint fingerprint. Record complete matched release inputs
+  and do not claim a fresh full release result from a mixed sweep.
+  See REGRESSION-MATRIX.MD.
+
+- Native DSH SIXBIT, packed-append, wildcard and shared-reader fixtures
+  are canonical. Wildcard host12192 and GCC/KCC SIMH/AAP612 each pass.
+  KCC AAP completes after 45407331 steps; exact SIMH step comparisons
+  at 15M and 30M match AAP, confirming the prior budget was insufficient.
+  The KCC AAP runner uses a measured 50M step/360s cap; assertions
+  unchanged. Current full and direct-only text readers pass on both
+  compilers and emulators, including prior counted-output tests in
+  the full variant. The superseded composite and old comparison
+  fixtures are retired. Native records and alias fixtures are now
+  canonical and pass both compilers on SIMH/AAP. The canonical
+  two-pool heap model passes ten profile/compiler/emulator cells
+  using the private corrected GCC. The previously installed compiler
+  misfolded address subtraction (including O0). The current installed
+  cc1 (f9c50a0bbb874759c71bea47817942fd77f43b9c54a5ec2602cda2fe97aa0f55)
+  passes all 48 original address-subtraction and eight frame-address
+  reload cells. Replaying the heap model with this installation remains
+  separate; the earlier ten-cell result used the private candidate.
+  The trim-only fixture was retired (unused API removed, all 32
+  earlier growth assertions retained in the old grow fixture).
+  Next port the independent growth, pressure and boundary fixtures
+  for current one-word headers, reserve and history configuration.
+  Do not simply weaken BRK expectations or skip history assertions.
+
+- The GCC aggregate and BLT regression sources now have canonical names.
+  The shared aggregate driver passes four SIMH/AAP cells, and the BLT
+  runner passes all 16 PDP-6/KA10/KI10/KS10 and optimization cells using
+  the current installed compiler. The canonical stdio console ABI test
+  passes all eight CPU/optimization cells and actual archive linkage
+  with source-built integer formatter and console archives, using the
+  installed compiler. Explicit paired P10_STDIO_LIBDIR and
+  P10_STDIO_INCLUDEDIR select these candidate artifacts. Default installed
+  runtime gate still refuses the absent canonical header/archive set.
+  The private source-matched GCC prefix now contains the canonical ten
+  native and six raw72 archives and matching headers. The default
+  console ABI path passes there without candidate environment knobs;
+  buffer/integer 32 cells and optional archive 40 dual-emulator cells
+  (including 20 negative links) pass. A second private prefix now has
+  the matching KCC build, canonical D-format helper modules, and eight
+  KCC freestanding archives. All five common archives match GCC;
+  all sixteen GCC archives remain unchanged. Six registered runtime
+  suites pass under their canonical IDs, plus eight native KCC math
+  and eight float-formatter SIMH cells. Complete live installation
+  and fresh DAIMOS guest replay remain open. No fallback names for
+  stale archives.
+
+- Retired DSH campaigns are deleted; retain remaining standalone tests
+  and their dependencies. Do not maintain separate obsolete-source archives. Obsolete
+  profile generations and the completed scratch-threshold host adapter
+  are retired.
+  Worker capture/background-group and FD ownership host cases pass
+  against current production paths. Independent pipeline launch-failure/
+  reap probes pass on the isolated 96K PDP-6 release image, not a
+  freshly built current source image. Host models
+  do not prove blocking pipe behavior. In particular, investigate
+  retained writer ownership after a refused CLOSE before capture
+  reads to EOF; kernel last-reference release can fail, whereas
+  this fixture injects an earlier synthetic close refusal.
+  Native integration and live guest qualification remain separate.
+- Reconcile the DSH resource contract with approved profile scope:
+  DSH_MAX_JOBS is 2 in current source, the old test requires 4.
+  V220 explicitly approved two entries for the minimal candidate,
+  while standard production policy was to remain unchanged.
+  Do not silently relax the historical contract. Conformance and
+  variable-heap assignments now use NAME=VALUE; heap, minimal-profile,
+  pipeline-isolation and failed-launch/reap probes pass on the
+  previous release image. Full conformance, standard builtin/parameter,
+  SOURCE, argument-frame and fresh current-image qualification remain.
+- Port the D6LZ-specific compressed EXEC producer and TSFS lifecycle
+  tests to the current block codec, preserving independent wrapper,
+  execution and transient allocation checks.
+- Reconcile the Stage-1 size gate with current hardware constraints.
+  DSK measures 373 words versus the old 352-word development cap;
+  no cap was increased. The obsolete historical eight-word saving
+  comparison is not part of the current native decoder entry point.
+- Port the no-mutable-compression negative test to the current
+  three-word DXR ABI and four-argument EXEC loader. PURE shared lifecycle
+  fixtures use canonical archive paths. The original host inplace model
+  now passes with a sorted MM/arena proof and the shared native provider
+  publication fixture; the native inplace and backing tests pass too.
+  All eight stale reservation label definitions and five further scope
+  label definitions were repaired; stack and RUN finalization gates pass.
+  Prefix host/native and mount26 attach/PURE I/O are repaired. The native
+  disk-swap fixture uses the three-word DXR, actual fixed block decoder,
+  real MM allocator/pin/free/owner leaves and the current mount identity.
+  DROP availability now follows DECTAPE.MD's mandatory one-word durable
+  DTFS policy (118 cases and all six original negative controls pass).
+  The shared current DXR fixture uses TEXT,,STACK, keeping its distinct
+  historical TX2 loader case. All 14 previously unexecuted source-selector
+  consumers now pass. MM precommit and persistent recovery had stale
+  arena/core bounds and missing second-owner provider identity. Both
+  corrected native suites pass with their original assertions and exact
+  negative-control exits; the two drivers share pure-precommit-mutants.py.
+  Canonical paths and Make targets are in use. Physical guest replay of
+  the renamed recovery suites remains open.
+- The old MM host-model migration is complete for the original MM/swap
+  regression cases; make mm-core now invokes nine source-linked native
+  and slot-policy targets. Its 50 boot/arena and 46 relocation assertion
+  sites and 26 scheduler sites remain covered. The current native swap
+  fixture uses the actual bitmap allocator, reclaim, VM destructor,
+  scheduler and nonfatal CONT paths: multi-victim fragmentation, overlap
+  slide without swap, exact nonresident scheduler winner and READY_ONCE,
+  swapped CONT, resident/nonresident destruction after refusal, runtime
+  KINIT table construction and reserve/first-fit accounting all pass.
+  Mount 1 and 26 pass. Staged VM retirement uses actual storage-mode
+  lookup and retains the no-double-free negative control. The original
+  host test remains byte-identical as historical reference; mm.c is no
+  longer needed by mm-core. The native runners still model physical
+  storage/provider endpoints; full KINIT/MINIT, physical media, guest
+  scheduler/RT and two-owner exchange qualification are separate.
+  Complete the full guest scheduler tests and historical matched-source
+  runqueue interleave replay. Both native no-partner swap suites pass
+  with the authoritative storage map, 64-tick expiry and all six original
+  negative controls. DEVICE first/mid-sector loss halts exactly at the
+  BACKSTORE leaf; returned-error rollback is independently covered.
+  Forced repeatability is not bounded physical permanent-failure recovery.
+- Requalify the D6FS HDD single/multimember/recovery guest suites with
+  source-matched media tools and the current block-codec boot artifacts.
+- Repair the existing F07 provider-order injector for current source.
+
 ## v1814: CAT/MAKE guest acceptance after source-only consolidation
 
 - [ ] Source-linked CAT S6REC host tests and native MAKE frame tests

@@ -20,11 +20,11 @@ static unsigned int append(kword_t *b,unsigned int off,const char *s)
 }
 static int spawn(const char *mode,unsigned int group)
 {
-        kword_t b[32];struct sys_run_v2 *r=(struct sys_run_v2 *)b;
-        unsigned int i,n=append(b,SYS_RUN_V2_FIXED_WORDS,"/CONFIG/EVV130");
+        kword_t b[32];struct sys_run *r=(struct sys_run *)b;
+        unsigned int i,n=append(b,SYS_RUN_FIXED_WORDS,"/CONFIG/EVV130");
         n=append(b,n,"EVV130");n=append(b,n,mode);
         for(i=0;i<3U;++i)b[n++]=SYS_RUN_FD_MAP(i,i);
-        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,n);
+        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,n);
         r->flags=group;r->pgrp=0;r->fdmap_count=3;r->argc=2;r->envc=0;
         return dsys_run(r);
 }
@@ -40,13 +40,13 @@ static int waitkind(int p,unsigned int kind)
 }
 static int execnext(int pending)
 {
-        kword_t b[32];struct sys_exec_v1 *r=(struct sys_exec_v1 *)b;
-        unsigned int n=append(b,SYS_EXEC_V1_FIXED_WORDS,"/CONFIG/EVBAD0");
+        kword_t b[32];struct sys_exec_args *r=(struct sys_exec_args *)b;
+        unsigned int n=append(b,SYS_EXEC_FIXED_WORDS,"/CONFIG/EVBAD0");
         n=append(b,n,"EVV130");n=append(b,n,"NEXT");
-        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION_2,n);r->argc=2;r->envc=0;
+        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION,n);r->argc=2;r->envc=0;
         CHECK(mask(ALL)==0,40);
         CHECK(dsys_exec(r)==-1 && mask(SYS_EVENTMASK_QUERY)==ALL,41);
-        (void)append(b,SYS_EXEC_V1_FIXED_WORDS,"/CONFIG/EVV130");
+        (void)append(b,SYS_EXEC_FIXED_WORDS,"/CONFIG/EVV130");
         if(pending)CHECK(send((unsigned int)dsys_getpid(),SYS_EVENT_HUP)==0,42);
         (void)dsys_exec(r);return fail(43);
 }

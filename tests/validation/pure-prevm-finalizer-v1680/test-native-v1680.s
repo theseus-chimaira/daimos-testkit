@@ -34,7 +34,7 @@ v1680_refused:
  hrrz 1,1
  caie 1,012345
  jrst v1680_fail_7
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  tlnn 1,0400000            ; pending retry bit
  jrst v1680_fail_8
  move 1,__hup_calls
@@ -47,7 +47,7 @@ v1680_refused:
  ; and the original single pending bit without repeated HUP.
  movei 16,3
 v1680_retry:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1680_retry_check
  jrst v1680_fail_11
 v1680_retry_check:
@@ -57,7 +57,7 @@ v1680_retry_check:
  move 1,__uarea+067
  tlnn 1,0100000
  jrst v1680_fail_13
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  tlnn 1,0400000
  jrst v1680_fail_14
  move 1,__hup_calls
@@ -77,7 +77,7 @@ v1680_retry_next:
  ; Model eventual MM unpin by changing test-only pin state.
  ; The next real idle retry can now commit VM destruction.
  setzm __vm_pins_v1680
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1680_vm_done
  jrst v1680_fail_19
 v1680_vm_done:
@@ -98,14 +98,14 @@ v1680_vm_none:
  move 1,__hup_calls
  caie 1,1
  jrst v1680_fail_24
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1680_second_uarea
  jrst v1680_fail_25
 v1680_second_uarea:
  move 1,__release_calls
  caie 1,2
  jrst v1680_fail_26
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  caie 1,1
  jrst v1680_fail_27
  move 1,__release_calls
@@ -118,7 +118,7 @@ v1680_second_uarea:
  lsh 1,-041
  caie 1,4
  jrst v1680_fail_30
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,v1680_pass
  jrst v1680_fail_31
 v1680_pass:

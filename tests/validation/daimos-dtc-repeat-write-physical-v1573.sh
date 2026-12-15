@@ -252,7 +252,7 @@ if ! "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --workdir "$work/run" --name dtc-repeat-v1573 \
     --ini "$work/physical-v1573.ini" --expect __test_exit=0 \
     ${V1573_COUNTERS:+--examine v1573_data_pis --examine v1573_reverse_pis --examine v1573_write_arms --examine v1573_ack1 --examine v1573_ack2 --examine v1573_search_found} \
-    "$self/daimos-test-crt0-v1.s" "$work/direct-v1573.s" \
+    "$self/daimos-test-crt0.s" "$work/direct-v1573.s" \
     "$driver" \
     "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \
     "$self/daimos-dtc-stream-online-stubs-v1.s" \

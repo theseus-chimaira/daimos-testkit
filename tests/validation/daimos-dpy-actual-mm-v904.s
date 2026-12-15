@@ -8,7 +8,7 @@ main:
  hrrm 1,dpy_close_words_call
  ; The physical extent is pinned: MM refuses to free it.
  movei 1,__fd_active
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  camn 1,[-5]
  jrst pinned_failed
  jrst fail_1
@@ -43,7 +43,7 @@ unpin_ok:
  move 1,[03000015]
  movem 1,mm_extents+1
  movei 1,__fd_active
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  camn 1,[-4]
  jrst wrong_owner_rejected
  jrst fail_8
@@ -63,7 +63,7 @@ wrong_owner_retained:
  move 1,[03000014]
  movem 1,mm_extents+1
  movei 1,__fd_active
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,freed
  jrst fail_12
 freed:
@@ -85,7 +85,7 @@ freed_iowd:
 freed_mm:
  ; A later descriptor close with no raw list must not touch MM.
  movei 1,__fd_empty
- pushj 17,file_close_entry_v865
+ pushj 17,file_close_entry
  jumpe 1,empty_closed
  jrst fail_17
 empty_closed:

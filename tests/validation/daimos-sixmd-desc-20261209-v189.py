@@ -54,7 +54,7 @@ def main():
     for directory in sources:
         for path in sorted(directory.glob('*.SIXMD')):
             want = expected(path)
-            result = subprocess.run([str(tool),'--descriptor-v189',str(path),path.stem],capture_output=True)
+            result = subprocess.run([str(tool),'--descriptor',str(path),path.stem],capture_output=True)
             if want is None:
                 assert result.returncode==3 and not result.stdout and not result.stderr,path
                 declined.append(path)
@@ -84,7 +84,7 @@ def main():
     p=work/'boundary.SIXMD';p.write_text(title+flags+operands,encoding='ascii')
     for suffix,rc,n in [('',0,17),('### @?FILE\n',3,0),('### @?BOGUS\n',1,0)]:
         p.write_text(title+flags+operands+suffix,encoding='ascii')
-        r=subprocess.run([str(tool),'--descriptor-v189',str(p),'DEMO'],capture_output=True)
+        r=subprocess.run([str(tool),'--descriptor',str(p),'DEMO'],capture_output=True)
         assert r.returncode==rc and len(r.stdout)==8*n,(suffix,r.returncode,r.stderr)
     with (work/'sixmd-desc-corpus-v189.h').open('w',encoding='ascii') as f:
         f.write('static const unsigned int corpus_count_v189 = %dU;\n'%sum(stats.values()))

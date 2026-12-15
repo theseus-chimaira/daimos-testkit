@@ -58,7 +58,7 @@ run_native()
         --exec-mode step --start 1000 --step-limit 5000000 \
         --timeout 60 --workdir "$work/run-$name" \
         --name "p1c-snapshot-$name-v1579" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$snap" "$alloc" \
+        "$self/daimos-test-crt0.s" "$snap" "$alloc" \
         "$self/daimos-p1c-snapshot-interleave-v1579.s" \
         > "$work/native-$name.log" 2>&1
 }

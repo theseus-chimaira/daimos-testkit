@@ -30,7 +30,7 @@ fi
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 130000 --timeout 25 \
     --workdir "$work/run" --name tty-ownership-v897 --expect __test_exit="$expected_exit" \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-tty-ownership-retry-v897.s" > "$work/log" 2>&1 || {
         tail -65 "$work/log" >&2
         exit 1

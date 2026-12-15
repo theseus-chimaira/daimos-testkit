@@ -3,7 +3,7 @@
 
 #define RUN_RECORD_WORDS 18U
 #define RUN_BLOCK_WORDS \
-    (SYS_RUN_V2_FIXED_WORDS + 7U * RUN_RECORD_WORDS + 2U)
+    (SYS_RUN_FIXED_WORDS + 7U * RUN_RECORD_WORDS + 2U)
 
 static kword_t das_path[] = {
     21UL,
@@ -113,7 +113,7 @@ run_child(const kword_t *path, kword_t **argv, unsigned int argc,
     int map_output)
 {
     kword_t block[RUN_BLOCK_WORDS];
-    struct sys_run_v2 *run;
+    struct sys_run *run;
     kword_t status;
     unsigned int used;
     unsigned int i;
@@ -121,7 +121,7 @@ run_child(const kword_t *path, kword_t **argv, unsigned int argc,
 
     if (argc == 0U || argc > SYS_RUN_ARG_MAX)
         return -1;
-    used = SYS_RUN_V2_FIXED_WORDS;
+    used = SYS_RUN_FIXED_WORDS;
     if (copy_record(block, &used, path) != 0)
         return -1;
     for (i = 0U; i < argc; ++i) {
@@ -135,8 +135,8 @@ run_child(const kword_t *path, kword_t **argv, unsigned int argc,
         block[used++] = SYS_RUN_FD_MAP(2U, 2U);
     }
 
-    run = (struct sys_run_v2 *)block;
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, used);
+    run = (struct sys_run *)block;
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, used);
     run->flags = SYS_RUN_PGRP_INHERIT;
     run->pgrp = 0UL;
     run->fdmap_count = map_output ? 2UL : 0UL;

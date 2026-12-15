@@ -98,14 +98,14 @@ done
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/positive-run" --name dlink-pure-v1614 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/positive.s"
 
 if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/unsafe-run" --name dlink-pure-unsafe-v1614 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/unsafe.s" >"$work/unsafe.log" 2>&1; then
     echo 'FAIL v1614: native AC0..AC17 unsafe mutant was accepted' >&2
     exit 1

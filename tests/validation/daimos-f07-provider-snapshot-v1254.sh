@@ -34,7 +34,7 @@ for line in Path(sys.argv[2]).read_text().splitlines():
         except ValueError:
             continue
         mapping[fields[0]] = fields[1]
-required = ('fs_provider_ready', 'fs_provider_wait_event_v917',
+required = ('fs_provider_ready', 'fs_provider_wait_event',
             'drm236_active_request', 'drm236_pending_request',
             'storage_state', 'proc_timer_clock', 'proc_current_slot',
             'proc_sched_cursor', 'proc_runq_head', 'proc_high_slot',

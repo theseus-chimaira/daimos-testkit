@@ -7,7 +7,7 @@ mkdir -p "$TMPDIR"
 w=$(mktemp -d "$TMPDIR/dsh-small-frames-v301.XXXXXX")
 echo "V301 frame evidence: $w"
 k=${PDP10_TESTKIT:-$HOME/git/pdp10-testkit}
-share=${P10FRAME_V301:-${DAIMOS_REPO:-$HOME/git/DAIMOS}/tools/host/p10frame-extend-v301.py}
+share=${P10FRAME_V301:-${DAIMOS_REPO:-$HOME/git/DAIMOS}/tools/host/p10frame-extend.py}
 gcc=$PDP10_PREFIX/bin/pdp10-dec-none-gcc
 python3 - "$w" "$k" <<'PY'
 from pathlib import Path

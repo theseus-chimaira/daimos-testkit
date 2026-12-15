@@ -97,8 +97,8 @@ done:
         movem   1,__test_exit
         jrst    4,0
 
-        .globl proc_storage_expect_v30
-proc_storage_expect_v30:
+        .globl proc_storage_expect
+proc_storage_expect:
         caie    1,2
         jrst    storage_bad
         skipn   __invalid_mode

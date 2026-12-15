@@ -10,24 +10,24 @@ main:
         movem   1,mm_arena_count
         movei   1,0776000
         movei   2,02000
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpn   1,fail1_v1260
 
         ; The aligned maximum is exactly 0730000. Test both sides
         ; of this boundary, including the unaligned arena origin.
         movei   1,0730000
         movei   2,02000
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpe   1,fail2_v1260
         movei   1,0730001
         movei   2,02000
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpn   1,fail3_v1260
 
         ; At unit alignment the entire arena can fit exactly.
         movei   1,0730333
         movei   2,1
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpe   1,fail4_v1260
 
         ; A second sufficient arena wins even if the first is tiny.
@@ -39,7 +39,7 @@ main:
         movem   1,mm_arena_count
         movei   1,0100000
         movei   2,02000
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpe   1,fail5_v1260
 
         ; No arena is a true impossibility; syntactically invalid zero
@@ -47,15 +47,15 @@ main:
         setzm   mm_arena_count
         movei   1,02000
         movei   2,02000
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpn   1,fail6_v1260
         setz    1,
         movei   2,02000
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpe   1,fail7_v1260
         movei   1,02000
         setz    2,
-        pushj   17,mm_arena_fits_v1260
+        pushj   17,mm_arena_fits
         jumpe   1,fail8_v1260
 
         ; Actual mm_alloc_aligned (not a reimplementation): a correctly

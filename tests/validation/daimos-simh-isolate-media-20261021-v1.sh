@@ -14,7 +14,7 @@ attach -q dsk0 $work/dsk0.dsk
 attach -q dr0 $work/dr0.dsk
 attach -q dcs0 1101
 EOF
-tool=$here/tools/daimos-simh-isolate-media-20261021-v1.sh
+tool=$here/tools/daimos-simh-isolate-media.sh
 sh "$tool" "$work/boot.ini" "$work/first.ini" "$work/first"
 grep -F "attach -q dsk0 $work/first/dsk0-dsk0.dsk" \
     "$work/first.ini" >/dev/null

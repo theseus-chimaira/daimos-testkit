@@ -16,7 +16,7 @@ TRANSITION = 0o200000
 def verify(b,w,prefix,trace=None):
     if trace is None:
         trace=(w/'physical.clean').read_text(encoding='ascii')
-    s,m = symbols(b/'kcore.map'),symbols(b/'pure-mres-v1612.map')
+    s,m = symbols(b/'kcore.map'),symbols(b/'pure-mres.map')
     labels = re.findall(r'V1946_STAGE_([A-Z0-9_]+)\n',trace)
     assert labels[:3]==['MIDFULL','POSTFAIL','PEER'], 'missing real PI6/peer stages'
     assert labels[-1:] == ['DISPATCH']
@@ -33,7 +33,7 @@ def verify(b,w,prefix,trace=None):
     def snapshot(namespace,label):
         i,j=range_of(namespace,label)
         d=words(trace[i:j])
-        assert not d[s['proc_exec_resv_head_v1933']]
+        assert not d[s['proc_exec_resv_head']]
         return d,extents(d,s)
     def begin(namespace,label):
         return range_of(namespace,label)[0]
@@ -74,9 +74,9 @@ def verify(b,w,prefix,trace=None):
         return saved
     mid_pc=check_tick(I,before('V1946','MIDFULL','V1945','FULL'))
     post_pc=check_tick(P,before('V1946','POSTFAIL','V1945','MISSING'))
-    base=(B[s['proc_swap_service_one']]&MASK)-m['proc_pure_mres_service_v1612']
+    base=(B[s['proc_swap_service_one']]&MASK)-m['proc_pure_mres_service']
     assert B[s['proc_swap_service_one']]>>18==0o254000
-    assert B[s['proc_swap_reclaim']]==0o254000000000|(base+m['proc_pure_mres_reclaim_v1612'])
+    assert B[s['proc_swap_reclaim']]==0o254000000000|(base+m['proc_pure_mres_reclaim'])
     assert not mid_pc&(0o10000<<18), 'PI6 interrupted user'
     region=binding['classify'](mid_pc&MASK,I,s,base,binding['read'](b,w,prefix))
     assert I[s['proc_current_slot']]==0 and I[s['proc_sched_cursor']]==3
@@ -96,7 +96,7 @@ def verify(b,w,prefix,trace=None):
         assert slot(d,3)[0]>>18==u
         assert slot(d,3)[1]&MASK==0
         assert d[u+0o406]==F[1]
-        assert (d[d[s['proc_storage_runtime_v29']]]>>6)&3==2
+        assert (d[d[s['proc_storage_runtime']]]>>6)&3==2
     raw(I,IE,1)
     assert slot(I,3)[0]&TRANSITION
     assert I[u+0o67]==F[u+0o67]
@@ -122,7 +122,7 @@ def verify(b,w,prefix,trace=None):
     assert gap.index('V1946_END_PEER')<foreign_at
     assert 'attached to' not in gap[:gap.index('V1946_END_PEER')]
     # Independently resolve the original installed idle-loop call site.
-    lo,hi=s['proc_idle_loop'],s['proc_finish_backoff_advance_v885']
+    lo,hi=s['proc_idle_loop'],s['proc_finish_backoff_advance']
     code=words(trace[end('V1945',foreign_last):trace.index('V1946_IDLE_CODE\n')])
     hits=[i+1 for i,v in code.items() if lo<=i<hi and v==0o260740000000|s['proc_swap_service_one']]
     assert len(hits)==1
@@ -141,7 +141,7 @@ def verify(b,w,prefix,trace=None):
     meta,vm,sched=slot(R,3)
     assert not meta&TRANSITION and meta>>18==u and sched>>33==2
     assert R[u+0o406]==R[u+0o67]==0
-    assert (R[R[s['proc_storage_runtime_v29']]]>>6)&3==0
+    assert (R[R[s['proc_storage_runtime']]]>>6)&3==0
     assert vm&MASK and any(q[0]==vm&MASK and q[2:]==(1,0,3) for q in RE)
     assert not any(q[2]==4 and q[4]==3 for q in RE)
     dispatch=s['proc_sched_restore_selected']

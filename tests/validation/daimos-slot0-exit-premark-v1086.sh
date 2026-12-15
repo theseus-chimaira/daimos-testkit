@@ -24,13 +24,13 @@ fi
     printf '.globl proc_exit_current\n'
     sed -n '/^proc_exit_current:$/,/^ \* @brief Finish an irreversible user fault/p' \
         "$source_file" | sed '$d' | sed '$d'
-    sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
+    sh "$self/pure-stack-lifetime/extract-stack.sh"
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 180000 --timeout 25 \
     --workdir "$work/run" --name slot0-exit-premark-v1086 \
     --expect __test_exit="$expect" \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-slot0-exit-premark-v1086.s" > "$work/log" 2>&1 || {
         tail -75 "$work/log" >&2
         exit 1

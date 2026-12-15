@@ -19,8 +19,8 @@ storage="$kernel/storage"
     "$here/test.c" -o "$work/test.s"
 # Exercise the assembly actually selected by the KCORE build, retaining
 # the original C source as the reference for older checkouts.
-if test -f "$inc/file_walk_v20261210_1.s"; then
-    cp "$inc/file_walk_v20261210_1.s" "$work/file.s"
+if test -f "$inc/file_walk.s"; then
+    cp "$inc/file_walk.s" "$work/file.s"
 else
     "$cc" -std=c99 -Os -DFILE_OPEN_PDP6_ASM=1 -I"$PDP10_PREFIX/include" -I"$inc" -I"$storage" -I"$kernel/core" -S \
         "$inc/file.c" -o "$work/file.s"
@@ -38,10 +38,10 @@ fragments=[
     s[s.index('file_path_char:\n'):s.index('        .globl  kret_zero',s.index('file_path_char:\n'))],
     s[s.index('file_component:\n'):s.index('; int file_getcwd(')],
     s[s.index('file_chdir:\n'):s.index('; int file_mkdir(')],
-    v[v.index('vfs_dtfs_owner_admit_v1562:\n'):v.index('; v1562: acquire a temporary')],
+    v[v.index('vfs_dtfs_owner_admit:\n'):v.index('; v1562: acquire a temporary')],
 ]
 exports=['file_check_access','file_access_stat','file_path_char',
-         'file_component','file_chdir','vfs_dtfs_owner_admit_v1562']
+         'file_component','file_chdir','vfs_dtfs_owner_admit']
 Path(sys.argv[2]).write_text('.text\n'+''.join('.globl '+x+'\n' for x in exports)+''.join(fragments))
 PYLEAVES
 PDP10_PREFIX="$PDP10_PREFIX" "$p10run" \

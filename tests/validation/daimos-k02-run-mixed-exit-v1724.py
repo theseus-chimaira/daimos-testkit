@@ -44,10 +44,10 @@ static kword_t init_path[] = {''')
         'spawn_child(int rd, int wr, int control_rd)',
         'spawn_child(int rd, int wr, int control_rd, int regular_fd)')
     guest_c = once(guest_c,
-        '        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,',
+        '        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,',
         '''        block[MAP_OFF + 6U] = SYS_RUN_FD_MAP(6U,
             (unsigned int)regular_fd);
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,''')
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,''')
     guest_c = once(guest_c,
         '        int child;',
         '        int child;\n        int regular_fd;\n'

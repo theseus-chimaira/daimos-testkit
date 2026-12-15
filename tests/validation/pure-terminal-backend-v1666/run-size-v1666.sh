@@ -55,14 +55,14 @@ def check_family(name, old, new, kcc):
             ' fixed/MRES RAM delta: ' +
             str((saved, disk_delta, pure_delta)) +
             ', expected ' + str(want))
-    if symbol(new, 'kcore.map', 'proc_swap_term_v1666') <= 0:
+    if symbol(new, 'kcore.map', 'proc_swap_term') <= 0:
         raise SystemExit('FAIL v1666: fixed terminal stub missing')
     fixed = (new / 'kcore.map').read_text(encoding='ascii')
-    packed = (new / 'pure-mres-v1612.map').read_text(encoding='ascii')
-    disk = (new / 'swap-mres-v481.map').read_text(encoding='ascii')
-    if re.search(r'^pdp6_pure_detach_v1609\s+', fixed, re.M) or \
-        not re.search(r'^pdp6_pure_detach_v1609\s+', packed, re.M) or \
-        not re.search(r'^proc_swap_mres_terminal_v1666\s+', disk, re.M):
+    packed = (new / 'pure-mres.map').read_text(encoding='ascii')
+    disk = (new / 'swap-mres.map').read_text(encoding='ascii')
+    if re.search(r'^pdp6_pure_detach\s+', fixed, re.M) or \
+        not re.search(r'^pdp6_pure_detach\s+', packed, re.M) or \
+        not re.search(r'^proc_swap_mres_terminal\s+', disk, re.M):
         raise SystemExit('FAIL v1666: backend owner in wrong memory image')
     print('v1666 ' + name + ': KCORE -' + str(saved) +
           ', DISK MRES +' + str(disk_delta) + ', PURE MRES +' +

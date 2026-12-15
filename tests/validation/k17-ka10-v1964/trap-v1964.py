@@ -40,7 +40,7 @@ exec_fault:
         .word 0105000000000
         halt
 ''' + handler + '''
-proc_fatal_close_current_v879:
+proc_fatal_close_current:
         movem 1,status
         movem 17,saved_sp
 passed:

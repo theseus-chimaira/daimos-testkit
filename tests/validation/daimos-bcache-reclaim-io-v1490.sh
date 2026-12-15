@@ -58,13 +58,13 @@ from pathlib import Path
 import sys
 root = Path(sys.argv[1])
 parts = (
-    'dtfs_intent_validate_v1550.s',
-    'dtfs_intent_mount_gate_v1561.s',
-    'dtfs_intent_first_write_v1553.s',
-    'dtfs_intent_owned_arm_v1552.s',
-    'dtfs_intent_arm_v1551.s',
-    'dtfs_intent_verify_v1554.s',
-    'dtfs_intent_clean_v1566.s',
+    'dtfs_intent_validate.s',
+    'dtfs_intent_mount_gate.s',
+    'dtfs_intent_first_write.s',
+    'dtfs_intent_owned_arm.s',
+    'dtfs_intent_arm.s',
+    'dtfs_intent_verify.s',
+    'dtfs_intent_clean.s',
 )
 Path(sys.argv[2]).write_text('\n'.join((root / p).read_text()
                                         for p in parts))
@@ -77,7 +77,7 @@ run_guest() {
         --exec-mode step --start 1000 --step-limit 300000 \
         --timeout 25 --workdir "$work/$label" --name "$label" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$source" \
+        "$self/daimos-test-crt0.s" "$source" \
         "$work/dtc-v1490.s" \
         "$work/dtc-gates-v1590.s" \
         "$self/daimos-bcache-reclaim-io-v1490.s" \
@@ -109,7 +109,7 @@ PY
 if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 300000 \
     --timeout 25 --workdir "$work/unsafe" --name unsafe-v1490 \
-    --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+    --expect __test_exit=0 "$self/daimos-test-crt0.s" \
     "$work/cache-v1490.s" \
     "$work/dtc-unsafe-v1490.s" \
     "$work/dtc-gates-v1590.s" \

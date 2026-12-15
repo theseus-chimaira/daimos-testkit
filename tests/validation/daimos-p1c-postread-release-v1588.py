@@ -28,7 +28,7 @@ def inject(root):
 
     for relative in ('fs/memfs_snapshot_pdp6.s',
                      'proc/proc_swap_pdp6.s',
-                     'storage/backstore_entry_v484.s'):
+                     'storage/backstore_entry.s'):
         file = root / relative
         content = file.read_text()
         assert 'daimos_v1587_' in content
@@ -106,7 +106,7 @@ daimos_v1588_release_provider_normal:
 ''' + content)
     provider.write_text(content)
 
-    entry = root / 'storage/backstore_entry_v484.s'
+    entry = root / 'storage/backstore_entry.s'
     content = entry.read_text()
     old = 'daimos_v1588_bitmap_copy: .block 0100\n'
     new = old + ('        .globl daimos_v1588_in_request\n'

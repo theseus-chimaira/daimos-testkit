@@ -50,7 +50,7 @@ def verify(kit, build, work):
     saved=word(intro,pi["pi6_save"])
     resume=saved&0o777777
     if saved&(0o10000<<18) or not \
-       core["proc_idle_loop"]<=resume<core["proc_finish_backoff_advance_v885"]:
+       core["proc_idle_loop"]<=resume<core["proc_finish_backoff_advance"]:
         raise ValueError("PI6 did not interrupt the original slot-0 idle loop")
     # A PI6 occurring inside the idle loop is a REAL CPU interruption,
     # not an externally forged mm_free return, a timer deposit or a

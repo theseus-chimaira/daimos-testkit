@@ -24,7 +24,7 @@ src=$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s
     --start 1000 --step-limit 200000 --timeout 20 \
     --workdir "$work/run" --name daimos-swap-mmfree-v668 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/txn.s" \
+    "$self/daimos-test-crt0.s" "$work/txn.s" \
     "$DAIMOS_REPO/system/kernel/core/ret.s" \
     "$self/daimos-swap-mmfree-native-v668.s" > "$work/result.log" 2>&1 || {
       tail -30 "$work/result.log" >&2; exit 1;

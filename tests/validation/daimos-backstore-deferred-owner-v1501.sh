@@ -21,7 +21,7 @@ if s.count(begin) != 1 or end not in s.split(begin, 1)[1]:
     raise AssertionError('v1501: real event source bounds changed')
 event = begin + s.split(begin, 1)[1].split(end, 1)[0]
 s = mach.read_text()
-begin = 'proc_deferred_term_check_v926:\n'
+begin = 'proc_deferred_term_check:\n'
 if s.count(begin) != 1:
     raise AssertionError('v1501: deferred owner entry moved')
 tail = s.split(begin, 1)[1]
@@ -31,7 +31,7 @@ if end not in tail:
 deferred = begin + tail.split(end, 1)[0]
 header = '''        .text
         .globl proc_event_apply
-        .globl proc_deferred_term_check_v926
+        .globl proc_deferred_term_check
         .equ PROC_TRANSITION_RH,0200000
         .equ PROC_FATAL_CLOSE_BIT,4
         .equ PROC_FDCTL_OFFSET,024
@@ -52,7 +52,7 @@ PY
     --exec-mode step --start 1000 --step-limit 350000 --timeout 25 \
     --workdir "$work/run" --name backstore-deferred-owner-v1501 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/real-v1501.s" \
+    "$self/daimos-test-crt0.s" "$work/real-v1501.s" \
     "$self/daimos-backstore-deferred-owner-v1501.s" \
     > "$work/log" 2>&1 || {
         tail -65 "$work/log" >&2
@@ -82,7 +82,7 @@ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 350000 --timeout 25 \
     --workdir "$work/replayed" --name replayed-owner-v1501 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/replayed-v1501.s" \
+    "$self/daimos-test-crt0.s" "$work/replayed-v1501.s" \
     "$self/daimos-backstore-deferred-owner-v1501.s" \
     > "$work/replayed.log" 2>&1; then
     echo 'FAIL v1501: repeated deferred TERM falsely accepted' >&2

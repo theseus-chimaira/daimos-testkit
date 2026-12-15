@@ -13,8 +13,8 @@ fi
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
     -o "$work/mkdtfs-v1556" "$DAIMOS_REPO/tools/host/mkdtfs.c"
-"$work/mkdtfs-v1556" --durable-v1550 -o "$work/v2original.tap"
-"$work/mkdtfs-v1556" --durable-v1550 -o "$work/v2replacement.tap"
+"$work/mkdtfs-v1556" --durable -o "$work/v2original.tap"
+"$work/mkdtfs-v1556" --durable -o "$work/v2replacement.tap"
 "$work/mkdtfs-v1556" -o "$work/v1original.tap"
 
 python3 - "$DAIMOS_REPO" "$work" <<'PY'
@@ -24,8 +24,8 @@ import sys
 repo,work=(Path(s) for s in sys.argv[1:])
 mask=0o777777777777
 salt=0o246134572610
-v2magic=0o446466575422
-v1magic=0o446466575421
+v2magic=0o446466575400
+v1magic=0o446451440000
 
 def record(file):
     data=(work/file).read_bytes()[:1024]
@@ -139,39 +139,39 @@ for note,source,orig,media,vnode,policy,mode,ret,after,reads,invalid in cases:
 (work/'physical-records-v1556.s').write_text(''.join(lines))
 
 runtime=(repo/'system/kernel/fs/dtfs_runtime.s').read_text()
-start=runtime.index('dtfs_identity_validate_v1522:\n')
+start=runtime.index('dtfs_identity_validate:\n')
 parser=runtime[start:runtime.index('dtfs_lookup:\n',start)]
-start=runtime.index('dtfs_identity_revalidate_v1522:\n')
-guard=runtime[start:runtime.index('\n\n.if DTFS_ENABLE_FOREIGN\n; Compact directory enumeration.',start)]
+start=runtime.index('dtfs_identity_revalidate:\n')
+guard=runtime[start:runtime.index('; Native-only compact directory enumeration.',start)]
 bcache=(repo/'system/kernel/storage/bcache_pdp6.s').read_text()
 start=bcache.index('bcache_workspace_invalidate:\n')
 invalidate=bcache[start:bcache.index('\n        .bss',start)]
-source=('.text\n.globl dtfs_identity_revalidate_v1522\n'
+source=('.text\n.globl dtfs_identity_revalidate\n'
         '.globl bcache_workspace_invalidate\n'+parser+guard+invalidate)
-assert source.count('pushj   17,dtfs_intent_validate_v1550')==1
+assert source.count('pushj   17,dtfs_intent_validate')==1
 assert source.count('trnn    5,0100000')==2
 assert source.count('movei   7,0200')==1
 assert source.count('came    3,5                     ; mount changed')==1
 
 mutants=(
     ('bypass-v2-physical-validation',
-     'pushj   17,dtfs_intent_validate_v1550',
+     'pushj   17,dtfs_intent_validate',
      'setz    1,                       ; ignore V2 seal/state'),
     ('admit-dirty-v2',
-     'jumpn   1,dtfs_identity_revalidate_pop_fail_v1522\n'
-     '        jrst    dtfs_revalidate_valid_v1556',
-     'jrst    dtfs_revalidate_valid_v1556\n'
-     '        jrst    dtfs_revalidate_valid_v1556'),
+     'jumpn   1,dtfs_identity_revalidate_pop_fail\n'
+     '        jrst    dtfs_revalidate_valid',
+     'jrst    dtfs_revalidate_valid\n'
+     '        jrst    dtfs_revalidate_valid'),
     ('wrong-v2-branch',
-     'trnn    5,0100000              ; FORMAT_V2 on this mount',
+     'trnn    5,0100000              ; FORMAT_DURABLE on this mount',
      'trne    5,0100000              ; wrong record parser'),
     ('skip-scratch-clear',
      'setzm   (4)',
      'move    4,4                     ; stale RBN0 survives false read'),
     ('ignore-physical-read-failure',
-     'jumpn   1,dtfs_identity_revalidate_pop_fail_v1522\n'
+     'jumpn   1,dtfs_identity_revalidate_pop_fail\n'
      '        move    5,(17)',
-     'jumpe   1,dtfs_identity_revalidate_pop_fail_v1522\n'
+     'jumpe   1,dtfs_identity_revalidate_pop_fail\n'
      '        move    5,(17)'),
     ('skip-high-identity',
      'came    4,fs_block_workspace+1',
@@ -215,10 +215,10 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 550000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-revalidate-$label-v1556" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-v2-revalidate-v1556.s" \
         "$work/physical-records-v1556.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate_v1550.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate.s" \
         "$program" > "$work/$label.log" 2>&1
 }
 
@@ -227,7 +227,7 @@ if ! run_case baseline "$work/native-source-v1556.s"; then
     echo 'FAIL v1556: native mounted V2 physical read-fault recovery' >&2
     exit 1
 fi
-echo 'PASS v1655: 30 current-source PDP-6 DTVOL2/V1 recovery cases'
+echo 'PASS v1655: 30 current-source PDP-6 DTVOL/V1 recovery cases'
 
 for mutant in bypass-v2-physical-validation admit-dirty-v2 wrong-v2-branch \
     skip-scratch-clear ignore-physical-read-failure skip-high-identity \

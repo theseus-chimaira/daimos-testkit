@@ -5,8 +5,8 @@
 #define SHARED_META 000040000000UL
 extern struct file *file_table;
 extern kword_t file_test_read_node,file_test_read_off,file_test_write_off;
-extern int file_close_all_at_v865(struct file *);
-extern void file_commit_refs_v142(struct file *);
+extern int file_close_all_at(struct file *);
+extern void file_commit_refs(struct file *);
 extern int file_baseline(void);
 static kword_t cell[3];
 static unsigned int allocated,alloc_fail,free_fail,wait_action,wakes;
@@ -93,12 +93,12 @@ int daimos_file_pdp6_test(void)
         /* RUN mappings are borrowed until the commit boundary. */
         c[0]=p[0];c[2]=p[2];
         if(cell[1]!=3) return 16;
-        file_commit_refs_v142(c);
+        file_commit_refs(c);
         if(cell[1]!=5) return 17;
         file_table=c;
         if(file_write_words(2,buf,4)!=3 || cell[0]!=0206) return 18;
         file_table=p;
-        if(file_close_all_at_v865(c) || cell[1]!=3 || c[0].node_meta ||
+        if(file_close_all_at(c) || cell[1]!=3 || c[0].node_meta ||
             c[2].node_meta || file_table!=p) return 19;
         /* Refused replacement retains target and its shared reference. */
         p[3].node_meta=node|FILE_META_READ|FILE_META_REGULAR;

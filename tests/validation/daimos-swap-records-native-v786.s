@@ -6,7 +6,7 @@ main:
         movei 1,01234
         movem 1,__b_uarea+0506
         movei 1,__req
-        pushj 17,proc_swap_exchange_records_v786
+        pushj 17,proc_swap_exchange_records
         jumpn 1,fail1
         hrrz 1,__a+1
         jumpn 1,fail2
@@ -27,7 +27,7 @@ main:
         jrst fail
 check_second_v1241:
         movei 1,__req
-        pushj 17,proc_swap_exchange_records_v786
+        pushj 17,proc_swap_exchange_records
         camn 1,[-1]
         jrst pass
         jrst fail

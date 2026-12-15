@@ -17,19 +17,19 @@ for f in sorted(w.glob('*.marked.dobj')):
 labels={a:int(b,8) for a,b in (x.split()[:2] for x in
     (w/'dsh_exec.marked.labels').read_text().splitlines())}
 cuts=[
- ('fixed','dsh_const_v255_0','shape'),
+ ('fixed','dsh_const_0','shape'),
  ('ir','shape','dsh_fd_own'),
  ('fd','dsh_fd_own','ir58_arg'),
  ('scope','ir58_arg','dsh_opt_word'),
  ('getopts','dsh_opt_word','dsh_parse_octal'),
  ('builtins','dsh_parse_octal','dsh_execute_file_with_script'),
- ('source','dsh_execute_file_with_script','dsh_run_map_count_v202'),
- ('launch','dsh_run_map_count_v202','dsh_wild_match'),
+ ('source','dsh_execute_file_with_script','dsh_run_map_count'),
+ ('launch','dsh_run_map_count','dsh_wild_match'),
  ('glob','dsh_wild_match','dsh_builtin_fd_restore'),
  ('redirect','dsh_builtin_fd_restore','dsh_launch_worker'),
  ('simple','dsh_launch_worker','dsh_job_status'),
- ('jobs','dsh_job_status','dsh_for_assign_v251'),
- ('control','dsh_for_assign_v251','dsh_script_init'),
+ ('jobs','dsh_job_status','dsh_for_assign'),
+ ('control','dsh_for_assign','dsh_script_init'),
  ('reader','dsh_script_init','dsh_pipe_put'),
  ('snapshot','dsh_pipe_put','dsh_group_transfer'),
  ('group','dsh_group_transfer','reach_text_end_v222')]

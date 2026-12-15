@@ -16,7 +16,7 @@ test_busy_snapshot:
  caie 1,1
  jrst fail_2
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,012
  jrst fail_3
  ; Exact allocated type or owner mismatch returns MM_ERR_INVAL,
@@ -32,13 +32,13 @@ check_wrong_type:
  move 4,[022,,01001]
  movem 4,mm_extents+1
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02006
  jrst fail_5
  move 4,[023,,01002]
  movem 4,mm_extents+1
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02012
  jrst fail_6
  movei 1,__uarea
@@ -56,7 +56,7 @@ test_unpin:
  pushj 17,mm_unpin
  jumpn 1,fail_8
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,2
  jrst fail_9
  movei 1,__uarea
@@ -69,7 +69,7 @@ test_unpin:
  jrst fail_11
 test_missing:
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02002
  jrst fail_12
  movei 1,__uarea
@@ -128,8 +128,8 @@ mm_extents:
 proc_table: .word __ptable
 .globl proc_high_slot
 proc_high_slot: .word 2
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,01234
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,01234
 __ptable:
  .block 3
  .word __uarea,,0600000

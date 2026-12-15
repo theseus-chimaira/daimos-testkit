@@ -6,14 +6,14 @@ main:
  movei 6,1
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  jumpn 1,fail
  ; v829: rejected pin leaves neither process transition set.
  movei 3,1
  movem 3,__pin_error
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_lock_v829
+ pushj 17,proc_swap_exchange_lock
  camn 1,[-1]
  jrst lock_fail_checked
  jrst fail
@@ -28,7 +28,7 @@ lock_fail_checked:
  movei 1,1
  movei 2,2
  movei 3,__graph_v831
- pushj 17,proc_swap_exchange_execute_v832
+ pushj 17,proc_swap_exchange_execute
  camn 1,[-1]
  jrst execute_failed_v832
  jrst fail
@@ -42,7 +42,7 @@ execute_failed_v832:
  setzm __pin_error
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_lock_v829
+ pushj 17,proc_swap_exchange_lock
  jumpn 1,fail
  caie 2,02000
  jrst fail
@@ -56,7 +56,7 @@ execute_failed_v832:
  movei 2,2
  movei 3,02000
  movei 4,__graph_v831
- pushj 17,proc_swap_exchange_build_v831
+ pushj 17,proc_swap_exchange_build
  jumpn 1,fail
  move 3,__graph_v831
  caie 3,__graph_v831+2
@@ -92,12 +92,12 @@ execute_failed_v832:
  caie 3,0320
  jrst fail
  movei 1,__graph_v831
- pushj 17,proc_swap_exchange_preflight_v791
+ pushj 17,proc_swap_exchange_preflight
  jumpn 1,fail_preflight_v831
  movei 1,1
  movei 2,2
  movei 3,02000
- pushj 17,proc_swap_exchange_abort_v830
+ pushj 17,proc_swap_exchange_abort
  jumpn 1,fail
  move 3,__a
  trne 3,0200000
@@ -111,7 +111,7 @@ execute_failed_v832:
  movem 3,proc_current_slot
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst restore_current_v828
  jrst fail
@@ -123,7 +123,7 @@ restore_current_v828:
  movem 3,__a_uarea+024
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst restore_map_v828
  jrst fail
@@ -134,7 +134,7 @@ restore_map_v828:
  movem 3,__pin_fixture
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst restore_pin_v828
  jrst fail
@@ -146,7 +146,7 @@ restore_pin_v828:
  hrlm 3,__b+2
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst restore_run_v827
  jrst fail
@@ -157,7 +157,7 @@ restore_run_v827:
  setzm __a+2
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst restore_a_v827
  jrst fail
@@ -169,7 +169,7 @@ restore_a_v827:
  hrlm 3,__b+1
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst restore_size
  jrst fail
@@ -180,7 +180,7 @@ restore_size:
  setzm __rec
  movei 1,1
  movei 2,2
- pushj 17,proc_swap_exchange_pair_v826
+ pushj 17,proc_swap_exchange_pair
  camn 1,[-1]
  jrst try_execute_success_v853
  jrst fail
@@ -195,7 +195,7 @@ try_execute_success_v853:
  movei 1,1
  movei 2,2
  movei 3,__graph_v831
- pushj 17,proc_swap_exchange_execute_v832
+ pushj 17,proc_swap_exchange_execute
  jumpn 1,fail
  move 3,__run_called_v853
  caie 3,__graph_v831+2
@@ -213,7 +213,7 @@ try_execute_success_v853:
  movei 1,1
  movei 2,2
  movei 3,02000
- pushj 17,proc_swap_exchange_abort_v830
+ pushj 17,proc_swap_exchange_abort
  jumpn 1,fail
  move 3,__a
  trne 3,0200000
@@ -279,19 +279,19 @@ pin_good:
 mm_unpin:
  setz 1,
  popj 17,
-.globl mm_process_verify_pinned_v792
-mm_process_verify_pinned_v792:
+.globl mm_process_verify_pinned
+mm_process_verify_pinned:
  setz 1,
  popj 17,
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
-.globl proc_swap_exchange_live_v794
-proc_swap_exchange_live_v794:
+.globl proc_swap_exchange_live
+proc_swap_exchange_live:
  setz 1,
  popj 17,
-.globl proc_swap_exchange_stage_v784
-proc_swap_exchange_stage_v784:
+.globl proc_swap_exchange_stage
+proc_swap_exchange_stage:
  skipn __run_success_v853
  jrst stage_failed_v853
  movem 1,__run_called_v853
@@ -300,8 +300,8 @@ proc_swap_exchange_stage_v784:
 stage_failed_v853:
  seto 1,
  popj 17,
-.globl proc_swap_exchange_commit_v789
-proc_swap_exchange_commit_v789:
+.globl proc_swap_exchange_commit
+proc_swap_exchange_commit:
  movei 3,1
  movem 3,__commit_called_v853
  setz 1,

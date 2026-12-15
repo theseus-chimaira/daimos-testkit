@@ -23,14 +23,14 @@ old=start+s.split(start,1)[1].split(end,1)[0]+end
 assert 'k04_a_done_v1784' in old
 s=s.replace(old,'        addi    1,01000                ; PROC_UAREA_MM_OWNER_BASE\n',1)
 # Preserve original proc_finish_mark_pending POPJ.  Never strip it.
-marker='''        iorm    5,proc_finish_last_tick_v881 ; pending; no extra RAM word
+marker='''        iorm    5,proc_finish_last_tick ; pending; no extra RAM word
         popj    17,
 proc_finish_fail:
 '''
 assert s.count(marker)==1
 # Insert existing and validated PREVM A code without modifying failure
 # or return semantics; v1782 PREVM has 24 attempts, capped backoff.
-a='proc_finish_vm_retry_v997:\n'
+a='proc_finish_vm_retry:\n'
 b='proc_finish_vm_done:\n'
 assert s.count(a)==s.count(b)==t.count(a)==t.count(b)==1
 snippet=a+t.split(a,1)[1].split(b,1)[0]

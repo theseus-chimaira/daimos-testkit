@@ -21,7 +21,7 @@ sed -n '/^storage_clock_tick:/,/^; PI3 and PI5 each/p' \
     --exec-mode step --start 1000 --step-limit 25000 --timeout 15 \
     --workdir "$work/run" --name drm236-runtime-watchdog-v1079 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-drm236-runtime-watchdog-v1079.s" \
     "$drm_src" \
     "$DAIMOS_REPO/system/kernel/drivers/device_state.s" \

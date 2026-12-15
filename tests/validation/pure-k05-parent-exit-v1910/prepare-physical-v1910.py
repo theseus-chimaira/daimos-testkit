@@ -25,7 +25,7 @@ def prepare(kit, build, probe, work, prefix):
     for key in ("v1910_exit_gate", "v1907_term_gate", "v1901_term_gate"):
         if key not in user:
             raise ValueError("unlinked original USER APR gate " + key)
-    for key in ("proc_exit_current", "proc_finish_slot_owner_v932",
+    for key in ("proc_exit_current", "proc_finish_slot_owner",
                 "proc_idle_loop", "proc_sched_pi_tick", "proc_table",
                 "proc_current_slot", "pdp10_pi_level6"):
         if key not in core:
@@ -74,7 +74,7 @@ def prepare(kit, build, probe, work, prefix):
         "nobreak all\nbreak %06o\ncont\n" % core["proc_exit_current"] +
         "echo V1910_ORIGINAL_PARENT_EXIT_CURRENT\n" +
         snapshot("EXIT_ENTRY", True) +
-        "nobreak all\nbreak %06o\ncont\n" % core["proc_finish_slot_owner_v932"] +
+        "nobreak all\nbreak %06o\ncont\n" % core["proc_finish_slot_owner"] +
         "echo V1910_ORIGINAL_SLOT0_OWNER_FINALIZER\n" +
         snapshot("FINALIZER", True) +
         "nobreak all\nbreak %06o\ncont\n" % core["proc_idle_loop"] +
@@ -98,12 +98,12 @@ def prepare(kit, build, probe, work, prefix):
         "exit_value %012o\nparent_meta %06o\nparent_uarea %06o\n"
         "exit_pc %06o\nowner_pc %06o\nidle_pc %06o\npi6_pc %06o\n" %
         (gate, term, wait, 0o65432107654, table + 3, parent_uarea,
-         core["proc_exit_current"], core["proc_finish_slot_owner_v932"],
+         core["proc_exit_current"], core["proc_finish_slot_owner"],
          core["proc_idle_loop"], core["proc_sched_pi_tick"]),
         encoding="ascii")
     print("v1910: source-linked parent USER EXIT gate %06o" % gate)
     print("v1910: original KCORE EXIT %06o finalizer %06o idle %06o" %
-          (core["proc_exit_current"], core["proc_finish_slot_owner_v932"],
+          (core["proc_exit_current"], core["proc_finish_slot_owner"],
            core["proc_idle_loop"]))
 
 

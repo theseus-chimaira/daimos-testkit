@@ -93,7 +93,7 @@ Path(dest).write_text(config.replace(previous, replacement))
 PY
 
 echo 'V1401 PHASE 4: strict optimized/-N compiler and replay acceptance'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1401.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$here/probes-v1401.txt" --isolate-media \

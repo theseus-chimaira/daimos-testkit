@@ -23,7 +23,7 @@ def observations(addresses, text):
             continue
         name, raw = parts
         if not (name.startswith('f07q_slot') or
-                name in ('fs_provider_ready', 'fs_provider_wait_event_v917',
+                name in ('fs_provider_ready', 'fs_provider_wait_event',
                          'drm236_active_request', 'drm236_pending_request',
                          'storage_state', 'proc_timer_clock',
                          'proc_current_slot', 'proc_sched_cursor',
@@ -63,7 +63,7 @@ def render(values, savefile):
     print('F07 v1254: diagnostic-only frozen provider and DMA ownership')
     print('filesystem lease:', provider_owner(values['fs_provider_ready']))
     print('lease word:       %012o' % values['fs_provider_ready'])
-    print('lease event:      %012o' % values['fs_provider_wait_event_v917'])
+    print('lease event:      %012o' % values['fs_provider_wait_event'])
     for name in ('drm236_active_request', 'drm236_pending_request',
                  'storage_state', 'proc_timer_clock', 'proc_current_slot',
                  'proc_sched_cursor', 'proc_runq_head'):

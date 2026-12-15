@@ -128,7 +128,7 @@ daimos_v1585_timer_wake_done:
             '        .globl daimos_v1585_woke\n' + text)
     sched.write_text(text)
 
-    backing = root / 'storage/backstore_entry_v484.s'
+    backing = root / 'storage/backstore_entry.s'
     text = backing.read_text()
     anchor = 'daimos_v1584_last_slot: .block 1\n'
     extra = ''

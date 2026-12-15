@@ -22,7 +22,7 @@ if text.count(start) != 1 or end not in text.split(start, 1)[1]:
 code = start + text.split(start, 1)[1].split(end, 1)[0]
 header = '''.text
 .globl proc_finish_slot
-.globl proc_finish_service_v881
+.globl proc_finish_service
 .equ PROC_WORDS,3
 .equ PROC_TRANSITION_RH,0200000
 .equ PROC_STATE_LH_MASK,0700000
@@ -66,7 +66,7 @@ PY
     --exec-mode step --start 1000 --step-limit 350000 --timeout 25 \
     --workdir "$work/run" --name swap-prevm-finalizer-v1494 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/production-v1494.s" \
+    "$self/daimos-test-crt0.s" "$work/production-v1494.s" \
     "$work/driver-v1494.s" > "$work/log" 2>&1 || {
         tail -70 "$work/log" >&2
         exit 1
@@ -93,7 +93,7 @@ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 350000 --timeout 25 \
     --workdir "$work/false-prevm" --name false-prevm-v1494 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/false-prevm-v1494.s" \
+    "$self/daimos-test-crt0.s" "$work/false-prevm-v1494.s" \
     "$work/driver-v1494.s" > "$work/false-prevm.log" 2>&1; then
     echo 'FAIL v1494: early VM commit mutation passed' >&2
     exit 1

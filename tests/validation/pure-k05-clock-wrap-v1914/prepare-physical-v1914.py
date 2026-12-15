@@ -30,7 +30,7 @@ def prepare(kit, build, probe, work, prefix):
        header.count("#define PROC_TIMER_CLOCK_MASK         0377777UL") != 1 or \
        source.count("        aos     1,proc_timer_clock\n") != 1 or \
        source.count("        andi    1,PROC_TIMER_CLOCK_MASK ; wrapping elapsed interval\n") != 1 or \
-       source.count("        hrrm    1,proc_finish_last_tick_v881\n") != 1 or \
+       source.count("        hrrm    1,proc_finish_last_tick\n") != 1 or \
        REBASE_CLOCK + 1 + ACTUAL_PI6 != WRAP or \
        core["proc_timer_clock"] != 0o24530:
         raise ValueError("original 17-bit clock/epoch or fixed map drifted")
@@ -86,7 +86,7 @@ def prepare(kit, build, probe, work, prefix):
     # each must complete through a different idle-loop return.
     for i in range(1,AFTER_WRAP_RETRIES+1):
         append += (
-            "nobreak all\nbreak %06o\ncont\n" % core["proc_finish_service_v881"] +
+            "nobreak all\nbreak %06o\ncont\n" % core["proc_finish_service"] +
             "echo V1914_ORIGINAL_POST_WRAP_RETRY_%02d\n" % i +
             witness("POST_WRAP_RETRY_%02d" % i) +
             "nobreak all\nbreak %06o\ncont\n" % core["proc_idle_loop"] +
@@ -95,7 +95,7 @@ def prepare(kit, build, probe, work, prefix):
     append += "echo V1914_OPERATOR_STOP_WITH_FOREIGN_OWNER\nexit\n"
     if append.count("deposit ")!=2 or \
        append.count("break %06o\n" % core["proc_sched_pi_tick"])!=ACTUAL_PI6 or \
-       append.count("break %06o\n" % core["proc_finish_service_v881"])!=AFTER_WRAP_RETRIES or \
+       append.count("break %06o\n" % core["proc_finish_service"])!=AFTER_WRAP_RETRIES or \
        append.count("break %06o\n" % core["proc_idle_loop"])!=1+ACTUAL_PI6+AFTER_WRAP_RETRIES or \
        "024707" in append or "V1912_OWNER_REPAIR" in script:
         raise ValueError("v1914 clock-only rebase or original breakpoints invalid")
@@ -105,7 +105,7 @@ def prepare(kit, build, probe, work, prefix):
         "idle_pc %06o\nretry_pc %06o\nrebase_clock %06o\n"
         "cap %06o\nwrap %06o\nactual_pi6 %06o\npost_wrap_retries %06o\n" %
         (clock,pending,clock+1,core["proc_sched_pi_tick"],
-         core["proc_idle_loop"],core["proc_finish_service_v881"],
+         core["proc_idle_loop"],core["proc_finish_service"],
          REBASE_CLOCK,CAP,WRAP,ACTUAL_PI6,AFTER_WRAP_RETRIES),
         encoding="ascii")
     print("v1914: synchronized timer+retry epoch -> %06o; genuine PI6 across 17-bit wrap" %

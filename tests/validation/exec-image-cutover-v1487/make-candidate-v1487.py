@@ -15,7 +15,7 @@ if len(sys.argv) != 4:
 original = Path(sys.argv[1]).read_text()
 candidate = Path(sys.argv[2]).read_text()
 
-start_label = "exec_load_xip_header_v1469:\n"
+start_label = "exec_load_xip_header:\n"
 end_label = "exec_load_create_vm:\n"
 if original.count(start_label) != 1 or original.count(end_label) != 1:
     raise SystemExit("v1487: current production XIP path moved")
@@ -35,7 +35,7 @@ if candidate.count(header) != 1:
 # DXR header may instead be an XIP header; only that error branch
 # performs the extra two-word probe before strict provider admission.
 inspected = (
-    "        pushj   17,exec_image_inspect_v1386\n"
+    "        pushj   17,exec_image_inspect\n"
     "        jumpn   1,exec_load_fail\n"
 )
 if candidate.count(inspected) != 1:
@@ -53,7 +53,7 @@ guard = (
     "        caie    1,2\n"
     "        jrst    exec_load_fail\n"
     "        hlrz    0,-002(17)\n"
-    "        jrst    exec_load_xip_header_v1469\n"
+    "        jrst    exec_load_xip_header\n"
 )
 
 before = candidate.index(end_label)
@@ -75,11 +75,11 @@ if candidate.count(marker) != 1:
 candidate = candidate.replace(
     marker,
     marker +
-    "        .globl  exec_image_inspect_v1386\n"
-    "        .globl  exec_image_apply_v1386\n", 1)
+    "        .globl  exec_image_inspect\n"
+    "        .globl  exec_image_apply\n", 1)
 assert candidate.count(start_label) == 1
-assert candidate.count("exec_image_inspect_v1386") == 2
-assert candidate.count("exec_image_apply_v1386") == 2
+assert candidate.count("exec_image_inspect") == 2
+assert candidate.count("exec_image_apply") == 2
 
 out = Path(sys.argv[3])
 out.parent.mkdir(parents=True, exist_ok=True)

@@ -26,7 +26,7 @@
 /* Short requests and synchronous path operations share fixed scratch.
  * Wide RUN requests allocate only their preflight size, never 192 words
  * unconditionally. No nested shell evaluation occurs while it is live. */
-#define dsh_run_block (dsh_transient_v43.run)
+#define dsh_run_block (dsh_transient.run)
 /* Path syscalls and RUN consume their input synchronously. A path record
  * is never live while constructing the RUN request (path is an s6 value). */
 #define dsh_path_record dsh_run_block
@@ -689,12 +689,12 @@ dsh_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
     unsigned int argc, kword_t **counted, int infd, int outfd,
     unsigned int pgrp_mode, unsigned int pgrp)
 {
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int used;
         int envc;
         int i;
 
-        used = SYS_RUN_V2_FIXED_WORDS;
+        used = SYS_RUN_FIXED_WORDS;
         if (dsh_append_path(block, limit, &used, path) != 0)
                 return -1;
         for (i = 0; i < (int)argc; ++i)
@@ -717,8 +717,8 @@ dsh_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
         block[used+1U] = SYS_RUN_FD_MAP(1U, (unsigned int)outfd);
         block[used+2U] = SYS_RUN_FD_MAP(2U, 2U);
         used += 3U;
-        run = (struct sys_run_v2 *)block;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, used);
+        run = (struct sys_run *)block;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, used);
         run->flags = pgrp_mode;
         run->pgrp = (kword_t)pgrp;
         run->fdmap_count = 3UL;
@@ -757,7 +757,7 @@ dsh_launch_path(struct dsh_state *st, const struct dsh_s6 *path,
                 }
         }
         /* RUN copies the request synchronously before returning a PID. */
-        pid = dsys_run((struct sys_run_v2 *)block);
+        pid = dsys_run((struct sys_run *)block);
         if (block != dsh_run_block)
                 dsh_heap_free(block);
         if (pid < 0) {
@@ -2045,7 +2045,7 @@ ir59_transfer(int fd,kword_t *p,unsigned int words,int writing)
 }
 
 int
-dsh_ir_worker_v62(struct dsh_state *st)
+dsh_ir_worker(struct dsh_state *st)
 {
         kword_t header,extra,*body;
         unsigned int words;

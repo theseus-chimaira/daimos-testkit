@@ -33,7 +33,7 @@ leaf2_v112:
  jrst fail_v112
  caie 2,0567
  jrst fail_v112
- jrst p10frame_pop2_v301
+ jrst p10frame_pop2
 leaf3_v112:
  jsp 7,p10frame_push3_v301_args_v112
  caie 10,0234
@@ -53,7 +53,7 @@ leaf3_v112:
  jrst fail_v112
  caie 2,0567
  jrst fail_v112
- jrst p10frame_pop3_v301
+ jrst p10frame_pop3
 check_v112:
  move 3,17
  sub 3,[1,,1]

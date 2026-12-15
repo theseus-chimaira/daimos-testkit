@@ -5,7 +5,7 @@
  (SIXCHAR(c)<<18)|(SIXCHAR(d)<<12)|(SIXCHAR(e)<<6)|SIXCHAR(f))
 #define NP 3U
 #define PW 3U
-#define OFF SYS_RUN_V2_FIXED_WORDS
+#define OFF SYS_RUN_FIXED_WORDS
 #define MAP (OFF+2U*PW)
 #define SIZE (MAP+3U)
 #define TIME(yy,mo,dd,hh,mm,ss) \
@@ -17,10 +17,10 @@ static kword_t lo=TIME(28,2,29,23,59,58);
 static kword_t hi=TIME(28,3,1,0,0,2);
 static int spawn(void)
 {
- kword_t b[SIZE]; struct sys_run_v2 *r=(struct sys_run_v2 *)b;
+ kword_t b[SIZE]; struct sys_run *r=(struct sys_run *)b;
  unsigned int i;
  for(i=0U;i<SIZE;i++) b[i]=0UL;
- r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,SIZE);
+ r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,SIZE);
  r->flags=SYS_RUN_PGRP_INHERIT; r->argc=1UL; r->fdmap_count=3UL;
  for(i=0U;i<PW;i++){b[OFF+i]=path[i];b[OFF+PW+i]=path[i];}
  b[MAP]=SYS_RUN_FD_MAP(0U,0U);

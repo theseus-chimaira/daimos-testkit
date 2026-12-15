@@ -17,6 +17,6 @@ printf '.bss\n.globl __test_exit\n__test_exit: .block 1\n' > "$w/exit.s"
 for emu in simh aap; do
     mode=step
     [ "$emu" != simh ] || mode=go
-    p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 1000000 --timeout 60 --workdir "$w/$emu" --name dsh_heap_grow_v19 --expect __test_exit=0 "$base/daimos-test-crt0-v1.s" "$w/exit.s" "$w/probe.s" "$w/heap.s" > "$w/$emu.log" 2>&1 || { tail -45 "$w/$emu.log"; exit 1; }
+    p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 1000000 --timeout 60 --workdir "$w/$emu" --name dsh_heap_grow_v19 --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/exit.s" "$w/probe.s" "$w/heap.s" > "$w/$emu.log" 2>&1 || { tail -45 "$w/$emu.log"; exit 1; }
     echo "DSH heap growth GCC $emu: PASS"
 done

@@ -14,7 +14,7 @@ main:
         iorm 1,__ptable+6       ; TRANSITION owner
         movei 1,2
         movei 2,01234
-        pushj 17,proc_finish_slot_owner_v932
+        pushj 17,proc_finish_slot_owner
         camn 1,[-1]
         jrst first_mm_busy_v1086
         jrst fail_1_v1086
@@ -33,8 +33,8 @@ first_no_hup_v1086:
         caie 1,1
         jrst fail_5_v1086
         ; Two idle retries: first MM_BUSY, then successful u-area free.
-        pushj 17,proc_finish_service_v881
-        pushj 17,proc_finish_service_v881
+        pushj 17,proc_finish_service
+        pushj 17,proc_finish_service
         skipn __hup_calls
         jrst check_final_v1086
         jrst fail_6_v1086

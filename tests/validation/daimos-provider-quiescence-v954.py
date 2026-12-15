@@ -29,17 +29,17 @@ require(wait, 'pushj   17,proc_wait_event', 'foreign waiter sleep')
 require(wait, 'jrst    fs_provider_lock_retry', 'waiter revalidation')
 require(wait, 'jrst    kret_neg5', 'recursive owner refusal')
 require(unlock, 'setom   fs_provider_ready', 'lease release')
-require(unlock, 'setom   fs_provider_wait_event_v917', 'waiter notification')
+require(unlock, 'setom   fs_provider_wait_event', 'waiter notification')
 require(unlock, 'pushj   17,proc_wakeup_event', 'wake invocation')
 assert serial.count('setom   fs_provider_ready') == 1, 'unexpected lock release site'
 
 assert 'proc_oom_select_v863:' not in proc, 'unrelated OOM victim selector retained'
 
-fatal = section(proc, 'proc_fatal_close_current_v879:', '/**')
+fatal = section(proc, 'proc_fatal_close_current:', '/**')
 require(fatal, 'pushj   17,file_close_all', 'owner private close')
 require(fatal, 'pushj   17,proc_sleep_ticks', 'failed close retry')
 require(fatal, 'caige   1,01000', 'retry cap')
-require(fatal, 'jrst    proc_fatal_close_retry_v879', 'retry without forced release')
+require(fatal, 'jrst    proc_fatal_close_retry', 'retry without forced release')
 assert 'mm_free' not in fatal and 'fs_provider_ready' not in fatal, (
     'fatal retry must not free or unlock a provider')
 

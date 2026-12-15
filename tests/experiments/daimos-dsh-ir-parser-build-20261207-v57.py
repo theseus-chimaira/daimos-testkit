@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 repo, out = map(Path, sys.argv[1:])
-s = (repo / 'userland/dsh/dsh_parse.c').read_text()
+s = (Path(__file__).resolve().parent / '../fixtures/retired-daimos/userland/dsh/dsh_parse.c').read_text()
 s = s.replace('#include "dsh_parse.h"', '#include "daimos-dsh-ir-parser-20261207-v57.h"')
 s = s.replace('struct dsh_node *nodes;', 'kword_t *body;\n        unsigned int capacity, words, arg_used;')
 s = s.replace('        dsh_record *args;\n','')

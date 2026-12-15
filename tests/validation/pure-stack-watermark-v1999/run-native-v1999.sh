@@ -12,6 +12,6 @@ if [ "$#" -gt 0 ]; then src=$1; fi
     sed -n '/^proc_stack_watermark_scan:$/,/^\.endif$/p' "$src" | sed '$d'
 } > "$w/leaves.s"
 for cpu in pdp6 ka10; do
-    "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 40000 --timeout 40 --workdir "$w/$cpu" --name "stack-v1999-$cpu" --expect "__test_exit=${V1999_EXPECT:-0}" "$here/../daimos-test-crt0-v1.s" "$w/leaves.s" "$here/native-v1999.s" >"$w/$cpu.log" 2>&1 || { tail -50 "$w/$cpu.log"; exit 1; }
+    "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 40000 --timeout 40 --workdir "$w/$cpu" --name "stack-v1999-$cpu" --expect "__test_exit=${V1999_EXPECT:-0}" "$here/../daimos-test-crt0.s" "$w/leaves.s" "$here/native-v1999.s" >"$w/$cpu.log" 2>&1 || { tail -50 "$w/$cpu.log"; exit 1; }
     echo "PASS $cpu expected ${V1999_EXPECT:-0}"
 done

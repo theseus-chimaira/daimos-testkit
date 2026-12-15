@@ -20,6 +20,6 @@ source="$DAIMOS_REPO/system/kernel/proc/proc_run.s"
     --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
     --workdir "$work/run" --name daimos-run-fdmount-v19 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-run-fdmount-v19.s" "$work/run-leaf.s" >/dev/null
 echo 'run-fdmount-v19: PASS (RUN retains v417 full six-bit vnode mount and offset without obsolete bitmap)'

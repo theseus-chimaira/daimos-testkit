@@ -34,7 +34,7 @@ import sys
 root = Path(sys.argv[1])
 path = root / 'proc/vm_pdp6_swap.c'
 source = path.read_text()
-old_include = '#include "proc_storage_map_v28.h"\n'
+old_include = '#include "proc_storage_map.h"\n'
 globals_ = '''
 /* Test-only refusal of executable backing detach AFTER real MM release. */
 extern kword_t daimos_test_owner_v890;

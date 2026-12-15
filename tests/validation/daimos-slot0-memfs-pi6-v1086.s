@@ -111,8 +111,8 @@ memfs_mres_mount:
         .globl memfs_mres_xip_admit
 memfs_mres_xip_admit:
         halt .
-        .globl memfs_mres_xip_safe_admit_v1468
-memfs_mres_xip_safe_admit_v1468:
+        .globl memfs_mres_xip_safe_admit
+memfs_mres_xip_safe_admit:
         halt .                  ; this fixture never admits an image
         .globl memfs_mres_space
 memfs_mres_space:
@@ -144,8 +144,8 @@ proc_current_slot: .word 0
 file_table: .word 0
         .globl fs_provider_ready
 fs_provider_ready: .word 3,,0
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 0
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 0
         .globl kconst_7_7
 kconst_7_7: .word 7,,7
         .globl memfs_mres_fs

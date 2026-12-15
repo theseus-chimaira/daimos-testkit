@@ -53,9 +53,9 @@ daimos_test_hold_loop_v924:
 daimos_test_fs_normal_v924:
         ; The missing-service trampoline already returns -1 normally.''')
 patch('fs/fs_mres.s',
-      '''fs_provider_lock_sleep_v915:
-        movei   1,fs_provider_wait_event_v917''',
-      '''fs_provider_lock_sleep_v915:
+      '''fs_provider_lock_sleep:
+        movei   1,fs_provider_wait_event''',
+      '''fs_provider_lock_sleep:
         move    0,proc_current_slot
         caie    0,4                   ; child W, slot 4 only
         jrst    daimos_test_wait_other_v924
@@ -68,7 +68,7 @@ patch('fs/fs_mres.s',
         caie    0,4
         setom   daimos_test_error_v924
 daimos_test_wait_other_v924:
-        movei   1,fs_provider_wait_event_v917''')
+        movei   1,fs_provider_wait_event''')
 p = root / 'fs/fs_mres.s'
 p.write_text(p.read_text() + '''
         .bss
@@ -115,7 +115,7 @@ daimos_test_sleep_normal_v924:
 patch('proc/proc_pdp6.s',
       '''        move    1,2(012)
         tlne    1,PROC_WAIT_LH_MASK
-        jrst    proc_event_fatal_other_defer_term_v926''',
+        jrst    proc_event_fatal_other_defer_term''',
       '''        move    1,2(012)
         tlne    1,PROC_WAIT_LH_MASK
         jrst    daimos_test_fatal_refused_v924
@@ -126,15 +126,15 @@ daimos_test_fatal_refused_v924:
         and     0,[060000,,0]
         camn    0,[040000,,0]         ; exactly WAIT_CHILD, not INTR
         aos     daimos_test_child_refused_v924
-        jrst    proc_event_fatal_other_defer_term_v926
+        jrst    proc_event_fatal_other_defer_term
 daimos_test_fatal_normal_v924:''')
 # Locate slot-6 process finalization and the failure branch. The exiting
 # current slot is cleared by proc_exit_finish before this entry, so inspect
 # the slot argument rather than proc_current_slot.
 patch('proc/proc_pdp6.s',
-      """proc_finish_common_v932:
+      """proc_finish_common:
         add     17,kconst_7_7""",
-      """proc_finish_common_v932:
+      """proc_finish_common:
         caie    1,6
         jrst    daimos_test_finish_other_v931
         aos     daimos_test_finish_v931
@@ -175,9 +175,9 @@ p.write_text(p.read_text() + '''
 daimos_test_chld_v929: .block 1
 ''')
 patch('proc/mach_user_pdp6.s',
-      '''proc_deferred_term_check_v926:
+      '''proc_deferred_term_check:
         push 17,2''',
-      '''proc_deferred_term_check_v926:
+      '''proc_deferred_term_check:
         push 17,2
         move 2,proc_current_slot
         caie 2,5

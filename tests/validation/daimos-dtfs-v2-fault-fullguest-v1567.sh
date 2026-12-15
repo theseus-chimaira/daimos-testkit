@@ -1,6 +1,6 @@
 #!/bin/sh
 # Real physical Type-551 cold boot after 36-bit on-media torn transactions.
-# Uses production KCORE and v1555 DTVOL2 read-only gate unchanged. The
+# Uses production KCORE and v1555 DTVOL read-only gate unchanged. The
 # fault records are created on a disposable host tape BEFORE guest boot.
 set -eu
 : "${DAIMOS_REPO:?}" "${PDP10_PREFIX:?}"
@@ -37,16 +37,16 @@ python3 - "$DAIMOS_REPO" "$DAIMOS_TSFS_PREBUILT_BUILD" <<'PY'
 from pathlib import Path
 import sys
 repo,b=(Path(x) for x in sys.argv[1:])
-names=('dtfs_runtime.s','dtfs_intent_validate_v1550.s',
-       'dtfs_v2_mount_exclusive_v1557.s',
-       'dtfs_intent_mount_gate_v1561.s',
-       'dtfs_intent_first_write_v1553.s',
-       'dtfs_intent_owned_arm_v1552.s',
-       'dtfs_intent_arm_v1551.s','dtfs_intent_verify_v1554.s',
-       'dtfs_intent_clean_v1566.s','dtfs_intent_mount_seal_v1566.s')
-expected=('.set DTFS_ENABLE_TENEX,0\n'
-          '.set DTFS_ENABLE_ITS,0\n'
-          '.set DTFS_ENABLE_FOREIGN,0\n' +
+names=('dtfs_runtime.s','dtfs_intent_validate.s',
+       'dtfs_durable_mount_exclusive.s',
+       'dtfs_intent_mount_gate.s',
+       'dtfs_intent_first_write.s',
+       'dtfs_intent_owned_arm.s',
+       'dtfs_intent_arm.s','dtfs_intent_verify.s',
+       'dtfs_intent_clean.s','dtfs_intent_mount_seal.s')
+expected=(''
+          ''
+          '' +
           ''.join((repo/'system/kernel/fs'/n).read_text() for n in names))
 assert (b/'kcore-asm/dtfs_runtime.s').read_text()==expected, (
     'v1567 requires exact production DTFS provider source')
@@ -92,11 +92,11 @@ for mode in ${V1567_FAULT_MODES:-$default_modes}; do
         tail -50 "$work/$mode.log" >&2
         exit 1
     }
-    grep -q 'physical DTVOL2 media unchanged after real guest test' \
+    grep -q 'physical DTVOL media unchanged after real guest test' \
         "$work/$mode.log" || {
         echo "FAIL v1567: DTC3 whole-image fingerprint absent: $mode" >&2
         exit 1
     }
     echo "PASS v1567: physically read $mode, guest oracle and tape SHA256"
 done
-echo 'PASS v1567: booted Type-551 torn DTVOL2 and DATA rejection matrix'
+echo 'PASS v1567: booted Type-551 torn DTVOL and DATA rejection matrix'

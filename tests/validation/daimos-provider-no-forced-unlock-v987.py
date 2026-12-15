@@ -21,10 +21,10 @@ assert 'setom   fs_provider_ready' not in acquire + wait
 assert 'setom   fs_provider_ready' in unlock
 assert 'pushj   17,proc_wakeup_event' in unlock
 assert serial.count('setom   fs_provider_ready') == 1
-fatal = proc.split('proc_fatal_close_current_v879:', 1)[1].split('proc_fatal_close_no_owner_v879:', 1)[0]
+fatal = proc.split('proc_fatal_close_current:', 1)[1].split('proc_fatal_close_no_owner:', 1)[0]
 assert 'pushj   17,file_close_all' in fatal
 assert 'pushj   17,proc_sleep_ticks' in fatal
-assert 'jrst    proc_fatal_close_retry_v879' in fatal
+assert 'jrst    proc_fatal_close_retry' in fatal
 assert 'fs_provider_ready' not in fatal
 assert 'mm_free' not in fatal
 print('v987: lease cannot be stolen or forcibly unlocked on refusal: PASS')

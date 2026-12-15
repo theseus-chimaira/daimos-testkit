@@ -3,11 +3,11 @@
         .text
         .globl main
         .globl __test_exit
-        .globl dtfs_intent_owned_arm_v1552
-        .globl dtfs_intent_arm_v1551
-        .globl dtfs_intent_verify_v1554
-        .globl dtfs_intent_clean_v1566
-        .globl dtfs_mark_unit_suspect_v1522
+        .globl dtfs_intent_owned_arm
+        .globl dtfs_intent_arm
+        .globl dtfs_intent_verify
+        .globl dtfs_intent_clean
+        .globl dtfs_mark_unit_suspect
         .globl mm_is_pinned
         .globl mm_extent_count
         .globl mm_arena_count
@@ -22,7 +22,7 @@ main:
         movei   2,0123
         movei   3,0456
         movei   4,base_v1552
-        pushj   17,dtfs_intent_owned_arm_v1552
+        pushj   17,dtfs_intent_owned_arm
         jumpn   1,fail_v1552
         skipn   arm_calls_v1552
         jrst    fail_v1552
@@ -40,7 +40,7 @@ do_second_v1552:
         movei   2,0123
         movei   3,0456
         movei   4,base_v1552
-        pushj   17,dtfs_intent_owned_arm_v1552
+        pushj   17,dtfs_intent_owned_arm
         jumpn   1,fail_v1552
         move    1,arm_calls_v1552
         caie    1,2
@@ -56,7 +56,7 @@ allocation_failure_v1552:
         movei   2,0123
         movei   3,0456
         movei   4,base_v1552
-        pushj   17,dtfs_intent_owned_arm_v1552
+        pushj   17,dtfs_intent_owned_arm
         camn    1,[-1]
         jrst    no_mm_no_arm_v1552
         jrst    fail_v1552
@@ -81,7 +81,7 @@ fail_v1552:
 ; Type-551 arm stub checks that the actual MM allocated the exact
 ; dynamic kernel scratch, that it remains pinned during I/O, and that
 ; allocation did not corrupt an independent data buffer.
-dtfs_intent_arm_v1551:
+dtfs_intent_arm:
         aos     arm_calls_v1552
         caie    1,2
         jrst    arm_failed_v1552
@@ -119,16 +119,16 @@ arm_failed_v1552:
         seto    1,
         popj    17,
 
-dtfs_intent_verify_v1554:
+dtfs_intent_verify:
         seto    1,
         popj    17,
 
 ; The historical v1552 physical-MM matrix does not run v1566 CLEAN.
 ; Keep the new compiled branch linked without pretending to seal RBN0.
-dtfs_intent_clean_v1566:
+dtfs_intent_clean:
         seto    1,
         popj    17,
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         seto    1,
         popj    17,
 

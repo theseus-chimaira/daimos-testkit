@@ -1,13 +1,13 @@
 ; Native real PDP-6 source-linked RBN0 DIRTY -> CLEAN raw transaction.
 ; Only physical Type-551 transfer, BCACHE and suspect callbacks are
 ; replaced with strict stateful test oracles. The production validator
-; and production dtfs_intent_clean_v1566 instructions are linked unchanged.
+; and production dtfs_intent_clean instructions are linked unchanged.
         .text
         .globl main
-        .globl dtfs_intent_clean_v1566
+        .globl dtfs_intent_clean
         .globl dtfs_dtc_read_jump
         .globl dtfs_dtc_write_jump
-        .globl dtfs_mark_unit_suspect_v1522
+        .globl dtfs_mark_unit_suspect
         .globl bcache_invalidate_all
         .globl __test_exit
 
@@ -81,7 +81,7 @@ case_missing_buffer_v1566:
         jrst    case_run_v1566
         setz    4,
 case_run_v1566:
-        pushj   17,dtfs_intent_clean_v1566
+        pushj   17,dtfs_intent_clean
         came    1,1(014)
         jrst    case_bad_v1566
         move    1,read_count_v1566
@@ -187,7 +187,7 @@ bad_physical_v1566:
         seto    1,
         popj    17,
 
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         caie    1,2
         jrst    bad_poison_v1566
         caie    2,0400000

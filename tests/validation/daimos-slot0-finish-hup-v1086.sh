@@ -8,7 +8,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-slot0-finish-hup-v1086.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
-    printf '.text\n.globl proc_finish_slot\n.globl proc_finish_service_v881\n'
+    printf '.text\n.globl proc_finish_slot\n.globl proc_finish_service\n'
     printf '.equ PROC_WORDS,3\n.equ PROC_TRANSITION_RH,0200000\n'
     printf '.equ PROC_STATE_LH_MASK,0700000\n'
     printf '.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FDCTL_OFFSET,024\n'
@@ -40,7 +40,7 @@ cat "$self/daimos-slot0-finish-hup-v1086.s" "$work/stubs.s" > "$work/test.s"
     --exec-mode step --start 1000 --step-limit 320000 --timeout 25 \
     --workdir "$work/run" --name slot0-finish-hup-v1086 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" "$work/test.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" "$work/test.s" \
     > "$work/log" 2>&1 || {
         tail -70 "$work/log" >&2
         exit 1

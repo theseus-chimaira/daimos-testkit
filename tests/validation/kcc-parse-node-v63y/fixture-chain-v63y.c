@@ -30,9 +30,9 @@ static unsigned match(kword_t *p,const char *s)
             bad=1;
     return 1+(n+5)/6;
 }
-int dsys_exec(struct sys_exec_v1 *p)
+int dsys_exec(struct sys_exec_args *p)
 {
-    unsigned i,words=SYS_EXEC_V1_FIXED_WORDS,n;
+    unsigned i,words=SYS_EXEC_FIXED_WORDS,n;
     kword_t *raw=(kword_t *)p;
     ++calls;
     if(p->argc!=(unsigned)expected || p->envc!=0) bad=1;
@@ -42,7 +42,7 @@ int dsys_exec(struct sys_exec_v1 *p)
         if(!n) return -1;
         words+=n;
     }
-    if(p->version_words!=SYS_RUN_HEADER(SYS_EXEC_VERSION_2,words)) bad=1;
+    if(p->version_words!=SYS_RUN_HEADER(SYS_EXEC_VERSION,words)) bad=1;
     return -1;
 }
 size_t strlen(char *s)

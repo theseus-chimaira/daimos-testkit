@@ -4,14 +4,14 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__request
-        pushj 17,proc_swap_exchange_pure_v785
+        pushj 17,proc_swap_exchange_pure
         jumpn 1,fail
         move 1,__sequence
         caie 1,012
         jrst fail
         setzm __sequence
         movei 1,__empty
-        pushj 17,proc_swap_exchange_pure_v785
+        pushj 17,proc_swap_exchange_pure
         jumpn 1,fail
         skipn __sequence
         jrst pass
@@ -34,8 +34,8 @@ proc_swap_reload_pure:
         movem 4,__sequence
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __request: .word 01234

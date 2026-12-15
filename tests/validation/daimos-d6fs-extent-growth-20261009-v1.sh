@@ -37,7 +37,7 @@ libgcc=$($cc -print-libgcc-file-name)
         "$obj/test.dobj" "$libgcc"
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty" \
-        "$self/../../tools/pty-run-v1.c"
+        "$self/../../tools/pty-run.c"
 cat > "$work/probes" <<'PROBES'
 probe d6fs-extent-growth
 command /CONFIG/D6EXTEND.TEST; ECHO STATUS:$?
@@ -52,7 +52,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         SIMH_DCS0_PORT="$dcs_port" SIMH_GE0_PORT="$ge_port" \
         D6FS_EXTRA_ARGS="-f /CONFIG/D6EXTEND.TEST:$obj/test.dxr:555:dxr" >/dev/null
 
-"$self/../../tools/daimos-simh-harness-v4.sh" \
+"$self/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" --dofile "$build/boot.ini" \
         --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
         --timeout 180 --boot-timeout 90 \

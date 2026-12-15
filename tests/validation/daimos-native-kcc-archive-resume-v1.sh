@@ -32,7 +32,7 @@ if [ "$rc" -ne 0 ]; then
     grep -q '^d6fsck: selected superblock .* state=DIRTY$' "$work/fsck-v1.log"
 fi
 mkdir -p "$work/fixtures/completed-v1"
-cc -std=c99 -O2 -Wall -Wextra -I"$DAIMOS_REPO/tools/host" -o "$work/extract-path-v1" "$repo/tools/d6fs-extract-path-v1.c"
+cc -std=c99 -O2 -Wall -Wextra -I"$DAIMOS_REPO/tools/host" -o "$work/extract-path" "$repo/tools/d6fs-extract-path.c"
 python3 - "$old" "$work" <<'PY'
 import hashlib
 from pathlib import Path
@@ -48,7 +48,7 @@ assert all((old/'reference-v1'/n).is_file() for n in objects)
 with (work/'extract-v1.log').open('w') as log:
     for name in source_names+objects:
         output = completed/name
-        subprocess.run([str(work/'extract-path-v1'), str(old/'boot/disk'), '/OPTION/SOURCE/KCC/BUILD/'+name, str(output)], check=True, stderr=log)
+        subprocess.run([str(work/'extract-path'), str(old/'boot/disk'), '/OPTION/SOURCE/KCC/BUILD/'+name, str(output)], check=True, stderr=log)
         reference = old/('fixtures/completed-v1' if name.endswith('.S') else 'reference-v1')/name
         assert output.read_bytes()==reference.read_bytes(), name
 names=source_names+objects
@@ -68,4 +68,4 @@ PY
 python3 "$repo/tests/validation/daimos-native-kcc-probe-limits-v1.py" "$DAIMOS_REPO" "$work/probes"
 export KCC_DOBJ_REF_V1=$old/reference-v1
 DCS_PORT=${DCS_PORT:-33195} GE_PORT=${GE_PORT:-47195} python3 "$repo/tests/validation/daimos-native-kcc-resume-assignment-v1.py" "$KCC_ORIGINAL_BUILD" "$work/fixtures" "$work" "$KCC_RESUME_RUNTIME" "$KCC_ASSIGNMENT_CANDIDATE_V1" > "$work/prepare.log" 2>&1 || { tail -12 "$work/prepare.log"; exit 1; }
-sh "$repo/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"
+sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"

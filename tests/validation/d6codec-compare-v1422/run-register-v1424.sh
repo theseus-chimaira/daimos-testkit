@@ -1,6 +1,7 @@
 #!/bin/sh
 # Native standalone acceptance for the register-resident block codec.
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_REPO:?}"
 : "${DAIMOS_BUILD_DXR_DIR:?}"
 PDP10_PREFIX=${PDP10_PREFIX:-"$HOME/cross"}
@@ -13,9 +14,9 @@ python3 -B "$testkit/tests/validation/d6codec-block-v1421/generate-v1421.py" \
     "$DAIMOS_BUILD_DXR_DIR" "$work"
 python3 -B "$testkit/tests/validation/d6codec-compare-v1422/generate-errors-v1422.py" \
     "$work/errors"
-engine="$DAIMOS_REPO/system/kernel/core/d6codec_block_core_v1424.s"
-adapter="$DAIMOS_REPO/system/kernel/core/d6codec_block_vfs_v1424.s"
-crt="$testkit/tests/validation/daimos-test-crt0-v1.s"
+engine="$retired/system/kernel/core/d6codec_block_core_register.s"
+adapter="$retired/system/kernel/core/d6codec_block_vfs_register.s"
+crt="$testkit/tests/validation/daimos-test-crt0.s"
 
 for task in normal_verify zeros_verify literal_verify overlap_verify \
             worst_verify normal_refill literal_refill overlap_refill; do

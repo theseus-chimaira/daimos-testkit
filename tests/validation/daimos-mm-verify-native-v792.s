@@ -6,12 +6,12 @@ main:
  movei 1,02000
  movei 2,1
  movei 3,04000
- pushj 17,mm_process_verify_pinned_v792
+ pushj 17,mm_process_verify_pinned
  jumpn 1,fail_first
  movei 1,02000
  movei 2,2
  movei 3,04000
- pushj 17,mm_process_verify_pinned_v792
+ pushj 17,mm_process_verify_pinned
  camn 1,[-1]
  jrst check_pin
  jrst fail
@@ -20,7 +20,7 @@ check_pin:
  movei 1,02000
  movei 2,1
  movei 3,04000
- pushj 17,mm_process_verify_pinned_v792
+ pushj 17,mm_process_verify_pinned
  camn 1,[-1]
  jrst pass
  jrst fail

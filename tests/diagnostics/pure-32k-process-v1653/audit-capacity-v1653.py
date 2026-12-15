@@ -31,9 +31,9 @@ def check(on_map, off_map, on_core, off_core, on_stream, off_stream,
     assert root_on == root_off, "KCORE symbol map changed across PURE selection"
     assert stream_on == stream_off, "permanent KCORE bytes changed"
     assert on["__kcore_low_end"] == off["__kcore_low_end"] == 0o24253
-    assert "proc_pure_mres_package_v1612" in on
-    assert "proc_pure_mres_package_v1612" not in off
-    for symbol in ("dtfs_mres_package", "proc_swap_mres_package_v481",
+    assert "proc_pure_mres_package" in on
+    assert "proc_pure_mres_package" not in off
+    for symbol in ("dtfs_mres_package", "proc_swap_mres_package",
                    "monitorfs_mres_package"):
         assert symbol in on and symbol in off, symbol
     on_end = on["__kinit_image_end"]

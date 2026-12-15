@@ -35,20 +35,20 @@ def main():
     parser.add_argument("work", type=Path)
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
-    crt = ROOT / "tests/validation/daimos-test-crt0-v1.s"
+    crt = ROOT / "tests/validation/daimos-test-crt0.s"
     p10run = Path.home() / "cross/bin/p10run"
     representatives = (
         "kcore", "d6fs-mres", "monitorfs-mres",
-        "swap-mres-v481", "tape-mres")
+        "swap-mres", "tape-mres")
     for file in representatives:
         source = list(grouped.dxr.load(args.dxr_dir / (file + ".dxr")))
         for codec, module, version, engine_name, adapter_name in (
-            ("grouped", grouped, "v1420", "d6codec_stream_v1420.s",
-             "d6codec_vfs_v1420.s"),
-            ("block", block, "v1421", "d6codec_block_stream_v1421.s",
-             "d6codec_block_vfs_v1421.s"),
-            ("register", block, "v1424", "d6codec_block_core_v1424.s",
-             "d6codec_block_vfs_v1424.s")
+            ("grouped", grouped, "v1420", "d6codec_stream_fastpath.s",
+             "d6codec_vfs_fastpath.s"),
+            ("block", block, "v1421", "d6codec_block_stream.s",
+             "d6codec_block_vfs_state.s"),
+            ("register", block, "v1424", "d6codec_block_core_register.s",
+             "d6codec_block_vfs_register.s")
         ):
             packed = module.encode(source)
             if codec in ("block", "register") and block.decode(
@@ -64,8 +64,8 @@ def main():
                 "--timeout", "45", "--workdir", str(run),
                 "--name", "d6codec-full-%s-%s-v1422" % (codec, file),
                 "--expect", "__test_exit=0", str(crt), str(fixture),
-                str(args.daimos / "system/kernel/core" / adapter_name),
-                str(args.daimos / "system/kernel/core" / engine_name)
+                str((Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core') / adapter_name),
+                str((Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core') / engine_name)
             ]
             result = subprocess.run(
                 command, capture_output=True, text=True, timeout=65)

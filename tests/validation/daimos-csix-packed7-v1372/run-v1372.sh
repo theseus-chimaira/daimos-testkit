@@ -108,7 +108,7 @@ for path in \
 done
 set -- "$@" "-I$PDP10_PREFIX/include"
 kcc -Pgnu99 -O -x=pdp6 -m=gas "$@" -S \
-    "$repo/userland/toolchain/csix_v1372.c" -o "$work/csix-native-v1372.s"
+    "$repo/userland/toolchain/csix.c" -o "$work/csix-native-v1372.s"
 das -F -C -O "$work/csix-native-v1372.dobj" "$work/csix-native-v1372.s"
 dlink --daimos-uuo-relax -b 020 \
     -o "$work/csix-native-v1372.dxr" -M "$work/csix-native-v1372.map" \
@@ -193,7 +193,7 @@ end
 EOF
 
 echo 'V1372 PHASE 5: native packed7 -> canonical editable C-SIX acceptance'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$repo" --dofile "$work/boot-v1372.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$work/probes-v1372" --isolate-media \

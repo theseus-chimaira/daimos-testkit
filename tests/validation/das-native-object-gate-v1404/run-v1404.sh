@@ -47,7 +47,7 @@ if data.count(old) != 4:
 Path(output).write_text(data.replace(old, new))
 PY
 echo 'V1404 PHASE 2: guest direct DXR and negative object gate'
-sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1404.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$here/probes-v1404.txt" --isolate-media \

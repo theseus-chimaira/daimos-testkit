@@ -63,7 +63,7 @@ def main():
         args.testkit / "tests/validation/d6codec-compare-v1422/"
         "measure-v1422.py")
     crt = (args.testkit /
-           "tests/validation/daimos-test-crt0-v1.s")
+           "tests/validation/daimos-test-crt0.s")
     allrows = []
     for state in args.states:
         for codec in args.codecs:

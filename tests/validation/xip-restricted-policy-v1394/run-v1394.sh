@@ -7,7 +7,7 @@ export TMPDIR="${TMPDIR:-$HOME/tmp}" PDP10_PREFIX
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-xip-policy-v1394.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
-src="$DAIMOS_REPO/system/kernel/proc/proc_xip_policy_v1394.c"
+src="$DAIMOS_REPO/system/kernel/proc/proc_xip_policy.c"
 hdr="$DAIMOS_REPO/system/kernel/proc"
 "${CC:-cc}" -std=c89 -Wall -Wextra -Werror \
     -I"$hdr" -I"$DAIMOS_REPO/system/kernel/core" \
@@ -34,6 +34,6 @@ esac
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/guest" --name xip-policy-v1394 \
     --expect __test_exit=0 \
-    "$here/../daimos-test-crt0-v1.s" "$work/proc-xip-policy-v1394.s" \
+    "$here/../daimos-test-crt0.s" "$work/proc-xip-policy-v1394.s" \
     "$work/test-v1394.s"
 echo 'PASS v1394: native PDP-6 restricted-XIP policy'

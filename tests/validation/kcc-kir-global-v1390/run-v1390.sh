@@ -20,7 +20,7 @@ mkdir -p "$work"
 
 set +e
 PDP10_PREFIX="$PDP10_PREFIX" \
-  sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+  sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$base/boot-v1373.simh" \
     --pty-run "$TMPDIR/d6codec-fullboot-v1370/pty-run-v1370" \

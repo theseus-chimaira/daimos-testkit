@@ -14,7 +14,7 @@ import subprocess
 root = pathlib.Path(os.environ["DAIMOS_REPO"]).resolve()
 kernel = root / "system/kernel"
 boot = root / "system/boot/pdp6/Makefile"
-manifest_path = kernel / "arch/pdp6_source_map_v1605.mk"
+manifest_path = kernel / "arch/pdp6_source_map.mk"
 manifest = manifest_path.read_text(encoding="ascii")
 km = (kernel / "Makefile").read_text(encoding="ascii")
 bm = boot.read_text(encoding="ascii")
@@ -35,8 +35,8 @@ expected = {
     "DAIMOS_CPU_KFMT_SOURCE": "core/kfmt_pdp6.s",
 }
 
-assert "include arch/pdp6_source_map_v1605.mk" in km
-assert "include $(KERNEL_DIR)/arch/pdp6_source_map_v1605.mk" in bm
+assert "include arch/pdp6_source_map.mk" in km
+assert "include $(KERNEL_DIR)/arch/pdp6_source_map.mk" in bm
 assert "ifneq ($(DAIMOS_MACHINE),pdp6)" in manifest
 for name, source in expected.items():
     match = re.search(r"^" + name + r"\s*=\s*(\S+)\s*$", manifest, re.M)

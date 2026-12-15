@@ -25,8 +25,8 @@ dlink="$PDP10_PREFIX/bin/dlink"
 stdio="$PDP10_PREFIX/lib/gcc-lib/pdp10-dec-none/3.2/freestanding"
 libgcc=$("$gcc" -print-libgcc-file-name)
 
-for file in "$stdio/libp10stdio-v2.a" \
-            "$stdio/libp10stdio-daimos-v1.a" \
+for file in "$stdio/libp10stdio-integer.a" \
+            "$stdio/libp10stdio-daimos.a" \
             "$PDP10_PREFIX/pdp10-dec-none/include/p10stdio-daimos-v1.h" \
             "$libgcc"; do
     test -f "$file" || { echo "missing real GCC stdio: $file" >&2; exit 2; }
@@ -63,10 +63,10 @@ done
     -o "$obj/gcc-brk-heap-v1827.dxr" \
     -M "$obj/gcc-brk-heap-v1827.map" \
     "$obj/crt0.dobj" "$obj/brk-heap-v1827.dobj" \
-    "$obj/stdlib-v1827.dobj" "$libc_build/libc/memset-v1.dobj" \
+    "$obj/stdlib-v1827.dobj" "$libc_build/libc/memset.dobj" \
     "$libc_build/libc/memcpy.dobj" \
-    "$stdio/libp10stdio-daimos-v1.a" \
-    "$stdio/libp10stdio-v2.a" "$obj/syscall.dobj" "$libgcc"
+    "$stdio/libp10stdio-daimos.a" \
+    "$stdio/libp10stdio-integer.a" "$obj/syscall.dobj" "$libgcc"
 for symbol in malloc free calloc realloc dsys_brk; do
     grep -q "^$symbol[[:space:]]" "$obj/gcc-brk-heap-v1827.map" || {
         echo "GCC BRK heap did not link real $symbol" >&2
@@ -75,7 +75,7 @@ for symbol in malloc free calloc realloc dsys_brk; do
 done
 
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-    "$base/../../tools/pty-run-v1.c"
+    "$base/../../tools/pty-run.c"
 cat >"$probes" <<'EOF_PROBES'
 probe daimos-gcc-brk-heap-v1827
 command /CONFIG/GCCHEAP; ECHO STATUS:$?
@@ -97,7 +97,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     exit 1
 }
 
-"$base/../../tools/daimos-simh-harness-v4.sh" \
+"$base/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$build/system/boot/pdp6/boot.ini" \
     --pty-run "$pty" --login ROOT --probes "$probes" \

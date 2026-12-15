@@ -25,7 +25,7 @@ for variant in general strict; do
     done
     grep -Fq 'V1673 PASS RUN EXIT WAIT' \
         "$work/$variant-48-console.clean"
-    grep -q '^proc_pure_mres_package_v1612[[:space:]]' \
+    grep -q '^proc_pure_mres_package[[:space:]]' \
         "$work/$variant-build/kinit.map"
 done
 # Paired transcripts must come from separate simulator sessions.
@@ -40,9 +40,9 @@ case "$cmp_rc" in
     *) echo 'FAIL v1807: cannot compare guest transcripts' >&2; exit 1 ;;
 esac
 # Strict swapless has no disk SWAP service; GENERAL intentionally does.
-grep -q '^proc_swap_mres_package_v481[[:space:]]' \
+grep -q '^proc_swap_mres_package[[:space:]]' \
     "$work/general-build/kinit.map"
-if grep -q '^proc_swap_mres_package_v481[[:space:]]' \
+if grep -q '^proc_swap_mres_package[[:space:]]' \
     "$work/strict-build/kinit.map"; then
     echo 'FAIL v1807: STRICT guest linked disk SWAP service' >&2
     exit 1

@@ -24,7 +24,7 @@ case_loop_v1932:
         setzm   wakes_v1932
         setzm   waits_v1932
         setzm   fs_provider_ready
-        setzm   fs_provider_wait_event_v917
+        setzm   fs_provider_wait_event
         move    1,011
         lsh     1,036
         ior     1,[000301012345]
@@ -56,7 +56,7 @@ refused_v1932:
 check_release_v1932:
         skipn   fs_provider_ready
         jrst    fail_v1932
-        skipn   fs_provider_wait_event_v917
+        skipn   fs_provider_wait_event
         jrst    fail_v1932
         move    1,wakes_v1932
         caie    1,1
@@ -197,8 +197,8 @@ proc_current_slot: .word 2
 file_table: .word 0
         .globl fs_provider_ready
 fs_provider_ready: .word 1
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 1
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 1
         .globl proc_table
 proc_table: .word ptable_v1932
         .globl proc_high_slot
@@ -237,9 +237,9 @@ fcb_calls_v1932: .block 1
 __test_exit: .block 1
 
         .text
-        .globl proc_exec_reserve_v1933
-proc_exec_reserve_v1933:
+        .globl proc_exec_reserve
+proc_exec_reserve:
         jrst    kret_neg1
         .bss
-        .globl proc_exec_resv_head_v1933
-proc_exec_resv_head_v1933: .block 1
+        .globl proc_exec_resv_head
+proc_exec_resv_head: .block 1

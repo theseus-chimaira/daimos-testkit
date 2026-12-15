@@ -2,7 +2,7 @@
 #include "../test_sixbit.h"
 
 #define PATH_WORDS 5U
-#define RUN_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF SYS_RUN_FIXED_WORDS
 #define RUN_MAP_OFF (RUN_PATH_OFF + PATH_WORDS)
 #define RUN_WORDS (RUN_MAP_OFF + 4U)
 
@@ -18,13 +18,13 @@ static int
 spawn_child(int ready_fd)
 {
         kword_t block[RUN_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, RUN_WORDS);
+        run = (struct sys_run *)block;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, RUN_WORDS);
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->fdmap_count = 4UL;
         run->argc = 0UL;

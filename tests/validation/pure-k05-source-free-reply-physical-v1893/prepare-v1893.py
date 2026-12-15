@@ -13,13 +13,13 @@ def owner_free_return(kit, build, base, dxrcheck, objdump):
     m = runpy.run_path(str(kit / "tests/validation/"
                     "pure-k05-secondary-physical-v1845/prepare-v1845.py"))
     core = m["symbols"](build / "kcore.map")
-    pure = m["symbols"](build / "pure-mres-v1612.map")
+    pure = m["symbols"](build / "pure-mres.map")
     words = m["source_words"](build, dxrcheck)
-    obj = build / "proc_pure_full_v1611.dobj"
+    obj = build / "proc_pure_full.dobj"
     symbols = subprocess.check_output([str(objdump), "-t", str(obj)],
                                       encoding="ascii")
     found = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,"
-                       r"([0-7]{6})\s+proc_pure_ram_restore_v1391\s*$", symbols)
+                       r"([0-7]{6})\s+proc_pure_ram_restore\s*$", symbols)
     if len(found) != 1:
         raise ValueError("missing exact compiled FULL DOJB symbol offset")
     start = int(found[0], 8)
@@ -31,7 +31,7 @@ def owner_free_return(kit, build, base, dxrcheck, objdump):
         raise ValueError("original FULL source/rollback mm_free calls changed")
     # The first original source-linked call is mm_free(PACKED); the
     # later call belongs to the error cleanup mm_free(PROCESS).
-    call = pure["proc_pure_ram_restore_v1391"] + mm_free[0] - start
+    call = pure["proc_pure_ram_restore"] + mm_free[0] - start
     ret = call + 1
     if words.get(call) != (0o260740000000 | core["mm_free"]):
         raise ValueError("source call is not original PUSHJ 17,mm_free")
@@ -48,7 +48,7 @@ def prepare(kit, build, probe, work, dxrcheck, objdump):
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
             "33bf700218a73fefcb36ebb1f1d835c1817f3a291a642898ccb3cbd5d9039d8b":
         raise ValueError("v1893 fixed KCORE differs from accepted v1855")
-    if hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+    if hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
             "a0fb25c51cf1c57f4bc70ca1dc83d8b9ea39b1ac3ddb3bba7b9ffcea17e5b3fd":
         raise ValueError("v1893 opt-in PURE MRES differs from accepted v1855")
     m = runpy.run_path(str(kit / "tests/validation/"

@@ -45,7 +45,7 @@ if [ "$pad" = yes ]; then
     if [ "$2" = legacy ]; then
         d6lz -x "$w/padded.dxr" "$w/large.dxr"
     else
-        "$EXEC_V119_BUILD/d6block-v1464" -x "$w/padded.dxr" "$w/large.dxr"
+        "$EXEC_V119_BUILD/d6block" -x "$w/padded.dxr" "$w/large.dxr"
     fi
     target=$w/large.dxr
 fi

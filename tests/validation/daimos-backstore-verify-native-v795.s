@@ -5,24 +5,24 @@ main:
  hrli 17,-0400
  movei 1,1
  movei 2,3
- pushj 17,backstore_verify_allocated_v795
+ pushj 17,backstore_verify_allocated
  jumpn 1,fail
  ; Disabling new swap allocations must not reject existing bitmap owners.
  setzm backstore_enabled
  movei 1,1
  movei 2,3
- pushj 17,backstore_verify_allocated_v795
+ pushj 17,backstore_verify_allocated
  jumpn 1,fail
  movei 1,1
  movei 2,4
- pushj 17,backstore_verify_allocated_v795
+ pushj 17,backstore_verify_allocated
  camn 1,[-1]
  jrst check_bounds
  jrst fail
 check_bounds:
  movei 1,044
  movei 2,1
- pushj 17,backstore_verify_allocated_v795
+ pushj 17,backstore_verify_allocated
  camn 1,[-1]
  jrst pass
  jrst fail

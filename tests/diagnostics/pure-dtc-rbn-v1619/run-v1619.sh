@@ -49,7 +49,7 @@ for scenario in near reverse; do
         --start 1000 --timeout "${PURE_RBN_TIMEOUT_V1619:-180}" \
         --workdir "$work/run-$scenario" --name "dtc-rbn-$scenario-v1619" \
         --ini "$work/dtc.ini" --expect __test_exit=0 \
-        "$kit/validation/daimos-test-crt0-v1.s" \
+        "$kit/validation/daimos-test-crt0.s" \
         "$work/test-$scenario.s" \
         "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
         "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \

@@ -9,12 +9,12 @@
 
 #define RUN_PATH_WORDS 3U
 #define RUN_ARG_WORDS 2U
-#define RUN_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF SYS_RUN_FIXED_WORDS
 #define RUN_ARG0_OFF (RUN_PATH_OFF + RUN_PATH_WORDS)
 #define RUN_ARG1_OFF (RUN_ARG0_OFF + RUN_PATH_WORDS)
 #define RUN_MAP_OFF (RUN_ARG1_OFF + RUN_ARG_WORDS)
 #define RUN_BLOCK_WORDS (RUN_MAP_OFF + 3U)
-#define EXEC_BLOCK_WORDS (SYS_EXEC_V1_FIXED_WORDS + 2U * RUN_PATH_WORDS)
+#define EXEC_BLOCK_WORDS (SYS_EXEC_FIXED_WORDS + 2U * RUN_PATH_WORDS)
 
 static kword_t init_path[] = {
         12UL,
@@ -40,13 +40,13 @@ static int
 spawn_child(void)
 {
         kword_t block[RUN_BLOCK_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int i;
 
         for (i = 0U; i < RUN_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        run = (struct sys_run_v2 *)block;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        run = (struct sys_run *)block;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_BLOCK_WORDS);
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->pgrp = 0UL;
@@ -69,19 +69,19 @@ static int
 exec_self(void)
 {
         kword_t block[EXEC_BLOCK_WORDS];
-        struct sys_exec_v1 *exec;
+        struct sys_exec_args *exec;
         unsigned int i;
 
         for (i = 0U; i < EXEC_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        exec = (struct sys_exec_v1 *)block;
-        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION_2,
+        exec = (struct sys_exec_args *)block;
+        exec->version_words = SYS_RUN_HEADER(SYS_EXEC_VERSION,
             EXEC_BLOCK_WORDS);
         exec->argc = 1UL;
         exec->envc = 0UL;
         for (i = 0U; i < RUN_PATH_WORDS; ++i) {
-                block[SYS_EXEC_V1_FIXED_WORDS + i] = init_path[i];
-                block[SYS_EXEC_V1_FIXED_WORDS + RUN_PATH_WORDS + i] =
+                block[SYS_EXEC_FIXED_WORDS + i] = init_path[i];
+                block[SYS_EXEC_FIXED_WORDS + RUN_PATH_WORDS + i] =
                     init_path[i];
         }
         return dsys_exec(exec);

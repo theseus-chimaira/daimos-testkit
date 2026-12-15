@@ -220,7 +220,7 @@ daimos_v1589_reclaim_continue:
                 '        .globl daimos_v1584_swap_started\n' + source)
     cache.write_text(source)
 
-    store = root / 'storage/backstore_entry_v484.s'
+    store = root / 'storage/backstore_entry.s'
     source = store.read_text()
     anchor = 'daimos_v1588_in_request: .block 1\n'
     additions = ''

@@ -29,8 +29,8 @@ run_guest() {
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode go --start 1000 --timeout 30 --workdir "$work/$1" \
         --name "$1" --expect __test_exit=0 --examine diag_case_v1976 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" "$2" \
-        "$src/proc/exec_image_common_v1386.s" "$work/stub.s" \
-        "$src/proc/proc_swap_resident_v20261210_1.s" "$src/core/ret.s" "$work/test-native-v20261210_9.s"
+        "$kit/tests/validation/daimos-test-crt0.s" "$2" \
+        "$src/proc/exec_image_common.s" "$work/stub.s" \
+        "$src/proc/proc_swap_resident.s" "$src/core/ret.s" "$work/test-native-v20261210_9.s"
 }
 run_guest no-mutable-compression-v20261210_9 "$src/proc/exec_load.s"

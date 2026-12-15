@@ -25,7 +25,7 @@ def valid_order(t):
     drivers = ('.word dtc_minit,,tape_mres_package',
                '.word dsk_minit,,dsk_mres_package')
     root = '.word root_select_minit,,0'
-    swap = '.word proc_swap_minit_v481,,proc_swap_mres_package_v481'
+    swap = '.word proc_swap_minit,,proc_swap_mres_package'
     aux = '.word auxstore_minit,,0'
     if any(t.count(x)!=1 for x in (*drivers,root,swap,aux)):
         return False
@@ -36,7 +36,7 @@ def valid_order(t):
 if not valid_order(table):
     raise SystemExit('FAIL v1665: root/driver/swap/aux MINIT ordering')
 root='.word root_select_minit,,0'
-swap='.word proc_swap_minit_v481,,proc_swap_mres_package_v481'
+swap='.word proc_swap_minit,,proc_swap_mres_package'
 unsafe=table.replace(root,'TEMP-V1665',1).replace(swap,root,1)
 unsafe=unsafe.replace('TEMP-V1665',swap,1)
 if valid_order(unsafe):
@@ -108,7 +108,7 @@ for profile in 'auto 1 yes' 'tape 1 yes' 'disk 1 no' \
         --eval='print-v1665: ; @printf "%s\n" "$(MRES_PACKAGE_OBJS)"' \
         print-v1665)
     case "$output" in
-        *purev1612-mres.dobj*) actual=yes ;;
+        *pure-mres.dobj*) actual=yes ;;
         *) actual=no ;;
     esac
     if [ "$actual" != "$expected" ]; then
@@ -116,7 +116,7 @@ for profile in 'auto 1 yes' 'tape 1 yes' 'disk 1 no' \
         exit 1
     fi
     case "$output" in
-        *swapv481-mres.dobj*) : ;;
+        *swap-mres.dobj*) : ;;
         *) echo 'FAIL v1665: legacy SWAP MRES missing' >&2; exit 1 ;;
     esac
     echo "v1665: Make ROOT=$root PURE=$pure candidate=$actual PASS"

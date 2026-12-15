@@ -19,8 +19,8 @@ import os
 import sys
 p = Path(sys.argv[1])
 s = p.read_text()
-off = '.equ    PROC_OOM_BRK_ENABLED_V1000,0'
-on = '.equ    PROC_OOM_BRK_ENABLED_V1000,1'
+off = '.equ    PROC_OOM_BRK_ENABLED,0'
+on = '.equ    PROC_OOM_BRK_ENABLED,1'
 expected = os.environ.get('V1283_PRODUCTION_OOM_DEFAULT', '0')
 assert expected in ('0', '1'), 'invalid production OOM expectation'
 assert s.count(off) + s.count(on) == 1, 'ambiguous production OOM policy'

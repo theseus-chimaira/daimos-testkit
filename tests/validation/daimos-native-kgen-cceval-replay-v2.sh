@@ -29,4 +29,4 @@ PROBES
 # No logical-PC breakpoint is needed; Ctrl-E terminates only this replay.
 sed -e '/^go 020$/i set cpu history=8192' -e '/^exit$/i show cpu history=512' \
     "$work/boot/resume-build-v4.ini" > "$work/boot/kgen-replay-v2.ini"
-sh "$repo/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/kgen-replay-v2.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"
+sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/kgen-replay-v2.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"

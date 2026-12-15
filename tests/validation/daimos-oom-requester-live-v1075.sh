@@ -238,8 +238,8 @@ import os
 import sys
 p = Path(sys.argv[1])
 s = p.read_text()
-off = '.equ    PROC_OOM_BRK_ENABLED_V1000,0'
-on = '.equ    PROC_OOM_BRK_ENABLED_V1000,1'
+off = '.equ    PROC_OOM_BRK_ENABLED,0'
+on = '.equ    PROC_OOM_BRK_ENABLED,1'
 expected = os.environ.get('V1283_PRODUCTION_OOM_DEFAULT', '0')
 assert expected in ('0', '1'), 'invalid production OOM expectation'
 assert s.count(off) + s.count(on) == 1, 'ambiguous production OOM policy'
@@ -672,7 +672,7 @@ with Path(sys.argv[2]).open('a') as out:
             ('diag_timer_clock', 'proc_timer_clock'),
             ('diag_timer_next', 'proc_timer_next'),
             ('diag_sched_kick', 'proc_sched_kick'),
-            ('diag_last_reap_tick', 'proc_finish_last_tick_v881')):
+            ('diag_last_reap_tick', 'proc_finish_last_tick')):
         if sym in mapping:
             out.write('f07s_%s %s\n' % (label, mapping[sym]))
     if __import__('os').environ.get('V1214_INVALID_UUO_PROBE') == '1':
@@ -873,7 +873,7 @@ fi
 
 if [ "${V1226_SIMH_HISTORY:-0}" = 1 ]; then
     # Debug-only hardware instruction ring. Capture the direct caller of
-    # proc_swap_storage_invariant_v30 without modifying any guest state.
+    # proc_swap_storage_invariant without modifying any guest state.
     python3 - "$build/boot.ini" <<'PY'
 from pathlib import Path
 import sys

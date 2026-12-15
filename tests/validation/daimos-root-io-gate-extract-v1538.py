@@ -14,15 +14,15 @@ def main():
         raise SystemExit("usage: extractor DAIMOS_REPO OUTPUT_ASSEMBLY")
     repo = Path(sys.argv[1])
     output = Path(sys.argv[2])
-    src = (repo / "system/kernel/proc/proc_storage_runtime_v30.s").read_text()
-    start = "kcore_root_fs_io_failure_v1538:\n"
+    src = (repo / "system/kernel/proc/proc_storage_runtime.s").read_text()
+    start = "kcore_root_fs_io_failure:\n"
     assert src.count(start) == 1
     body = src[src.index(start):]
-    assert body.count("kcore_critical_device_lost_v1515:") == 1
+    assert body.count("kcore_critical_device_lost:") == 1
     assert body.count("halt    .") == 3
     output.write_text(
-        ".text\n.globl kcore_root_fs_io_failure_v1538\n"
-        ".globl kcore_critical_device_lost_v1515\n" + body)
+        ".text\n.globl kcore_root_fs_io_failure\n"
+        ".globl kcore_critical_device_lost\n" + body)
 
 
 if __name__ == "__main__":

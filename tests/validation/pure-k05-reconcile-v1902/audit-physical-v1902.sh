@@ -15,6 +15,6 @@ if (work/'physical.log').read_bytes().replace(b'\r',b'') != \
 PY
 python3 "$here/verify-physical-v1902.py" "$kit" "$V1902_BUILD" "$V1902_PHYSICAL_WORK"
 python3 "$here/negative-physical-v1902.py" "$kit" "$V1902_BUILD" "$V1902_PHYSICAL_WORK"
-sha256sum "$V1902_BUILD/kcore.dxr" "$V1902_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1902_BUILD/kcore.dxr" "$V1902_BUILD/pure-mres.dxr" \
     "$V1902_PHYSICAL_WORK/physical.clean"
 echo 'PASS v1902 original source-linked 48K native MM refusal physical audit'

@@ -81,8 +81,8 @@ check_transition:
 bad:    seto    1,
         popj    17,
 
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos     invariant_calls
         popj    17,
         .globl proc_swap_free_ok_v1683

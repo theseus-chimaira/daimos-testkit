@@ -3,7 +3,7 @@
 ; request descriptor and promote one pending descriptor exactly once.
         .text
         .globl main
-        .globl drm236_watchdog_tick_v1079
+        .globl drm236_watchdog_tick
         .globl storage_clock_tick
         .globl storage_clock_dsk_jump
         .globl storage_clock_drm_jump
@@ -19,7 +19,7 @@
 main:
         movei   0,dsk_tick_oracle_v1079
         hrrm    0,storage_clock_dsk_jump
-        movei   0,drm236_watchdog_tick_v1079
+        movei   0,drm236_watchdog_tick
         hrrm    0,storage_clock_drm_jump
         setzm   tick_calls_v1079
         setzm   wakes_v1079

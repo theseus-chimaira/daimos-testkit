@@ -43,11 +43,11 @@ order(out, 'movem   16,PROC_SWAP_BACKING_OFFSET(1)',
       'pushj   17,mm_unpin', 'pushj   17,mm_free',
       'hllzs   1(11)', 'movem   1,(12)',
       'addm    15,proc_swap_blocks_used',
-      'pushj   17,proc_storage_publish_v30',
+      'pushj   17,proc_storage_publish',
       'andcmi  1,PROC_TRANSITION_RH')
 assert 'jumpn   1,proc_swap_out_record_fail' in out
 order(failout, 'pushj   17,mm_unpin',
-      'jumpn   1,proc_swap_storage_invariant_v30',
+      'jumpn   1,proc_swap_storage_invariant',
       'proc_swap_out_record_fail:', 'pushj   17,backstore_free',
       'setzm   PROC_SWAP_BACKING_OFFSET(1)',
       'proc_swap_out_clear:')
@@ -58,8 +58,8 @@ order(inp, 'pushj   17,backstore_read', 'pushj   17,mm_unpin',
       'hrrm    1,1(11)', 'addm    1,proc_swap_blocks_used',
       'pushj   17,backstore_free', 'movem   14,(12)',
       'setzm   PROC_SWAP_BACKING_OFFSET(1)',
-      'pushj   17,proc_storage_publish_v30',
+      'pushj   17,proc_storage_publish',
       'andcmi  1,PROC_TRANSITION_RH')
-assert failin.count('jumpn   1,proc_swap_storage_invariant_v30') == 3
+assert failin.count('jumpn   1,proc_swap_storage_invariant') == 3
 assert 'jrst    proc_swap_in_drop_local' in failin
 print('v959: resident/disk record staging, validation, commit, rollback PASS')

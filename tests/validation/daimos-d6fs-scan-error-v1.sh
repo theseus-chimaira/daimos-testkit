@@ -20,5 +20,5 @@ src=${D6FS_NAMESPACE_SOURCE_V1:-$DAIMOS_REPO/system/kernel/fs/d6fs_provider_name
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
     --start 1000 --step-limit 100000 --timeout 15 --workdir "$work/run" \
     --name daimos-d6fs-scan-error-v1 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$self/daimos-d6fs-scan-error-v1.s" "$work/namespace.s"
+    "$self/daimos-test-crt0.s" "$self/daimos-d6fs-scan-error-v1.s" "$work/namespace.s"
 echo 'daimos-d6fs-scan-error-v1: PASS'

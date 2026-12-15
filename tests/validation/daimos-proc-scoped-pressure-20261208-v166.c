@@ -76,23 +76,23 @@ static unsigned int record(unsigned int pos,const kword_t *p)
 }
 static int launch(int rd,int wr,const char *mode,unsigned int flags)
 {
-        struct sys_run_v2 *r=(struct sys_run_v2 *)block;
-        kword_t arg[3];unsigned int pos=SYS_RUN_V2_FIXED_WORDS,n=0;
+        struct sys_run *r=(struct sys_run *)block;
+        kword_t arg[3];unsigned int pos=SYS_RUN_FIXED_WORDS,n=0;
         pos=record(pos,self);(void)u_s6_pack(arg,3,"V166");pos=record(pos,arg);
         (void)u_s6_pack(arg,3,mode);pos=record(pos,arg);
         if(rd>=0) {block[pos++]=SYS_RUN_FD_MAP(0,rd);++n;}
         if(wr>=0) {block[pos++]=SYS_RUN_FD_MAP(1,wr);++n;}
-        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,pos);
+        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,pos);
         r->flags=flags;r->pgrp=0;r->argc=2;r->envc=0;r->fdmap_count=n;
         return dsys_run(r);
 }
 static int exec_mid(void)
 {
-        struct sys_exec_v1 *r=(struct sys_exec_v1 *)block;
-        kword_t arg[3];unsigned int pos=SYS_EXEC_V1_FIXED_WORDS;
+        struct sys_exec_args *r=(struct sys_exec_args *)block;
+        kword_t arg[3];unsigned int pos=SYS_EXEC_FIXED_WORDS;
         pos=record(pos,self);(void)u_s6_pack(arg,3,"V166");pos=record(pos,arg);
         (void)u_s6_pack(arg,3,"MID");pos=record(pos,arg);
-        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION_2,pos);
+        r->version_words=SYS_RUN_HEADER(SYS_EXEC_VERSION,pos);
         r->argc=2;r->envc=0;
         return dsys_exec(r);
 }

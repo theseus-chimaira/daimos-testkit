@@ -50,7 +50,7 @@ def audit(guest):
     assert "F /SYSTEM/COMP " in manifest
     assert "F /SYSTEM/INIT " in manifest
     assert re.search(
-        r"(?m)^proc_pure_mres_package_v1612\s+[0-7]+$",
+        r"(?m)^proc_pure_mres_package\s+[0-7]+$",
         (build / "kinit.map").read_text(encoding="ascii"))
     module = runpy.run_path(str(Path(__file__).resolve().parent.parent /
         "pure-full-restore-v1638/audit-v1638.py"))

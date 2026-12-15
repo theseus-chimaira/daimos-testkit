@@ -1,0 +1,32 @@
+# Exercise the installed native overlay assembler, including line scratch.
+probe source-text
+command ECHO '.TEXT' > /SCRATCH/ASMPROBE.S; ECHO ASMSTATUS:$?
+contains ASMSTATUS:0
+end
+probe source-entry
+command ECHO '.ENTRY START' >> /SCRATCH/ASMPROBE.S; ECHO ASMSTATUS:$?
+contains ASMSTATUS:0
+end
+probe source-start
+command ECHO 'START: MOVEI 1,07' >> /SCRATCH/ASMPROBE.S; ECHO ASMSTATUS:$?
+contains ASMSTATUS:0
+end
+probe source-exit
+command ECHO 'UUO 040,0(1)' >> /SCRATCH/ASMPROBE.S; ECHO ASMSTATUS:$?
+contains ASMSTATUS:0
+end
+probe native-assemble
+command /OPTION/BASE/EXEC/DAS -O /SCRATCH/ASMPROBE.DXR /SCRATCH/ASMPROBE.S; ECHO ASMSTATUS:$?
+contains ASMSTATUS:0
+not_contains UUO ERROR
+timeout 140
+end
+probe native-run
+command /SCRATCH/ASMPROBE.DXR; ECHO RUNSTATUS:$?
+contains RUNSTATUS:7
+timeout 70
+end
+probe orderly-halt
+command HALT
+terminal eof
+end

@@ -3,14 +3,14 @@
 from pathlib import Path
 import sys
 repo,dest=map(Path,sys.argv[1:]);dest.mkdir(parents=True,exist_ok=True)
-p=repo/'system/kernel/proc/proc_pdp6.s';s=p.read_text();a='''proc_control_range_v130:
+p=repo/'system/kernel/proc/proc_pdp6.s';s=p.read_text();a='''proc_control_range:
         caile   1,041''';assert s.count(a)==1
-s=s.replace(a,'''proc_control_range_v130:
+s=s.replace(a,'''proc_control_range:
         cain   1,056
         jrst    proc_tree_term_v151
         caile   1,041''')
 # A distinct deferred-only entry preserves existing register-frame contract.
-a='''proc_event_fatal_other_defer_term_v926:
+a='''proc_event_fatal_other_defer_term:
         hlrz    1,(012)''';assert s.count(a)==1
 s=s.replace(a,'''proc_tree_queue_v151:
         push    17,010
@@ -19,7 +19,7 @@ s=s.replace(a,'''proc_tree_queue_v151:
         move    010,1
         movei   011,1                  ; mandatory TERM
         move    012,2                  ; validated descriptor
-proc_event_fatal_other_defer_term_v926:
+proc_event_fatal_other_defer_term:
         hlrz    1,(012)''')
 s+='''
         .text

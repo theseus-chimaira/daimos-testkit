@@ -42,7 +42,7 @@ python3 "$here/verify-v1845.py" "$kit" "$V1845_BUILD" "$work"
 python3 "$here/negative-v1845.py" "$here/verify-v1845.py" \
     "$kit" "$V1845_BUILD" "$work"
 sha256sum "$V1845_BUILD/kcore.dxr" \
-    "$V1845_BUILD/pure-mres-v1612.dxr" "$work/physical.clean"
+    "$V1845_BUILD/pure-mres.dxr" "$work/physical.clean"
 echo "PASS v1845: actual original PDP-6 physical DTC3 source loss and return"
 echo "v1845 physical evidence: $work"
 echo 'NOT ACCEPTED: all PI6 interleavings, controller-loss policy or K05 closure'

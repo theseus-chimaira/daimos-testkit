@@ -17,6 +17,6 @@ source="$DAIMOS_REPO/system/kernel/ipc/pipe.s"
     --exec-mode step --start 1000 --step-limit 150000 --timeout 15 \
     --workdir "$work/run" --name daimos-pipe-mountref-v19 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-pipe-mountref-v19.s" "$work/pipe-leaves.s" >/dev/null
 echo 'pipe-mountref-v19: PASS (TSFS mount 8 cannot acquire PIPE references)'

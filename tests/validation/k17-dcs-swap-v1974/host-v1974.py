@@ -39,7 +39,7 @@ def settle(token,coremap,examine,read,send,wait,output):
         ptr=read(sym(coremap,"proc_table"))
         vm=read(ptr+7)
         sched=read(ptr+8)
-        mode=read(sym(coremap,"proc_storage_runtime_v29"))
+        mode=read(sym(coremap,"proc_storage_runtime"))
         assert vm==8192<<18
         assert (read(mode)>>4)&3==1
         assert sched>>33==3 and sched&MASK==state["event"]

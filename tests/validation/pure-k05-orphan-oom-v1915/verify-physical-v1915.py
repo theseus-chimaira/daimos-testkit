@@ -26,18 +26,18 @@ def verify(kit, build, work):
     guest = (build.parent / "user/init-v1614.c").read_text(encoding="ascii")
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
        "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
-       hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+       hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
        "09f65d0ca272986b462c63580eae3c4006490004cd060529ce40f10a55949351":
         raise ValueError("original KCORE/PURE binaries are not source-identical")
     if want != {
             "pressure_gate":0o130000+user["v1901_term_gate"],
             "pressure_value":0o76543012765,
             "brk_target":0o130000,
-            "mm_fits_pc":core["mm_arena_fits_v1260"],
-            "fatal_pc":core["proc_fatal_close_current_v879"],
+            "mm_fits_pc":core["mm_arena_fits"],
+            "fatal_pc":core["proc_fatal_close_current"],
             "exit_pc":core["proc_exit_current"],
             "idle_pc":core["proc_idle_loop"],
-            "retry_pc":core["proc_finish_service_v881"],
+            "retry_pc":core["proc_finish_service"],
             "pi6_pc":core["proc_sched_pi_tick"]} or \
        term["wait_gate"] != want["pressure_gate"] or \
        e["process_table"] != 0o45700 or e["uarea"] != 0o47017:
@@ -223,7 +223,7 @@ def verify(kit, build, work):
                      "V1915_STAGE_LAST_PI6"),core["pdp10_pi_level6"])
     pc=pi6&0o777777
     if not core["proc_idle_loop"]<=pc<core[
-            "proc_finish_backoff_advance_v885"] or pi6&(0o10000<<18):
+            "proc_finish_backoff_advance"] or pi6&(0o10000<<18):
         raise ValueError("native last orphan PI6 did not interrupt idle")
     print("PASS v1915: source-built original parent BRK(0130000) capacity failure")
     print("PASS v1915: original MM arena fit request and requester-only native OOM")

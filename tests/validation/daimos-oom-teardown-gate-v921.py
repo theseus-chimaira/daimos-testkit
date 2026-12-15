@@ -45,7 +45,7 @@ def has_call(source, entry, target, window=20000):
 
 
 checks = [
-    ('proc', 'proc_event_fatal_other', 'file_close_all_at_v865'),
+    ('proc', 'proc_event_fatal_other', 'file_close_all_at'),
     ('proc', 'proc_event_fatal_other', 'proc_finish_slot'),
     ('proc', 'proc_finish_slot', 'proc_session_teardown'),
     ('proc', 'proc_finish_slot', 'vm_space_destroy'),
@@ -54,8 +54,8 @@ checks = [
     ('vm', 'vm_space_destroy', 'fs_provider_reg_call'),
     ('vm', 'vm_space_destroy', 'mm_free'),
     ('vm', 'vm_space_destroy', 'proc_swap_detach'),
-    ('file', 'file_close_all_at_v865', 'file_close_entry_v865'),
-    ('file', 'file_close_entry_v865', 'vfs_sync'),
+    ('file', 'file_close_all_at', 'file_close_entry'),
+    ('file', 'file_close_entry', 'vfs_sync'),
     ('mm', 'mm_free', 'mm_delete'),
 ]
 for src, entry, target in checks:
@@ -77,7 +77,7 @@ for symbol, value in (('PROC_WAIT_EVENT_LH', '020000'),
                       ('PROC_WAIT_LH_MASK', '060000')):
     assert re.search(r'^\s*\.equ\s+' + symbol + r',\s*' + value +
                      r'\s*$', text['proc'], re.M), 'wait encoding changed: '+symbol
-for entry in ('proc_finish_new_v881', 'proc_event_fatal_other',
+for entry in ('proc_finish_new', 'proc_event_fatal_other',
               ):
     part = asm_body('proc', entry)
     assert 'tlne    1,PROC_WAIT_LH_MASK' in part, (
@@ -88,7 +88,7 @@ for entry in ('proc_finish_new_v881', 'proc_event_fatal_other',
         'missing saved executive-continuation guard: ' + entry)
 
 assert 'backstore_free(first, blocks) != 0' in text['swap']
-assert 'proc_storage_publish_v30' in text['swap']
+assert 'proc_storage_publish' in text['swap']
 assert 'proc_swap_detach(int slot)' in text['swap']
 
 print('v921: faulting-process policy / direct finalizer / fatal gateway inventory PASS')

@@ -6,16 +6,16 @@
         .globl __test_exit
         .globl fs_provider_reg_call
         .globl fs_provider_ready
-        .globl fs_provider_wait_event_v917
+        .globl fs_provider_wait_event
         .globl fs_d6fs_service_jump
         .globl fs_dtfs_service_jump
         .globl fs_tsfs_service_jump
         .globl fs_memfs_service_jump
-        .globl proc_event_fatal_other_defer_term_v926
+        .globl proc_event_fatal_other_defer_term
         .globl proc_current_slot
         .globl file_table
         .globl proc_runq_add
-        .globl proc_event_fatal_other_done_v883
+        .globl proc_event_fatal_other_done
         .globl proc_wait_event
         .globl proc_wakeup_event
         .globl fs_mres_no_service
@@ -54,9 +54,9 @@ main:
         movem   0,stage_v1090
         move    0,[3,,0]              ; slot 2 owns the live lease
         movem   0,fs_provider_ready
-        setzm   fs_provider_wait_event_v917
+        setzm   fs_provider_wait_event
         ; The target is already asleep on the FS lease before TERM.
-        movei   0,fs_provider_wait_event_v917
+        movei   0,fs_provider_wait_event
         hrli    0,0320000             ; SLEEP + WAIT_EVENT
         movem   0,target_desc_v1090+2
         setzm   target_ctl_v1090
@@ -128,7 +128,7 @@ stopped_v1090:
         movei   0,3
         movem   0,stage_v1090
         setzm   target_ctl_v1090
-        movei   0,fs_provider_wait_event_v917
+        movei   0,fs_provider_wait_event
         hrli    0,0620000
         movem   0,target_desc_v1090+2
         pushj   17,send_term_v1090
@@ -148,7 +148,7 @@ interrupted_v1090:
         movem   0,stage_v1090
         setzm   target_ctl_v1090
         setzm   runq_count_v1090
-        movei   0,fs_provider_wait_event_v917
+        movei   0,fs_provider_wait_event
         hrli    0,0360000             ; SLEEP + WAIT_INTR
         movem   0,target_desc_v1090+2
         pushj   17,send_term_v1090
@@ -168,7 +168,7 @@ child_wait_v1090:
         movem   0,stage_v1090
         setzm   target_ctl_v1090
         setzm   runq_count_v1090
-        movei   0,fs_provider_wait_event_v917
+        movei   0,fs_provider_wait_event
         hrli    0,0340000             ; SLEEP + WAIT_CHILD
         movem   0,target_desc_v1090+2
         pushj   17,send_term_v1090
@@ -241,7 +241,7 @@ send_term_v1090:
         movei   010,4
         movei   011,1                 ; SYS_EVENT_TERM
         movei   012,target_desc_v1090
-        pushj   17,proc_event_fatal_other_defer_term_v926
+        pushj   17,proc_event_fatal_other_defer_term
         popj    17,
 args_v1090:
         movei   1,011
@@ -266,7 +266,7 @@ proc_runq_add:
         jrst    fail_v1090
         aos     runq_count_v1090
         popj    17,
-proc_event_fatal_other_done_v883:
+proc_event_fatal_other_done:
         setz    1,
         popj    17,
 proc_wait_event:
@@ -289,7 +289,7 @@ kconst_7_7: .word 7,,7
 proc_current_slot: .word 4
 file_table: .word 0
 fs_provider_ready: .word 1
-fs_provider_wait_event_v917: .word 1
+fs_provider_wait_event: .word 1
 target_desc_v1090: .block 3
 owner_ctl_v1090: .word 0
 owner_pad_v1090: .word 0
@@ -311,12 +311,12 @@ stage_v1090: .word 0
 __test_exit: .block 1
 
         .text
-        .globl proc_exec_reserve_v1933
+        .globl proc_exec_reserve
         .globl vfs_readonly
         .globl proc_swap_backing_busy
 ; This fixture tests ordinary dispatch only; reservation or mutation
 ; admission is outside the modeled request set and must never execute.
-proc_exec_reserve_v1933:
+proc_exec_reserve:
 vfs_readonly:
 proc_swap_backing_busy:
         halt .

@@ -21,7 +21,7 @@ if variant=='packed':
     s=s[:a]+'''static int
 dsh_operator(int ch)
 {
-        return dsh_charclass_v234(ch)&15;
+        return dsh_charclass(ch)&15;
 }
 
 '''+s[b:]
@@ -34,7 +34,7 @@ dsh_operator(int ch)
     code='''/* One counted SIXBIT record of six-bit class values. Reuse
  * the existing native record accessor; EOF is not a class. */
 int
-dsh_charclass_v234(int ch)
+dsh_charclass(int ch)
 {
         static const kword_t classes[]={64UL,
             '''+',\n            '.join(octal(w) for w in words)+'''};
@@ -51,7 +51,7 @@ else:
                          if classes[j]&flag) for i in (0,32))
     code='''/* Two 32-position lanes per class; no host-width assumption. */
 int
-dsh_charclass_v234(int ch)
+dsh_charclass(int ch)
 {
         static const kword_t bits[]={'''+', '.join(octal(x) for x in masks)+'''};
         unsigned int i;
@@ -71,16 +71,16 @@ b=s.index('/* Borrow a canonical',a)
 s=s[:a]+'''static int
 dsh_name_char(int ch,int first)
 {
-        return dsh_charclass_v234(ch)&(first?16:48);
+        return dsh_charclass(ch)&(first?16:48);
 }
 
 '''+s[b:]
-s=s.replace("if (ch >= '0' && ch <= '9') {","if (dsh_charclass_v234(ch)&32) {")
+s=s.replace("if (ch >= '0' && ch <= '9') {","if (dsh_charclass(ch)&32) {")
 p.write_text(s)
 p=d/'dsh_s6.c'
 p.write_text(p.read_text()+'\n'+code)
 p=d/'dsh.h'
 s=p.read_text()
 i=s.rindex('#endif')
-s=s[:i]+'int dsh_charclass_v234(int ch);\n'+s[i:]
+s=s[:i]+'int dsh_charclass(int ch);\n'+s[i:]
 p.write_text(s)

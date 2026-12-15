@@ -10,8 +10,8 @@ export PDP10_PREFIX TMPDIR
 testkit=$(CDPATH= cd -- "${DAIMOS_TESTKIT_REPO:-$(dirname "$0")/../../..}" && pwd -P)
 DAIMOS_KCC_SYMBOL_TEST_FLAG_V1392=-DDAIMOS_TEST_KCC_SYMBOL_FOLD_V1392=1
 export DAIMOS_KCC_SYMBOL_TEST_FLAG_V1392
-sh "$testkit/tests/validation/exec-image-full-backing-v1390/run-v1390.sh"
-asm="$TMPDIR/exec-image-full-backing-v1390-native/test-native-v1390.s"
+sh "$testkit/tests/validation/exec-image-full-backing/run.sh"
+asm="$TMPDIR/exec-image-full-backing-native/test-native-v1390.s"
 test -s "$asm"
 # Every swap_slots access in this fixture addresses the literal SLOT=1,
 # never a runtime AC-indexed address. This catches the old bad form when

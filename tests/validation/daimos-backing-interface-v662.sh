@@ -9,11 +9,11 @@ bridge=(root/'fs/fs_mres.s').read_text()
 monitor=(root/'fs/monitorfs_runtime.s').read_text()
 swap=(root/'proc/proc_swap_boot.c').read_text()
 header=(root/'storage/blockset.h').read_text()
-moved=root/'storage/backstore_io_v20261210_8.s'
+moved=root/'storage/backstore_io.s'
 if moved.exists():
     transfer=moved.read_text()
     for op in ('read','write'):
-        assert re.search(r'^backstore_'+op+r':\s*\nbackstore_'+op+r'_jump_v20261210_8:\s*\n\s*jrst\s+backstore_absent_v20261210_8',bridge,re.M)
+        assert re.search(r'^backstore_'+op+r':\s*\nbackstore_'+op+r'_jump_v20261210_8:\s*\n\s*jrst\s+backstore_absent',bridge,re.M)
         assert 'backstore_mres_'+op+'_v20261210_8:' in transfer
     assert 'blockset_runtime_service_call:\n        jrst    kret_neg1' in bridge
     assert 'jrst    backing_region_io' in transfer

@@ -37,11 +37,11 @@ def private_boot(build, out):
 
 def probe(build, out):
     core = symbols(build / "kcore.map")
-    pure = symbols(build / "pure-mres-v1612.map")
+    pure = symbols(build / "pure-mres.map")
     for symbol in ("proc_swap_reclaim", "mm_core_words"):
         if symbol not in core:
             raise ValueError("missing original KCORE symbol: " + symbol)
-    if "proc_pure_mres_reclaim_v1612" not in pure:
+    if "proc_pure_mres_reclaim" not in pure:
         raise ValueError("missing original PURE MRES service")
     source = (build / "../user/init-v1614.c").resolve().read_text(
         encoding="ascii")
@@ -79,7 +79,7 @@ def source_v1845(original, output):
 
 def read_probe(build, trace):
     core = symbols(build / "kcore.map")
-    pure = symbols(build / "pure-mres-v1612.map")
+    pure = symbols(build / "pure-mres.map")
     text = trace.read_text(encoding="ascii")
     if text.count("V1845_ORIGINAL_JRST\n") != 1 or \
             text.count("V1845_END_JRST\n") != 1:
@@ -95,7 +95,7 @@ def read_probe(build, trace):
     if instruction >> 27 != 0o254:
         raise ValueError("reclaim trampoline is not installed JRST")
     entry = instruction & 0o777777
-    base = entry - pure["proc_pure_mres_reclaim_v1612"]
+    base = entry - pure["proc_pure_mres_reclaim"]
     if not 0o20000 < base < 0o140000:
         raise ValueError("invalid installed PURE MRES base")
     print("v1845: current physical PURE base %06o, JRST target %06o" %
@@ -106,7 +106,7 @@ def read_probe(build, trace):
 
 def source_words(build, dxrcheck):
     image = subprocess.check_output([str(dxrcheck), "-d",
-                                     str(build / "pure-mres-v1612.dxr")],
+                                     str(build / "pure-mres.dxr")],
                                     encoding="ascii")
     result = {}
     for addr, data in re.findall(
@@ -133,10 +133,10 @@ def snapshot(core, label):
 
 def physical(build, out, base, dxrcheck):
     core = symbols(build / "kcore.map")
-    pure = symbols(build / "pure-mres-v1612.map")
+    pure = symbols(build / "pure-mres.map")
     words = source_words(build, dxrcheck)
-    call_target = pure["proc_pure_ram_restore_v1391"]
-    service_start = pure["proc_pure_mres_service_v1612"]
+    call_target = pure["proc_pure_ram_restore"]
+    service_start = pure["proc_pure_mres_service"]
     # The real linked service contains one direct PUSHJ to the original
     # bounded FULL transaction. Its following instruction is the actual
     # return breakpoint, never a position copied from an old build.
@@ -145,7 +145,7 @@ def physical(build, out, base, dxrcheck):
              words[addr] == (0o260740000000 | call_target)]
     if len(calls) != 1:
         raise ValueError("missing unique compiled service FULL call")
-    loader = pure["exec_image_full_bounded_v1391"]
+    loader = pure["exec_image_full_bounded"]
     if loader not in words:
         raise ValueError("missing compiled original bounded FULL loader")
     if not 0 < base + loader < 0o140000:

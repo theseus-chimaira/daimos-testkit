@@ -27,7 +27,7 @@ check_marker:
  hlrz 1,1
  caie 1,0640000
  jrst fail_5
- move 1,proc_finish_last_tick_v881
+ move 1,proc_finish_last_tick
  tlnn 1,0400000
  jrst fail_6
  move 1,__vm_calls
@@ -42,7 +42,7 @@ check_marker:
  jrst first_retry
  jrst fail_10
 first_retry:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,check_retry
  jrst fail_11
 check_retry:
@@ -61,7 +61,7 @@ check_retry:
  jrst fail_15
  ; Successful third free must discard the unpublished child, without
  ; running normal EXIT, HUP, child adoption, or parent WAIT notification.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,check_complete
  jrst fail_16
 check_complete:
@@ -95,7 +95,7 @@ check_hup:
  jrst final_noop
  jrst fail_24
 final_noop:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  move 1,__release_calls
  caie 1,3
  jrst fail_25
@@ -217,8 +217,8 @@ proc_table: .word __ptable
 proc_rt_owner: .word 0
 .globl proc_sched_kick
 proc_sched_kick: .word 0
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 .globl proc_timer_clock
 proc_timer_clock: .word 0
 __ptable:

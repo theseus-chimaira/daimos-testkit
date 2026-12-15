@@ -15,13 +15,13 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
     printf '.text\n.globl kret_zero\n.globl kret_one\n.globl kret_neg1\n'
     sed -n '/^kret_zero:$/,/^kret_busy:$/p' "$DAIMOS_REPO/system/kernel/core/ret.s" | sed '$d'
-    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+    sed -n '/^        \.globl  kret_restore7$/,/^        popj    17,$/p' \
         "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 300000 --timeout 20 \
     --workdir "$work/run" --name reaper-sched-v884 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-reaper-sched-v884.s" > "$work/log" 2>&1 || {
         tail -48 "$work/log" >&2
         exit 1

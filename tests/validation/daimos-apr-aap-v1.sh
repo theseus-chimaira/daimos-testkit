@@ -15,9 +15,9 @@ mkdir -p "$work"
 das="$PDP10_PREFIX/bin/das"
 dlink="$PDP10_PREFIX/bin/dlink"
 dxrconvert="$PDP10_PREFIX/bin/dxrconvert"
-aap="$AAP_PDP6_REPO/emu/pdp6_headless_v1"
+aap="$AAP_PDP6_REPO/emu/pdp6_headless"
 
-test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless_v1 >/dev/null
+test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless >/dev/null
 
 "$das" -C -F -O "$work/harness.dobj" "$self/daimos-apr-aap-v1.s"
 "$das" -C -F -O "$work/clk.dobj" "$DAIMOS_REPO/system/kernel/drivers/clk_io.s"

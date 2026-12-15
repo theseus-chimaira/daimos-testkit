@@ -29,7 +29,7 @@ import sys
 p = Path(sys.argv[1])
 s = p.read_text()
 if os.environ.get('DAIMOS_UAREA_TEST_FAIR_V884', '0') == '1':
-    needle = """        pushj   17,proc_finish_service_v881
+    needle = """        pushj   17,proc_finish_service
         move    3,1"""
     assert s.count(needle) == 1
     s = s.replace(needle, """        ; v884 temporary witness: a user remains runnable while
@@ -38,16 +38,16 @@ if os.environ.get('DAIMOS_UAREA_TEST_FAIR_V884', '0') == '1':
         jrst    daimos_test_no_runnable_v884
         aos     daimos_test_runnable_reaper_v884
 daimos_test_no_runnable_v884:
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         move    3,1""")
 if os.environ.get('DAIMOS_UAREA_TEST_QUERY_V886', '0') == '1':
-    needle = """        iorm    4,proc_finish_last_tick_v881 ; pending; no extra RAM word
+    needle = """        iorm    4,proc_finish_last_tick ; pending; no extra RAM word
         jrst    proc_finish_fail"""
     assert s.count(needle) == 1
-    s = s.replace(needle, """        iorm    4,proc_finish_last_tick_v881 ; pending; no extra RAM word
+    s = s.replace(needle, """        iorm    4,proc_finish_last_tick ; pending; no extra RAM word
         ; v886 test-only witness of actual pending owner and backoff.
         move    2,10
-        pushj   17,proc_control_getteardown_v886
+        pushj   17,proc_control_getteardown
         skipn   daimos_test_diag_first_v886
         movem   1,daimos_test_diag_first_v886
         movem   1,daimos_test_diag_latest_v886
@@ -61,7 +61,7 @@ if os.environ.get('DAIMOS_UAREA_TEST_DETAIL_V887', '0') == '1':
         ; altering the pin or releasing the process.
         move    2,10
         iori    2,0400
-        pushj   17,proc_control_getteardown_v886
+        pushj   17,proc_control_getteardown
         movem   1,daimos_test_detail_v887
         jrst    proc_finish_fail""")
 if os.environ.get('DAIMOS_UAREA_TEST_MODE', 'current') == 'noncurrent':

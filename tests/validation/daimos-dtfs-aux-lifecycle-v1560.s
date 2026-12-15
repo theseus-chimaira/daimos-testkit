@@ -5,15 +5,15 @@
         .globl __test_exit
         .globl vfs_mount_found
         .globl vfs_unmount_after_prepare
-        .globl vfs_dtfs_quiesce_end_v1562
-        .globl vfs_dtfs_aux_empty_v1560
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_dtfs_quiesce_end
+        .globl vfs_dtfs_aux_empty
+        .globl vfs_mount_aux_base
         .globl vfs_mount_limit
         .globl vfs_mount_target_base
         .globl vfs_mount_root_base
         .globl vfs_mount_policy
         .globl vfs_namespace_root
-        .globl vfs_unmount_owner_check_v1523
+        .globl vfs_unmount_owner_check
         .globl file_unlock_mount
         .globl vfs_mount_retire_slot
         .globl kret_zero
@@ -41,10 +41,10 @@ next_case_v1560:
         cain    1,1
         jrst    no_aux_v1560
         movei   1,aux_v1560
-        movem   1,vfs_mount_aux_base_v1560
+        movem   1,vfs_mount_aux_base
         jrst    slot_ready_v1560
 no_aux_v1560:
-        setzm   vfs_mount_aux_base_v1560
+        setzm   vfs_mount_aux_base
 slot_ready_v1560:
         move    7,2(010)               ; selected zero-based slot
         move    5,(010)                ; operation 0 mount, 1 unmount
@@ -123,7 +123,7 @@ bad_v1560:
         move    1,011
         popj    17,
 
-vfs_unmount_owner_check_v1523:
+vfs_unmount_owner_check:
         movei   2,1(7)
         came    1,2
         jrst    kret_neg1
@@ -137,7 +137,7 @@ vfs_mount_retire_slot:
         add     3,[root_v1560]
         setzm   (3)
         jrst    kret_zero
-vfs_dtfs_quiesce_end_v1562:
+vfs_dtfs_quiesce_end:
         ; v1560-only fixture: the zero flag must bypass this service.
         jrst    kret_neg1
         .globl fs_provider_reg_call
@@ -160,7 +160,7 @@ kconst_2_2: .word 0000002000002
 kconst_3_3: .word 3,,3
 vfs_mount_target_base: .word target_v1560
 vfs_mount_root_base: .word root_v1560
-vfs_mount_aux_base_v1560: .word aux_v1560
+vfs_mount_aux_base: .word aux_v1560
 vfs_mount_limit: .word 2
 vfs_mount_policy: .word 0
 vfs_namespace_root: .word 070101000000
@@ -174,5 +174,5 @@ retire_count_v1560: .word 0
 __test_exit: .block 1
 
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1

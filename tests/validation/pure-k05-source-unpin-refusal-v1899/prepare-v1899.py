@@ -17,14 +17,14 @@ def prepare(kit, build, probe, prior, work, dxrcheck, objdump):
                         "pure-k05-real-free-refusal-v1894/prepare-v1894.py"))
     v1894["read"](kit, build, probe, prior, work, dxrcheck, objdump)
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     physical_base = base["read_probe"](build, probe)
     linked = base["source_words"](build, dxrcheck)
-    object_path = build / "proc_pure_full_v1611.dobj"
+    object_path = build / "proc_pure_full.dobj"
     symbols = subprocess.check_output([str(objdump), "-t", str(object_path)],
                                       encoding="ascii")
     first = re.findall(r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,"
-                       r"([0-7]{6})\s+proc_pure_ram_restore_v1391\s*$", symbols)
+                       r"([0-7]{6})\s+proc_pure_ram_restore\s*$", symbols)
     reloc = subprocess.check_output([str(objdump), "-r", str(object_path)],
                                     encoding="ascii")
     unpins = [int(n, 8) for n in re.findall(
@@ -34,7 +34,7 @@ def prepare(kit, build, probe, prior, work, dxrcheck, objdump):
     if len(first) != 1 or unpins != [0o655, 0o662, 0o746, 0o766] or \
             frees != [0o674, 0o755]:
         raise ValueError("original FULL source/target unpin/free relocations changed")
-    func = pure["proc_pure_ram_restore_v1391"]
+    func = pure["proc_pure_ram_restore"]
     obj_func = int(first[0], 8)
     def native(offset, symbol):
         vma = func + offset - obj_func

@@ -13,9 +13,9 @@ PURE_SHA = "09bcb71e4cbb172222f6389153c27293353fdaf6d3210eeef4630ed06de934f2"
 def verify(kit, build, work):
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != KCORE_SHA:
         raise ValueError("fixed original KCORE grew or changed unexpectedly")
-    if hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != PURE_SHA:
+    if hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != PURE_SHA:
         raise ValueError("not exact v1900 updated terminal PURE MRES")
-    terminal = (build / "pure-terminal-v1666.s").read_text(encoding="ascii")
+    terminal = (build / "pure-terminal.s").read_text(encoding="ascii")
     for part in ("ppure_detach_target_v1900:",
                  "camle   4,mm_extent_capacity",
                  "ppure_detach_postfree_scan_v1900:"):

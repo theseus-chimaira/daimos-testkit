@@ -23,6 +23,6 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)
     --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
     --workdir "$work/run" --name daimos-swap-mount16-pdp6-v10 \
     --expect __test_exit=0 \
-    "$here/../../validation/daimos-test-crt0-v1.s" \
+    "$here/../../validation/daimos-test-crt0.s" \
     "$here/test.s" "$work/unpack.s" >/dev/null
 printf '%s\n' 'daimos-swap-mount16-pdp6-v10: PASS (16th mount provider reconstruction and missing-root rejection)'

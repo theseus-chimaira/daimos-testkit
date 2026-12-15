@@ -3,7 +3,7 @@
         .text
         .globl main
         .globl __test_exit
-        .globl tape_watchdog_tick_v1089
+        .globl tape_watchdog_tick
         .globl storage_state
         .globl dtc_search_retries
         .globl mfsdev_storage_errors
@@ -21,26 +21,26 @@ main:
         movem   0,dtc_search_retries
         movei   0,0200
         movem   0,storage_state
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,dtc_search_retries
         caie    0,2
         jrst    fail_v1089
         setzm   storage_state
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,dtc_search_retries
         caie    0,2
         jrst    fail_v1089
         ; DSK read -3 is owned by another module and must not be aged.
         movni   0,3
         movem   0,storage_state
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,dtc_search_retries
         caie    0,2
         jrst    fail_v1089
 
         ; DTC read: no early wake, then error after the exact two ticks.
         setom   storage_state
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,dtc_search_retries
         caie    0,1
         jrst    fail_v1089
@@ -48,7 +48,7 @@ main:
         jrst    dtc_pending_v1089
         jrst    fail_v1089
 dtc_pending_v1089:
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,storage_state
         caie    0,7
         jrst    fail_v1089
@@ -61,7 +61,7 @@ dtc_pending_v1089:
         move    0,mfsdev_storage_errors
         caie    0,1
         jrst    fail_v1089
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,wake_count_v1089
         caie    0,1                   ; no second completion
         jrst    fail_v1089
@@ -71,7 +71,7 @@ dtc_pending_v1089:
         movem   0,storage_state
         movei   0,1
         movem   0,dtc_search_retries
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,mfsdev_storage_errors
         caie    0,2
         jrst    fail_v1089
@@ -81,7 +81,7 @@ dtc_pending_v1089:
         movem   0,storage_state
         movei   0,1
         movem   0,dtc_search_retries
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,mfsdev_storage_errors+1
         caie    0,1
         jrst    fail_v1089
@@ -89,7 +89,7 @@ dtc_pending_v1089:
         movem   0,storage_state
         movei   0,1
         movem   0,dtc_search_retries
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,mfsdev_storage_errors+1
         caie    0,2
         jrst    fail_v1089
@@ -104,7 +104,7 @@ dtc_pending_v1089:
         movei   0,1
         movem   0,storage_state
         setzm   dtc_search_retries
-        pushj   17,tape_watchdog_tick_v1089
+        pushj   17,tape_watchdog_tick
         move    0,wake_count_v1089
         caie    0,4
         jrst    fail_v1089

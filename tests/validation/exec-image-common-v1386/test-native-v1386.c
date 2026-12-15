@@ -22,8 +22,8 @@
 #define SENTINEL_V1386 03777777UL
 #define RELOC_WORDS_V1386 ((FULL_IMAGE_V1386 + 043UL) / 044UL)
 
-extern int exec_image_inspect_v1386(kword_t, kword_t, kword_t *);
-extern int exec_image_apply_v1386(kword_t, kword_t, kword_t *,
+extern int exec_image_inspect(kword_t, kword_t, kword_t *);
+extern int exec_image_apply(kword_t, kword_t, kword_t *,
     kword_t);
 
 kword_t __test_exit;
@@ -116,7 +116,7 @@ vfs_read_words(kword_t vnode, unsigned int offset, kword_t *dst,
 }
 
 int
-d6codec_decode_vfs_v1458(kword_t vnode, unsigned int off,
+d6codec_decode_vfs(kword_t vnode, unsigned int off,
     unsigned int compressed_words, kword_t packed)
 {
         unsigned int i;
@@ -172,7 +172,7 @@ check_mode_v1386(int mode, int want_prefix)
         reset_v1386(mode);
         for (i = 0U; i < 4U; ++i)
                 meta[i] = 012345UL;
-        rc = exec_image_inspect_v1386(VNODE_V1386, file_size_v1386(),
+        rc = exec_image_inspect(VNODE_V1386, file_size_v1386(),
             meta);
         diag_meta0_v1386 = meta[0];
         diag_meta1_v1386 = meta[1];
@@ -191,7 +191,7 @@ check_mode_v1386(int mode, int want_prefix)
             (meta[3] & 0777777UL) !=
                 ((mode == 2 || mode == 9) ? 3UL : 0UL))
                 return 2;
-        rc = exec_image_apply_v1386(VNODE_V1386,
+        rc = exec_image_apply(VNODE_V1386,
             IMAGE_BASE_V1386, meta, want_prefix ?
             PURE_PREFIX_V1386 : 0UL);
         if (want_prefix && (mode == 2 || mode == 9)) {
@@ -233,7 +233,7 @@ check_invalid_v1386(int mode)
         reset_v1386(mode);
         for (i = 0U; i < 4U; ++i)
                 meta[i] = 073231UL;
-        rc = exec_image_inspect_v1386(VNODE_V1386, file_size_v1386(),
+        rc = exec_image_inspect(VNODE_V1386, file_size_v1386(),
             meta);
         if (rc != -1)
                 return 1;
@@ -270,19 +270,19 @@ main(void)
         read_fault_v1386 = 1;
         {
                 kword_t meta[4];
-                if (exec_image_inspect_v1386(VNODE_V1386,
+                if (exec_image_inspect(VNODE_V1386,
                     file_size_v1386(), meta) != -1)
                         return 0601;
                 read_fault_v1386 = 2;
-                if (exec_image_inspect_v1386(VNODE_V1386,
+                if (exec_image_inspect(VNODE_V1386,
                     file_size_v1386(), meta) != -1)
                         return 0602;
                 read_fault_v1386 = 0;
-                if (exec_image_inspect_v1386(VNODE_V1386,
+                if (exec_image_inspect(VNODE_V1386,
                     file_size_v1386(), meta) != 0)
                         return 0603;
                 read_fault_v1386 = 3;
-                if (exec_image_apply_v1386(VNODE_V1386,
+                if (exec_image_apply(VNODE_V1386,
                     IMAGE_BASE_V1386, meta, PURE_PREFIX_V1386) != -1)
                         return 0604;
         }

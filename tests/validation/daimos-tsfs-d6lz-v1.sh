@@ -22,7 +22,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go \
     --start 1000 --timeout 20 --workdir "$work/run" --name daimos-tsfs-d6lz \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-tsfs-d6lz-v1.s" \
     "$DAIMOS_REPO/system/kernel/core/d6lz_pdp6.s" \
     "$DAIMOS_REPO/system/kernel/fs/tsfs_runtime.s" \

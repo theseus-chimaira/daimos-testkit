@@ -4,11 +4,11 @@
         .text
         .globl main
         .globl __test_exit
-        .globl proc_swap_mres_service_v481
-        .globl proc_storage_expect_v30
+        .globl proc_swap_mres_service
+        .globl proc_storage_expect
         .globl proc_swap_in
-        .globl proc_swap_exchange_pair_v826
-        .globl proc_swap_exchange_execute_v832
+        .globl proc_swap_exchange_pair
+        .globl proc_swap_exchange_execute
         .globl proc_event_apply
 
 main:
@@ -20,9 +20,9 @@ main:
         movei   1,3
         movem   1,proc_high_slot
         movei   1,proc_modes_v1610
-        movem   1,proc_storage_runtime_v29
+        movem   1,proc_storage_runtime
         movei   1,3
-        movem   1,proc_storage_runtime_v29+1
+        movem   1,proc_storage_runtime+1
         move    1,[0200000000000]
         movem   1,proc_table_v1610+5
         move    1,[02000,,0]
@@ -35,7 +35,7 @@ main:
         movem   1,proc_modes_v1610
         movei   1,0401
         movem   1,proc_sched_cursor
-        pushj   17,proc_swap_mres_service_v481
+        pushj   17,proc_swap_mres_service
         jumpn   1,fail1_v1610
         move    1,proc_sched_cursor
         caie    1,1
@@ -56,7 +56,7 @@ check_packed_record_v1610:
         jrst    fail6_v1610
         movei   1,1
         movei   2,2
-        pushj   17,proc_storage_expect_v30
+        pushj   17,proc_storage_expect
         jumpn   1,fail7_v1610
 
         ; DISK state must keep the original swap-in and READY_ONCE.
@@ -65,7 +65,7 @@ check_packed_record_v1610:
         setzm   proc_swap_pressure_ticks
         movei   1,0401
         movem   1,proc_sched_cursor
-        pushj   17,proc_swap_mres_service_v481
+        pushj   17,proc_swap_mres_service
         caie    1,01001
         jrst    fail10_v1610
         move    1,proc_sched_cursor
@@ -84,7 +84,7 @@ check_invalid_v1610:
         movem   1,proc_modes_v1610
         movei   1,0401
         movem   1,proc_sched_cursor
-        pushj   17,proc_swap_mres_service_v481
+        pushj   17,proc_swap_mres_service
         jumpn   1,fail14_v1610
         move    1,proc_sched_cursor
         caie    1,1
@@ -134,10 +134,10 @@ proc_swap_in:
         aos     disk_calls_v1610
         setz    1,
         popj    17,
-proc_swap_exchange_pair_v826:
+proc_swap_exchange_pair:
         seto    1,
         popj    17,
-proc_swap_exchange_execute_v832:
+proc_swap_exchange_execute:
         seto    1,
         popj    17,
 proc_event_apply:
@@ -157,8 +157,8 @@ proc_high_slot: .block 1
 proc_table: .block 1
         .globl proc_swap_records
 proc_swap_records: .block 1
-        .globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .block 2
+        .globl proc_storage_runtime
+proc_storage_runtime: .block 2
         .globl proc_timer_clock
 proc_timer_clock: .block 1
 disk_calls_v1610: .block 1

@@ -32,13 +32,13 @@ registers_v1700:
         movei   1,02000
         movei   2,1
         movei   3,06000
-        pushj   17,mm_process_verify_pinned_v792
+        pushj   17,mm_process_verify_pinned
         came    1,[-1]
         jrst    fail7_v1700
         movei   1,02000
         movei   2,2
         movei   3,04000
-        pushj   17,mm_process_verify_pinned_v792
+        pushj   17,mm_process_verify_pinned
         came    1,[-1]
         jrst    fail8_v1700
         move    1,[021,,01]           ; two pins, not exactly one
@@ -63,7 +63,7 @@ verify_v1700:
         movei   1,02000
         movei   2,1
         movei   3,04000
-        pushj   17,mm_process_verify_pinned_v792
+        pushj   17,mm_process_verify_pinned
         popj    17,
 setup_v1700:
         movei   1,1

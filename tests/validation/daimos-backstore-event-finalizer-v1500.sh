@@ -26,7 +26,7 @@ if text.count(begin) != 1 or end not in text.split(begin, 1)[1]:
 event = begin + text.split(begin, 1)[1].split(end, 1)[0]
 header = '''        .text
         .globl proc_finish_slot
-        .globl proc_finish_service_v881
+        .globl proc_finish_service
         .globl proc_event_apply
         .equ PROC_WORDS,3
         .equ PROC_TRANSITION_RH,0200000
@@ -91,7 +91,7 @@ cat "$self/daimos-backstore-event-finalizer-v1500.s" \
     --exec-mode step --start 1000 --step-limit 500000 --timeout 30 \
     --workdir "$work/run" --name backstore-event-finalizer-v1500 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/real-v1500.s" \
+    "$self/daimos-test-crt0.s" "$work/real-v1500.s" \
     "$work/driver-v1500.s" > "$work/log" 2>&1 || {
         tail -65 "$work/log" >&2
         exit 1
@@ -106,12 +106,12 @@ from pathlib import Path
 import sys
 
 s = Path(sys.argv[1]).read_text()
-start = 'proc_finish_prevm_fail_v1081:\n'
+start = 'proc_finish_prevm_fail:\n'
 end = '\nproc_finish_vm_done:\n'
 if s.count(start) != 1 or end not in s.split(start, 1)[1]:
     raise AssertionError('v1500: PREVM ownership stage moved')
 part = s.split(start, 1)[1].split(end, 1)[0]
-old = '        pushj   17,proc_finish_mark_pending_v892\n'
+old = '        pushj   17,proc_finish_mark_pending\n'
 if part.count(old) != 1:
     raise AssertionError('v1500: PREVM pending marker moved')
 new = part.replace(old, '        jrst    proc_finish_fail\n', 1)
@@ -121,7 +121,7 @@ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 500000 --timeout 30 \
     --workdir "$work/unmarked" --name unmarked-prevm-v1500 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/unmarked-v1500.s" \
+    "$self/daimos-test-crt0.s" "$work/unmarked-v1500.s" \
     "$work/driver-v1500.s" > "$work/unmarked.log" 2>&1; then
     echo 'FAIL v1500: missing PREVM ownership falsely accepted' >&2
     exit 1

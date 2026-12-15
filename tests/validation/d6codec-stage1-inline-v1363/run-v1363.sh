@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_REPO:?}"
 PDP10_PREFIX=${PDP10_PREFIX:-$HOME/cross}
 TMPDIR=${TMPDIR:-$HOME/tmp}
@@ -31,8 +32,8 @@ for kind in dsk drm dtc mtc ptr; do
       --exec-mode go --start 060 --timeout 25 \
       --workdir "$work/run-$kind-$mode" \
       --name "d6codec-handoff-$kind-$mode-v1363" --expect __test_exit=0 \
-      "$testkit/tests/validation/daimos-test-crt0-v1.s" \
-      "$fixture" "$DAIMOS_REPO/system/kernel/core/d6codec_decode_v053.s"
+      "$testkit/tests/validation/daimos-test-crt0.s" \
+      "$fixture" "$retired/system/kernel/core/d6codec_decode.s"
   done
 done
 echo 'PASS v1363: all five linked handoffs, success/failure on native PDP-6'

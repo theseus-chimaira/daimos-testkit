@@ -74,7 +74,7 @@ Path(output).write_text(data.replace(previous, new))
 PY
 
 echo 'V1403 PHASE 3: guest KCC/DAS, native DLINK and C89 RUN'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1403.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$here/probes-v1403.txt" --isolate-media \

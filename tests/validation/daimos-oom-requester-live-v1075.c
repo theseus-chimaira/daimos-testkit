@@ -119,7 +119,7 @@
 #endif
 
 #define V1075_PATH_WORDS 3U
-#define V1075_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define V1075_PATH_OFF SYS_RUN_FIXED_WORDS
 #define V1075_ARG0_OFF (V1075_PATH_OFF + V1075_PATH_WORDS)
 #define V1075_ARG1_OFF (V1075_ARG0_OFF + V1075_PATH_WORDS)
 #define V1075_MAP_OFF (V1075_ARG1_OFF + 2U)
@@ -227,13 +227,13 @@ static int
 run_child(int mode, int input_fd)
 {
         kword_t block[V1075_REQ_WORDS];
-        struct sys_run_v2 *req;
+        struct sys_run *req;
         unsigned int i;
 
         for (i = 0U; i < V1075_REQ_WORDS; ++i)
                 block[i] = 0UL;
-        req = (struct sys_run_v2 *)block;
-        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        req = (struct sys_run *)block;
+        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             V1075_REQ_WORDS);
         req->flags = SYS_RUN_PGRP_INHERIT;
         req->argc = 2UL;
@@ -277,7 +277,7 @@ run_child(int mode, int input_fd)
         } else {
                 /* RUN V2 length must match the three actual FD maps;
                  * the extra O-only storage is not part of this request. */
-                req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+                req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
                     V1075_MAP_OFF + 3U);
         }
 #endif
@@ -287,7 +287,7 @@ run_child(int mode, int input_fd)
                 block[V1075_MAP_OFF + 3U] = SYS_RUN_FD_MAP(3U,
                     (unsigned int)v1158_ack_writer);
         } else {
-                req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+                req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
                     V1075_MAP_OFF + 3U);
         }
 #endif

@@ -9,9 +9,9 @@ def main(argv):
     if len(argv) != 4:
         raise SystemExit("usage: mutate-v1855.py production.c no-guard.c weak-pin.c")
     source = Path(argv[1]).read_text(encoding="ascii")
-    guard = ("if (pram_exact_owner_set_v1855(slot, source, raw,\n"
+    guard = ("if (pram_exact_owner_set(slot, source, raw,\n"
              "            target, words, 1U) != 3) {")
-    copy_guard = ("if (proc_pure_full_owners_v1917(slot, source, raw, "
+    copy_guard = ("if (proc_pure_full_owners(slot, source, raw, "
                   "target, words,\n            1U, 1U) != 3)")
     pin = "if (MM_EXTENT_PINS(e) != pins)"
     if source.count(guard) != 1 or source.count(pin) != 1:

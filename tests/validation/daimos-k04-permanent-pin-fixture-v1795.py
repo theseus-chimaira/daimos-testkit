@@ -42,12 +42,12 @@ def transform_v1795(folder):
 
     # Preserve source evidence of A's counter before B first touches MM.
     old = '''        movem   4,k04_sidl_base_v1794
-        move    5,proc_finish_last_tick_v881
+        move    5,proc_finish_last_tick
 '''
     new = '''        movem   4,k04_sidl_base_v1794
         move    5,k04_prevm_calls_v1794
         movem   5,k04_a_calls_at_b_v1794
-        move    5,proc_finish_last_tick_v881
+        move    5,proc_finish_last_tick
 '''
     if s.count(old) != 1:
         raise ValueError('B first pin site does not match v1794')
@@ -64,7 +64,7 @@ k04_a_calls_at_b_v1795:
     r = r.replace('v1794', 'v1795')
     if 'v1794' in s + r or 'k04_prevm_done_v1795' not in s:
         raise ValueError('incomplete fixture renaming')
-    if s.count('iorm    5,proc_finish_last_tick_v881 ; pending; no extra RAM word\n'
+    if s.count('iorm    5,proc_finish_last_tick ; pending; no extra RAM word\n'
                '        popj    17,') != 1:
         raise ValueError('mandatory helper return instruction missing')
     p.write_text(s)

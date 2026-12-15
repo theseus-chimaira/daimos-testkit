@@ -11,7 +11,7 @@ kword_t vfs_mount_limit = 26;
 kword_t *proc_table = table_v1938;
 kword_t proc_high_slot = 2;
 kword_t *proc_swap_records = records_v1938;
-kword_t *proc_exec_resv_head_v1933;
+kword_t *proc_exec_resv_head;
 
 int
 daimos_memfs_pdp6_test(void)
@@ -56,7 +56,7 @@ daimos_memfs_pdp6_test(void)
                     (((mount - 1U) & 15U) << 18U) | VFS_INDEX(alias);
                 for (mode = 0; mode < 4; ++mode) {
                         base = 0100 + (int)(mount * 010U + mode * 0100U);
-                        proc_exec_resv_head_v1933 = 0;
+                        proc_exec_resv_head = 0;
                         records_v1938[1] = 0;
                         uarea_v1938[0506] = 0;
                         table_v1938[3] = 0;
@@ -65,7 +65,7 @@ daimos_memfs_pdp6_test(void)
                         if (mode == 0) {
                                 hold_v1938[0] = 0;
                                 hold_v1938[1] = canonical;
-                                proc_exec_resv_head_v1933 = hold_v1938;
+                                proc_exec_resv_head = hold_v1938;
                         } else if (mode == 1) {
                                 table_v1938[5] = (0100000UL << 18U) |
                                     ((mount - 1U) >> 4U);
@@ -105,7 +105,7 @@ daimos_memfs_pdp6_test(void)
                 }
                 roots_v1938[mount - 1] = 0;
         }
-        proc_exec_resv_head_v1933 = 0;
+        proc_exec_resv_head = 0;
         table_v1938[3] = table_v1938[4] = table_v1938[5] = 0;
         roots_v1938[17] = VFS_NODE(4U, VFS_MOUNT_KIND(18U, 1U), 0U);
         if (memfs_write_words(&memfs_mres_fs, alias, 0, put, 1) != 1 ||

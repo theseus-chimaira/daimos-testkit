@@ -28,5 +28,5 @@ PY
 incs="-I$w -I$d -I$lib -I$PDP10_PREFIX/include"
 for dir in boot core drivers fs mm modules proc storage; do incs="$incs -I$DAIMOS_REPO/system/kernel/$dir"; done
 "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 $incs -S "$base/daimos-dsh-counted-operands-test-20261209-v238.c" -o "$w/test.s"
-p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/simh" --name local_v238 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/test.s" "$d/dsh_var_pdp6.s" "$d/dsh_s6_pdp6_v20.s" > "$w/simh.log" 2>&1 || { tail -30 "$w/simh.log"; exit 1; }
+p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/simh" --name local_v238 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/test.s" "$d/dsh_var_pdp6.s" "$d/dsh_s6_pdp6.s" > "$w/simh.log" 2>&1 || { tail -30 "$w/simh.log"; exit 1; }
 echo "V238 SIMH: 194 name checks, LOCAL ownership/refusal/nesting and OPTIND, original descriptor tests PASS"

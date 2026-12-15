@@ -17,7 +17,7 @@ def main():
     v180 = runpy.run_path(str(Path(__file__).with_name('d6fs-record-cut-v180.py')))
     insert = v180['insert_once']
     source = v180['inject'](args.source.read_text())
-    source = insert(source, 'd6fs_record_flagged_v172:\n',
+    source = insert(source, 'd6fs_record_flagged:\n',
         '        setzm   rec_cut_alloc_mode_v182\n'
         '        move    5,-2(17)\n        move    5,(5)\n'
         '        sub     5,[0234500000000]\n'

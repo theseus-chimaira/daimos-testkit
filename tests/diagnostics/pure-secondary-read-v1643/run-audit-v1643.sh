@@ -13,18 +13,18 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/pure-secondary-audit-v1643.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 build="$PURE_SECONDARY_BUILD_V1643"
-"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres-v1612.dxr" \
+"$PDP10_PREFIX/bin/dxrcheck" -d "$build/pure-mres.dxr" \
     >"$work/mres.txt"
-python3 - "$DAIMOS_REPO/system/kernel/proc/vm_pdp6_pure_range_v1604.h" <<'PY'
+python3 - "$DAIMOS_REPO/system/kernel/proc/vm_pdp6_pure_range.h" <<'PY'
 from pathlib import Path
 import sys
 text = Path(sys.argv[1]).read_text(encoding="ascii")
 assert "skip = (text + EXEC_USER_ORIGIN) &" in text
-assert "~(PDP6_PURE_SECTOR_V1604 - 1UL);" in text
-assert "#define PDP6_PURE_SECTOR_V1604 0200UL" in text
+assert "~(PDP6_PURE_SECTOR - 1UL);" in text
+assert "#define PDP6_PURE_SECTOR 0200UL" in text
 PY
 python3 "$here/audit-v1643.py" "$build/kcore.map" \
-    "$build/pure-mres-v1612.map" "$work/mres.txt" \
+    "$build/pure-mres.map" "$work/mres.txt" \
     "$PURE_SECONDARY_TRACE_V1643" "$build/../user/init-v1614.c" \
     "$build/../user/init.dxr" "$build/../user/comp-v1638.dxr" \
     "$build/../tsfs-root-v1638.manifest"
@@ -76,7 +76,7 @@ Path(sys.argv[4]).write_text(prefix + start + block + end + suffix,
 PY
 for mutant in leaked-pin fake-success; do
     if python3 "$here/audit-v1643.py" "$build/kcore.map" \
-        "$build/pure-mres-v1612.map" "$work/mres.txt" \
+        "$build/pure-mres.map" "$work/mres.txt" \
         "$work/$mutant" "$build/../user/init-v1614.c" \
         "$build/../user/init.dxr" "$build/../user/comp-v1638.dxr" \
         "$build/../tsfs-root-v1638.manifest" \

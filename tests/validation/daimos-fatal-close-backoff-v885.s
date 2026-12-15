@@ -6,7 +6,7 @@ main:
  move 1,[010000,,0]     ; v925 fixture: saved user return
  movem 1,__uarea+020
  movei 1,0400001
- pushj 17,proc_fatal_close_current_v879
+ pushj 17,proc_fatal_close_current
  move 1,__close_calls
  caie 1,017                 ; 016 octal (14) rejections then success
  jrst fail_1
@@ -48,7 +48,7 @@ check_exit:
  jrst fail_10
  ; Second fatal cleanup without a close error must not yield at all.
  movei 1,012345
- pushj 17,proc_fatal_close_current_v879
+ pushj 17,proc_fatal_close_current
  move 1,__close_calls
  caie 1,020
  jrst fail_11
@@ -158,8 +158,8 @@ sleep_ret_bad:
  seto 1,
  popj 17,
 
-.globl file_close_all_at_v865
-file_close_all_at_v865:
+.globl file_close_all_at
+file_close_all_at:
  aos __event_closed
  setz 1,
  popj 17,
@@ -209,8 +209,8 @@ __fd: .word 0777
  .block 0510-027
 .globl file_table
 file_table: .word __fd
-.globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 0
+.globl fs_provider_wait_event
+fs_provider_wait_event: .word 0
 __unexpected_runq: .word 0
 __session_calls: .word 0
 __fail_remaining: .word 016

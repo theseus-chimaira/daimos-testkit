@@ -22,19 +22,19 @@ def verify(build, objdump, capacity):
     for p in sorted(build.glob('*-mres.dobj')):
         report = subprocess.check_output([str(objdump), '-h', str(p)], text=True)
         sizes[p.name] = int(re.search(r'\bresident=(\d+)', report)[1])
-    alternatives = {'swapv481-mres.dobj', 'purev1612-mres.dobj',
+    alternatives = {'swap-mres.dobj', 'pure-mres.dobj',
                     'dtfs-mres.dobj', 'd6fs-mres.dobj',
                     'blockset-mres.dobj', 'badmap-mres.dobj'}
     common = sum(n for p, n in sizes.items() if p not in alternatives)
     branches = (
-        common + sizes.get('swapv481-mres.dobj', 0) +
+        common + sizes.get('swap-mres.dobj', 0) +
         sum(sizes.get(p, 0) for p in ('d6fs-mres.dobj',
             'blockset-mres.dobj', 'badmap-mres.dobj')),
-        common + sizes.get('swapv481-mres.dobj', 0) +
+        common + sizes.get('swap-mres.dobj', 0) +
         sizes.get('dtfs-mres.dobj', 0),
-        common + sizes.get('purev1612-mres.dobj', 0) +
+        common + sizes.get('pure-mres.dobj', 0) +
         sizes.get('dtfs-mres.dobj', 0))
-    slot = k['__kcore_low_init_end'] - k['d6b_image_start_v1458']
+    slot = k['__kcore_low_init_end'] - k['d6b_image_start']
     assert s['__kcore_load_end'] - s['__kcore_load_begin'] == slot
     assert s['__minit_table_begin'] == 0o30000
     unpadded = s['__minit_table_end'] + slot

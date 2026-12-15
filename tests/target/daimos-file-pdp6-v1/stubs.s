@@ -115,13 +115,13 @@ file_test_write_buf:    .block 1
 file_test_write_count:  .block 1
 
         .text
-        .globl vfs_dtfs_poisoned_slot_v1531
+        .globl vfs_dtfs_poisoned_slot
         .globl mm_alloc
         .globl mm_free
         .globl proc_wait_event_intr
         .globl proc_wakeup_event
         .globl pipe_add_refs
-vfs_dtfs_poisoned_slot_v1531:
+vfs_dtfs_poisoned_slot:
 mm_alloc:
 mm_free:
 proc_wait_event_intr:

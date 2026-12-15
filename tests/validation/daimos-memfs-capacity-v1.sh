@@ -19,7 +19,7 @@ mkdir -p "$work"
 export PATH="$PDP10_PREFIX/bin:$PATH"
 cc_host=${HOST_CC:-cc}
 "$cc_host" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$self/../../tools/pty-run-v1.c"
+        "$self/../../tools/pty-run.c"
 
 cat >"$probes" <<'EOF_PROBES'
 probe memfs-logical-capacity
@@ -35,7 +35,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         KCC_REPO="${KCC_REPO:-$DAIMOS_REPO/../kcc}" \
         SIMH_DCS0_PORT="$dcs_port" SIMH_GE0_PORT="$ge_port" >/dev/null
 
-"$self/../../tools/daimos-simh-harness-v4.sh" \
+"$self/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" \
         --pty-run "$pty" --login ROOT --probes "$probes" \

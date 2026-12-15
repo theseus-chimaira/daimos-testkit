@@ -12,7 +12,7 @@ cat > "$work/link-v64.py" <<'PY'
 import os,sys,pathlib
 args=sys.argv[1:]
 assert args[-1].endswith('/libgcc.a')
-assert args[-2].endswith(('/libc.a','/libp10c-v2.a'))
+assert args[-2].endswith(('/libc.a','/libp10c.a'))
 args[-2:]=pathlib.Path(os.environ['V64_MEMBERS']).read_text().splitlines()
 os.execv(os.environ['V64_LINKER'],[os.environ['V64_LINKER'],*args])
 PY
@@ -25,7 +25,7 @@ for multilib in pdp6 pdp6-raw72; do
         for cpu in pdp6 ka10; do
             name="libgcc-v64-sf-$multilib-$variant-$cpu"
             dest="$d/test-$variant-$cpu"
-            PDP10_DLINK="$work/link-v64.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 --workdir "$dest" --name "$name" --expect __test_exit=0 "$@" "$self/../validation/daimos-test-crt0-v1.s" "$d/check.s"
+            PDP10_DLINK="$work/link-v64.py" "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 1000000 --timeout 20 --workdir "$dest" --name "$name" --expect __test_exit=0 "$@" "$self/../validation/daimos-test-crt0.s" "$d/check.s"
             cmp "$dest/$name.dxr" "$d/fixture-$variant.dxr"
         done
     done

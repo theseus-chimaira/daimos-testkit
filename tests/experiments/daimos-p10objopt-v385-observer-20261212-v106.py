@@ -21,7 +21,7 @@ end=text.index('\n#endif',begin)
 helper=text[begin:end]
 m=mp(work/'retune/dsh.map');k=mp(kernel)
 raw=(work/'retune/dsh.dxr').read_bytes()
-names=('_start','dsh_pipeline_worker_v140','dsh_heap_alloc','dsh_execute_line','main')
+names=('_start','dsh_pipeline_worker','dsh_heap_alloc','dsh_execute_line','main')
 rows=[(m[n]+i,struct.unpack_from('<Q',raw,8*(3+m[n]+i-0o20))[0]) for n in names for i in range(8)]
 assert len({pc for pc,v in rows})==40
 assert all(0o20<=pc<0o20+(struct.unpack_from('<Q',raw,8)[0]>>18) for pc,v in rows)

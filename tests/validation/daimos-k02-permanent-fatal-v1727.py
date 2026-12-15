@@ -140,9 +140,9 @@ from pathlib import Path
 import sys
 p = Path(sys.argv[1])
 s = p.read_text()
-old = '''proc_fatal_close_wait_v995:
+old = '''proc_fatal_close_wait:
         move    1,(17)                ; owner-stack retry interval'''
-new = '''proc_fatal_close_wait_v995:
+new = '''proc_fatal_close_wait:
         move    4,proc_current_slot
         caie    4,2
         jrst    daimos_fatal_probe_done_v1727

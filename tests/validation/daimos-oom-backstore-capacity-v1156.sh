@@ -11,7 +11,7 @@ trap 'if [ "${KEEP_TEST:-0}" != 1 ]; then rm -rf "$work"; else echo "v1156 retai
     --exec-mode step --start 1000 --step-limit 200000 --timeout 20 \
     --workdir "$work/run" --name oom-backstore-capacity-v1156 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$DAIMOS_REPO/system/kernel/storage/backstore.s" \
     "$self/daimos-oom-backstore-capacity-v1156.s" \
     >"$work/log" 2>&1 || { tail -65 "$work/log" >&2; exit 1; }
@@ -45,7 +45,7 @@ for name in refusal-increments-owner free-increments-owner; do
         --exec-mode step --start 1000 --step-limit 200000 --timeout 20 \
         --workdir "$work/run-$name" --name "oom-v1156-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$work/unsafe-$name.s" \
+        "$self/daimos-test-crt0.s" "$work/unsafe-$name.s" \
         "$self/daimos-oom-backstore-capacity-v1156.s" \
         >"$work/log-$name" 2>&1; then
         echo "v1156: unsafe mutation unexpectedly passed: $name" >&2

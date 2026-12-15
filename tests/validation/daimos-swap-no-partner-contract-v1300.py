@@ -19,7 +19,7 @@ def region(source, start, end):
 def verify(source):
     service = region(source, 'proc_swap_service_pressure',
                      'proc_swap_service_failed')
-    no_pair = region(source, 'proc_swap_service_no_pair_v834',
+    no_pair = region(source, 'proc_swap_service_no_pair',
                      'proc_swap_service_failed')
     failed = region(source, 'proc_swap_service_failed',
                     'proc_swap_service_pop_clear')
@@ -31,13 +31,13 @@ def verify(source):
         'jumpn   1,proc_swap_service_failed',
         'proc_swap_service_pressure:\n',
         'move    2,-1(17)',
-        'pushj   17,proc_swap_exchange_pair_v826',
-        'jumpn   1,proc_swap_service_next_v834',
-        'pushj   17,proc_swap_exchange_execute_v832',
-        'jrst    proc_swap_service_candidate_v834',
-        'proc_swap_service_no_pair_v834:\n'
+        'pushj   17,proc_swap_exchange_pair',
+        'jumpn   1,proc_swap_service_next',
+        'pushj   17,proc_swap_exchange_execute',
+        'jrst    proc_swap_service_candidate',
+        'proc_swap_service_no_pair:\n'
         '        pop     17,2',
-        'proc_swap_service_cooldown_v833:\n',
+        'proc_swap_service_cooldown:\n',
         '        movei   1,0100\n'
         '        movem   1,proc_swap_pressure_ticks\n'
         '        pop     17,1\n'
@@ -56,7 +56,7 @@ def verify(source):
     # A failed candidate scan must neither terminate the owner nor
     # release or publish its disk-backed image.  It only defers retry.
     forbidden = ('proc_event_apply', 'backstore_free', 'mm_free',
-                 'proc_storage_publish_v30', 'proc_swap_out')
+                 'proc_storage_publish', 'proc_swap_out')
     if any(token in no_pair for token in forbidden):
         raise ValueError('no-pair path destroys process ownership')
     if 'proc_event_apply' not in failed or \
@@ -64,7 +64,7 @@ def verify(source):
         raise ValueError('fatal and pressure results are confused')
     if 'jumpn   7,proc_swap_in_pressure' not in alloc:
         raise ValueError('retryable MM result converted into fatal')
-    if source.count('proc_swap_service_cooldown_v833:\n') != 1:
+    if source.count('proc_swap_service_cooldown:\n') != 1:
         raise ValueError('ambiguous cooldown entry')
     # Check the corresponding reschedule gate, not just the service.
     return service
@@ -84,8 +84,8 @@ def main():
     mutants = (
         ('wrong-result', 'jumpg   1,proc_swap_service_pressure',
          'jumpn   1,proc_swap_service_pressure'),
-        ('no-candidate-advance', 'jrst    proc_swap_service_candidate_v834',
-         'jrst    proc_swap_service_no_pair_v834'),
+        ('no-candidate-advance', 'jrst    proc_swap_service_candidate',
+         'jrst    proc_swap_service_no_pair'),
         ('no-delay', 'movei   1,0100', 'setz    1,'),
         ('lost-cursor', 'movem   1,proc_sched_cursor\n'
          '        jrst    kret_zero', 'setzm   proc_sched_cursor\n'

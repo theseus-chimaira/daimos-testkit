@@ -18,7 +18,7 @@ repo, work = (Path(s) for s in sys.argv[1:])
 vfs = (repo / 'system/kernel/fs/vfs.s').read_text()
 file_src = (repo / 'system/kernel/fs/file_runtime.s').read_text()
 dtfs_src = (repo / 'system/kernel/fs/dtfs_runtime.s').read_text()
-bridge_src = (repo / 'system/kernel/fs/dtfs_intent_mount_gate_v1561.s').read_text()
+bridge_src = (repo / 'system/kernel/fs/dtfs_intent_mount_gate.s').read_text()
 
 def leaf(start, stop):
     assert vfs.count(start) == 1, start
@@ -26,28 +26,28 @@ def leaf(start, stop):
     return start + vfs.split(start, 1)[1].split(stop, 1)[0]
 
 source = (
-    '.text\n.globl vfs_dtfs_aux_empty_v1560\n'
-    '.globl vfs_dtfs_owner_admit_v1562\n'
-    '.globl vfs_dtfs_quiesce_begin_v1562\n'
-    '.globl vfs_dtfs_quiesce_end_v1562\n'
-    + leaf('vfs_dtfs_aux_empty_v1560:\n', '; v1562: mount-owner')
-    + leaf('vfs_dtfs_owner_admit_v1562:\n', '; v1562: acquire')
-    + leaf('vfs_dtfs_quiesce_begin_v1562:\n', '; Release only the barrier')
-    + leaf('vfs_dtfs_quiesce_end_v1562:\n', '; Validate a zero-based,')
+    '.text\n.globl vfs_dtfs_aux_empty\n'
+    '.globl vfs_dtfs_owner_admit\n'
+    '.globl vfs_dtfs_quiesce_begin\n'
+    '.globl vfs_dtfs_quiesce_end\n'
+    + leaf('vfs_dtfs_aux_empty:\n', '; v1562: mount-owner')
+    + leaf('vfs_dtfs_owner_admit:\n', '; v1562: acquire')
+    + leaf('vfs_dtfs_quiesce_begin:\n', '; Release only the barrier')
+    + leaf('vfs_dtfs_quiesce_end:\n', '; Validate a zero-based,')
 )
 
 # Do not accept an isolated helper if the actual VFS and MRES hooks bypass it.
-assert file_src.count('pushj   17,vfs_dtfs_owner_admit_v1562') == 2
-assert dtfs_src.count('pushj   17,vfs_dtfs_owner_admit_v1562') == 1
+assert file_src.count('pushj   17,vfs_dtfs_owner_admit') == 2
+assert dtfs_src.count('pushj   17,vfs_dtfs_owner_admit') == 1
 assert bridge_src.count('trne    015,0020000') == 1
-for name in ('vfs_dtfs_quiesce_begin_v1562',
-             'vfs_dtfs_quiesce_end_v1562'):
+for name in ('vfs_dtfs_quiesce_begin',
+             'vfs_dtfs_quiesce_end'):
     assert vfs.count('pushj   17,' + name) >= 1
-assert vfs.index('pushj   17,vfs_unmount_owner_check_v1523',
+assert vfs.index('pushj   17,vfs_unmount_owner_check',
                  vfs.index('vfs_unmount_slot:')) < vfs.index(
-                     'pushj   17,vfs_dtfs_quiesce_begin_v1562') < vfs.index(
+                     'pushj   17,vfs_dtfs_quiesce_begin') < vfs.index(
                      'pushj   17,vfs_sync', vfs.index('vfs_unmount_slot:'))
-assert vfs.index('pushj   17,vfs_dtfs_quiesce_end_v1562') < vfs.index(
+assert vfs.index('pushj   17,vfs_dtfs_quiesce_end') < vfs.index(
     'pushj   17,vfs_mount_retire_slot', vfs.index('vfs_unmount_slot:'))
 
 r0, r1 = 0o050101000000, 0o050201000000
@@ -171,8 +171,8 @@ mutants = (
     ('allow-sealed-owner', 'trne    3,0020000', 'trnn    3,0020000'),
     ('allow-retired-owner', 'skipn   4,(2)', 'skipe   4,(2)'),
     ('ignore-retained-MM',
-     'jumpn   1,vfs_dtfs_quiesce_bad_v1562',
-     'jumpe   1,vfs_dtfs_quiesce_bad_v1562'),
+     'jumpn   1,vfs_dtfs_quiesce_bad',
+     'jumpe   1,vfs_dtfs_quiesce_bad'),
     ('do-not-arm-barrier', 'tro     3,0020000\n        movem   3,(2)\n        movei   1,1', 'trz     3,0020000\n        movem   3,(2)\n        movei   1,1'),
     ('do-not-arm-d6fs', 'tro     3,0020000\n        movem   3,(2)\n        movei   1,2', 'trz     3,0020000\n        movem   3,(2)\n        movei   1,2'),
     ('ignore-seal-on-end', 'trnn    3,0020000', 'trne    3,0020000'),
@@ -195,7 +195,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 420000 --timeout 18 \
         --workdir "$work/run-$label" --name "dtfs-quiesce-$label-v1562" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-quiesce-v1562.s" \
         "$work/cases-v1562.s" "$source" > "$work/$label.log" 2>&1
 }

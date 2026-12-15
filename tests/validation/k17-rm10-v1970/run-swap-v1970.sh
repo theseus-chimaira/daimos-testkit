@@ -8,7 +8,7 @@ mkdir "$2"
 w=$(cd "$2" && pwd)
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 kit=$(CDPATH= cd -- "$here/../../.." && pwd)
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/pty-run" "$kit/tools/pty-run-v1.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/pty-run" "$kit/tools/pty-run.c"
 mk="$PDP10_PREFIX/bin/mkauxstore"
 "$mk" --blank "$w/rm10.drm" --blocks 05214
 "$mk" -i "$w/rm10.drm" --confirm-destructive --backstore-blocks 01000 \

@@ -22,7 +22,7 @@ main:
         jrst    mount_fail_v1928
         setz    5,
 mount_id_v1928:
-        move    1,tsfs_identity_v1928(5)
+        move    1,tsfs_identity(5)
         came    1,handoff_v1928+3(5)
         jrst    mount_fail_v1928
         aoj     5,
@@ -51,7 +51,7 @@ case_loop_v1928:
         movem   1,cache_tag_v1928
         movem   1,dtfs_cache_mount
         move    1,[070102012345]
-        pushj   17,tsfs_pure_media_v1928
+        pushj   17,tsfs_pure_media
         came    1,1(010)
         jrst    case_fail_v1928
         move    2,(010)
@@ -72,7 +72,7 @@ case_tags_v1928:
         jrst    case_fail_v1928
         setz    5,
 case_identity_v1928:
-        move    1,tsfs_identity_v1928(5)
+        move    1,tsfs_identity(5)
         came    1,handoff_v1928+3(5)
         jrst    case_fail_v1928
         aoj     5,

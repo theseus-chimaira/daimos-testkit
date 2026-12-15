@@ -14,6 +14,6 @@ if a.replace(b'\r', b'') != (w / 'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1897.py" "$kit" "$V1897_BUILD" "$V1897_WORK"
 python3 "$here/negative-v1897.py" "$kit" "$V1897_BUILD" "$V1897_WORK"
-sha256sum "$V1897_BUILD/kcore.dxr" "$V1897_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1897_BUILD/kcore.dxr" "$V1897_BUILD/pure-mres.dxr" \
   "$V1897_WORK/physical.clean"
 echo 'PASS v1897: original target was truly deleted despite lost error reply; children retry, WAIT/HALT'

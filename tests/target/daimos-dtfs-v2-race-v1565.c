@@ -12,7 +12,7 @@
 
 #define RACE_PATH_WORDS_V1565 3U
 #define RACE_ARG_WORDS_V1565 2U
-#define RACE_PATH_OFF_V1565 SYS_RUN_V2_FIXED_WORDS
+#define RACE_PATH_OFF_V1565 SYS_RUN_FIXED_WORDS
 #define RACE_ARG0_OFF_V1565 (RACE_PATH_OFF_V1565 + RACE_PATH_WORDS_V1565)
 #define RACE_ARG1_OFF_V1565 (RACE_ARG0_OFF_V1565 + RACE_PATH_WORDS_V1565)
 #define RACE_MAP_OFF_V1565 (RACE_ARG1_OFF_V1565 + RACE_ARG_WORDS_V1565)
@@ -78,7 +78,7 @@ static int
 race_spawn_v1565(int control_read, int report_write)
 {
     kword_t words[RACE_RUN_WORDS_V1565];
-    struct sys_run_v2 *run;
+    struct sys_run *run;
     unsigned int i;
 
     for (i = 0U; i < RACE_RUN_WORDS_V1565; ++i)
@@ -97,8 +97,8 @@ race_spawn_v1565(int control_read, int report_write)
         SYS_RUN_FD_MAP(3U, (unsigned int)control_read);
     words[RACE_MAP_OFF_V1565 + 4U] =
         SYS_RUN_FD_MAP(4U, (unsigned int)report_write);
-    run = (struct sys_run_v2 *)words;
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+    run = (struct sys_run *)words;
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
         RACE_RUN_WORDS_V1565);
     run->flags = SYS_RUN_PGRP_INHERIT;
     run->pgrp = 0UL;

@@ -81,8 +81,8 @@ def main():
 
     # ABI label substitution in test-owned assembly only. No old C or
     # assembler caller is edited, and the on-disk format is unchanged.
-    adapter_src = repo / "system/kernel/core/d6codec_vfs_v1367.s"
-    engine_src = repo / "system/kernel/core/d6codec_stream_v1367.s"
+    adapter_src = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_vfs_compact.s')
+    engine_src = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_stream_compact.s')
     adapter_text = adapter_src.read_text()
     adapter_text = adapter_text.replace(
         "d6codec_decode_vfs_v1367", "d6lz36_decode_vfs")
@@ -170,12 +170,12 @@ def main():
     # installing a MRES or modifying an existing image.
     packages = {
         "swap": {
-            "objects": ["proc_swap_mres_v481", "backstore_mres_v484"],
-            "name": "proc_swap_mres_package_v481",
-            "exports": ["proc_swap_mres_reclaim_v481", "proc_swap_mres_service_v481",
-                        "backstore_mres_bitmap_words_v484", "backstore_mres_init_v484",
-                        "backstore_mres_alloc_v484", "backstore_mres_free_v484",
-                        "backstore_mres_verify_allocated_v880"],
+            "objects": ["proc_swap_mres", "backstore_mres"],
+            "name": "proc_swap_mres_package",
+            "exports": ["proc_swap_mres_reclaim", "proc_swap_mres_service",
+                        "backstore_mres_bitmap_words", "backstore_mres_init",
+                        "backstore_mres_alloc", "backstore_mres_free",
+                        "backstore_mres_verify_allocated"],
             "existing": "swapv481-mres.dobj",
         },
         "dtfs": {
@@ -204,12 +204,12 @@ def main():
             "fold": "d6fs-mres.fold", "existing": "d6fs-mres.dobj",
         },
         "monitorfs": {
-            "objects": ["monitorfs_mres_v16", "monitorfs_swap_v63_mres"],
+            "objects": ["monitorfs_mres", "monitorfs_swap_mres"],
             "name": "monitorfs_mres_package",
-            "exports": ["mfsdev_lookup_mres_v15", "mfsdev_readdir_mres_v15",
-                        "mfsdev_stat_mres_v15", "mfsdev_readchar_mres_v15",
-                        "mfsproc_lookup_mres_v15", "mfsproc_readdir_mres_v15",
-                        "mfsproc_stat_mres_v15", "mfsproc_read_words_mres_v15",
+            "exports": ["mfsdev_lookup_mres", "mfsdev_readdir_mres",
+                        "mfsdev_stat_mres", "mfsdev_readchar_mres",
+                        "mfsproc_lookup_mres", "mfsproc_readdir_mres",
+                        "mfsproc_stat_mres", "mfsproc_read_words_mres",
                         "mfsproc_format_slot_mres_v15"],
             "existing": "monitorfs-mres.dobj",
         },
@@ -217,7 +217,7 @@ def main():
             "objects": ["tape_io"], "name": "tape_mres_package",
             "exports": ["tape_pi_handler", "dtc_read_block", "mtc_service",
                         "dtc_write_block", "tape_dct_handler",
-                        "tape_watchdog_tick_v1089"],
+                        "tape_watchdog_tick"],
             "existing": "tape-mres.dobj",
         },
     }

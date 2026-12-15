@@ -5,14 +5,14 @@
         .text
         .globl main
         .globl vfs_unmount
-        .globl file_mount_busy_v1523
+        .globl file_mount_busy
         .globl proc_table
         .globl proc_high_slot
         .globl vfs_mount_target_base
         .globl vfs_mount_root_base
         .globl vfs_mount_limit
         .globl vfs_mount_policy
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl dtfs_media_base
         .globl vfs_namespace_root
         .globl kconst_2_2
@@ -38,7 +38,7 @@ main:
         move    4,[050402000001]
         movem   4,uarea3_v1523+026   ; no u-area ownership: never scan it
         movei   1,2
-        pushj   17,file_mount_busy_v1523
+        pushj   17,file_mount_busy
         caie    1,1
         jrst    fail_v1523
         pushj   17,try_unmount_v1523
@@ -62,7 +62,7 @@ check_hold_mount_v1523:
         move    4,[050202000002]
         movem   4,uarea2_v1523+064   ; FD15 = 026 + 15*2 = 064
         movei   1,2
-        pushj   17,file_mount_busy_v1523
+        pushj   17,file_mount_busy
         caie    1,1
         jrst    fail_v1523
         pushj   17,try_unmount_v1523
@@ -82,7 +82,7 @@ check_cwd_v1523:
         move    4,[050201000000]
         movem   4,uarea2_v1523+025
         movei   1,2
-        pushj   17,file_mount_busy_v1523
+        pushj   17,file_mount_busy
         caie    1,1
         jrst    fail_v1523
         pushj   17,try_unmount_v1523
@@ -101,7 +101,7 @@ check_offline_v1523:
         movem   4,stage_v1523
         setzm   uarea2_v1523+025
         movei   1,2
-        pushj   17,file_mount_busy_v1523
+        pushj   17,file_mount_busy
         jumpn   1,fail_v1523
         pushj   17,try_unmount_v1523
         camn    1,[-1]
@@ -240,7 +240,7 @@ vfs_mount_target_base: .word mount_targets_v1523
 vfs_mount_root_base: .word mount_roots_v1523
 vfs_mount_policy: .word 2
 ; No outstanding DTFS intent owner in this earlier FILE/cwd regression.
-vfs_mount_aux_base_v1560: .word mount_aux_v1560
+vfs_mount_aux_base: .word mount_aux_v1560
 mount_aux_v1560: .block 4
 dtfs_media_base: .word mount_media_v1562
 mount_media_v1562: .block 4
@@ -280,5 +280,5 @@ stage_v1523: .block 1
 __test_exit: .block 1
 
         .bss
-        .globl fs_namespace_epoch_v1936
-fs_namespace_epoch_v1936: .block 1
+        .globl fs_namespace_epoch
+fs_namespace_epoch: .block 1

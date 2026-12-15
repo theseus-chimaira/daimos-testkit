@@ -12,7 +12,7 @@ kit=$(CDPATH= cd -- "$here/../../.." && pwd)
 # V16 uses physical MM descriptors rather than VM sentinel arithmetic.
 # Retain the historical test for older sources; use current native tests
 # for physical accounting and the unchanged logical PROCINFO contract.
-if grep -q '^sys_meminfo_mm_loop_v20261212_16:' \
+if grep -q '^sys_meminfo_mm_loop:' \
     "$DAIMOS_REPO/system/kernel/proc/syscall_info.s"; then
     sh "$here/../meminfo-physical-v20261212-16/run-v16.sh"
     exec sh "$here/../daimos-procinfo-brk-20261208-v107.sh"
@@ -25,7 +25,7 @@ python3 - "$DAIMOS_REPO/system/kernel/proc/syscall_info.s" "$work" <<'PY'
 from pathlib import Path
 import sys
 
-source=Path(sys.argv[1]).with_name('syscall_procinfo_v20261211_32.s').read_text(encoding='ascii')+Path(sys.argv[1]).read_text(encoding='ascii')
+source=Path(sys.argv[1]).with_name('syscall_procinfo.s').read_text(encoding='ascii')+Path(sys.argv[1]).read_text(encoding='ascii')
 work=Path(sys.argv[2])
 anchor='        movem   6,2(2)                 ; logical scheduler state\n'
 last='        movem   6,3(2)                 ; logical user words\n'
@@ -63,7 +63,7 @@ for case_name in source-native unsafe-procinfo unsafe-meminfo; do
     if "$runner" --machine pdp6 --mode deposit --exec-mode go \
         --start 1000 --timeout 30 --workdir "$work/$case_name" \
         --name "meminfo-v1672-$case_name" --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" \
+        "$kit/tests/validation/daimos-test-crt0.s" \
         "$work/$case_name.s" "$here/test-meminfo-native-v1672.s" \
         > "$work/$case_name.log" 2>&1; then
         if [ "$case_name" != source-native ]; then

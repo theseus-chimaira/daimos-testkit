@@ -8,7 +8,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-close-target-v865.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 {
-    printf '.text\n.globl file_close\n.globl file_close_all\n.globl file_close_all_at_v865\n'
+    printf '.text\n.globl file_close\n.globl file_close_all\n.globl file_close_all_at\n'
     printf '.equ CTX_PC,020\n'
     printf '.equ PROC_WAIT_LH_MASK,060000\n'
     # Exclude the unrelated DTFS poisoned-slot administration entry. Its
@@ -22,14 +22,14 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     sed -n '/^proc_event_apply:$/,/^proc_event_nonfatal:/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
     # Self-fatal retry is outside this foreign-target test's scope.
-    printf '.globl proc_fatal_close_current_v879\nproc_fatal_close_current_v879:\n seto 1,\n popj 17,\n'
-    printf '.globl fs_provider_wait_event_v917\nfs_provider_wait_event_v917:\n popj 17,\n'
+    printf '.globl proc_fatal_close_current\nproc_fatal_close_current_v879:\n seto 1,\n popj 17,\n'
+    printf '.globl fs_provider_wait_event\nfs_provider_wait_event_v917:\n popj 17,\n'
     printf '.globl proc_runq_add\nproc_runq_add:\n popj 17,\n'
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 200000 --timeout 20 \
     --workdir "$work/run" --name close-target-v865 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-file-close-target-v865.s" > "$work/log" 2>&1 || {
         tail -45 "$work/log" >&2; exit 1;
     }

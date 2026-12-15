@@ -61,7 +61,7 @@ for version in original unsafe-positive unsafe-rediscovery; do
         -Wno-unused-function \
         -DD6FS_FS_ENABLED=0 -DKINIT_TAPE_BOOT=1 \
         -DDAIMOS_PURE_MRES_ENABLED=1 \
-        -DDAIMOS_SWAPLESS_ONLY_V1668=1 \
+        -DDAIMOS_SWAPLESS_ONLY=1 \
         "$work/$version.c" -o "$work/$version"
 done
 "$work/original" > "$work/original.log"
@@ -87,11 +87,11 @@ for options in 'tape 1 1 only' 'tape 1 0 both' \
     expect=$4
     image=$(make -s -C "$rootmake" ROOT="$root" \
         DAIMOS_PURE_MRES_ENABLED="$pure" \
-        DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
+        DAIMOS_SWAPLESS_ONLY="$strict" \
         --eval='print-v1668: ; @printf "%s\n" "$(MRES_PACKAGE_OBJS)"' \
         print-v1668)
     case "$image" in
-        *purev1612-mres.dobj*) pure_found=1 ;;
+        *pure-mres.dobj*) pure_found=1 ;;
         *) pure_found=0 ;;
     esac
     if [ "$expect" = disk ]; then
@@ -105,7 +105,7 @@ for options in 'tape 1 1 only' 'tape 1 0 both' \
         exit 1
     fi
     case "$image" in
-        *swapv481-mres.dobj*) found=both ;;
+        *swap-mres.dobj*) found=both ;;
         *) found=only ;;
     esac
     if [ "$found" != "$expect" ]; then
@@ -120,13 +120,13 @@ for options in 'auto 1 1' 'disk 1 1' 'drum 1 1' \
     set -- $options
     if make -s -C "$rootmake" ROOT="$1" \
         DAIMOS_PURE_MRES_ENABLED="$2" \
-        DAIMOS_SWAPLESS_ONLY_V1668="$3" \
+        DAIMOS_SWAPLESS_ONLY="$3" \
         --eval='print-v1668: ; @printf "%s\n" "$(MRES_PACKAGE_OBJS)"' \
         print-v1668 > "$work/rejected-$1-$2-$3.log" 2>&1; then
         echo "FAIL v1668: invalid ROOT=$1 PURE=$2 strict=$3 allowed" >&2
         exit 1
     fi
-    grep -q 'DAIMOS_SWAPLESS_ONLY_V1668' \
+    grep -q 'DAIMOS_SWAPLESS_ONLY' \
         "$work/rejected-$1-$2-$3.log" || exit 1
     echo "v1668: invalid ROOT=$1 PURE=$2 strict=$3 rejected"
 done

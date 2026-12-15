@@ -83,7 +83,7 @@ Path(dest).write_text(content.replace(previous, replacement))
 PY
 
 echo 'V1402 PHASE 4: native PDP-6 DAS positive/negative guest acceptance'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1402.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$here/probes-v1402.txt" --isolate-media \

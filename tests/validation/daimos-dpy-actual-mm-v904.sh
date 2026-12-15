@@ -32,8 +32,8 @@ if quiesce >= unpublish:
 Path(sys.argv[2]).write_text('.text\n.globl dpy_list_stop\n' + fragment)
 PY
 {
-    printf '.text\n.globl file_close_entry_v865\n.globl dpy_close_words_call\n'
-    sed -n '/^file_close_entry_v865:$/,/^; Root explicitly abandons ONE poisoned DTFS FILE/p' \
+    printf '.text\n.globl file_close_entry\n.globl dpy_close_words_call\n'
+    sed -n '/^file_close_entry:$/,/^; Root explicitly abandons ONE poisoned DTFS FILE/p' \
         "$DAIMOS_REPO/system/kernel/fs/file_runtime.s" | sed '$d'
     cat "$work/stop.s"
     printf '.globl mm_unpin\n.equ MM_PIN_FIELD,03770000000\n.equ MM_PIN_ONE,010000000\n'
@@ -52,7 +52,7 @@ sed -n '/^        \.globl mach_pi_disable$/,$p' \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 25 \
     --workdir "$work/run" --name dpy-actual-mm-v904 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-dpy-actual-mm-v904.s" > "$work/log" 2>&1 || {
         tail -60 "$work/log" >&2
         exit 1

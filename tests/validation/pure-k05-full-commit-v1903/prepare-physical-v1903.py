@@ -27,7 +27,7 @@ def prepare(kit, build, probe, work, prefix):
     decode = runpy.run_path(str(kit / "tests/validation/"
                          "pure-k05-reconcile-v1902/prepare-physical-commit-v1902.py"))
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     parent = base["symbols"](build.parent / "user/init.map")
     gate_offset = parent.get("v1901_term_gate", 0)
     if not 0 < gate_offset < 0o10000:
@@ -36,7 +36,7 @@ def prepare(kit, build, probe, work, prefix):
     image_core, core_words = decode["image"](
         prefix / "bin/dxrcheck", build / "kcore.dxr")
     image_pure, pure_words = decode["image"](
-        prefix / "bin/dxrcheck", build / "pure-mres-v1612.dxr")
+        prefix / "bin/dxrcheck", build / "pure-mres.dxr")
     if image_core < 0o24165 or image_pure != 0o4615:
         raise ValueError("required original v1902 recovery code missing")
     pure_base = one(work / "expected-v1902.txt", "pure_base")
@@ -53,7 +53,7 @@ def prepare(kit, build, probe, work, prefix):
     # Every predicted physical pointer is checked against actual live
     # MM/process-table observations. The new compiler may grow KCORE;
     # never silently use v1902's old absolute MM addresses.
-    obj = build / "proc_pure_service_v1612.dobj"
+    obj = build / "proc_pure_service.dobj"
     objdump = prefix / "bin/pdp10-dec-none-objdump"
     relocs = subprocess.check_output([str(objdump), "-r", str(obj)],
                                      encoding="ascii")
@@ -63,10 +63,10 @@ def prepare(kit, build, probe, work, prefix):
                                    encoding="ascii")
     origins = re.findall(
         r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,([0-7]{6})\s+"
-        r"proc_pure_mres_service_v1612\s*$",syms)
+        r"proc_pure_mres_service\s*$",syms)
     if len(frees) != 1 or len(origins) != 1:
         raise ValueError("source-linked original PURE target free not unique")
-    native_offset = pure["proc_pure_mres_service_v1612"] + \
+    native_offset = pure["proc_pure_mres_service"] + \
         frees[0] - int(origins[0],8)
     if pure_words.get(native_offset) != (0o260740000000 | core["mm_free"]):
         raise ValueError("compiled original PURE native mm_free call drifted")

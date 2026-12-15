@@ -11,17 +11,17 @@ kit=$(CDPATH= cd -- "$here/../../.." && pwd)
 src="$DAIMOS_REPO/system/kernel"
 work=$(mktemp -d "$TMPDIR/pure-k05-pinned-commit-v1855.XXXXXX")
 trap 'echo "v1855 original native PDP-6 evidence: $work"' EXIT HUP INT TERM
-inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$kit/tests/validation/pure-ram-lifecycle-v1377 -I$kit/tests/validation/pure-ram-registryfree-v1379 -I$kit/tests/validation/pure-ram-inplace-v1381 -I$kit/tests/validation/pure-ram-prefix-v1384"
+inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$kit/tests/validation/pure-ram-lifecycle -I$kit/tests/validation/pure-ram-registryfree -I$kit/tests/validation/pure-ram-inplace -I$kit/tests/validation/pure-ram-prefix"
 
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
-    -DDAIMOS_SWAPLESS_PURE_RAM_V1381=1 \
+    -DDAIMOS_SWAPLESS_PURE_RAM=1 \
     -Dmm_unpin=mm_unpin_fault_v1395 \
-    -Dmm_pure_rebase_pinned_v1381=mm_pure_rebase_fault_v1397 \
-    $inc -S "$src/proc/proc_pure_ram_v1381.c" \
+    -Dmm_pure_rebase_pinned=mm_pure_rebase_fault_v1397 \
+    $inc -S "$src/proc/proc_pure_ram.c" \
     -o "$work/drop.s" >"$work/drop-compile.log" 2>&1
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
-    -DDAIMOS_SWAPLESS_PREFIX_V1384=1 $inc \
-    -S "$src/proc/proc_pure_restore_v1384.c" \
+    -DDAIMOS_SWAPLESS_PREFIX=1 $inc \
+    -S "$src/proc/proc_pure_restore.c" \
     -o "$work/prefix.s" >"$work/prefix-compile.log" 2>&1
 
 compile_full()
@@ -29,7 +29,7 @@ compile_full()
     input=$1
     output=$2
     "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
-        -DDAIMOS_PURE_FULL_V1391=1 \
+        -DDAIMOS_PURE_FULL=1 \
         -Dmm_unpin=mm_unpin_fault_v1395 \
         -Dmm_free=mm_free_reply_v1839 \
         -Dmm_alloc_aligned_noreclaim=mm_alloc_fault_v1855 \
@@ -39,12 +39,12 @@ compile_full()
             exit 1
         }
 }
-compile_full "$src/proc/proc_pure_ram_restore_v1391.c" "$work/full.s"
+compile_full "$src/proc/proc_pure_ram_restore.c" "$work/full.s"
 {
     printf '#define DAIMOS_TEST_PURE_ROLLBACK_V1395 1\n'
-    cat "$kit/tests/validation/pure-ram-prefix-v1384/test-native-v1384.c"
+    cat "$kit/tests/validation/pure-ram-prefix/test-prefix.c"
     printf '#define main baseline_main_v1839\n'
-    cat "$kit/tests/validation/pure-ram-rollback-v1395/test-native-v1395.c"
+    cat "$kit/tests/validation/pure-ram-rollback/test-native.c"
     printf '#undef main\n'
     printf '#define main baseline_main_v1855\n'
     cat "$kit/tests/validation/pure-full-free-reply-v1839/test-native-v1839.c"
@@ -65,11 +65,11 @@ run_guest()
         --exec-mode go --start 1000 --timeout 30 \
         --workdir "$work/$name" --name "pure-k05-pinned-commit-v1855-$name" \
         --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" \
+        "$kit/tests/validation/daimos-test-crt0.s" \
         "$work/drop.s" "$work/prefix.s" "$full" \
-        "$src/mm/mm_pure_rebase_v1381.s" \
-        "$src/mm/mm_pure_expand_v1384.s" \
-        "$src/proc/proc_storage_runtime_v30.s" \
+        "$src/mm/mm_pure_rebase.s" \
+        "$src/mm/mm_pure_expand.s" \
+        "$src/proc/proc_storage_runtime.s" \
         "$src/drivers/device_state.s" "$work/test.s" \
         >"$work/$name.log" 2>&1
 }
@@ -80,7 +80,7 @@ fi
 echo 'PASS v1855: real KCC PDP-6 accepted complete baseline, persistent allocator refusal, source/target extra-pin quarantine'
 
 python3 "$here/mutate-v1855.py" \
-    "$src/proc/proc_pure_ram_restore_v1391.c" \
+    "$src/proc/proc_pure_ram_restore.c" \
     "$work/unsafe-no-guard.c" "$work/unsafe-weak-pin.c"
 for spec in 'unsafe-no-guard 000000002002' \
     'unsafe-weak-pin 000000002002'; do

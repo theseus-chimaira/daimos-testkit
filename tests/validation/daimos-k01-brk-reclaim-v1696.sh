@@ -16,18 +16,18 @@ vm="$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s"
 mm="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
 {
     printf '%s\n' '.text' '.globl vm_space_brk_current' \
-        '.globl mm_arena_fits_v1260'
+        '.globl mm_arena_fits'
     sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
-    sed -n '/^vm_xip_owns_v20261210_18:$/,/^\/\*\* @brief Program the PDP-6 APR/p' "$vm" | sed '$d'
+    sed -n '/^vm_xip_owns:$/,/^\/\*\* @brief Program the PDP-6 APR/p' "$vm" | sed '$d'
     sed -n '/^vm_space_brk_current:$/,/^vm_space_create:$/p' "$vm" | sed '$d'
-    sed -n '/^mm_arena_fits_v1260:$/,/^; int mm_alloc_aligned(words/p' "$mm" | sed '$d'
+    sed -n '/^mm_arena_fits:$/,/^; int mm_alloc_aligned(words/p' "$mm" | sed '$d'
 } > "$work/production.s"
 python3 - "$work/production.s" "$work/unsafe.s" <<'PY'
 from pathlib import Path
 import sys
 s = Path(sys.argv[1]).read_text()
 old = ('        camge   1,[-3]\n'
-       '        jrst    vm_brk_reclaim_refused_v1696\n')
+       '        jrst    vm_brk_reclaim_refused\n')
 assert s.count(old) == 1, 'reclaim hard-refusal guard drift'
 Path(sys.argv[2]).write_text(s.replace(old, '', 1))
 PY
@@ -38,7 +38,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 250000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-brk-reclaim-v1696-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-brk-reclaim-v1696.s" "$source" \
         > "$work/$name.log" 2>&1
 }

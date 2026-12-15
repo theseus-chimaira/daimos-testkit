@@ -45,8 +45,8 @@ proc_tty_line_reset:
  skipn __refuse
  setzm __base
  popj 17,
-.globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+.globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
  pushj 17,proc_tty_line_reset
  skipn __base
  jrst tty_reset_ok_v1081

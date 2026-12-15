@@ -17,9 +17,9 @@ repo,work=(Path(x) for x in sys.argv[1:])
 vfs=(repo/'system/kernel/fs/vfs.s').read_text()
 bridge=(repo/'system/kernel/fs/fs_mres.s').read_text()
 assert 'd6fs_reader_slots_base:\nvfs_mount_aux_base_v1560:\n' in bridge
-start=vfs.index('vfs_dtfs_aux_empty_v1560:\n')
+start=vfs.index('vfs_dtfs_aux_empty:\n')
 end=vfs.index('\n; v1562: mount-owner',start)
-source=('.text\n.globl vfs_dtfs_aux_empty_v1560\n'
+source=('.text\n.globl vfs_dtfs_aux_empty\n'
         +vfs[start:end]+'\n')
 assert 'skipn   (6)' in source
 cases=[
@@ -53,8 +53,8 @@ mutants=(
     ('accept-retained-MM', 'skipn   (6)', 'skipe   (6)'),
     ('read-wrong-mount-slot', 'add     6,1', 'addi    6,1'),
     ('accept-missing-base',
-     'skipn   6,vfs_mount_aux_base_v1560\n        jrst    kret_neg1',
-     'move    6,vfs_mount_aux_base_v1560\n        jumpn   6,kret_neg1'),
+     'skipn   6,vfs_mount_aux_base\n        jrst    kret_neg1',
+     'move    6,vfs_mount_aux_base\n        jumpn   6,kret_neg1'),
     ('accept-out-of-range', 'caml    1,vfs_mount_limit',
      'camge   1,vfs_mount_limit'),
     ('accept-negative-slot', 'jumpl   1,kret_neg1',
@@ -74,7 +74,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 140000 --timeout 15 \
         --workdir "$work/run-$label" --name "dtfs-aux-$label-v1560" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-mount-aux-v1560.s" \
         "$work/cases-v1560.s" "$source" > "$work/$label.log" 2>&1
 }

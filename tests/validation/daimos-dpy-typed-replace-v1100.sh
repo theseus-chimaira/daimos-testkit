@@ -17,7 +17,7 @@ import sys
 fixture = Path(sys.argv[1]).read_text()
 work = Path(sys.argv[2])
 src = (work / 'source.s').read_text()
-assert src.count('dpy_list_rollback_v874:\n') == 1
+assert src.count('dpy_list_rollback:\n') == 1
 assert src.count('        movem 1,(17)\n        move 1,012') == 1
 assert src.count('        move 1,(17)\n        sub 17,kconst_1_1') == 1
 
@@ -51,7 +51,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 300000 --timeout 20 \
         --workdir "$work/run-$name" --name "dpy-v1100-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$src" \
+        "$self/daimos-test-crt0.s" "$src" \
         "$work/fixture-$code.s" > "$work/log-$name" 2>&1
 }
 

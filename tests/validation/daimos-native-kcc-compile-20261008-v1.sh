@@ -11,7 +11,7 @@ set -eu
 # The KCC compiler assertion belongs here. DAIMOS booting/console
 # infrastructure is supplied by the separate OS testkit checkout.
 os_testkit=${DAIMOS_TESTKIT_REPO:-$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd -P)}
-test -f "$os_testkit/tools/daimos-simh-harness-v4.sh"
+test -f "$os_testkit/tools/daimos-simh-harness.sh"
 
 tag=daimos-native-kcc-compile-20261008-v1
 work="$TMPDIR/$tag-$$"
@@ -34,7 +34,7 @@ printf '%s\n' 'int main(void) { return 0; }' > "$work/probe.c"
 "$PDP10_PREFIX/bin/csix" -e "$work/probe.c" "$work/probe.s6"
 
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$os_testkit/tools/pty-run-v1.c"
+        "$os_testkit/tools/pty-run.c"
 
 cat > "$probes" <<'EOF_PROBES'
 probe native-kcc-compile
@@ -57,7 +57,7 @@ PDP10_PREFIX="$PDP10_PREFIX" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         > "$work/build.log" 2>&1
 
 PDP10_PREFIX="$PDP10_PREFIX" \
-        "$os_testkit/tools/daimos-simh-harness-v4.sh" \
+        "$os_testkit/tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/boot.ini" --pty-run "$pty" \
         --login ROOT --probes "$probes" \

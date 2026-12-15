@@ -63,7 +63,7 @@ clobber_six_v34:
         movei 5,5
         movei 6,6
         movei 7,7
-        jrst kret_restore6_v20261211_34
+        jrst kret_restore6
 frame_zero:
         add 17,kconst_7_7
         movei 0,-6(17)
@@ -101,7 +101,7 @@ clobber:
         movei 5,5
         movei 6,6
         movei 7,7
-        jrst kret_restore7_v20261211_31
+        jrst kret_restore7
 check_frame:
         came 1,[-5]
         jrst bad

@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__bad
-        pushj 17,proc_swap_exchange_checked_v783
+        pushj 17,proc_swap_exchange_checked
         camn 1,[-1]
         jrst check_count
         jrst fail
@@ -14,7 +14,7 @@ check_count:
         jrst fail
 check_good:
         movei 1,__overflow
-        pushj 17,proc_swap_exchange_checked_v783
+        pushj 17,proc_swap_exchange_checked
         camn 1,[-1]
         jrst check_overflow_no_io
         jrst fail
@@ -24,7 +24,7 @@ check_overflow_no_io:
         jrst fail
 run_good:
         movei 1,__good
-        pushj 17,proc_swap_exchange_checked_v783
+        pushj 17,proc_swap_exchange_checked
         jumpn 1,fail
         move 1,__calls
         caie 1,1
@@ -36,13 +36,13 @@ fail:
 finish:
         movem 1,__test_exit
         jrst 4,0
-        .globl proc_swap_exchange_transfer_v774
-proc_swap_exchange_transfer_v774:
+        .globl proc_swap_exchange_transfer
+proc_swap_exchange_transfer:
         aos __calls
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __bad:  .word 0

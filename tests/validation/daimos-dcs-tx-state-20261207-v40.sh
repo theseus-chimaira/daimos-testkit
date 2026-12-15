@@ -24,7 +24,7 @@ run()
         --emulator simh --mode deposit --exec-mode go --start 1000 \
         --timeout 30 --set 'set dcs enabled' --set 'set dcs lines=8' \
         --workdir "$w/run-$name" --name "dcs-tx-state-v40-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-dcs-tx-state-20261207-v40.s" "$w/leaf.s" "$w/$name.s" \
         > "$w/$name.log" 2>&1 || { tail -40 "$w/$name.log"; return 1; }
 }

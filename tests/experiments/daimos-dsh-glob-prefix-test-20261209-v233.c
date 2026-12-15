@@ -6,7 +6,7 @@
 #include "dsh_heap.h"
 #define GUARD 012345670123UL
 kword_t __test_exit;
-union dsh_transient_v43 dsh_transient_v43;
+union dsh_transient dsh_transient;
 static struct dsh_state state;
 static kword_t pool[3][322];
 static int capacity[3], live, bad;

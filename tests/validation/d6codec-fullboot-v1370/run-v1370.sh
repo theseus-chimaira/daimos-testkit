@@ -50,10 +50,10 @@ python3 -B "$testkit/tests/validation/d6codec-kinit-image-v1365/make_grouped_kin
 python3 -B "$testkit/tests/validation/d6codec-stage1-geometry-v1364/generate-v1364.py" \
     "$repo" "$testkit" "$work/stage1-v1370" 01000000 0400 \
     > "$work/stage1-gen-v1370.log"
-das -F -K -L "$work/stage1-dtc-v1370.labels" \
-    -O "$work/stage1-dtc-v1370.dxr" "$work/stage1-v1370/stage1-dtc-v1364.s"
-dxrconvert --pdp6-readin -b 060 "$work/stage1-dtc-v1370.dxr" \
-    "$work/stage1-dtc-v1370.pt"
+das -F -K -L "$work/stage1-dtc370.labels" \
+    -O "$work/stage1-dtc370.dxr" "$work/stage1-v1370/stage1-dtc364.s"
+dxrconvert --pdp6-readin -b 060 "$work/stage1-dtc370.dxr" \
+    "$work/stage1-dtc370.pt"
 mkdt -t dtc -p "$work/grouped-kinit-v1370.compressed.words" \
     -o "$work/grouped-kinit-v1370.dta"
 
@@ -163,7 +163,7 @@ deposit 024 710740000010
 deposit 025 254000000024
 deposit 026 000000000000
 deposit 027 254000000021
-attach -q ptr $work/stage1-dtc-v1370.pt
+attach -q ptr $work/stage1-dtc370.pt
 deposit ptr time 1
 attach -q dtc0 $tape
 attach -q dsk0 $disk/dsk0.dsk
@@ -205,7 +205,7 @@ clone_disks grouped
 make_simh "$work/boot-grouped-v1370.simh" \
     "$work/grouped-kinit-v1370.dta" "$work/disk-grouped-v1370"
 cc -std=c99 -O2 -Wall -Wextra -o "$work/pty-run-v1370" \
-    "$testkit/tools/pty-run-v1.c"
+    "$testkit/tools/pty-run.c"
 
 fifo="$work/simh-input-v1370.fifo"
 out="$work/boot-interactive-v1370.out"

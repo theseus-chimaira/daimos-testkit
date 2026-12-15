@@ -61,14 +61,14 @@ static int same(const struct dsh_s6 *a, const struct dsh_s6 *b)
 static int test_at(const struct dsh_state *st,unsigned int slot,
     struct dsh_s6 *n,struct dsh_s6 *v)
 {
-        kword_t m=dsh_var_at_v383(st,slot)->meta;
-        const kword_t *p=DSH_VAR_PAYLOAD(dsh_var_at_v383(st,slot));
+        kword_t m=dsh_var_at(st,slot)->meta;
+        const kword_t *p=DSH_VAR_PAYLOAD(dsh_var_at(st,slot));
         unsigned int nl=(m>>DSH_VAR_NAME_SHIFT)&DSH_VAR_LENGTH_MASK;
         unsigned int vl=(m>>DSH_VAR_VALUE_SHIFT)&DSH_VAR_LENGTH_MASK;
         if(!m || (m&DSH_VAR_HIDDEN)) return 0;
         dsh_s6_clear(n);dsh_s6_clear(v);
-        if(dsh_s6_append_words_v209(n,nl,p) ||
-            dsh_s6_append_words_v209(v,vl,p+(nl+5U)/6U)) return -1;
+        if(dsh_s6_append_words(n,nl,p) ||
+            dsh_s6_append_words(v,vl,p+(nl+5U)/6U)) return -1;
         return (m&DSH_VAR_EXPORTED)?2:1;
 }
 static const struct dsh_s6 *test_get(const struct dsh_state *st,
@@ -76,23 +76,23 @@ static const struct dsh_s6 *test_get(const struct dsh_state *st,
 {
         static struct dsh_s6 v;
         unsigned int len;
-        const kword_t *p=dsh_var_view_v209(st,n,&len);
+        const kword_t *p=dsh_var_view(st,n,&len);
         if(!p) return 0;
         dsh_s6_clear(&v);
-        if(dsh_s6_append_words_v209(&v,len,p)) return 0;
+        if(dsh_s6_append_words(&v,len,p)) return 0;
         return &v;
 }
 static int check(unsigned int slot, unsigned int exported)
 {
-        kword_t meta = dsh_var_at_v383(&state,slot)->meta;
+        kword_t meta = dsh_var_at(&state,slot)->meta;
         unsigned int len;
-        const kword_t *view=dsh_var_view_v209(&state,&name,&len);
-        if(view!=DSH_VAR_PAYLOAD(dsh_var_at_v383(&state,slot))+(name.len+5U)/6U ||
+        const kword_t *view=dsh_var_view(&state,&name,&len);
+        if(view!=DSH_VAR_PAYLOAD(dsh_var_at(&state,slot))+(name.len+5U)/6U ||
             len!=value.len) return 0;
         if (((meta >> DSH_VAR_NAME_SHIFT) & DSH_VAR_LENGTH_MASK) != name.len ||
             ((meta >> DSH_VAR_VALUE_SHIFT) & DSH_VAR_LENGTH_MASK) != value.len ||
             ((meta & DSH_VAR_EXPORTED) != 0UL) != exported ||
-            !DSH_VAR_PAYLOAD(dsh_var_at_v383(&state,slot)))
+            !DSH_VAR_PAYLOAD(dsh_var_at(&state,slot)))
                 return 0;
         return test_at(&state, slot, &got_name, &got_value) ==
             (int)(1U + exported) && same(&name, &got_name) &&
@@ -125,10 +125,10 @@ int main(void)
         if (!dsh_var_set(&state, &name, &value, 1) || live != 68U) return 4;
         fill(&name, 64U, 'A');
         fill(&value, 64U, 'X');
-        saved = dsh_var_at_v383(&state,63)->meta;
+        saved = dsh_var_at(&state,63)->meta;
         refuse = 1U;
         if (!dsh_var_set(&state, &name, &value, 0) ||
-            dsh_var_at_v383(&state,63)->meta != saved || live != 68U) return 5;
+            dsh_var_at(&state,63)->meta != saved || live != 68U) return 5;
         refuse = 0U;
         fill(&value, 63U, 'V');
         if (!check(63U, 1U)) return 6;
@@ -137,7 +137,7 @@ int main(void)
         old = test_get(&state, &name);
         if (dsh_var_set(&state, &name, old, 0) || !check(63U, 0U)) return 8;
         fill(&name, 18U, 'A');
-        if (dsh_var_unset(&state, &name) || dsh_var_at_v383(&state,17)->meta ||
+        if (dsh_var_unset(&state, &name) || dsh_var_at(&state,17)->meta ||
             test_get(&state, &name) || live != 67U) return 9;
         fill(&name, 1U, 'Z');
         fill(&value, 0U, 'X');
@@ -145,7 +145,7 @@ int main(void)
         if (dsh_var_unset(&state, &name)) return 11;
         for (i = 0U; i < DSH_MAX_VARS; ++i) {
                 fill(&name, i+1U, 'A');
-                if (dsh_var_unset(&state, &name) || dsh_var_at_v383(&state,i)->meta ||
+                if (dsh_var_unset(&state, &name) || dsh_var_at(&state,i)->meta ||
                     test_at(&state, i, &got_name, &got_value)) return 12;
         }
         if (live != 4U || bad_free || state.status != 012345U) return 13;
@@ -154,14 +154,14 @@ int main(void)
         {
                 struct dsh_var *slot;
                 fill(&name,1U,'Z');
-                slot=dsh_var_slot_v208(&state,&name);
+                slot=dsh_var_slot(&state,&name);
                 if(slot!=state.vars[0]) return 16;
-                if(dsh_var_shadow_v208(slot,&name,&value)) return 17;
+                if(dsh_var_shadow(slot,&name,&value)) return 17;
                 if(dsh_var_unset(&state,&name) || !(slot->meta&DSH_VAR_HIDDEN))
                         return 18;
                 dsh_heap_free(DSH_VAR_PAYLOAD(slot));
                 slot->meta=0;
-                if(dsh_var_slot_v208(&state,&name)!=slot || live!=4U)
+                if(dsh_var_slot(&state,&name)!=slot || live!=4U)
                         return 19;
         }
         for(i=0;i<4U;++i) dsh_heap_free((kword_t *)state.vars[i]);

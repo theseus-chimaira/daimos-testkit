@@ -20,10 +20,10 @@ start = 'd6fs_reader_get_block:\n'
 end = '        .globl  d6fs_reader_fcb\n'
 assert d6.count(start) == 1 and d6.count(end) == 1
 block = d6[d6.index(start):d6.index(end)]
-assert 'jumpn   1,d6fs_get_block_io_error_v1538' in block
-assert block.index('jumpn   1,d6fs_get_block_io_error_v1538') < block.index('pushj   17,bcache_store')
+assert 'jumpn   1,d6fs_get_block_io_error' in block
+assert block.index('jumpn   1,d6fs_get_block_io_error') < block.index('pushj   17,bcache_store')
 assert 'd6fs_get_block_read_fail:\n        setz    1,' in block
-note = d6[d6.index('d6fs_note_failure_v1929:'): d6.index('; AC1=reader; physically read') ]
+note = d6[d6.index('d6fs_note_failure:'): d6.index('; AC1=reader; physically read') ]
 restore = d6[d6.index('d6fs_restore3:\n'):d6.index('        .globl  d6fs_reader_commit_cache\n')]
 assert restore.count('pop     17,012') == 1
 fs = (root / 'system/kernel/storage/fs_backing.s').read_text()
@@ -31,9 +31,9 @@ first = fs.index('fs_backing_read:\n')
 last = fs.index('; int fs_backing_write(', first)
 bridge = fs[first:last]
 assert 'jrst    (4)' in bridge and 'jumpe   4,kret_neg1' in bridge
-proc = (root / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
-gate = proc[proc.index('kcore_root_fs_io_failure_v1538:\n'):]
-assert 'kcore_critical_device_lost_v1515:' in gate
+proc = (root / 'system/kernel/proc/proc_storage_runtime.s').read_text()
+gate = proc[proc.index('kcore_root_fs_io_failure:\n'):]
+assert 'kcore_critical_device_lost:' in gate
 (work / 'linked-v1513.s').write_text(
     '.text\n.globl d6fs_reader_get_block\n.globl fs_backing_read\n' +
     block + restore + bridge + gate + note)
@@ -41,8 +41,8 @@ assert 'bcache_store' not in block[block.index('d6fs_get_block_read_fail:'):]
 
 full = '.text\n.globl d6fs_reader_get_block\n.globl fs_backing_read\n' + block + restore + bridge + gate + note
 for label, old, new in (
-        ('negative-read', 'jumpn   1,d6fs_get_block_io_error_v1538',
-         'jumpe   1,d6fs_get_block_io_error_v1538'),
+        ('negative-read', 'jumpn   1,d6fs_get_block_io_error',
+         'jumpe   1,d6fs_get_block_io_error'),
         ('null-result', 'd6fs_get_block_read_fail:\n        setz    1,',
          'd6fs_get_block_read_fail:\n        seto    1,'),
         ('callback-return', '        jrst    (4)\n',
@@ -58,7 +58,7 @@ PY
     --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
     --workdir "$work/run" --name daimos-nonroot-media-return-v1513 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-nonroot-media-return-v1513.s" \
     "$work/linked-v1513.s" > "$work/run.log" 2>&1 || {
         tail -75 "$work/run.log" >&2
@@ -71,7 +71,7 @@ for label in negative-read null-result callback-return; do
         --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
         --workdir "$work/run-$label" --name "nonroot-$label-v1513" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-nonroot-media-return-v1513.s" \
         "$work/mutant-$label-v1513.s" > "$work/$label.log" 2>&1; then
         echo "FAIL v1513: accepted broken $label source" >&2

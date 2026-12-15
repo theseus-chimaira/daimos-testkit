@@ -90,13 +90,13 @@ ref_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
     unsigned int argc, kword_t **counted, int infd, int outfd,
     unsigned int fdmask, unsigned int pgrp_mode, unsigned int pgrp)
 {
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int used;
         unsigned int envc;
         unsigned int i;
 
-        used = pgrp_mode == DSH_REPLACE ? SYS_EXEC_V1_FIXED_WORDS :
-            SYS_RUN_V2_FIXED_WORDS;
+        used = pgrp_mode == DSH_REPLACE ? SYS_EXEC_FIXED_WORDS :
+            SYS_RUN_FIXED_WORDS;
         if (ref_append_path(block, limit, &used, path) != 0)
                 return -1;
         for (i = 0U; i < argc; ++i)
@@ -115,8 +115,8 @@ ref_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
          * EXEC needs neither a process-group request nor fd mappings. */
         if (pgrp_mode == DSH_REPLACE) {
                 if (used <= limit) {
-                        block[0] = SYS_RUN_HEADER(SYS_EXEC_VERSION_2, used);
-                        block[1] = SYS_EXEC_V2_ARGC(argc, dsh_owned_fds & SYS_EXEC_V2_FD_MASK);
+                        block[0] = SYS_RUN_HEADER(SYS_EXEC_VERSION, used);
+                        block[1] = SYS_EXEC_ARGC(argc, dsh_owned_fds & SYS_EXEC_FD_MASK);
                         block[2] = envc;
                 }
                 return (int)used;
@@ -134,8 +134,8 @@ ref_build_run(kword_t *block, unsigned int limit, struct dsh_state *st, const st
                 block[used++] = SYS_RUN_FD_MAP(1U, (unsigned int)outfd);
         if (fdmask & 4U)
                 block[used++] = SYS_RUN_FD_MAP(2U, 2U);
-        run = (struct sys_run_v2 *)block;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, used);
+        run = (struct sys_run *)block;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, used);
         run->flags = pgrp_mode;
         run->pgrp = (kword_t)pgrp;
         run->fdmap_count = (unsigned int)i;

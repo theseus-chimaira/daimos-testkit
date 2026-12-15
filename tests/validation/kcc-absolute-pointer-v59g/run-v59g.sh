@@ -19,6 +19,6 @@ for opt in -O -O0; do
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode go --start 1000 --timeout 30 \
         --workdir "$work/guest$opt" --name "ptr$opt" \
-        --expect __test_exit=0 "$here/../daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$here/../daimos-test-crt0.s" \
         "$work/probe$opt.s"
 done

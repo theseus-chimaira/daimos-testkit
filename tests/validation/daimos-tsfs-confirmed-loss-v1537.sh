@@ -17,34 +17,34 @@ import sys
 
 repo, work, tests = (Path(s) for s in sys.argv[1:])
 tsfs = (repo / 'system/kernel/fs/tsfs_runtime.s').read_text()
-first = tsfs.index('tsfs_root_owns_dtc_unit_v1516:\n')
+first = tsfs.index('tsfs_root_owns_dtc_unit:\n')
 # Stop after this specific trusted dispatcher. Later provider additions
 # must not silently become test dependencies or be linked by accident.
-last = tsfs.index('tsfs_confirmed_root_member_loss_v1537:\n', first)
-last = tsfs.index('        jrst    kcore_critical_device_lost_v1515\n', last)
-last += len('        jrst    kcore_critical_device_lost_v1515\n')
+last = tsfs.index('tsfs_confirmed_root_member_loss:\n', first)
+last = tsfs.index('        jrst    kcore_critical_device_lost\n', last)
+last += len('        jrst    kcore_critical_device_lost\n')
 body = tsfs[first:last]
-leaf = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
-leaf = leaf[leaf.index('kcore_critical_device_lost_v1515:\n'):]
-head = ('.text\n.globl tsfs_root_owns_dtc_unit_v1516\n'
-        '.globl tsfs_confirmed_root_member_loss_v1537\n'
-        '.globl kcore_critical_media_root_halt_v1515\n'
-        '.globl kcore_critical_media_swap_halt_v1515\n')
+leaf = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
+leaf = leaf[leaf.index('kcore_critical_device_lost:\n'):]
+head = ('.text\n.globl tsfs_root_owns_dtc_unit\n'
+        '.globl tsfs_confirmed_root_member_loss\n'
+        '.globl kcore_critical_media_root_halt\n'
+        '.globl kcore_critical_media_swap_halt\n')
 
-for text in ('pushj   17,tsfs_root_owns_dtc_unit_v1516',
+for text in ('pushj   17,tsfs_root_owns_dtc_unit',
              'caie    1,1', 'movei   1,1',
-             'jrst    kcore_critical_device_lost_v1515'):
+             'jrst    kcore_critical_device_lost'):
     assert body.count(text) >= 1, 'source changed: ' + text
-assert body.count('tsfs_confirmed_root_member_loss_v1537:') == 1
+assert body.count('tsfs_confirmed_root_member_loss:') == 1
 assert leaf.count('halt    .') == 3
 (work / 'source-v1537.s').write_text(head + body + leaf)
 
 mutations = (
-    ('no-owner-query', 'pushj   17,tsfs_root_owns_dtc_unit_v1516',
+    ('no-owner-query', 'pushj   17,tsfs_root_owns_dtc_unit',
      'movei   1,1'),
     ('wrong-member', 'caie    1,1\n        popj    17,',
      'caie    1,0\n        popj    17,'),
-    ('no-halt-dispatch', 'jrst    kcore_critical_device_lost_v1515',
+    ('no-halt-dispatch', 'jrst    kcore_critical_device_lost',
      'popj    17,'),
     ('wrong-reason', 'movei   1,1                     ; confirmed boot-root loss',
      'movei   1,2                     ; wrong BACKSTORE reason'),
@@ -98,7 +98,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
         --workdir "$work/run-$label" --name "critical-$label-v1537" \
         --expect "__test_exit=$expected" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$testname-v1537.s" "$source" > "$work/$label.log" 2>&1
 }
 
@@ -114,9 +114,9 @@ match = re.search(r'HALT instruction, PC: ([0-7]{6})', report)
 assert match, 'not a real PDP-6 HALT'
 symbols = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$', labels))
 pc = match.group(1)
-assert pc == symbols['kcore_critical_media_root_halt_v1515'], (
+assert pc == symbols['kcore_critical_media_root_halt'], (
     'fatal reason PC is not boot-root HALT: ' + pc)
-assert pc != symbols['kcore_critical_media_swap_halt_v1515']
+assert pc != symbols['kcore_critical_media_swap_halt']
 assert int(pc, 8) >= 0o1000
 print('v1537: exact physical root HALT PC = ' + pc)
 PY

@@ -26,7 +26,7 @@ def verify(source, mm_source):
     if len(fallback) != 2:
         raise ValueError('no explicit slot-0 swap-pressure service')
     fallback = fallback[1].split('\nproc_swap_service_cooldown_v833:', 1)[0]
-    if not re.search(r'pushj\s+17,proc_swap_mres_reclaim_v481', fallback):
+    if not re.search(r'pushj\s+17,proc_swap_mres_reclaim', fallback):
         raise ValueError('pressure fallback does not reclaim a victim')
     if not re.search(r'pushj\s+17,proc_swap_in', fallback):
         raise ValueError('pressure fallback does not retry original owner')
@@ -50,7 +50,7 @@ def main():
             'pushj   17,mm_alloc_aligned_noreclaim',
             'pushj   17,mm_alloc_aligned', 1), mm),
         ('missing-pressure-reclaim', source.replace(
-            'pushj   17,proc_swap_mres_reclaim_v481',
+            'pushj   17,proc_swap_mres_reclaim',
             'pushj   17,proc_swap_in', 1), mm),
         ('missing-retry', source.replace(
             'proc_swap_service_reclaim_v1208:\n',

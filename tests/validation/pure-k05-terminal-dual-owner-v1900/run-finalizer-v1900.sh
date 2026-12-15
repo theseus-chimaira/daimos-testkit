@@ -29,11 +29,11 @@ inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -
     --exec-mode step --start 1000 --step-limit 350000 --timeout 45 \
     --workdir "$work/guest" --name daimos-k05-terminal-finalizer-v1900 \
     --expect __test_exit=0 \
-    "$kit/tests/validation/daimos-test-crt0-v1.s" \
+    "$kit/tests/validation/daimos-test-crt0.s" \
     "$work/original-finalizer.s" "$work/original-vm-destroy.s" \
     "$work/production-parent-v1807.s" "$work/production-pi-v1807.s" \
     "$work/original-mm.s" "$work/original-pure-term.s" \
-    "$work/actual-detach.s" "$src/proc/proc_storage_runtime_v30.s" \
+    "$work/actual-detach.s" "$src/proc/proc_storage_runtime.s" \
     "$work/term-entry.s" "$work/test-fixture.s" \
     >"$work/native.log" 2>&1 || {
         tail -70 "$work/native.log" >&2

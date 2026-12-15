@@ -15,7 +15,7 @@ ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
     -o "$work/mkdtfs-v1558" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$work/mkdtfs-v1558" -o "$work/original.tap"
 "$work/mkdtfs-v1558" -o "$work/replacement.tap"
-"$work/mkdtfs-v1558" --durable-v1550 -o "$work/foreign-v2.tap"
+"$work/mkdtfs-v1558" --durable -o "$work/foreign-v2.tap"
 
 python3 - "$DAIMOS_REPO" "$work" <<'PY'
 from pathlib import Path
@@ -44,8 +44,8 @@ zero=[0]*128
 modified=second[:]
 modified[2]=(modified[2]+1)&mask
 modified[3]=(~(modified[0]^modified[1]^modified[2]))&mask
-assert first[0]==second[0]==0o446466575421
-assert v2[0]==0o446466575422
+assert first[0]==second[0]==0o446451440000
+assert v2[0]==0o446466575400
 assert first[1:3]!=second[1:3]
 assert directory[0]>>31==0o36 and directory[-1]==0o446446632021
 
@@ -95,18 +95,18 @@ for desc,name,mode,status,original,ret,raw,flush in cases:
 runtime=(repo/'system/kernel/fs/dtfs_runtime.s').read_text()
 start=runtime.index('dtfs_verify_replacement_v1531:\n')
 replacement=runtime[start:runtime.index('        .data\ndtfs_mres_vector:',start)]
-start=runtime.index('dtfs_workspace_clear_v1558:\n')
+start=runtime.index('dtfs_workspace_clear:\n')
 clear=runtime[start:runtime.index('; Shared LEGACY native identity parser',start)]
-start=runtime.index('dtfs_identity_validate_v1522:\n')
+start=runtime.index('dtfs_identity_validate:\n')
 validator=runtime[start:runtime.index('dtfs_lookup:\n',start)]
 source=('.text\n.globl dtfs_verify_replacement_v1531\n'+
         replacement+clear+validator+
-        (repo/'system/kernel/fs/dtfs_intent_validate_v1550.s').read_text())
-assert source.count('pushj   17,dtfs_workspace_clear_v1558')==1
-assert source.count('pushj   17,dtfs_workspace_poison_v1558')==1
+        (repo/'system/kernel/fs/dtfs_intent_validate.s').read_text())
+assert source.count('pushj   17,dtfs_workspace_clear')==1
+assert source.count('pushj   17,dtfs_workspace_poison')==1
 mutants=(
     ('skip-directory-scratch-clear',
-     'pushj   17,dtfs_workspace_clear_v1558',
+     'pushj   17,dtfs_workspace_clear',
      'move    4,4                    ; trust stale directory'),
     ('skip-native-directory-magic',
      'came    1,[0446446632021]',
@@ -138,7 +138,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 600000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-replace-$label-v1558" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-replace-raw-preflight-v1558.s" \
         "$work/real-media-v1558.s" "$source" > "$work/$label.log" 2>&1
 }

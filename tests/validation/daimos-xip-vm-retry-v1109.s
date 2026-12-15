@@ -108,8 +108,8 @@ done_v1109:
         movem   1,__test_exit
         jrst    4,0
 
-        .globl proc_storage_expect_v30
-proc_storage_expect_v30:
+        .globl proc_storage_expect
+proc_storage_expect:
         caie    1,2                   ; exact process slot
         jrst    fail_storage_v1109
         jumpn   2,fail_storage_v1109

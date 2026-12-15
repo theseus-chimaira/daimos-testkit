@@ -13,24 +13,24 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
     printf '.equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_TRANSITION_RH,0200000\n'
     printf '.equ PROC_FINALIZE_OFFSET,067\n.equ PROC_FINALIZE_MARK_LH,0400000\n.equ PROC_FINALIZE_PREVM_LH,0100000\n'
     printf '.equ PROC_FATAL_CLOSE_BIT,4\n'
-    printf '.equ PROC_FINISH_ARMED_LH_V1763,040000\n.equ PROC_SWAP_RETRY_LH,040000\n'
+    printf '.equ PROC_FINISH_ARMED_LH,040000\n.equ PROC_SWAP_RETRY_LH,040000\n'
     printf '.equ CTX_PC,020\n'
     printf '.equ PROC_WAIT_LH_MASK,060000\n'
-    sed -n '/^proc_finish_slot:$/,/^proc_finish_service_v881:$/p' \
+    sed -n '/^proc_finish_slot:$/,/^proc_finish_service:$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    sed -n '/^proc_parent_waitable_v1768:$/,/^\/\*\*$/p' \
+    sed -n '/^proc_parent_waitable:$/,/^\/\*\*$/p' \
         "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    sh "$self/pure-stack-lifetime-v1937/extract-stack-v1937.sh"
+    sh "$self/pure-stack-lifetime/extract-stack.sh"
     printf '.equ PROC_CRED_OFFSET,066\n.equ PROC_TIMER_CLOCK_MASK,0377777\n'
     sed -n '/^proc_slot_ptr:$/,/^\/\*\*$/p' "$DAIMOS_REPO/system/kernel/proc/proc_pdp6.s" | sed '$d'
-    printf '.text\nproc_scope_drain_v152: halt .\nproc_swap_service_one: halt .\n'
-    sed -n '/^        \.globl  kret_restore7_v20261211_31$/,/^        popj    17,$/p' \
+    printf '.text\nproc_scope_drain: halt .\nproc_swap_service_one: halt .\n'
+    sed -n '/^        \.globl  kret_restore7$/,/^        popj    17,$/p' \
         "$DAIMOS_REPO/system/kernel/core/ret.s"
 } > "$work/leaf.s"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 20 \
     --workdir "$work/run" --name finish-guard-v869 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-finish-guard-v869.s" > "$work/log" 2>&1 || {
         tail -45 "$work/log" >&2
         exit 1

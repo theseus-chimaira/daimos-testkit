@@ -16,7 +16,7 @@ from pathlib import Path
 import sys
 
 repo,work=(Path(v) for v in sys.argv[1:])
-source=(repo/'system/kernel/fs/dtfs_intent_owned_arm_v1552.s').read_text()
+source=(repo/'system/kernel/fs/dtfs_intent_owned_arm.s').read_text()
 
 mutants=(
     ('no-physical-pin',
@@ -29,27 +29,27 @@ mutants=(
      'pushj   17,mm_free',
      'setz    1,                      ; incorrectly pretend freed'),
     ('wrong-mm-owner',
-     '.equ    DTFS_INTENT_SCRATCH_OWNER_V1552,015',
-     '.equ    DTFS_INTENT_SCRATCH_OWNER_V1552,014'),
+     '.equ    DTFS_INTENT_SCRATCH_OWNER,015',
+     '.equ    DTFS_INTENT_SCRATCH_OWNER,014'),
     ('wrong-mm-words',
-     '.equ    DTFS_INTENT_SCRATCH_WORDS_V1552,0200',
-     '.equ    DTFS_INTENT_SCRATCH_WORDS_V1552,0177'),
+     '.equ    DTFS_INTENT_SCRATCH_WORDS,0200',
+     '.equ    DTFS_INTENT_SCRATCH_WORDS,0177'),
     ('skip-real-physical-arm',
-     'pushj   17,dtfs_intent_arm_v1551',
+     'pushj   17,dtfs_intent_arm',
      'setz    1,                      ; bypassing durable intent'),
     ('misreport-arming-failure',
      'pop     17,1                    ; original v1551 arm status',
      'pop     17,1\n        setz    1, ; wrong arm result'),
     ('lose-cleanup-failure-owner',
-     'dtfs_owned_arm_release_fail_v1552:\n',
-     'dtfs_owned_arm_release_fail_v1552:\n'
+     'dtfs_owned_arm_release_fail:\n',
+     'dtfs_owned_arm_release_fail:\n'
      '        setzm   (013) ; silently forget still-owned MM extent\n'),
     ('skip-existing-owner-check',
      'skipn   (013)                   ; prevent overwriting a leaked owner',
      'skipe   (013)                   ; unsafe existing-owner check'),
     ('free-without-verifying-unpin',
-     'pushj   17,mm_unpin\n        jumpn   1,dtfs_owned_arm_release_fail_v1552',
-     'pushj   17,mm_unpin\n        jumpe   1,dtfs_owned_arm_release_fail_v1552'),
+     'pushj   17,mm_unpin\n        jumpn   1,dtfs_owned_arm_release_fail',
+     'pushj   17,mm_unpin\n        jumpe   1,dtfs_owned_arm_release_fail'),
 )
 for name,old,new in mutants:
     count=source.count(old)
@@ -65,12 +65,12 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 200000 --timeout 15 \
         --workdir "$work/run-$label" --name "dtfs-owned-$label-v1552" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-owned-scratch-v1552.s" \
         "$source" > "$work/$label.log" 2>&1
 }
 
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm_v1552.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm.s"; then
     tail -65 "$work/baseline.log" >&2
     echo 'FAIL v1552: real PDP-6 MM lease wrapper baseline' >&2
     exit 1

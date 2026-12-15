@@ -15,7 +15,7 @@ for part in crt0 syscall gcc_startup uint-s6-v1 s6_uint-v1; do das -C -F -O "$w/
 "$cc" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 $incs -S "$DAIMOS_REPO/userland/libc/u.c" -o "$w/u.s"
 das -C -F -O "$w/u.dobj" "$w/u.s"
 libgcc=$("$cc" -march=pdp6 -mcpu=pdp6 -print-libgcc-file-name)
-dlink -b 020 -o "$w/test.dxr" -M "$w/test.map" "$w/crt0.dobj" "$w/syscall.dobj" "$w/gcc_startup.dobj" "$w/u.dobj" "$w/uint-s6-v1.dobj" "$w/s6_uint-v1.dobj" "$w/test.dobj" "$libgcc"
+dlink -b 020 -o "$w/test.dxr" -M "$w/test.map" "$w/crt0.dobj" "$w/syscall.dobj" "$w/gcc_startup.dobj" "$w/u.dobj" "$w/uint-s6.dobj" "$w/s6_uint.dobj" "$w/test.dobj" "$libgcc"
 python3 - "$w" <<'PY'
 import sys,struct
 from pathlib import Path

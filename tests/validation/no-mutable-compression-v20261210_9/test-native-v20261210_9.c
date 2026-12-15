@@ -5,7 +5,7 @@
 #include "proc_swap.h"
 #include "file.h"
 #include "vm.h"
-#include "proc_storage_map_v28.h"
+#include "proc_storage_map.h"
 
 #define NODE VFS_NODE(7U,VFS_MOUNT_KIND(18U,2U),01234UL)
 #define CREDENTIALS 000234567123UL
@@ -23,7 +23,7 @@ struct proc *proc_current_ptr;
 kword_t proc_current_slot, proc_rt_owner;
 kword_t vfs_mount_limit;
 vnode_t *vfs_mount_root_base;
-kword_t fs_namespace_epoch_v1936;
+kword_t fs_namespace_epoch;
 
 kword_t __test_exit;
 kword_t diag_case_v1976;
@@ -31,7 +31,7 @@ static kword_t marker, flags, text, file_mode, uid;
 static unsigned int header, creates, loads, destroys;
 static int deny_attach, deny_terminal, stored_mode;
 
-extern int exec_image_inspect_v1386(vnode_t, kword_t, kword_t *);
+extern int exec_image_inspect(vnode_t, kword_t, kword_t *);
 
 static kword_t
 file_size(void)
@@ -53,8 +53,8 @@ int file_check_access(vnode_t node, unsigned int mode)
 }
 int file_check_root(void) { return 0; }
 int fs_provider_reg_call(void) { return 0; }
-void proc_exec_release_v1933(kword_t *hold) { (void)hold; }
-int vfs_dtfs_owner_admit_v1562(vnode_t node) { (void)node; return 0; }
+void proc_exec_release(kword_t *hold) { (void)hold; }
+int vfs_dtfs_owner_admit(vnode_t node) { (void)node; return 0; }
 int vfs_stat(vnode_t node, struct vfs_stat *st)
 {
         if (node != NODE) return -1;
@@ -98,7 +98,7 @@ int vm_space_load_file(struct proc *p, vnode_t node, kword_t off,
         if (deny_attach) roots[17] = 0;
         return 0;
 }
-int d6codec_decode_vfs_v1458(vnode_t node, kword_t off, kword_t count,
+int d6codec_decode_vfs(vnode_t node, kword_t off, kword_t count,
     kword_t packed)
 {
         if (node != NODE || off != 3UL || count != 3UL ||
@@ -112,12 +112,12 @@ int vm_space_destroy(struct proc *p, unsigned int slot)
         p->vm_state = 0;
         return proc_swap_detach(slot);
 }
-int proc_storage_expect_v30(unsigned int slot, unsigned int mode)
+int proc_storage_expect(unsigned int slot, unsigned int mode)
 {
         (void)slot;
         return stored_mode == (int)mode ? 0 : -1;
 }
-int proc_swap_term_v1666(int slot, struct proc *p, kword_t state)
+int proc_swap_term(int slot, struct proc *p, kword_t state)
 {
         (void)slot; (void)p; (void)state;
         return deny_terminal ? -1 : 0;
@@ -180,7 +180,7 @@ int main(void)
                         if (i == 11U) deny_attach = 1;
                         if (i == 12U) { text = 0; flags = 0; }
                         invalid = i == 7U || i == 11U;
-                        rc = exec_image_inspect_v1386(NODE, file_size(), meta);
+                        rc = exec_image_inspect(NODE, file_size(), meta);
                         if (i == 7U) {
                                 if (rc != -1) return 1;
                         } else if (rc || (meta[1] & 0777777UL) != BSS ||
@@ -199,11 +199,11 @@ int main(void)
                             ((records[1].state >> PROC_SWAP_TEXT_SHIFT) !=
                                 ((flags & EXEC_DXR_F_PURE) ? text : 0UL))) return 4;
                         if (live) {
-                                if ((uarea[PROC_CRED_OFFSET] & PROC_SWAP_ID_MASK_V1924) !=
+                                if ((uarea[PROC_CRED_OFFSET] & PROC_SWAP_ID_MASK) !=
                                     (PROC_SWAP_MOUNT_EXT_BIT | (7UL << 28U)) ||
-                                    (uarea[PROC_CRED_OFFSET] & ~PROC_SWAP_ID_MASK_V1924) != CREDENTIALS)
+                                    (uarea[PROC_CRED_OFFSET] & ~PROC_SWAP_ID_MASK) != CREDENTIALS)
                                         return 5;
-                        } else if ((slots[1].sched & PROC_SWAP_STAGE_ID_MASK_V1924) !=
+                        } else if ((slots[1].sched & PROC_SWAP_STAGE_ID_MASK) !=
                             035UL) return 6;
                         if ((uarea[PROC_CRED_OFFSET] & (1UL << 31U)) ||
                             (slots[1].sched & 040UL)) return 9;
@@ -215,7 +215,7 @@ int main(void)
                         stored_mode = PROC_STORAGE_RESIDENT;
                         if (proc_swap_detach(1) || records[1].state ||
                             (live ? (uarea[PROC_CRED_OFFSET] != CREDENTIALS) :
-                            (slots[1].sched & PROC_SWAP_STAGE_ID_MASK_V1924)))
+                            (slots[1].sched & PROC_SWAP_STAGE_ID_MASK)))
                                 return 8;
                 }
         }

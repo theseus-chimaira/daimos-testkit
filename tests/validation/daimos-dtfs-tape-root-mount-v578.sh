@@ -63,9 +63,9 @@ if [ -n "${DAIMOS_TSFS_EVIDENCE_PATH_FILE_V1595:-}" ]; then
 fi
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$tcp" \
-        "$(dirname "$0")/../../tools/tcp-run-v1.c"
+        "$(dirname "$0")/../../tools/tcp-run.c"
 
 : >"$work/empty"
 cat > "$work/manifest" <<EOF
@@ -261,10 +261,12 @@ if [ "${DAIMOS_TSFS_CHECK_MOUNT_CWD_BUSY:-0}" = 1 ] ||
         rm -f "$dtc3_media_v1530"
         if [ "${DAIMOS_TSFS_GATE_DTVOL2_V1564:-0}" = 1 ]; then
                 # v1564 uses the current source formatter, not an older
-                # installed mkdtfs that may know only legacy DTVOL1.
+                # installed mkdtfs that may know only legacy DTID.
                 v1564_mkdtfs="$work/mkdtfs-v1564"
                 "$host_cc" -std=c99 -O2 -Wall -Wextra -Werror \
-                    -o "$v1564_mkdtfs" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+                    -o "$v1564_mkdtfs" "$DAIMOS_REPO/tools/host/mkdtfs.c" \
+                    "$DAIMOS_REPO/userland/libc/volume_id.c" \
+                    "$DAIMOS_REPO/userland/libc/volume_id_time.c"
                 if [ -n "${DAIMOS_TSFS_GATE_V2_REPLAY_CLEAN_V1570:-}" ]; then
                         test -f "$DAIMOS_TSFS_GATE_V2_REPLAY_CLEAN_V1570" || \
                             fail_logs 'v1570: independent V2/CLEAN replay image missing'
@@ -281,9 +283,9 @@ if [ "${DAIMOS_TSFS_CHECK_MOUNT_CWD_BUSY:-0}" = 1 ] ||
                         cp "$DAIMOS_TSFS_GATE_V2_REPLAY_V1567" \
                             "$dtc3_media_v1530"
                 else
-                        "$v1564_mkdtfs" --durable-v1550 \
+                        "$v1564_mkdtfs" -s 17 \
                             -o "$dtc3_media_v1530" || \
-                            fail_logs 'v1564: could not format physical DTVOL2 DTC3'
+                            fail_logs 'v1564: could not format physical DTVOL DTC3'
                 fi
                 python3 - "$dtc3_media_v1530" "$work/physical-intent-v1564.sha256" \
                     "$self/daimos-dtfs-v2-fault-media-v1567.py" <<'PY'
@@ -301,54 +303,54 @@ with image.open('rb') as inp:
         assert hi <= 0o777777 and lo <= 0o777777
         words.append((hi << 18) | lo)
 mask = 0o777777777777
-assert words[0] == 0o446466575422, 'not a DTVOL2 RBN0 record'
-assert words[1] != 0 and words[2] != 0, 'empty 72-bit identity'
-assert words[3] == (~(words[0] ^ words[1] ^ words[2]) & mask)
+assert words[0] == 0o446466575400, 'not a DTVOL RBN0 record'
+assert words[1] != 0, 'empty 36-bit identity'
+assert words[2] == (~(words[0] ^ words[1]) & mask)
 replay_v1567 = os.environ.get('DAIMOS_TSFS_GATE_V2_REPLAY_V1567', '')
 replay_dirty_v1568 = os.environ.get(
     'DAIMOS_TSFS_GATE_V2_REPLAY_DIRTY_V1568', '')
 if replay_dirty_v1568:
     assert not replay_v1567
-    assert words[4] == 0o552255225522, 'not an on-media V2/DIRTY DATA fault'
-    assert words[5] == (~(words[0] ^ words[1] ^ words[2] ^
-                         words[4] ^ 0o246134572610) & mask), (
+    assert words[3] == 0o552255225522, 'not an on-media V2/DIRTY DATA fault'
+    assert words[4] == (~(words[0] ^ words[1] ^
+                         words[3] ^ 0o246134572610) & mask), (
         'invalid actual physically armed DIRTY seal')
 elif replay_v1567:
     # The tape was physically damaged by the guest's previous real
     # Type-551 CLEAN write; DO NOT silently reformat it here. A single
     # changed physical word4 leaves CLEAN state but the old DIRTY seal.
-    dirty_seal_v1567 = (~(words[0] ^ words[1] ^ words[2] ^
+    dirty_seal_v1567 = (~(words[0] ^ words[1] ^
                          0o552255225522 ^ 0o246134572610) & mask)
-    assert words[4] == 0 and words[5] == dirty_seal_v1567, (
+    assert words[3] == 0 and words[4] == dirty_seal_v1567, (
         'not the authentic interrupted RBN0 CLEAN state/old DIRTY seal')
 else:
-    assert words[4] == 0, 'non-CLEAN DTVOL2 before boot'
-    assert words[5] == (~(words[0] ^ words[1] ^ words[2] ^
+    assert words[3] == 0, 'non-CLEAN DTVOL before boot'
+    assert words[4] == (~(words[0] ^ words[1] ^
                          0o246134572610) & mask), 'invalid CLEAN seal'
-assert all(word == 0 for word in words[6:]), 'nonzero RBN0 padding'
+assert all(word == 0 for word in words[5:]), 'nonzero RBN0 padding'
 if os.environ.get('DAIMOS_TSFS_GATE_V2_DIRTY_V1564') == '1':
     assert not replay_v1567 and not replay_dirty_v1568
     # This is a fully valid on-media WRITE_INTENT (not an invalid checksum).
     # Model a crash after physical DIRTY arming but before CLEAN is written;
     # the real guest must refuse BOTH RO and RW mounts. Only the disposable
     # DTC3 tape is changed; the booted kernel is entirely production source.
-    words[4] = 0o552255225522
-    words[5] = (~(words[0] ^ words[1] ^ words[2] ^ words[4] ^
+    words[3] = 0o552255225522
+    words[4] = (~(words[0] ^ words[1] ^ words[3] ^
                  0o246134572610) & mask)
     with image.open('r+b') as out:
-        out.seek(4 * 8)
-        for word in words[4:6]:
+        out.seek(3 * 8)
+        for word in words[3:5]:
             out.write(struct.pack('<II', (word >> 18) & 0o777777,
                                   word & 0o777777))
-    assert words[5] == (~(words[0] ^ words[1] ^ words[2] ^
-                         words[4] ^ 0o246134572610) & mask)
-    print('PASS v1564: independent valid DTVOL2 WRITE_INTENT seal')
+    assert words[4] == (~(words[0] ^ words[1] ^
+                         words[3] ^ 0o246134572610) & mask)
+    print('PASS v1564: independent valid DTVOL WRITE_INTENT seal')
 elif replay_v1567:
     print('PASS v1567: real physically torn RBN0 replay image accepted by fixture')
 elif replay_dirty_v1568:
     print('PASS v1568: authentic physical V2/DIRTY DATA tape replayed without mutation')
 else:
-    print('PASS v1564: independent full physical DTVOL2 CLEAN seal')
+    print('PASS v1564: independent full physical DTVOL CLEAN seal')
 fault_v1567 = os.environ.get('DAIMOS_TSFS_GATE_V2_FAULT_V1567', '')
 if fault_v1567:
     # The independent v1567 crash-image generator changes only this
@@ -364,7 +366,7 @@ if fault_v1567:
                    check=True)
     assert image.stat().st_size == 0o1102 * 128 * 8
 Path(sys.argv[2]).write_text(hashlib.sha256(image.read_bytes()).hexdigest())
-print('PASS v1564: independent 72-bit identity and exact media fingerprint')
+print('PASS v1564: independent 36-bit identity and exact media fingerprint')
 PY
                 if [ "${DAIMOS_TSFS_GATE_PARTIAL_CLEAN_V1567:-0}" = 1 ]; then
                         # Source-matched genuine Type-551 v1567 proof:
@@ -390,7 +392,7 @@ PY
                    [ "${DAIMOS_TSFS_GATE_PARTIAL_V2_ADMIN_V1575:-0}" = 1 ]; then
                         # A completely independent, separately formatted
                         # CLEAN reel: never infer identity from filename.
-                        "$v1564_mkdtfs" --durable-v1550 \
+                        "$v1564_mkdtfs" -s 18 \
                             -o "$work/media/replacement-v1570.tap" ||
                             fail_logs 'v1570: could not format different CLEAN replacement'
                         python3 - "$dtc3_media_v1530" \
@@ -408,13 +410,13 @@ for name in sys.argv[1:3]:
     head = [struct.unpack_from('<II',data,i*8) for i in range(128)]
     words = [(hi << 18) | lo for hi,lo in head]
     assert all(hi <= 0o777777 and lo <= 0o777777 for hi,lo in head)
-    assert words[0] == 0o446466575422 and words[1] and words[2]
-    assert words[3] == (~(words[0]^words[1]^words[2])) & 0o777777777777
-    assert words[4] == 0 and words[5] == (
-        ~(words[0]^words[1]^words[2]^0o246134572610)) & 0o777777777777
-    assert not any(words[6:])
-    ids.append((words[1],words[2]))
-assert ids[0] != ids[1], 'same 72-bit identity cannot replace itself'
+    assert words[0] == 0o446466575400 and words[1]
+    assert words[2] == (~(words[0]^words[1])) & 0o777777777777
+    assert words[3] == 0 and words[4] == (
+        ~(words[0]^words[1]^0o246134572610)) & 0o777777777777
+    assert not any(words[5:])
+    ids.append(words[1])
+assert ids[0] != ids[1], 'same 36-bit identity cannot replace itself'
 Path(sys.argv[3]).write_text(hashlib.sha256(
     Path(sys.argv[2]).read_bytes()).hexdigest())
 print('PASS v1570: two distinct independently formatted V2/CLEAN IDs')
@@ -425,7 +427,7 @@ PY
                         # no in-guest I/O while the simulator detaches it.
                         # This deliberately exposes the absence of an
                         # atomic hardware media-generation signal.
-                        "$v1564_mkdtfs" --durable-v1550 \
+                        "$v1564_mkdtfs" -s 18 \
                             -o "$work/media/clean-b-v1571.tap" ||
                             fail_logs 'v1571: second physical V2 format failed'
                         python3 - "$dtc3_media_v1530" \
@@ -447,17 +449,17 @@ for name in images:
         hi,lo=struct.unpack_from('<II',data,i*8)
         assert hi<=0o777777 and lo<=0o777777
         words.append((hi<<18)|lo)
-    assert words[0]==0o446466575422 and words[1] and words[2]
-    assert words[3]==(~(words[0]^words[1]^words[2]))&0o777777777777
-    assert words[4]==0
-    assert words[5]==(~(words[0]^words[1]^words[2]^
+    assert words[0]==0o446466575400 and words[1]
+    assert words[2]==(~(words[0]^words[1]))&0o777777777777
+    assert words[3]==0
+    assert words[4]==(~(words[0]^words[1]^
                         0o246134572610))&0o777777777777
-    assert not any(words[6:])
+    assert not any(words[5:])
     ids.append(tuple(words[1:3]))
     digests.append(hashlib.sha256(data).hexdigest())
 assert ids[0]!=ids[1], 'same identity would not prove silent swap'
 Path(sys.argv[3]).write_text('\n'.join(digests)+'\n')
-print('PASS v1571: physically distinct, valid CLEAN 72-bit IDs')
+print('PASS v1571: physically distinct, valid CLEAN 36-bit IDs')
 PY
                 fi
                 if [ "${DAIMOS_TSFS_GATE_PARTIAL_V2_DIR_V1568:-0}" = 1 ]; then
@@ -490,7 +492,7 @@ for filename in sys.argv[1:]:
         for unused in range(4):
             high, low = struct.unpack('<II', stream.read(8))
             words.append(((high & 0o777777) << 18) | (low & 0o777777))
-    assert words[0] == 0o446466575421, 'invalid DTVOL1 marker'
+    assert words[0] == 0o446451440000, 'invalid DTID marker'
     assert words[1] and words[2], 'legacy 72-bit identity'
     assert words[3] == (~(words[0] ^ words[1] ^ words[2]) &
                         0o777777777777), 'identity complement'
@@ -519,7 +521,7 @@ for name in sys.argv[1:]:
         for i in range(4):
             high, low = struct.unpack('<II', source.read(8))
             vals.append(((high & 0o777777) << 18) | (low & 0o777777))
-    assert vals[0] == 0o446466575421, 'invalid DTVOL1 stamp'
+    assert vals[0] == 0o446451440000, 'invalid DTID stamp'
     assert vals[1] != 0 and vals[2] != 0, 'legacy/empty stamp'
     assert vals[3] == (~(vals[0] ^ vals[1] ^ vals[2]) &
                        0o777777777777), 'invalid stamp checksum'
@@ -552,8 +554,8 @@ for filename in sys.argv[1:]:
     import os
     expect_v1572 = (os.environ.get('DAIMOS_TSFS_GATE_OP_RETURN_V1572') == '1'
                     and filename == sys.argv[1])
-    assert words[0] == (0o446466575422 if expect_v1572
-                        else 0o446466575421)
+    assert words[0] == (0o446466575400 if expect_v1572
+                        else 0o446451440000)
     assert words[1] != 0 and words[2] != 0
     assert words[3] == (~(words[0] ^ words[1] ^ words[2]) &
                         0o777777777777)
@@ -578,10 +580,10 @@ for filename in sys.argv[1:]:
             high, low = struct.unpack('<II', stream.read(8))
             words.append(((high & 0o777777) << 18) |
                          (low & 0o777777))
-    assert words[0] == 0o446466575421, 'bad DTVOL1 marker'
+    assert words[0] == 0o446451440000, 'bad DTID marker'
     assert words[1] and words[2], 'missing 72-bit ID'
     assert words[3] == (~(words[0] ^ words[1] ^ words[2]) &
-                        0o777777777777), 'bad DTVOL1 checksum'
+                        0o777777777777), 'bad DTID checksum'
     ids.append((words[1], words[2]))
 assert ids[0] != ids[1], 'DTC3 and DTC4 have same identity'
 print('PASS v1534: independent physical DTC3/DTC4 volume identities')
@@ -606,29 +608,23 @@ with image.open('rb') as stream:
     import os
     fault_v1567 = os.environ.get('DAIMOS_TSFS_GATE_V2_FAULT_V1567', '')
     if os.environ.get('DAIMOS_TSFS_GATE_DTVOL2_V1564') == '1':
-        if fault_v1567 == 'torn-magic':
-            assert identity[0] == (0o446466575422 ^ 0o100), \
-                'wrong controlled torn physical DTVOL2 magic'
+        expected = 0o446466575400 ^ (0o100 if fault_v1567 == 'torn-magic' else 0)
+        assert identity[0] == expected and identity[1]
+        complement = ~(identity[0] ^ identity[1]) & 0o777777777777
+        if fault_v1567 in ('torn-magic', 'torn-identity'):
+            assert identity[2] != complement
         else:
-            assert identity[0] == 0o446466575422, 'missing DTVOL2 marker'
+            assert identity[2] == complement
     else:
-        assert identity[0] == 0o446466575421, 'missing DTVOL1 marker'
-    assert identity[1] and identity[2], 'zero 72-bit identity half'
-    actual_complement_v1520 = (
-        ~(identity[0] ^ identity[1] ^ identity[2]) & 0o777777777777)
-    if fault_v1567 in ('torn-magic', 'torn-identity'):
-        assert identity[3] != actual_complement_v1520, \
-            'controlled torn identity unexpectedly became valid'
-    else:
-        assert identity[3] == actual_complement_v1520, \
-            'invalid identity complement'
+        assert identity[0] == 0o446451440000 and identity[1] and identity[2]
+        assert identity[3] == (~(identity[0] ^ identity[1] ^ identity[2]) & 0o777777777777)
     stream.seek(0o144 * 128 * 8 + 12 * 8)
     assert read_word() == 0, 'native owner map word 12 unexpectedly used'
     assert (read_word() >> 21) & 0o37 == 0, (
         'native directory word 13 unexpectedly owns RBN 0144')
     assert (read_word() >> 21) & 0o37 == 0o36, (
         'native directory word 14 must reserve physical RBN 0144')
-print('PASS v1525/v1564: stamped 72-bit native DTC3 and C dir[14]=ASM +016')
+print('PASS v1525/v1564: native DTC3 identity and C dir[14]=ASM +016')
 PY
         fi
 fi
@@ -1097,19 +1093,19 @@ PY
                         wait_new "$cty_out" 'HALT instruction, PC:' 0 1200 ||
                             fail_logs 'v1538: detached root I/O did not HALT'
                         python3 - "$build/kcore.map" "$cty_out" \
-                            "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime_v30.s" <<'PY'
+                            "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime.s" <<'PY'
 from pathlib import Path
 import re
 import sys
 
 map_text, console, source = (Path(s).read_text() for s in sys.argv[1:])
-symbol = re.search(r'(?m)^kcore_critical_device_lost_v1515\s+([0-7]{6})',
+symbol = re.search(r'(?m)^kcore_critical_device_lost\s+([0-7]{6})',
                    map_text)
 assert symbol, 'actual linked fatal leaf missing'
-code = source[source.index('kcore_critical_device_lost_v1515:\n'):]
+code = source[source.index('kcore_critical_device_lost:\n'):]
 assert code.index('cono    0004,000400') < code.index('caie    1,1')
 assert re.search(r'caie\s+1,1\n\s*jrst\s+\S+\n'
-                 r'kcore_critical_media_root_halt_v1515:\n\s*halt\s+\.',
+                 r'kcore_critical_media_root_halt:\n\s*halt\s+\.',
                  code), 'fatal leaf layout changed: root offset not +3'
 expected = int(symbol.group(1), 8) + 3
 halts = re.findall(r'HALT instruction, PC: ([0-7]{6})', console)
@@ -1409,9 +1405,9 @@ def words(data,idx):
     assert hi<=0o777777 and lo<=0o777777
     return (hi<<18)|lo
 assert before[:1024]==after[:1024], 'DIRTY must seal same original CLEAN'
-assert words(after,0)==0o446466575422 and words(after,4)==0
-assert words(after,5)==(~(words(after,0)^words(after,1)^
-                          words(after,2)^0o246134572610))&mask
+assert words(after,0)==0o446466575400 and words(after,3)==0
+assert words(after,4)==(~(words(after,0)^words(after,1)^
+                          0o246134572610))&mask
 changed={i//1024 for i,(x,y) in enumerate(zip(before,after)) if x!=y}
 assert changed=={0o144,0o145}, ('unexpected physical blocks',changed)
 assert words(after,0o145*128+1)==0o10000000
@@ -1516,8 +1512,8 @@ import sys
 
 actual = hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()
 expected = Path(sys.argv[2]).read_text().strip()
-assert actual == expected, 'physical DTVOL2 seal/media changed during test'
-print('PASS v1564: physical DTVOL2 media unchanged after real guest test')
+assert actual == expected, 'physical DTVOL seal/media changed during test'
+print('PASS v1564: physical DTVOL media unchanged after real guest test')
 PY
         fi
         printf '%s\n' "$tag: PASS (actual booted KCORE PID1 DTFS mount, FSINFO, cwd and retire)"

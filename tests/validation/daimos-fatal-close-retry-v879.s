@@ -6,7 +6,7 @@ main:
  move 1,[010000,,0]     ; v925 fixture: saved user return
  movem 1,__uarea+020
  movei 1,0400001
- pushj 17,proc_fatal_close_current_v879
+ pushj 17,proc_fatal_close_current
  move 1,__close_calls
  caie 1,3
  jrst fail_1
@@ -40,7 +40,7 @@ check_exit:
  jrst fail_10
  ; Second fatal cleanup without a close error must not yield at all.
  movei 1,012345
- pushj 17,proc_fatal_close_current_v879
+ pushj 17,proc_fatal_close_current
  move 1,__close_calls
  caie 1,4
  jrst fail_11
@@ -124,8 +124,8 @@ sleep_ret_bad:
  seto 1,
  popj 17,
 
-.globl file_close_all_at_v865
-file_close_all_at_v865:
+.globl file_close_all_at
+file_close_all_at:
  aos __event_closed
  setz 1,
  popj 17,

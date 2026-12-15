@@ -9,14 +9,14 @@ v = runpy.run_path(str(Path(__file__).with_name("verify-v1941.py")))
 
 def audit(build, work):
     s = v["symbols"](build / "kcore.map")
-    m = v["symbols"](build / "pure-mres-v1612.map")
+    m = v["symbols"](build / "pure-mres.map")
     trace = (work / "physical.clean").read_text(encoding="ascii")
     assert "aaaaa!r" in trace and "aaaaaax[B" not in trace
     assert "Simulation stopped, PC:" in trace
     d = v["words"](v["section"](trace, "B"))
     ext = v["extents"](d, s)
     assert d[s["proc_current_slot"]] == 0
-    assert d[s["proc_exec_resv_head_v1933"]] == 0
+    assert d[s["proc_exec_resv_head"]] == 0
     assert d[s["proc_high_slot"]] == 7
     assert d[s["mm_extent_count"]] == 17
     assert d[s["mm_extent_capacity"]] == 32
@@ -34,13 +34,13 @@ def audit(build, work):
     service = d[s["proc_swap_service_one"]]
     reclaim = d[s["proc_swap_reclaim"]]
     assert service >> 18 == reclaim >> 18 == 0o254000
-    base = (service & 0o777777) - m["proc_pure_mres_service_v1612"]
-    assert (reclaim & 0o777777) == base+m["proc_pure_mres_reclaim_v1612"]
+    base = (service & 0o777777) - m["proc_pure_mres_service"]
+    assert (reclaim & 0o777777) == base+m["proc_pure_mres_reclaim"]
     print("PASS diagnostic: five admissions, sixth RUN refusal")
     print("PASS diagnostic: four retained 07000 PACKED extents, pinned 010000 slot2")
     print("PASS diagnostic: empty loader reservation list; no slot7 VM/u-area")
     print("Derived loaded PURE base %06o, FULL entry candidate %06o" %
-          (base, base+m["exec_image_full_bounded_v1391"]))
+          (base, base+m["exec_image_full_bounded"]))
     print("Post-failure slot0 snapshot; no pre-RUN NOMEM or FULL acceptance claim")
 
 

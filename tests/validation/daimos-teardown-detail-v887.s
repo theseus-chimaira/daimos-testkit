@@ -5,25 +5,25 @@ main:
  hrli 17,-0400
  ; No detailed information for ordinary, invalid or FREE owners.
  movei 2,0401
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,check_invalid
  jrst fail_1
 check_invalid:
  movei 2,0404
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  camn 1,[-1]
  jrst check_unknown
  jrst fail_2
 check_unknown:
  movei 2,02002
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  camn 1,[-1]
  jrst file_empty
  jrst fail_3
 file_empty:
  ; Fatal FILE owner with no remaining descriptors.
  movei 2,0402
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,010001
  jrst fail_4
  ; Three live descriptors: first is a PIPE on FD 0.
@@ -34,56 +34,56 @@ file_empty:
  move 3,[012345,,077]
  movem 3,__u_file+034
  movei 2,0402
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,020015
  jrst fail_5
  ; Successful PIPE close clears only its entry. First now DPY FD 1.
  setzm __u_file+026
  movei 2,0402
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,040411
  jrst fail_6
  ; v886 default status is backwards compatible.
  movei 2,2
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,1
  jrst fail_7
 check_mm_pins:
  ; Exact type/owner and 2 physical pins on u-area.
  movei 2,0403
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,012
  jrst fail_8
  ; Detail must not alter the old MM retry query.
  movei 2,3
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,0102
  jrst fail_9
  ; A transient unpin can expose zero pins while reaper is not yet done.
  move 3,[03,,01003]
  movem 3,mm_extents+1
  movei 2,0403
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,2
  jrst fail_10
  ; Wrong type must be distinguishable from a legitimate pin.
  move 3,[01,,01003]
  movem 3,mm_extents+1
  movei 2,0403
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02006
  jrst fail_11
  ; Exact type with wrong owner.
  move 3,[03,,01004]
  movem 3,mm_extents+1
  movei 2,0403
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02012
  jrst fail_12
  ; Missing extent is not equivalent to unpinned.
  setzm mm_extent_count
  movei 2,0403
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,02002
  jrst fail_13
 pass: setz 1,
@@ -129,8 +129,8 @@ kret_one: movei 1,1
 proc_table: .word __ptable
 .globl proc_high_slot
 proc_high_slot: .word 5
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,01234
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,01234
 .globl mm_extent_count
 mm_extent_count: .word 1
 .globl mm_extents

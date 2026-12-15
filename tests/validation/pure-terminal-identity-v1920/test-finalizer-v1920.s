@@ -23,7 +23,7 @@ first_v1920:
         move    1,mm_extents+1
         came    1,[2,,3]
         jrst    fail_10_v1681
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpn   1,fail_13_v1681
         move    1,__uarea+067
         came    1,[0560242,,012345]
@@ -34,7 +34,7 @@ first_v1920:
         movem   1,mm_extents
         move    1,[4,,2]
         movem   1,mm_extents+1
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpn   1,fail_13_v1681
         move    1,__uarea+067
         came    1,[0560242,,012345]
@@ -48,7 +48,7 @@ first_v1920:
         ; Remove ONLY the test-created replacement. The original native
         ; free already committed; no second deletion is authorized.
         setzm   mm_extent_count
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpn   1,fail_18_v1681
         move    1,__ptable+7
         camn    1,[-1]
@@ -71,9 +71,9 @@ finish_v1920:
         move    1,__uarea+067
         tlne    1,023777
         jrst    fail_23_v1681
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpn   1,fail_24_v1681
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         caie    1,1
         jrst    fail_25_v1681
         move    1,__free_calls_v1920

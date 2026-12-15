@@ -25,7 +25,7 @@ src="$DAIMOS_REPO/system/kernel"
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 250000 --timeout 20 \
     --workdir "$work/run" --name exit-deferred-v881 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/leaf.s" \
+    "$self/daimos-test-crt0.s" "$work/leaf.s" \
     "$self/daimos-exit-deferred-v881.s" > "$work/log" 2>&1 || {
         printf 'v881 EXIT native diagnostic: %s\n' "$work" >&2
         tail -42 "$work/log" >&2

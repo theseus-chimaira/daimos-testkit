@@ -28,7 +28,7 @@ def memory_stage(sym, label, capacity=32):
     out = ["echo V1941_STAGE_" + label]
     for name in ("proc_current_slot", "proc_high_slot", "proc_timer_clock",
                  "mm_extent_count", "mm_extent_capacity", "mm_arena_count",
-                 "proc_exec_resv_head_v1933", "proc_swap_service_one",
+                 "proc_exec_resv_head", "proc_swap_service_one",
                  "proc_swap_reclaim"):
         out.append("examine %06o" % sym[name])
     out.append("examine %06o-%06o" % (sym["mm_arenas"],
@@ -55,13 +55,13 @@ def main():
     media = w / "media"
     media.mkdir()
     sym = symbols(b / "kcore.map")
-    mres = symbols(b / "pure-mres-v1612.map")
-    full_off = mres["exec_image_full_bounded_v1391"]
-    service_off = mres["proc_pure_mres_service_v1612"]
-    reclaim_off = mres["proc_pure_mres_reclaim_v1612"]
+    mres = symbols(b / "pure-mres.map")
+    full_off = mres["exec_image_full_bounded"]
+    service_off = mres["proc_pure_mres_service"]
+    reclaim_off = mres["proc_pure_mres_reclaim"]
     dxr = subprocess.check_output(
         [str(prefix / "bin/dxrcheck"), "-d",
-         str(b / "pure-mres-v1612.dxr")], text=True)
+         str(b / "pure-mres.dxr")], text=True)
     full_opcode = int(re.search(
         r"(?m)^IMAGE  %06o ([0-7]{12})$" % full_off, dxr).group(1), 8)
     for line in dxr.splitlines():
@@ -70,7 +70,7 @@ def main():
                 "FULL entry needs relocation-aware opcode verification")
     (w / "images.sha256").write_text("".join(
         hashlib.sha256((b / name).read_bytes()).hexdigest() + "  " + name + "\n"
-        for name in ("kcore.dxr", "pure-mres-v1612.dxr",
+        for name in ("kcore.dxr", "pure-mres.dxr",
                      "kinit.lowmem.words")))
     source = (b / "boot.ini").read_text()
     assert source.count("set cpu %dk\n" % args.core) == 1

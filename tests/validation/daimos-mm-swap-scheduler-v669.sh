@@ -49,7 +49,7 @@ grep -Eq '^_start[[:space:]]+000020$' "$user/init.map" || {
 
 if [ -n "${DAIMOS_SWAP_BOOT_V669:-}" ]; then
     boot=$DAIMOS_SWAP_BOOT_V669
-    [ -f "$boot/kcore.map" ] && [ -f "$boot/swap-mres-v481.map" ] || { echo "v669 missing existing maps" >&2; exit 1; }
+    [ -f "$boot/kcore.map" ] && [ -f "$boot/swap-mres.map" ] || { echo "v669 missing existing maps" >&2; exit 1; }
     test_hash=$(sha256sum "$user/init.dxr" | awk '{print $1}')
     installed_hash=$(cat "$boot/swap-pressure-init-v737.sha256" 2>/dev/null || true)
     if [ "$test_hash" != "$installed_hash" ]; then

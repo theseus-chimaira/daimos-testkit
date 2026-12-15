@@ -12,8 +12,8 @@ mkdir -p "$work"
 trap 'if [ "${XIP_V216_KEEP:-0}" != 1 ]; then rm -rf "$work"; else echo "v216 retained: $work"; fi' EXIT HUP INT TERM
 kernel="$DAIMOS_REPO/system/kernel"
 inc="$kernel/fs"
-aap="$AAP_PDP6_REPO/emu/pdp6_headless_v1"
-test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless_v1
+aap="$AAP_PDP6_REPO/emu/pdp6_headless"
+test -x "$aap" || make -C "$AAP_PDP6_REPO/emu" pdp6_headless
 "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -std=c99 -Os \
     -DXIP_USER_LIFECYCLE_V216 -I"$PDP10_PREFIX/include" -I"$inc" \
     -I"$kernel/mm" -I"$kernel/storage" -I"$kernel/core" \

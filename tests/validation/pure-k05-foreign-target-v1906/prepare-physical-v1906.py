@@ -21,7 +21,7 @@ def prepare(kit, build, probe, work, prefix):
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
             "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be":
         raise ValueError("v1906 fixed KCORE differs from accepted v1903")
-    if hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+    if hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
             "09f65d0ca272986b462c63580eae3c4006490004cd060529ce40f10a55949351":
         raise ValueError("v1906 PURE MRES not the source-built target escrow fix")
     old = runpy.run_path(str(kit / "tests/validation/"
@@ -34,7 +34,7 @@ def prepare(kit, build, probe, work, prefix):
     decode = runpy.run_path(str(kit / "tests/validation/"
                          "pure-k05-reconcile-v1902/prepare-physical-commit-v1902.py"))
     core = base["symbols"](build / "kcore.map")
-    pure = base["symbols"](build / "pure-mres-v1612.map")
+    pure = base["symbols"](build / "pure-mres.map")
     source_meta = one(work / "expected-v1902.txt", "source_meta")
     target_meta = source_meta + 2
     pure_base = one(work / "expected-v1902.txt", "pure_base")
@@ -42,7 +42,7 @@ def prepare(kit, build, probe, work, prefix):
     service_return = one(work / "expected-v1902.txt", "service_return")
     image_core,_ = decode["image"](prefix / "bin/dxrcheck",build / "kcore.dxr")
     image_pure,words = decode["image"](
-        prefix / "bin/dxrcheck",build / "pure-mres-v1612.dxr")
+        prefix / "bin/dxrcheck",build / "pure-mres.dxr")
     if image_core != 0o24167 or image_pure != 0o4761 or \
             source_meta != core["mm_extents"]+0o37 or \
             target_meta != core["mm_extents"]+0o41:
@@ -56,7 +56,7 @@ def prepare(kit, build, probe, work, prefix):
     parent_gate = 0o130000 + base["symbols"](build.parent/"user/init.map")[
         "v1901_term_gate"]
 
-    obj = build / "proc_pure_service_v1612.dobj"
+    obj = build / "proc_pure_service.dobj"
     objdump = prefix / "bin/pdp10-dec-none-objdump"
     relocs = subprocess.check_output([str(objdump),"-r",str(obj)],
                                      encoding="ascii")
@@ -66,10 +66,10 @@ def prepare(kit, build, probe, work, prefix):
                                       encoding="ascii")
     function = re.findall(
         r"(?m)^\s*\d+ DEF\s+\.text\s+[0-7]{6},,([0-7]{6})\s+"
-        r"proc_pure_mres_service_v1612\s*$",symbols)
+        r"proc_pure_mres_service\s*$",symbols)
     if len(frees)!=1 or len(function)!=1:
         raise ValueError("original native mm_free relocation not unique")
-    target_call = pure["proc_pure_mres_service_v1612"] + \
+    target_call = pure["proc_pure_mres_service"] + \
         frees[0] - int(function[0],8)
     if words.get(target_call) != (0o260740000000 | core["mm_free"]):
         raise ValueError("native PROCESS target mm_free PUSHJ mismatch")

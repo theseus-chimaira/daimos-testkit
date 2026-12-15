@@ -56,7 +56,7 @@ def generate(original):
 p14_spawn_unmounter_v1646(int rd)
 {
     kword_t block[P14_BLOCK_WORDS];
-    struct sys_run_v2 *run = (struct sys_run_v2 *)block;
+    struct sys_run *run = (struct sys_run *)block;
     unsigned int i;
     for (i = 0U; i < P14_BLOCK_WORDS; ++i)
         block[i] = 0UL;
@@ -75,7 +75,7 @@ p14_spawn_unmounter_v1646(int rd)
     block[P14_MAP_OFF] = SYS_RUN_FD_MAP(0U, (unsigned int)rd);
     block[P14_MAP_OFF + 1U] = SYS_RUN_FD_MAP(1U, 1U);
     block[P14_MAP_OFF + 2U] = SYS_RUN_FD_MAP(2U, 2U);
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
         P14_BLOCK_WORDS);
     return dsys_run(run);
 }

@@ -37,7 +37,7 @@ for name in reference candidate; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit \
             --exec-mode step --start 1000 --step-limit 100000 --timeout 20 \
             --workdir "$work/$name-$cpu" --name "one-compare-v112-$name-$cpu" \
-            --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" \
+            --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" \
             "$work/$name.s"
     done
 done

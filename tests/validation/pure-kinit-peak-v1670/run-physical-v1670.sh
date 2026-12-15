@@ -43,17 +43,17 @@ for variant in general strict; do
             BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
             TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
             DAIMOS_PURE_MRES_ENABLED=1 \
-            DAIMOS_SWAPLESS_ONLY_V1668="$swapless" \
+            DAIMOS_SWAPLESS_ONLY="$swapless" \
             > "$work/$variant-build.log" 2>&1 || {
             tail -70 "$work/$variant-build.log" >&2; keep=1; exit 1;
         }
     fi
     test -s "$boot/kinit.dxr"
     test -s "$boot/boot.ini"
-    grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
+    grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
     if [ "$variant" = general ]; then
-        grep -q '^proc_swap_mres_package_v481[[:space:]]' "$boot/kinit.map"
-    elif grep -q '^proc_swap_mres_package_v481[[:space:]]' "$boot/kinit.map"; then
+        grep -q '^proc_swap_mres_package[[:space:]]' "$boot/kinit.map"
+    elif grep -q '^proc_swap_mres_package[[:space:]]' "$boot/kinit.map"; then
         echo 'FAIL v1670: strict image still contains disk-swap MRES' >&2
         exit 1
     fi

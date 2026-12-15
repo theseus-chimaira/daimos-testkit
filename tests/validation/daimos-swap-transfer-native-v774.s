@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__request
-        pushj 17,proc_swap_exchange_transfer_v774
+        pushj 17,proc_swap_exchange_transfer
         jumpn 1,fail
         move 1,__disk
         caie 1,0111
@@ -39,9 +39,9 @@ finish:
         jrst 4,0
         .globl bcache_workspace_invalidate
 bcache_workspace_invalidate: popj 17,
-        .globl proc_swap_storage_invariant_v30
+        .globl proc_swap_storage_invariant
 ; Isolated swap leaf: any production fail-stop invariant is a test failure.
-proc_swap_storage_invariant_v30: halt .
+proc_swap_storage_invariant: halt .
         .globl backstore_read
 backstore_read:
         lsh 1,7

@@ -40,7 +40,7 @@ verify_live_v1081:
         jrst    retry_one_v1081
         jrst    fail_7_v1081
 retry_one_v1081:
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,first_stage_v1081
         jrst    fail_8_v1081
 first_stage_v1081:
@@ -54,11 +54,11 @@ first_stage_v1081:
         caie    1,1
         jrst    fail_11_v1081
         ; Only u-area MM rejects subsequent calls; do not revisit TTY/VM.
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,check_second_v1081
         jrst    fail_12_v1081
 check_second_v1081:
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         caie    1,1
         jrst    fail_13_v1081
         move    1,__tty_calls

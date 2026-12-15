@@ -23,5 +23,5 @@ extra=
 for src in "$base/daimos-dsh-charclass-test-20261209-v234.c" "$w/class.c"; do
  "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 $extra $incs -S "$src" -o "$w/$(basename "$src" .c).s"
 done
-p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/simh" --name class_v234 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/daimos-dsh-charclass-test-20261209-v234.s" "$w/class.s" "$d/dsh_s6_pdp6_v20.s" > "$w/simh.log" 2>&1 || { tail -30 "$w/simh.log"; exit 1; }
+p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --start 1000 --timeout 120 --workdir "$w/simh" --name class_v234 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/daimos-dsh-charclass-test-20261209-v234.s" "$w/class.s" "$d/dsh_s6_pdp6.s" > "$w/simh.log" 2>&1 || { tail -30 "$w/simh.log"; exit 1; }
 echo "V234 SIMH: 129 character classifications PASS"

@@ -15,7 +15,7 @@ cp "$DAS_REPLAY_A7" "$work/input.words"
 sha256sum "$work/input.words" > "$work/input.sha256"
 git -C "$DAIMOS_REPO" diff > "$work/daimos.diff"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/pty" "$repo/tools/pty-run-v1.c"
+    -o "$work/pty" "$repo/tools/pty-run.c"
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     BUILD="$work/boot" BOOT_PROFILE=full ROOT=disk \
     BOOT_CORE_WORDS=01000000 SIMH_CPU_KWORDS=256 \
@@ -31,7 +31,7 @@ line ^STATUS:0$
 timeout 7200
 end
 PROBES
-"$repo/tools/daimos-simh-harness-v4.sh" \
+"$repo/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/headless-v1.ini" \
     --pty-run "$work/pty" --login ROOT --boot-timeout 120 \
     --probes "$work/probes" --work-dir "$work/run" \

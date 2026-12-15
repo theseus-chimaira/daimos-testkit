@@ -14,7 +14,7 @@ import sys
 
 source = Path(sys.argv[1]).read_text()
 out = Path(sys.argv[2])
-label = 'dtfs_discard_drain_v1575:\n'
+label = 'dtfs_discard_drain:\n'
 assert source.count(label) == 1
 leaf = label + source.split(label, 1)[1].split(
     '        .data\ndtfs_mres_vector:', 1)[0]
@@ -30,7 +30,7 @@ variants = (
 )
 for name, code in variants:
     (out / (name + '-v1575.s')).write_text(
-        '.text\n.globl dtfs_discard_drain_v1575\n' + code)
+        '.text\n.globl dtfs_discard_drain\n' + code)
 print('PASS v1575: exact original provider drain, zero raw DTC operations')
 PY
 
@@ -39,7 +39,7 @@ for name in production skip-cache skip-bcache; do
         --exec-mode step --start 1000 --step-limit 90000 --timeout 30 \
         --workdir "$work/run-$name" --name "dtfs-drain-$name-v1575" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-discard-drain-v1575.s" \
         "$work/$name-v1575.s" > "$work/$name.log" 2>&1; then
         if [ "$name" != production ]; then

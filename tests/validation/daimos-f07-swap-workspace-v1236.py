@@ -21,8 +21,8 @@ def once(text, old, new):
 def inject(root):
     p = root / 'proc/proc_swap_pdp6.s'
     s = p.read_text()
-    s = once(s, 'proc_swap_exchange_sector_v771:\n',
-              'proc_swap_exchange_sector_v771:\n'
+    s = once(s, 'proc_swap_exchange_sector:\n',
+              'proc_swap_exchange_sector:\n'
               '        aos     daimos_f07w_scratch_calls_v1236\n')
     s = once(s, 'proc_swap_verify_block:\n',
               'proc_swap_verify_block:\n'

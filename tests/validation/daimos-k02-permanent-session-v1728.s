@@ -121,8 +121,8 @@ done_v1728:
 
 ; Test-only permanently refusing FILE close. Both callers are actual
 ; production source-linked process/session event delivery procedures.
-.globl file_close_all_at_v865
-file_close_all_at_v865:
+.globl file_close_all_at
+file_close_all_at:
  aos __closes
  move 4,[__u3+026]
  camn 1,4
@@ -149,8 +149,8 @@ proc_finish_slot:
  aos __finalizers
  seto 1,
  popj 17,
-.globl proc_fatal_close_current_v879
-proc_fatal_close_current_v879:
+.globl proc_fatal_close_current
+proc_fatal_close_current:
  aos __finalizers
  seto 1,
  popj 17,
@@ -159,11 +159,11 @@ proc_runq_add:
  aos __wrong_target
  seto 1,
  popj 17,
-.globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917:
+.globl fs_provider_wait_event
+fs_provider_wait_event:
  popj 17,
-.globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+.globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
  aos __tty_releases
  setz 1,
  popj 17,

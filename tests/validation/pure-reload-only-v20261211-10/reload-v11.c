@@ -2,24 +2,24 @@
  * Reuse existing backing, transition, timer escrow and storage mode.
  * No writable data survives eviction except saved kernel context.
  */
-#include "proc_pure_lifecycle_v1604.h"
-#include "proc_pure_admit_v1608.h"
+#include "proc_pure_lifecycle.h"
+#include "proc_pure_admit.h"
 #include "vm_pdp6.h"
 #include "exec.h"
 #include "mm_internal.h"
-#include "mm_pure_rebase_v1381.h"
+#include "mm_pure_rebase.h"
 #include "fs_mres.h"
 #include "dtfs.h"
 #include "dtfs_media.h"
 #include "d6fs_provider.h"
 
-extern int proc_storage_expect_v30(unsigned int, unsigned int);
-extern int proc_storage_publish_v30(unsigned int, unsigned int, unsigned int);
-extern void proc_swap_storage_invariant_v30(void);
+extern int proc_storage_expect(unsigned int, unsigned int);
+extern int proc_storage_publish(unsigned int, unsigned int, unsigned int);
+extern void proc_swap_storage_invariant(void);
 extern kword_t mach_pi_disable(void);
 extern void mach_pi_restore(kword_t);
-extern int exec_image_full_bounded_v1391(kword_t,kword_t,kword_t,kword_t);
-extern int proc_pure_recover_arm_v1902(kword_t);
+extern int exec_image_full_bounded(kword_t,kword_t,kword_t,kword_t);
+extern int proc_pure_recover_arm(kword_t);
 extern kword_t proc_swap_pressure_ticks;
 
 #include "reload-availability.h"
@@ -33,8 +33,8 @@ static int
 rl_owner_v11(unsigned int slot, kword_t base, kword_t words, unsigned int pins)
 {
         int i, seen = 0;
-        if (mm_pure_table_v1922() != MM_OK ||
-            (base && (mm_pure_range_v1922(base, words) != MM_OK ||
+        if (mm_pure_table() != MM_OK ||
+            (base && (mm_pure_range(base, words) != MM_OK ||
              (base & (VM_PDP6_ALIGN_WORDS-1UL)))))
                 return -1;
         for (i = 0; i < mm_extent_count; ++i) {
@@ -57,8 +57,8 @@ rl_owner_v11(unsigned int slot, kword_t base, kword_t words, unsigned int pins)
 static void
 rl_publish_v11(unsigned int slot, unsigned int old, unsigned int new)
 {
-        if (proc_storage_publish_v30(slot, old, new))
-                proc_swap_storage_invariant_v30();
+        if (proc_storage_publish(slot, old, new))
+                proc_swap_storage_invariant();
 }
 
 /* Common lifecycle and backing proof for DROP and restore. */
@@ -70,9 +70,9 @@ rl_prepare_v11(unsigned int slot, unsigned int mode, struct proc **pp,
         kword_t backing, words, base, *u;
         int rc;
 
-        rc = pure_life_prepare_v1604(slot,
-            mode == PROC_STORAGE_RESIDENT ? PURE_LIFE_DROP_V1610 :
-                PURE_LIFE_RESTORE_V1610, &p, &backing, &words);
+        rc = pure_life_prepare(slot,
+            mode == PROC_STORAGE_RESIDENT ? PURE_LIFE_DROP :
+                PURE_LIFE_RESTORE, &p, &backing, &words);
         if (rc != MM_OK)
                 return rc;
         u = RL_PTR(PROC_UAREA_BASE(p));
@@ -83,8 +83,8 @@ rl_prepare_v11(unsigned int slot, unsigned int mode, struct proc **pp,
             u[PROC_FINALIZE_OFFSET] ||
             u[PROC_SWAP_BACKING_OFFSET] !=
                 (mode == PROC_STORAGE_RESIDENT ? 0UL : backing) ||
-            proc_storage_expect_v30(slot, mode) ||
-            pure_admit_source_v1608(p, backing) != MM_OK)
+            proc_storage_expect(slot, mode) ||
+            pure_admit_source(p, backing) != MM_OK)
                 return MM_ERR_INVAL;
         *pp = p;
         *bp = backing;
@@ -105,11 +105,11 @@ rl_drop_v11(unsigned int slot)
         u = RL_PTR(PROC_UAREA_BASE(p));
         base = VM_PDP6_BASE(p);
         pi = mach_pi_disable();
-        if (!pram_drop_available_v1926(backing,u) ||
+        if (!pram_drop_available(backing,u) ||
             rl_owner_v11(slot,base,words,0U) != 1)
                 goto bad;
-        u[PROC_FINALIZE_OFFSET] = PROC_PURE_INPLACE_ESCROW_V1919(base,
-            PROC_PURE_DROP_TAG_V1919);
+        u[PROC_FINALIZE_OFFSET] = PROC_PURE_INPLACE_ESCROW(base,
+            PROC_PURE_DROP_TAG);
         if (mm_pin(base) != MM_OK)
                 goto refuse;
         if (rl_owner_v11(slot,base,words,1U) != 1)
@@ -125,7 +125,7 @@ rl_drop_v11(unsigned int slot)
         (void)mm_unpin(base);
         if (rl_owner_v11(slot,base,words,0U) != 1)
                 goto bad;
-        if (n || !pram_drop_available_v1926(backing,u))
+        if (n || !pram_drop_available(backing,u))
                 goto refuse;
         (void)mm_free(base,MM_TYPE_PROCESS,slot);
         rc = rl_owner_v11(slot,base,words,0U);
@@ -172,7 +172,7 @@ rl_restore_v11(unsigned int slot)
         pi=mach_pi_disable();
         if (rc!=MM_OK && !target)
                 goto clean;
-        u[PROC_FINALIZE_OFFSET]=PROC_PURE_FULL_ESCROW_V1917(0UL,
+        u[PROC_FINALIZE_OFFSET]=PROC_PURE_FULL_ESCROW(0UL,
             target && target<=MM_HALF_MASK ? target : 1UL);
         if (rc!=MM_OK || !target || rl_owner_v11(slot,target,words,0U)!=1)
                 goto bad;
@@ -182,7 +182,7 @@ rl_restore_v11(unsigned int slot)
                 goto bad;
         mach_pi_restore(pi);
         fs_zero_words(RL_PTR(target),EXEC_USER_ORIGIN);
-        rc=exec_image_full_bounded_v1391(backing,target,PROC_UAREA_BASE(p),words);
+        rc=exec_image_full_bounded(backing,target,PROC_UAREA_BASE(p),words);
         pi=mach_pi_disable();
         if (rl_owner_v11(slot,target,words,1U)!=1)
                 goto bad;
@@ -242,14 +242,14 @@ rl_recover_v11(unsigned int slot)
             u[PROC_SWAP_BACKING_OFFSET] != (base ? 0UL : backing))
                 return -1;
         if (base) {
-                if (e!=PROC_PURE_INPLACE_ESCROW_V1919(base,PROC_PURE_DROP_TAG_V1919) ||
-                    proc_storage_expect_v30(slot,PROC_STORAGE_RESIDENT) ||
+                if (e!=PROC_PURE_INPLACE_ESCROW(base,PROC_PURE_DROP_TAG) ||
+                    proc_storage_expect(slot,PROC_STORAGE_RESIDENT) ||
                     rl_owner_v11(slot,base,words,0U)!=1)
                         return -1;
         } else {
                 target=e&MM_HALF_MASK;
-                if (e!=PROC_PURE_FULL_ESCROW_V1917(0UL,target) ||
-                    proc_storage_expect_v30(slot,PROC_STORAGE_PACKED))
+                if (e!=PROC_PURE_FULL_ESCROW(0UL,target) ||
+                    proc_storage_expect(slot,PROC_STORAGE_PACKED))
                         return -1;
                 if (target) {
                         int n=rl_owner_v11(slot,target,words,0U);
@@ -272,7 +272,7 @@ rl_arm_v11(struct proc *p)
         kword_t pi=mach_pi_disable();
         e=u[PROC_FINALIZE_OFFSET];
         if (e && !(e&PROC_FINALIZE_MARK)) {
-                (void)proc_pure_recover_arm_v1902(PROC_UAREA_BASE(p));
+                (void)proc_pure_recover_arm(PROC_UAREA_BASE(p));
                 u[PROC_FINALIZE_OFFSET]=e;
         }
         mach_pi_restore(pi);
@@ -282,20 +282,20 @@ static int
 rl_compact_v11(kword_t words, kword_t alignment)
 {
         kword_t pi = mach_pi_disable();
-        int rc = mm_pure_table_v1922();
+        int rc = mm_pure_table();
         mach_pi_restore(pi);
         if (rc != MM_OK)
                 return rc;
         rc = mm_compact(words, alignment);
         pi = mach_pi_disable();
-        if (mm_pure_table_v1922() != MM_OK)
+        if (mm_pure_table() != MM_OK)
                 rc = MM_ERR_INVAL;
         mach_pi_restore(pi);
         return rc;
 }
 
 int
-proc_pure_mres_reclaim_v1612(kword_t words,kword_t alignment,unsigned int excluded)
+proc_pure_mres_reclaim(kword_t words,kword_t alignment,unsigned int excluded)
 {
         unsigned int slot;
         int rc;
@@ -306,7 +306,7 @@ proc_pure_mres_reclaim_v1612(kword_t words,kword_t alignment,unsigned int exclud
         if (rc==MM_OK || rc<MM_ERR_DESCRIPTORS)
                 return rc;
         for (slot=1U;slot<proc_high_slot &&
-            slot<proc_storage_runtime_v29.slots;++slot) {
+            slot<proc_storage_runtime.slots;++slot) {
                 struct proc *p=&proc_table[slot];
                 unsigned int state=PROC_STATE(p);
                 if (slot==excluded || slot==proc_current_slot ||
@@ -342,7 +342,7 @@ proc_pure_mres_reclaim_v1612(kword_t words,kword_t alignment,unsigned int exclud
 }
 
 int
-proc_pure_mres_service_v1612(kword_t command)
+proc_pure_mres_service(kword_t command)
 {
         unsigned int slot;
         struct proc *p;
@@ -353,7 +353,7 @@ proc_pure_mres_service_v1612(kword_t command)
         if (command&0400000UL) {
                 slot=(unsigned int)(command&0377UL);
                 if (command&~0400377UL || !slot || slot>=proc_high_slot ||
-                    slot>=proc_storage_runtime_v29.slots ||
+                    slot>=proc_storage_runtime.slots ||
                     !PROC_HAS_UAREA(&proc_table[slot]) ||
                     !PROC_UAREA_BASE(&proc_table[slot]))
                         return -1;
@@ -367,12 +367,12 @@ proc_pure_mres_service_v1612(kword_t command)
         slot=(unsigned int)(proc_sched_cursor&0377UL);
         proc_sched_cursor=slot;
         if (!slot || slot>=proc_high_slot ||
-            slot>=proc_storage_runtime_v29.slots)
+            slot>=proc_storage_runtime.slots)
                 return 0;
         p=&proc_table[slot];
         if (PROC_STATE(p)!=PROC_SRUN || PROC_TRANSITION(p) ||
             !PROC_HAS_UAREA(p) || !PROC_UAREA_BASE(p) ||
-            VM_PDP6_BASE(p) || proc_storage_expect_v30(slot,PROC_STORAGE_PACKED))
+            VM_PDP6_BASE(p) || proc_storage_expect(slot,PROC_STORAGE_PACKED))
                 return 0;
         PROC_SET_TRANSITION(p);
         rc=rl_restore_v11(slot);
@@ -395,12 +395,12 @@ proc_pure_mres_service_v1612(kword_t command)
 }
 
 int
-pdp6_pure_detach_v1609(unsigned int slot,struct proc *p,kword_t backing)
+pdp6_pure_detach(unsigned int slot,struct proc *p,kword_t backing)
 {
         kword_t pi,*u;
         int rc=-1;
         if (!proc_table || !proc_swap_records || !slot ||
-            slot >= proc_high_slot || slot >= proc_storage_runtime_v29.slots ||
+            slot >= proc_high_slot || slot >= proc_storage_runtime.slots ||
             p != &proc_table[slot] || PROC_STATE(p) == PROC_FREE ||
             !PROC_TRANSITION(p) || !PROC_HAS_UAREA(p) ||
             !PROC_UAREA_BASE(p) || VM_PDP6_BASE(p) || !VM_SPACE_WORDS(p) ||
@@ -410,9 +410,9 @@ pdp6_pure_detach_v1609(unsigned int slot,struct proc *p,kword_t backing)
         pi=mach_pi_disable();
         if (backing && proc_swap_records[slot].state==backing &&
             u[PROC_SWAP_BACKING_OFFSET]==backing &&
-            proc_storage_expect_v30(slot,PROC_STORAGE_PACKED)==0 &&
-            !(u[PROC_FINALIZE_OFFSET]&PROC_PURE_KIND_MASK_V1919) &&
-            (!(u[PROC_FINALIZE_OFFSET]&PROC_SWAP_RETRY_TAG_V1507) ||
+            proc_storage_expect(slot,PROC_STORAGE_PACKED)==0 &&
+            !(u[PROC_FINALIZE_OFFSET]&PROC_PURE_KIND_MASK) &&
+            (!(u[PROC_FINALIZE_OFFSET]&PROC_SWAP_RETRY_TAG) ||
               (u[PROC_FINALIZE_OFFSET]&PROC_FINALIZE_MARK)) &&
             rl_owner_v11(slot,0UL,0UL,0U)==0) {
                 rl_publish_v11(slot,PROC_STORAGE_PACKED,PROC_STORAGE_RESIDENT);

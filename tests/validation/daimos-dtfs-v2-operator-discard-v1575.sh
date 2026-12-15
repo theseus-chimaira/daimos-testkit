@@ -30,7 +30,7 @@ if grep -q '^dtfs_verify_replacement_v1531 ' \
     echo 'FAIL v1575: obsolete physical replacement verifier still linked' >&2
     exit 1
 fi
-grep -q '^dtfs_discard_drain_v1575 ' \
+grep -q '^dtfs_discard_drain ' \
     "$DAIMOS_TSFS_PREBUILT_BUILD/dtfs-mres.map"
 
 export DAIMOS_TSFS_SIMH="${DAIMOS_TSFS_SIMH:-$PDP10_PREFIX/bin/pdp6-v1529r5}"

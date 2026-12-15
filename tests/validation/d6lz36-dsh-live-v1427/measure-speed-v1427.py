@@ -49,17 +49,13 @@ def main():
                 ]
             elif codec == "grouped":
                 sources = [
-                    args.daimos /
-                    "system/kernel/core/d6codec_vfs_v1420.s",
-                    args.daimos /
-                    "system/kernel/core/d6codec_stream_v1420.s",
+                    (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_vfs_fastpath.s'),
+                    (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_stream_fastpath.s'),
                 ]
             else:
                 sources = [
-                    args.daimos /
-                    "system/kernel/core/d6codec_block_vfs_v1424.s",
-                    args.daimos /
-                    "system/kernel/core/d6codec_block_core_v1424.s",
+                    (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_block_vfs_register.s'),
+                    (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_block_core_register.s'),
                 ]
             argv = [
                 str(args.pdp10_prefix / "bin/p10run"),
@@ -69,7 +65,7 @@ def main():
                 "--workdir", str(folder), "--name", name,
                 "--expect", "__test_exit=0",
                 str(args.testkit /
-                    "tests/validation/daimos-test-crt0-v1.s"),
+                    "tests/validation/daimos-test-crt0.s"),
                 str(path), *[str(p) for p in sources],
             ]
             completed = subprocess.run(

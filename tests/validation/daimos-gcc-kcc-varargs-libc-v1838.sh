@@ -51,7 +51,7 @@ for opt in 0 2; do
 
     # DLINK may relax WRITECHAR into a UUO and remove its veneer symbol.
     # Require the production KCC formatter and assembly sprintf members.
-    for symbol in printf vprintf sprintf vsprintf __daimos_fround0_v33; do
+    for symbol in printf vprintf sprintf vsprintf __daimos_fround0; do
         grep -q "^$symbol[[:space:]]" \
             "$obj/gcc-kcc-varargs-libc-v1838-$opt.map" || {
             echo "GCC/KCC varargs did not link real $symbol at -O$opt" >&2
@@ -71,7 +71,7 @@ if "$dlink" --daimos-uuo-relax -b 020 \
 fi
 
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-    "$base/../../tools/pty-run-v1.c"
+    "$base/../../tools/pty-run.c"
 cat >"$probes" <<'EOF_PROBES'
 probe daimos-gcc-kcc-varargs-libc-v1838-o0
 command /CONFIG/GCCVAR0; ECHO STATUS:$?
@@ -98,7 +98,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     exit 1
 }
 
-"$base/../../tools/daimos-simh-harness-v4.sh" \
+"$base/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" \
     --dofile "$build/system/boot/pdp6/boot.ini" \
     --pty-run "$pty" --login ROOT --probes "$probes" \

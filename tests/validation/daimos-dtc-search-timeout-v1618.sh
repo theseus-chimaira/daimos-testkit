@@ -46,7 +46,7 @@ compile_tape()
         -M "$work/$tag.map" -R "$work/$tag-mres.dobj" \
         -N tape_mres_package -X tape_pi_handler \
         -X dtc_read_block -X mtc_service -X dtc_write_block \
-        -X tape_dct_handler -X tape_watchdog_tick_v1089 \
+        -X tape_dct_handler -X tape_watchdog_tick \
         "$work/$tag.dobj"
 }
 compile_tape old "$work/tape-v1617.s"

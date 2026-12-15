@@ -12,13 +12,13 @@ static unsigned int record(unsigned int pos,const kword_t *p)
 }
 static int launch(int rd,int wr,const char *mode,unsigned int flags)
 {
-        struct sys_run_v2 *r=(struct sys_run_v2 *)block;
-        kword_t arg[3];unsigned int pos=SYS_RUN_V2_FIXED_WORDS,n=0;
+        struct sys_run *r=(struct sys_run *)block;
+        kword_t arg[3];unsigned int pos=SYS_RUN_FIXED_WORDS,n=0;
         pos=record(pos,self);(void)u_s6_pack(arg,3,"V152");pos=record(pos,arg);
         (void)u_s6_pack(arg,3,mode);pos=record(pos,arg);
         if(rd>=0) {block[pos++]=SYS_RUN_FD_MAP(0,rd);++n;}
         if(wr>=0) {block[pos++]=SYS_RUN_FD_MAP(1,wr);++n;}
-        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,pos);
+        r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,pos);
         r->flags=flags;r->pgrp=0;r->argc=2;r->envc=0;r->fdmap_count=n;
         return dsys_run(r);
 }

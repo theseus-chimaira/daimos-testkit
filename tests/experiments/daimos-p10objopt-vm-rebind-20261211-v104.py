@@ -38,7 +38,7 @@ for n, addr in [('proc_current_slot',0o26651),('proc_table',0o26643),
                 ('proc_slots',0o26645),('mm_extent_count',0o26257),
                 ('mm_extents',0o26672),('proc_exit_current',0o15050)]:
     assert km[n]==addr, n
-names=('_start','dsh_pipeline_worker_v140','dsh_heap_alloc',
+names=('_start','dsh_pipeline_worker','dsh_heap_alloc',
        'dsh_execute_line','main')
 pattern=r'static const struct \{ unsigned addr; uint64 value; \} signature_v244\[\] = \{\n(.*?)\n\};'
 match=re.search(pattern,text,re.S)

@@ -122,7 +122,7 @@ def main():
     files = sorted(base.glob("*.dxr"))
     if not files:
         raise RuntimeError("no current DXR artifacts")
-    required = ("kcore", "d6fs-mres", "monitorfs-mres", "swap-mres-v481", "tape-mres")
+    required = ("kcore", "d6fs-mres", "monitorfs-mres", "swap-mres", "tape-mres")
     names = {path.stem for path in files}
     if not set(required) <= names:
         raise RuntimeError("required current DXR categories absent")

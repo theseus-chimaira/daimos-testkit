@@ -65,8 +65,8 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" image \
 
 grep -q '^vfs_quiesce_sleep_done_v1646[[:space:]]' "$boot/kcore.map"
 grep -q '^proc_swap_attach[[:space:]]' "$boot/kcore.map"
-grep -q '^vfs_dtfs_owner_admit_v1562[[:space:]]' "$boot/kcore.map"
-grep -q '^vfs_dtfs_quiesce_begin_v1562[[:space:]]' "$boot/kcore.map"
+grep -q '^vfs_dtfs_owner_admit[[:space:]]' "$boot/kcore.map"
+grep -q '^vfs_dtfs_quiesce_begin[[:space:]]' "$boot/kcore.map"
 test -s "$boot/kcore.stream"
 test -s "$boot/kinit.lowmem.words"
 
@@ -75,7 +75,7 @@ test -s "$boot/kinit.lowmem.words"
 # "successful" race witness impossible. Create an actual clean DTVOL2
 # with the original host formatter in this disposable build only.
 # The production kernel and the selected TSFS root reels stay intact.
-dtc3="$boot/media/dtc3-home-v22.tap"
+dtc3="$boot/media/dtc3-home.tap"
 test -s "$dtc3"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
     -o "$work/mkdtfs-v1647" "$DAIMOS_REPO/tools/host/mkdtfs.c"

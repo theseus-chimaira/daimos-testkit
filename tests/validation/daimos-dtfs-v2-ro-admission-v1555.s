@@ -1,4 +1,4 @@
-; Native PDP-6 source-linked v1555/V1557 DTVOL2/CLEAN RO mount cases.
+; Native PDP-6 source-linked v1555/V1557 DTVOL/CLEAN RO/RW mount cases.
 ; The actual dtfs_mount_unit, identity V1 parser and v1550 V2 validator
 ; are linked from DAIMOS; only raw Type-551 and VFS publication are mocked.
 ;
@@ -216,21 +216,21 @@ case_failed_v1555:
 ; physical raw reads, corruption mode.
 case_table_v1555:
         .word record_v2_clean_v1555
-        .word 011                      ; DTVOL2 CLEAN read-only
+        .word 011                      ; DTVOL CLEAN read-only
         .word 0
         .word 1
         .word 0100003
         .word 2
         .word 0
         .word record_v2_clean_v1555
-        .word 010                      ; DTVOL2 CLEAN read-write refused
-        .word -1
+        .word 010                      ; DTVOL CLEAN RW under operator policy
         .word 0
-        .word 0
+        .word 1
+        .word 0100003
         .word 2
         .word 0
         .word record_v2_dirty_v1555
-        .word 011                      ; DTVOL2 DIRTY even RO refused
+        .word 011                      ; DTVOL DIRTY even RO refused
         .word -1
         .word 0
         .word 0
@@ -293,14 +293,14 @@ case_table_v1555:
         .word 2
         .word 0
         .word record_v1_v1555
-        .word 010                      ; DTVOL1 RW retains old policy
+        .word 010                      ; DTID RW retains old policy
         .word 0
         .word 1
         .word 3
         .word 2
         .word 0
         .word record_v1_v1555
-        .word 011                      ; DTVOL1 RO likewise accepted
+        .word 011                      ; DTID RO likewise accepted
         .word 0
         .word 1
         .word 3

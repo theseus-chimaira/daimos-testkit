@@ -20,7 +20,7 @@ if [ "$rc" -ne 0 ]; then
     grep -q '^d6fsck: selected superblock .* state=DIRTY$' "$work/fsck-v1.log"
 fi
 mkdir -p "$work/fixtures/completed-v1" "$work/reference-v1" "$work/decoded-v1"
-cc -std=c99 -O2 -Wall -Wextra -I"$DAIMOS_REPO/tools/host" -o "$work/extract-path-v1" "$repo/tools/d6fs-extract-path-v1.c"
+cc -std=c99 -O2 -Wall -Wextra -I"$DAIMOS_REPO/tools/host" -o "$work/extract-path" "$repo/tools/d6fs-extract-path.c"
 python3 - "$old" "$work" <<'PY'
 import hashlib,re,struct,subprocess,sys
 from pathlib import Path
@@ -35,7 +35,7 @@ names=list(dict.fromkeys((old/'fixtures/completed-v1.list').read_text().splitlin
 assert len(names)==126
 with (work/'extract-v1.log').open('w') as log:
     for n in names:
-        subprocess.run([str(work/'extract-path-v1'),str(old/'boot/disk'),'/OPTION/SOURCE/KCC/BUILD/'+n,str(dst/n)],stderr=log,check=True)
+        subprocess.run([str(work/'extract-path'),str(old/'boot/disk'),'/OPTION/SOURCE/KCC/BUILD/'+n,str(dst/n)],stderr=log,check=True)
         ref=old/'fixtures/completed-v1'/n
         if ref.is_file(): assert (dst/n).read_bytes()==ref.read_bytes(),n
 print('PASS: 126 completed native files extracted',flush=True)
@@ -90,4 +90,4 @@ python3 "$repo/tests/validation/daimos-native-kcc-probe-limits-v1.py" "$DAIMOS_R
 # Do not seed reference files into the guest: independent host comparisons
 # above are sufficient for retained files and save on-disk FCB slots.
 DCS_PORT=${DCS_PORT:-33207} GE_PORT=${GE_PORT:-47207} python3 "$repo/tests/validation/daimos-native-kcc-resume-assignment-v1.py" "$KCC_ORIGINAL_BUILD" "$work/fixtures" "$work" "$KCC_RESUME_RUNTIME" "$old/candidate-v1" > "$work/prepare.log" 2>&1 || { tail -12 "$work/prepare.log"; exit 1; }
-sh "$repo/tools/daimos-simh-harness-v4.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"
+sh "$repo/tools/daimos-simh-harness.sh" --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/resume-assignment-v1.ini" --pty-run "$KCC_ORIGINAL_BUILD/pty" --login ROOT --boot-timeout 120 --probes "$work/probes" --work-dir "$work/run" --markdown-report "$work/report.md"

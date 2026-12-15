@@ -24,7 +24,7 @@ kernel = Path(sys.argv[1])
 tests = Path(sys.argv[2])
 work = Path(sys.argv[3])
 leaves = ('proc/proc_swap_pdp6.s', 'storage/backstore.s',
-          'storage/backstore_entry_v484.s')
+          'storage/backstore_entry.s')
 
 
 def source_copy(where):
@@ -44,7 +44,7 @@ original = (kernel / leaves[0]).read_text()
 retry = '''        hrrz    3,proc_timer_clock
         hrli    3,PROC_SWAP_RETRY_LH
         movem   3,PROC_FINALIZE_OFFSET(4)
-proc_swap_service_failed_event_v1507:
+proc_swap_service_failed_event:
         movei   2,SYS_EVENT_TERM
         pushj   17,proc_event_apply
 '''
@@ -59,7 +59,7 @@ assert swap.count('        pushj   17,daimos_v1494_term_witness\n') == 1
 assert swap.count('        pushj   17,daimos_v1494_arm\n') == 1
 assert swap.index('        pushj   17,proc_event_apply\n'
                   '        pushj   17,daimos_v1494_term_witness') > swap.index(
-                      'proc_swap_service_failed_event_v1507:')
+                      'proc_swap_service_failed_event:')
 # The separate v1494 TERM stack-witness correction may be present in
 # an uncommitted local worktree. Neither spelling is a prerequisite for
 # the v1705 event-boundary fix; the v1495 diagnostic handles both.
@@ -88,7 +88,7 @@ print('v1705: real source-linked v1495 diagnostic extension PASS')
 target = work / 'unsafe-stale-event' / 'kernel'
 source_copy(target)
 source = (target / leaves[0]).read_text()
-event = 'proc_swap_service_failed_event_v1507:\n'
+event = 'proc_swap_service_failed_event:\n'
 assert source.count(event) == 1
 (target / leaves[0]).write_text(source.replace(
     event, 'proc_swap_service_failed_event_v1705_invalid:\n', 1))

@@ -10,15 +10,15 @@ s=s[:a]+'''/* Use otherwise unmapped-to-objects words before the aligned stack.
  * independent of the reserve. The first header is always nonzero
  * after initialization, even when the reserve is completely occupied. */
 #define DSH_RESERVE_V276_WORDS %dU
-static kword_t dsh_heap_reserve_v276[DSH_RESERVE_V276_WORDS];
+static kword_t dsh_heap_reserve[DSH_RESERVE_V276_WORDS];
 static struct dsh_heap_block *dsh_heap_reserve_head_v276;
 
 static struct dsh_heap_block **
 dsh_heap_list_v276(const struct dsh_heap_block *block)
 {
         unsigned long at=(unsigned long)block;
-        return at>=(unsigned long)dsh_heap_reserve_v276 &&
-            at<(unsigned long)(dsh_heap_reserve_v276+DSH_RESERVE_V276_WORDS) ?
+        return at>=(unsigned long)dsh_heap_reserve &&
+            at<(unsigned long)(dsh_heap_reserve+DSH_RESERVE_V276_WORDS) ?
             &dsh_heap_reserve_head_v276 : &dsh_heap_free_list;
 }
 
@@ -52,8 +52,8 @@ dsh_heap_alloc(unsigned int words)
         kword_t at;
         if (words == 0U || words > 0777777U - 2U) return 0;
         need=words+1U;
-        if (!dsh_heap_reserve_v276[0]) {
-                block=(struct dsh_heap_block *)dsh_heap_reserve_v276;
+        if (!dsh_heap_reserve[0]) {
+                block=(struct dsh_heap_block *)dsh_heap_reserve;
                 block->words=DSH_RESERVE_V276_WORDS;
                 block->next=0;
                 dsh_heap_reserve_head_v276=block;

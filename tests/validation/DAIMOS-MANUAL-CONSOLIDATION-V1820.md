@@ -21,4 +21,4 @@ The check deliberately does not infer a KCC manual at the old
 `userland/manual/KCC.SIXMD` path, nor claim complete standalone
 compiler packaging or a present native/host MKSWAP implementation.
 
-Run `make test-native-manual-coverage-v1820` in daimos-testkit.
+Run `make test-native-manual-coverage` in daimos-testkit.

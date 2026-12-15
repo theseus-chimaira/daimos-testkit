@@ -5,43 +5,43 @@ main:
  hrli 17,-0400
  ; Invalid IDs are not a valid diagnostic result.
  setz 2,
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  camn 1,[-1]
  jrst try_overflow
  jrst fail_1
 try_overflow:
  movei 2,5
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  camn 1,[-1]
  jrst try_free
  jrst fail_2
 try_free:
  movei 2,4
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  camn 1,[-1]
  jrst normal
  jrst fail_3
 normal:
  movei 2,1
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,try_file
  jrst fail_4
 try_file:
  movei 2,2
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,1
  jrst fail_5
  ; Bit 2 isn't meaningful for the fatal FILE owner: no private
  ; stack address, FILE handles, or unsupported timer estimate leaks.
  movei 2,3
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,0102             ; 020 ticks << 2 | stage 2
  jrst fail_6
  ; An MM marker without VM_NONE is not a deferred teardown.
  move 3,[04000,,020000]
  movem 3,__ptable+012
  movei 2,3
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,recover_vm_none
  jrst fail_7
 recover_vm_none:
@@ -51,23 +51,23 @@ recover_vm_none:
  and 3,[-0200001]
  movem 3,__ptable+011
  movei 2,3
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,recover_transition
  jrst fail_8
 recover_transition:
  movei 3,0200000
  iorm 3,__ptable+011
  move 3,[0401000,,01234]
- movem 3,proc_finish_last_tick_v881
+ movem 3,proc_finish_last_tick
  movei 2,3
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  caie 1,04002            ; 01000 ticks << 2 | stage 2
  jrst fail_9
  ; Zombie with no u-area still returns NONE.
  move 3,[0400000,,0]
  movem 3,__ptable+016
  movei 2,4
- pushj 17,proc_control_getteardown_v886
+ pushj 17,proc_control_getteardown
  jumpe 1,pass
  jrst fail_10
 pass: setz 1,
@@ -107,8 +107,8 @@ kret_one: movei 1,1
 proc_table: .word __ptable
 .globl proc_high_slot
 proc_high_slot: .word 5
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0400020,,01234
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0400020,,01234
 __ptable:
  .block 3
  ; slot 1: normal RUN owner, no fatal mark

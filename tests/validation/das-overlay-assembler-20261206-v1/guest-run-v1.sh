@@ -20,7 +20,7 @@ case "$output_dir" in
 esac
 mkdir "$root"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$root/pty" \
-    "$here/../../../tools/pty-run-v1.c"
+    "$here/../../../tools/pty-run.c"
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
     -I"$DAIMOS_REPO/system/kernel/boot" -I"$DAIMOS_REPO/system/kernel/core" \
     -I"$DAIMOS_REPO/system/kernel/drivers" -I"$DAIMOS_REPO/system/kernel/fs" \
@@ -79,7 +79,7 @@ if [ "${TRACE_MM:-0}" = 1 ]; then
         --build "$root/build" --out "$boot"
 fi
 TERM=dumb SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
-    "$here/../../../tools/daimos-simh-harness-v4.sh" \
+    "$here/../../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$boot" \
     --pty-run "$root/pty" --login ROOT --probes "$root/probes.txt" \
     --timeout 120 --work-dir "$root/run" --markdown-report "$root/report.md"

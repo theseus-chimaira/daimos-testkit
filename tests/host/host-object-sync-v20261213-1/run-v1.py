@@ -9,9 +9,9 @@ import tempfile
 root = pathlib.Path(os.environ['DAIMOS_REPO'])
 bootstrap = pathlib.Path(os.environ.get('DAIMOS_TOOLS_REPO', str(root.parent/'daimos-tools')))
 a = root/'tools/host'
-names = ('dlink.c', 'dlink-strip-v1.inc', 'dobj.c', 'dobj.h',
+names = ('dlink.c', 'dlink-strip.inc', 'dobj.c', 'dobj.h',
          'darc.c', 'pdp10-objdump.c', 'p10fold.c', 'p10objopt.c',
-         'p10stack-policy-v20261212-2.inc')
+         'p10stack-policy.inc')
 for name in names:
     assert (a/name).read_bytes() == (bootstrap/name).read_bytes(), name
 print('PASS nine shared object-tool source files match')

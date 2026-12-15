@@ -72,14 +72,14 @@ def check_full(ac, ext, earlier, children=6):
 
 def verify(b, w, prefix, children, core=48):
     sym = symbols(b / "kcore.map")
-    mres = symbols(b / "pure-mres-v1612.map")
+    mres = symbols(b / "pure-mres.map")
     trace = (w / "physical.clean").read_text(encoding="ascii")
     hashes = {}
     for line in (w / "images.sha256").read_text().splitlines():
         digest, name = line.split()
         hashes[name] = digest
         assert hashlib.sha256((b / name).read_bytes()).hexdigest() == digest
-    assert set(hashes) == {"kcore.dxr", "pure-mres-v1612.dxr",
+    assert set(hashes) == {"kcore.dxr", "pure-mres.dxr",
                            "kinit.lowmem.words"}
     assert "MEM                                  %d K" % core in trace
     assert "PURE                              LOADED" in trace
@@ -105,7 +105,7 @@ def verify(b, w, prefix, children, core=48):
         snapshots[label] = words(section(trace, label))
         assert snapshots[label][sym["mm_extent_capacity"]] == 4*(core//8)+8
         mm[label] = extents(snapshots[label], sym, core)
-        assert snapshots[label][sym["proc_exec_resv_head_v1933"]] == 0, (
+        assert snapshots[label][sym["proc_exec_resv_head"]] == 0, (
             "unexpected outstanding executable reservation at " + label)
     for label in ("B", "A", "Z"):
         assert snapshots[label][sym["proc_current_slot"]] == 1
@@ -121,10 +121,10 @@ def verify(b, w, prefix, children, core=48):
     service, reclaim = (sb[sym[x]] for x in
                         ("proc_swap_service_one", "proc_swap_reclaim"))
     assert service >> 18 == reclaim >> 18 == 0o254000
-    base = (service & 0o777777)-mres["proc_pure_mres_service_v1612"]
+    base = (service & 0o777777)-mres["proc_pure_mres_service"]
     assert base > 0 and (reclaim & 0o777777) == \
-        base+mres["proc_pure_mres_reclaim_v1612"]
-    full_off = mres["exec_image_full_bounded_v1391"]
+        base+mres["proc_pure_mres_reclaim"]
+    full_off = mres["exec_image_full_bounded"]
     full = base + full_off
     # KINIT mm_boot_reserve removes permanent MRES allocations from
     # the dynamic MM table. Check the reserved low-core interval,
@@ -132,7 +132,7 @@ def verify(b, w, prefix, children, core=48):
     assert base >= sym["__kcore_low_end"]
     dxr = subprocess.check_output(
         [str(prefix / "bin/dxrcheck"), "-d",
-         str(b / "pure-mres-v1612.dxr")], text=True)
+         str(b / "pure-mres.dxr")], text=True)
     hdr = re.search(r"DXR [^\n]*image=([0-7]+) bss=([0-7]+)", dxr)
     size = int(hdr.group(1), 8) + int(hdr.group(2), 8)
     assert 0 <= full_off < size

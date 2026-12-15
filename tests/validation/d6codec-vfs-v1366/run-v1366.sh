@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_REPO:?}"
 PDP10_PREFIX=${PDP10_PREFIX:-$HOME/cross}
 TMPDIR=${TMPDIR:-$HOME/tmp}
@@ -14,10 +15,10 @@ python3 -B "$testkit/tests/validation/d6codec-vfs-v1366/generate-v1366.py" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
   --exec-mode go --start 1000 --timeout 40 \
   --workdir "$work/native" --name d6codec-vfs-v1366 --expect __test_exit=0 \
-  "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+  "$testkit/tests/validation/daimos-test-crt0.s" \
   "$work/test_vfs_v1366.s" \
-  "$DAIMOS_REPO/system/kernel/core/d6codec_vfs_v1366.s" \
-  "$DAIMOS_REPO/system/kernel/core/d6codec_stream_v1366.s"
+  "$retired/system/kernel/core/d6codec_vfs_trusted.s" \
+  "$retired/system/kernel/core/d6codec_stream_trusted.s"
 
 # The canary includes the CRT's main call, the 68-word frame, the
 # decoder entry and its nested compressed-word fetch subroutine.
@@ -28,15 +29,15 @@ python3 -B "$testkit/tests/validation/d6codec-vfs-v1366/generate-v1366.py" \
   --expect __test_exit=0 --expect __v051_first_changed=0110 \
   "$testkit/tests/validation/d6codec-native-v051/crt_stack_v051.s" \
   "$work/test_vfs_v1366.s" \
-  "$DAIMOS_REPO/system/kernel/core/d6codec_vfs_v1366.s" \
-  "$DAIMOS_REPO/system/kernel/core/d6codec_stream_v1366.s"
+  "$retired/system/kernel/core/d6codec_vfs_trusted.s" \
+  "$retired/system/kernel/core/d6codec_stream_trusted.s"
 
 "$PDP10_PREFIX/bin/das" -F -C \
     -O "$work/d6codec_vfs_v1366.dobj" \
-    "$DAIMOS_REPO/system/kernel/core/d6codec_vfs_v1366.s"
+    "$retired/system/kernel/core/d6codec_vfs_trusted.s"
 "$PDP10_PREFIX/bin/das" -F -C \
     -O "$work/d6codec_stream_v1366.dobj" \
-    "$DAIMOS_REPO/system/kernel/core/d6codec_stream_v1366.s"
+    "$retired/system/kernel/core/d6codec_stream_trusted.s"
 adapter_header=$("$PDP10_PREFIX/bin/pdp10-dec-none-objdump" -h \
                  "$work/d6codec_vfs_v1366.dobj")
 engine_header=$("$PDP10_PREFIX/bin/pdp10-dec-none-objdump" -h \

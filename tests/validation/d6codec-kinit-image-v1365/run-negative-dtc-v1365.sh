@@ -9,7 +9,7 @@ PATH="$PDP10_PREFIX/bin:$PATH"
 export PATH
 work="$TMPDIR/d6codec-kinit-v1365"
 stream="$work/kinit-grouped-v1365.words"
-stage1="$work/stage1-dtc-v1365.pt"
+stage1="$work/stage1-dtc365.pt"
 test -s "$stream" && test -s "$stage1"
 entry_off=$(sed -n '2p' "$stream" | cut -c7-12)
 entry=$(printf '%06o' "$((030000 + 0$entry_off))")

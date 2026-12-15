@@ -9,7 +9,7 @@ main:
  jrst fail_1
  ; A pending reaper may not consume a user quantum before 020 ticks.
  move 1,[0400020,,010]
- movem 1,proc_finish_last_tick_v881
+ movem 1,proc_finish_last_tick
  movei 1,017
  movem 1,proc_timer_clock
  movei 1,4
@@ -48,7 +48,7 @@ check_rt:
  pushj 17,proc_sched_tick_select
  jumpe 1,fail_6
  ; No pending marker: normal runnable process must win.
- setzm proc_finish_last_tick_v881
+ setzm proc_finish_last_tick
  setzm proc_sched_cursor
  movei 1,4
  movem 1,proc_sched_deferred_ticks
@@ -57,7 +57,7 @@ check_rt:
  jrst fail_7
  ; Tick wrap around the 17-bit timestamp must still dispatch idle.
  move 1,[0400020,,0177776]
- movem 1,proc_finish_last_tick_v881
+ movem 1,proc_finish_last_tick
  movei 1,020
  movem 1,proc_timer_clock
  movei 1,4
@@ -78,7 +78,7 @@ check_dormant_rt:
  movei 1,1
  movem 1,proc_rt_owner
  move 1,[0400020,,010]
- movem 1,proc_finish_last_tick_v881
+ movem 1,proc_finish_last_tick
  movei 1,030
  movem 1,proc_timer_clock
  movei 1,4
@@ -94,7 +94,7 @@ check_backoff_v885:
  movem 1,proc_current_slot
  movem 1,proc_runq_head
  move 1,[0400040,,010]
- movem 1,proc_finish_last_tick_v881
+ movem 1,proc_finish_last_tick
  movei 1,047
  movem 1,proc_timer_clock
  movei 1,4
@@ -113,7 +113,7 @@ check_backoff_max_v885:
  ; Capped 01000-tick backoff must be checked against its full
  ; 17-bit timestamp; a 020-tick constant would trigger too early.
  move 1,[0401000,,010]
- movem 1,proc_finish_last_tick_v881
+ movem 1,proc_finish_last_tick
  movei 1,047
  movem 1,proc_timer_clock
  movei 1,4
@@ -164,8 +164,8 @@ kconst_7_7: .word 7,,7
 proc_sched_deferred_ticks: .word 0
 .globl proc_sched_age_phase
 proc_sched_age_phase: .word 0
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 .globl proc_timer_clock
 proc_timer_clock: .word 0
 .globl proc_current_slot

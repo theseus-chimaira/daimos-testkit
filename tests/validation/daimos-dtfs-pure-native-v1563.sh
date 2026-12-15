@@ -20,9 +20,9 @@ import sys
 
 repo, work = (Path(x) for x in sys.argv[1:])
 vfs = (repo / 'system/kernel/fs/vfs.s').read_text()
-start = vfs.index('vfs_dtfs_owner_admit_v1562:\n')
+start = vfs.index('vfs_dtfs_owner_admit:\n')
 end = vfs.index('; v1562: acquire a temporary', start)
-gate = '.text\n.globl vfs_dtfs_owner_admit_v1562\n' + vfs[start:end]
+gate = '.text\n.globl vfs_dtfs_owner_admit\n' + vfs[start:end]
 (work / 'gate-v1563.s').write_text(gate)
 assert gate.count('trne    3,0020000') == 1
 (work / 'gate-unsafe-v1563.s').write_text(
@@ -117,17 +117,17 @@ for label, fields in cases:
                  for value in fields)
 (work / 'cases-v1563.s').write_text(''.join(lines))
 source = (repo / 'system/kernel/proc/proc_pure_attach.c').read_text()
-assert source.count('vfs_dtfs_owner_admit_v1562(backing) != 0') == 1
+assert source.count('vfs_dtfs_owner_admit(backing) != 0') == 1
 (work / 'attach-unsafe-v1563.c').write_text(source.replace(
-    'vfs_dtfs_owner_admit_v1562(backing) != 0',
-    'vfs_dtfs_owner_admit_v1562(backing) == 0', 1))
+    'vfs_dtfs_owner_admit(backing) != 0',
+    'vfs_dtfs_owner_admit(backing) == 0', 1))
 print('v1563: %d source-linked native attachment cases, 2 mutants' %
       len(cases))
 PY
 
 # Use the production attach body with the fixture's existing metadata.
-if test -f "$DAIMOS_REPO/system/kernel/proc/proc_swap_resident_v20261210_1.s"; then
-    python3 - "$DAIMOS_REPO/system/kernel/proc/proc_swap_resident_v20261210_1.s" "$work" <<'PYASM'
+if test -f "$DAIMOS_REPO/system/kernel/proc/proc_swap_resident.s"; then
+    python3 - "$DAIMOS_REPO/system/kernel/proc/proc_swap_resident.s" "$work" <<'PYASM'
 from pathlib import Path
 import sys
 s=Path(sys.argv[1]).read_text()
@@ -158,7 +158,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 450000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-attach-$label-v1563" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-pure-native-v1563.s" \
         "$work/cases-v1563.s" "$attach" "$gate" "$DAIMOS_REPO/system/kernel/core/ret.s" \
         > "$work/$label.log" 2>&1

@@ -34,7 +34,7 @@ fi
 python3 "$here/verify-v1848.py" "$kit" "$V1848_BUILD" "$work"
 python3 "$here/negative-v1848.py" "$kit" "$V1848_BUILD" "$work"
 sha256sum "$V1848_BUILD/kcore.dxr" \
-    "$V1848_BUILD/pure-mres-v1612.dxr" "$work/physical.clean"
+    "$V1848_BUILD/pure-mres.dxr" "$work/physical.clean"
 echo 'PASS v1848: physical PDP-6 PI6 actually interrupted pinned PURE FULL'
 echo "v1848 physical evidence: $work"
 echo 'NOT ACCEPTED: arbitrary PI6 timing or permanent MM pin/allocator refusal'

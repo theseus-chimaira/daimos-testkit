@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+s6_test_source=$(CDPATH= cd -- "$(dirname "$0")/../fixtures/native-c-reference" && pwd)/dsh_s6_test.c
 : "${DAIMOS_REPO:?}"
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 w=$(mktemp -d "$TMPDIR/dsh-argv-bounds-test-v70.XXXXXX")
@@ -26,5 +27,5 @@ incs="-I$w -I$DAIMOS_REPO/userland/dsh -I$DAIMOS_REPO/userland/libc -I$PDP10_PRE
 for dir in boot core drivers fs mm modules proc storage; do
     incs="$incs -I$DAIMOS_REPO/system/kernel/$dir"
 done
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -Wno-sign-compare -ffunction-sections -fdata-sections -Wl,--gc-sections $incs "$base/daimos-dsh-argv-bounds-test-20261207-v70.c" "$DAIMOS_REPO/userland/dsh/dsh_s6.c" -o "$w/host"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -Wno-sign-compare -ffunction-sections -fdata-sections -Wl,--gc-sections $incs "$base/daimos-dsh-argv-bounds-test-20261207-v70.c" "$s6_test_source" -o "$w/host"
 "$w/host"

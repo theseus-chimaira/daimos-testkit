@@ -11,7 +11,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 FILES = ("fs/fs_mres.s", "drivers/drm236_io.s",
-         "storage/backstore_entry_v484.s")
+         "storage/backstore_entry.s")
 
 
 def main():
@@ -44,9 +44,9 @@ def main():
                 "jrst    pdp10_pi_dispatch_done",
                 "aos     daimos_v1512_watchdog_errors",
                 "came    1,daimos_v1511_target_descriptor",
-                "pushj   017,drm236_finish_active_v1079",
+                "pushj   017,drm236_finish_active",
                 "camn    1,daimos_v1511_target_descriptor",
-                "drm236_watchdog_tick_v1079:",
+                "drm236_watchdog_tick:",
                 "        movsi   1,-1"):
             if anchor not in driver:
                 raise AssertionError("v1512 lost genuine PI6 watchdog: " + anchor)
@@ -60,7 +60,7 @@ def main():
         for label, rel, old in (
                 ("owner-select", FILES[0], "move    4,daimos_v1511_device_errors"),
                 ("DR-completion", FILES[1], "aos     daimos_v1511_device_errors"),
-                ("PI6-timeout", FILES[1], "drm236_watchdog_return_v1079:"),
+                ("PI6-timeout", FILES[1], "drm236_watchdog_return:"),
                 ("descriptor-retire", FILES[1], "camn    1,daimos_v1511_target_descriptor"),
         ):
             for path in FILES:

@@ -43,7 +43,7 @@ run()
         --exec-mode step --start 1000 --step-limit 2000000 \
         --timeout 30 --workdir "$work/run-$name" \
         --name "logstore-fail-$name-v1577" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-logstore-fault-rollback-v1577.s" \
         "$source" > "$work/$name.log" 2>&1
 }

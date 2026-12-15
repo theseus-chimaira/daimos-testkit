@@ -7,6 +7,7 @@ payload before invoking the D6LZ36 decoder. Therefore an installed
 resumable decoder is unnecessary for the Stage-1 format conversion.
 """
 import pathlib
+from pathlib import Path
 import re
 import sys
 
@@ -101,7 +102,7 @@ def main():
     repo = pathlib.Path(sys.argv[1]).resolve()
     dest = pathlib.Path(sys.argv[2]).resolve()
     dest.mkdir(parents=True, exist_ok=True)
-    decoder = repo / "system/kernel/core/d6codec_decode_v053.s"
+    decoder = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_decode.s')
     assert decoder.is_file()
     for kind, handoff in HANDOFF.items():
         source = repo / "system/stand/pdp6" / kind / "stage1.s"

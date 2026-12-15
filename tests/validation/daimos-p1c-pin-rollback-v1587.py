@@ -89,9 +89,9 @@ daimos_v1587_first_rollback:
         jrst    proc_swap_in_fail
 proc_swap_in_alloc_status:
 ''', 'original post-MM-free rollback')
-    anchor = ('proc_swap_service_failed_event_v1507:\n'
+    anchor = ('proc_swap_service_failed_event:\n'
               '        movei   2,SYS_EVENT_TERM\n')
-    text = once(text, anchor, '''proc_swap_service_failed_event_v1507:
+    text = once(text, anchor, '''proc_swap_service_failed_event:
         skipn   daimos_v1587_rollback_count
         jrst    daimos_v1587_term_normal
         came    1,daimos_v1587_slot
@@ -139,7 +139,7 @@ daimos_v1587_before_bcache_saved:
         idivi   3,044
         movem   3,daimos_v1587_bitmap_words
         caile   3,0100
-        jrst    proc_swap_storage_invariant_v30
+        jrst    proc_swap_storage_invariant
         move    4,backstore_bitmap
         movei   5,daimos_v1587_bitmap_copy
 daimos_v1587_before_bitmap_loop:
@@ -210,7 +210,7 @@ daimos_v1587_after_mm_next:
 daimos_v1587_after_mm_done:
         move    1,10
         movei   2,1                  ; DISK must still be authoritative
-        pushj   17,proc_storage_expect_v30
+        pushj   17,proc_storage_expect
         movem   1,daimos_v1587_storage_expect_after
         popj    17,
 
@@ -230,7 +230,7 @@ daimos_v1587_after_mm_done:
                '        .globl bcache_workspace_tag\n')
     swap.write_text(prefix + text)
 
-    backing = root / 'storage/backstore_entry_v484.s'
+    backing = root / 'storage/backstore_entry.s'
     text = backing.read_text()
     anchor = 'backstore_enabled: .block 1\n'
     addition = '; v1587 disposable exact rollback witnesses.\n'

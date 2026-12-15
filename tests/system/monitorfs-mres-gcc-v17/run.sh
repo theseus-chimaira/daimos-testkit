@@ -17,7 +17,7 @@ if ! make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     tail -35 "$work/build.log" >&2
     exit 1
 fi
-if ! sh "$root/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$root/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/build/boot.ini" \
     --pty-run "$PTY_RUN" --tcp-run "$TCP_RUN" --dcs-port 1101 \
     --login ROOT \

@@ -22,15 +22,15 @@ start = vfs.index('vfs_unmount:\n')
 end_marker = '; Validate a zero-based, currently published non-root DTFS'
 assert end_marker in vfs[start:], 'v1531 source boundary missing'
 vfs_unmount = vfs[start:vfs.index(end_marker, start)]
-busy = file[file.index('file_mount_busy_v1523:\n'):
+busy = file[file.index('file_mount_busy:\n'):
             file.index('/* Close selected live descriptors', file.index(
-                'file_mount_busy_v1523:\n'))]
+                'file_mount_busy:\n'))]
 required = (
-    'pushj   17,vfs_unmount_owner_check_v1523',
+    'pushj   17,vfs_unmount_owner_check',
     'vfs_unmount_after_prepare:\n',
     'pushj   17,pipe_fifo_mount_busy',
     'move    1,010\n        pushj   17,proc_swap_mount_busy',
-    'move    1,010\n        pushj   17,file_mount_busy_v1523',
+    'move    1,010\n        pushj   17,file_mount_busy',
     'pushj   17,vfs_sync\n        jumpn   1,vfs_unmount_fail',
     'pushj   17,vfs_mount_retire_slot')
 for anchor in required:
@@ -43,19 +43,19 @@ for anchor in ('move    3,proc_high_slot',
     assert anchor in busy, anchor
 
 source = ('.text\n.globl vfs_unmount\n'
-          '.globl file_mount_busy_v1523\n'
+          '.globl file_mount_busy\n'
           + vfs_unmount + '\n' + busy)
 (out / 'source-v1523.s').write_text(source)
 mutations = (
     ('skip-file-check',
-     'pushj   17,file_mount_busy_v1523',
+     'pushj   17,file_mount_busy',
      'pushj   17,kret_zero'),
     ('ignore-remote-process',
      'move    3,proc_high_slot',
      'movei   3,2'),
     ('ignore-cwd',
      'skipn   5,025(4)',
-     'jrst    file_mount_busy_fd_setup_v1523'),
+     'jrst    file_mount_busy_fd_setup'),
     ('ignore-last-fd',
      'movei   7,020                  ; FILE_NFILE, 16 entries',
      'movei   7,017                  ; FILE_NFILE, 16 entries'),
@@ -63,8 +63,8 @@ mutations = (
      'move    1,010\n        pushj   17,proc_swap_mount_busy',
      'movei   1,1(2)\n        pushj   17,proc_swap_mount_busy'),
     ('wrong-file-mount-id',
-     'move    1,010\n        pushj   17,file_mount_busy_v1523',
-     'movei   1,1(2)\n        pushj   17,file_mount_busy_v1523'),
+     'move    1,010\n        pushj   17,file_mount_busy',
+     'movei   1,1(2)\n        pushj   17,file_mount_busy'),
     ('skip-precommit-check',
      'vfs_unmount_after_prepare:\n'
      '        ; SYNC and D6FS/MEMFS PREPARE may sleep.',
@@ -89,7 +89,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 280000 --timeout 20 \
         --workdir "$work/run-$name" --name "mount-refs-$name-v1523" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-file-mount-busy-v1523.s" "$input" \
         > "$work/$name.log" 2>&1
 }

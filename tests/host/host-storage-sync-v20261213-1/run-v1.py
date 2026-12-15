@@ -10,7 +10,7 @@ root = pathlib.Path(os.environ['DAIMOS_REPO'])
 bootstrap = pathlib.Path(os.environ.get('DAIMOS_TOOLS_REPO', str(root.parent/'daimos-tools')))
 names = ('mkdsk.c', 'mkd6fs.c', 'd6fsck.c', 'd6maint.c', 'd6maint.h',
          'mktsfs.c', 'tsfscheck.c', 'tsfs-format.c', 'tsfs-format.h',
-         'd6block-codec-v1452.c', 'd6block-codec-v1452.h')
+         'd6block-codec.c', 'd6block-codec.h')
 for name in names:
     assert (root/'tools/host'/name).read_bytes() == (bootstrap/name).read_bytes(), name
 print('PASS eleven shared storage source files match')

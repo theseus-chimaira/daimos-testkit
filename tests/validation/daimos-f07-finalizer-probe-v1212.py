@@ -39,14 +39,14 @@ daimos_f07f_no_ptr_v1212:
     source = prefix + 'proc_exit_current:' + body + '\nproc_exit_release_failed:' + tail
 
     counter_labels = (
-        ('finish_owner', 'proc_finish_slot_owner_v932:'),
-        ('prevm_fail', 'proc_finish_prevm_fail_v1081:'),
+        ('finish_owner', 'proc_finish_slot_owner:'),
+        ('prevm_fail', 'proc_finish_prevm_fail:'),
         ('vm_done', 'proc_finish_vm_done:'),
-        ('uarea_defer', 'proc_finish_defer_uarea_v881:'),
-        ('hup_fail', 'proc_finish_hup_fail_v876:'),
+        ('uarea_defer', 'proc_finish_defer_uarea:'),
+        ('hup_fail', 'proc_finish_hup_fail:'),
         ('finish_fail', 'proc_finish_fail:'),
         ('exit_fail', 'proc_exit_release_failed:'),
-        ('fatal_no_owner', 'proc_fatal_close_no_owner_v879:'),
+        ('fatal_no_owner', 'proc_fatal_close_no_owner:'),
     )
     for name, label in counter_labels:
         assert source.count(label) == 1, 'v1212: label moved: ' + label
@@ -72,7 +72,7 @@ daimos_f07f_no_ptr_v1212:
         movem   7,daimos_f07f_bad_marker_v1212
 daimos_f07f_no_uarea_v1212:
 ''', 1)
-    fatal = ('proc_fatal_close_no_owner_v879:\n'
+    fatal = ('proc_fatal_close_no_owner:\n'
              '        aos     daimos_f07f_fatal_no_owner_v1212\n')
     assert source.count(fatal) == 1
     source = source.replace(fatal, fatal + '''        move    7,proc_current_slot

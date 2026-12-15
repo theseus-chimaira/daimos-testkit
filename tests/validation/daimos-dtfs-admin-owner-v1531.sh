@@ -29,39 +29,39 @@ vfs_src = section(
     vfs, "vfs_unmount:\n",
     "        .data\n; KINIT publishes both bases"
 )
-assert "vfs_dtfs_discard_slot_v1531:\n" in vfs_src
-assert "vfs_dtfs_poisoned_slot_v1531:\n" in vfs_src
-assert "vfs_unmount_owner_check_v1523:\n" in vfs_src
+assert "vfs_dtfs_discard_slot:\n" in vfs_src
+assert "vfs_dtfs_poisoned_slot:\n" in vfs_src
+assert "vfs_unmount_owner_check:\n" in vfs_src
 fd_src = section(
     file, "file_node_from_fd:\n", "file_check_access:\n"
 )
 drop_src = section(
-    file, "file_dtfs_abandon_fd_v1531:\n",
+    file, "file_dtfs_abandon_fd:\n",
     "; int file_dup(int fd)"
 )
 find_src = section(
     file, "file_find:\n", "; int file_new_fd"
 )
 busy_src = section(
-    file, "file_mount_busy_v1523:\n",
-    "file_close_mask_v117:"
+    file, "file_mount_busy:\n",
+    "file_close_mask:"
 )
-source = (".text\n.globl vfs_dtfs_discard_slot_v1531\n"
-          ".globl vfs_dtfs_poisoned_slot_v1531\n"
-          ".globl file_dtfs_abandon_fd_v1531\n"
-          ".globl file_mount_busy_v1523\n"
+source = (".text\n.globl vfs_dtfs_discard_slot\n"
+          ".globl vfs_dtfs_poisoned_slot\n"
+          ".globl file_dtfs_abandon_fd\n"
+          ".globl file_mount_busy\n"
           ".globl file_find\n.globl file_node_from_fd\n"
           + vfs_src + "\n" + fd_src + "\n"
-          + drop_src + "\n" + find_src + "\n" + busy_src.split("        .globl  file_close_mask_v117",1)[0]
-          + "\n" + section(file, "file_cursor_drop_v142:\n", "; Child table is provisional")
+          + drop_src + "\n" + find_src + "\n" + busy_src.split("        .globl  file_close_mask",1)[0]
+          + "\n" + section(file, "file_cursor_drop:\n", "; Child table is provisional")
           + "\nmm_free: halt .\n")
 (out / "production-v1531.s").write_text(source)
 mutants = (
     ("skip-initial-owner",
-     "pushj   17,vfs_dtfs_owner_aux_v20261210_15",
+     "pushj   17,vfs_dtfs_owner_aux",
      "pushj   17,kret_zero"),
     ("skip-final-owner",
-     "pushj   17,vfs_dtfs_owner_aux_v20261210_15",
+     "pushj   17,vfs_dtfs_owner_aux",
      "pushj   17,kret_zero", -1),
     ("skip-provider-verify",
      "pushj   17,fs_provider_reg_call",
@@ -76,11 +76,11 @@ for item in mutants:
         anchor, region = "", source
         tail = ""
     else:
-        start = "vfs_dtfs_discard_slot_v1531:\n"
+        start = "vfs_dtfs_discard_slot:\n"
         assert source.count(start) == 1
         prefix, region = source.split(start, 1)
-        region, tail = region.split("vfs_d6fs_discard_v1939:", 1)
-        tail = "vfs_d6fs_discard_v1939:" + tail
+        region, tail = region.split("vfs_d6fs_discard:", 1)
+        tail = "vfs_d6fs_discard:" + tail
         anchor = prefix + start
     count = region.count(old)
     expected = 2 if "owner" in name else 1
@@ -102,7 +102,7 @@ run_case()
         --exec-mode step --start 1000 --step-limit 650000 \
         --timeout 30 --workdir "$work/run-$name" \
         --name "dtfs-admin-$name-v1531" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-admin-owner-v1531.s" \
         "$source" > "$work/$name.log" 2>&1
 }

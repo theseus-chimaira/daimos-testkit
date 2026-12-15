@@ -51,9 +51,9 @@ daimos_test_hold_loop_v919:
 daimos_test_fs_normal_v919:
         ; The missing-service trampoline already returns -1 normally.''')
 patch('fs/fs_mres.s',
-      '''fs_provider_lock_sleep_v915:
-        movei   1,fs_provider_wait_event_v917''',
-      '''fs_provider_lock_sleep_v915:
+      '''fs_provider_lock_sleep:
+        movei   1,fs_provider_wait_event''',
+      '''fs_provider_lock_sleep:
         move    0,proc_current_slot
         caie    0,4                   ; child W, slot 4 only
         jrst    daimos_test_wait_other_v919
@@ -66,7 +66,7 @@ patch('fs/fs_mres.s',
         caie    0,4
         setom   daimos_test_error_v919
 daimos_test_wait_other_v919:
-        movei   1,fs_provider_wait_event_v917''')
+        movei   1,fs_provider_wait_event''')
 p = root / 'fs/fs_mres.s'
 p.write_text(p.read_text() + '''
         .bss
@@ -113,14 +113,14 @@ daimos_test_sleep_normal_v919:
 patch('proc/proc_pdp6.s',
       '''        move    1,2(012)
         tlne    1,PROC_WAIT_EVENT_LH
-        jrst    proc_event_fatal_other_close_fail_v867''',
+        jrst    proc_event_fatal_other_close_fail''',
       '''        move    1,2(012)
         tlne    1,PROC_WAIT_EVENT_LH
         jrst    daimos_test_fatal_refused_v919
         jrst    daimos_test_fatal_normal_v919
 daimos_test_fatal_refused_v919:
         aos     daimos_test_fatal_count_v919
-        jrst    proc_event_fatal_other_close_fail_v867
+        jrst    proc_event_fatal_other_close_fail
 daimos_test_fatal_normal_v919:''')
 p = root / 'proc/proc_pdp6.s'
 p.write_text(p.read_text() + '''

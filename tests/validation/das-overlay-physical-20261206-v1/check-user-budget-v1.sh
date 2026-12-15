@@ -9,7 +9,7 @@ set -eu
 export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
 log=$(mktemp "$TMPDIR/das-user-budget-v1.XXXXXX")
-if python3 "$DAS_ROOT/das_overlay_pack_v1.py" --max-user-words 15360 \
+if "${PDP10_PREFIX:?}/bin/ovlpack" --manifest-symbol das_overlay_manifest --window-symbol das_overlay_window --max-user-words 15360 \
     --verify-bundle "$OLD_BUNDLE" --resident-image "$OLD_RESIDENT_IMAGE" \
     --resident-map "$OLD_RESIDENT_MAP" --final-image "$OLD_FINAL_IMAGE" \
     --final-map "$OLD_FINAL_MAP" >"$log" 2>&1; then

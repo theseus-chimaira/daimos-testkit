@@ -28,7 +28,7 @@ def instrument(kernel):
     runpy.run_path(str(BASE))['inject'](kernel)
     swap_path = kernel / 'proc/proc_swap_pdp6.s'
     proc_path = kernel / 'proc/proc_pdp6.s'
-    data_path = kernel / 'storage/backstore_entry_v484.s'
+    data_path = kernel / 'storage/backstore_entry.s'
     swap = swap_path.read_text()
     proc = proc_path.read_text()
     data = data_path.read_text()
@@ -107,11 +107,11 @@ daimos_v1499_post_done:
     # unmodified and uncounted. AOS on memory does not touch AC state.
     for label, counter in (
             ('proc_event_fatal_other:', 'foreign'),
-            ('proc_event_fatal_other_defer_term_v926:', 'deferred'),
-            ('proc_event_fatal_close_busy_v879:', 'busy'),
-            ('proc_event_fatal_other_close_fail_v867:', 'close_refused'),
+            ('proc_event_fatal_other_defer_term:', 'deferred'),
+            ('proc_event_fatal_close_busy:', 'busy'),
+            ('proc_event_fatal_other_close_fail:', 'close_refused'),
             ('proc_finish_slot:', 'finish'),
-            ('proc_finish_prevm_fail_v1081:', 'prevm_refused')):
+            ('proc_finish_prevm_fail:', 'prevm_refused')):
         proc = replace_once(proc, label + '\n', label + '\n'
             '        skipe   daimos_v1499_active\n'
             '        aos     daimos_v1499_' + counter + '\n')

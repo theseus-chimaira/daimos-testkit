@@ -8,7 +8,7 @@ set -eu
 : "${HOST_CHECK:?HOST_CHECK must be set}"
 
 TESTKIT_ROOT=$(CDPATH= cd -- "$(dirname "$0")/../../.." && pwd)
-HARNESS="$TESTKIT_ROOT/tools/daimos-simh-harness-v4.sh"
+HARNESS="$TESTKIT_ROOT/tools/daimos-simh-harness.sh"
 SIMH=${SIMH_PDP6:-$PDP10_PREFIX/bin/pdp6}
 BUILD_ROOT=${BUILD_ROOT:-$TESTKIT_ROOT/build}
 WORK="$BUILD_ROOT/tests/system/dtfs-native-v1"

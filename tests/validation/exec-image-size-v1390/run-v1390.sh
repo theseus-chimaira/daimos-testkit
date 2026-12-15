@@ -18,7 +18,7 @@ python3 "$testkit/tests/validation/exec-image-cutover-v1388/make-candidate-v1388
     "$loader/exec_load.s" "$work/exec-candidate-v1390.s"
 "$as" -C -O "$work/original.dobj" "$loader/exec_load.s"
 "$as" -C -O "$work/candidate.dobj" "$work/exec-candidate-v1390.s"
-"$as" -C -O "$work/shared.dobj" "$loader/exec_image_common_v1386.s"
+"$as" -C -O "$work/shared.dobj" "$loader/exec_image_common.s"
 
 # The old 50-word FULL loader is standalone and relies on constants
 # normally supplied by its enclosing swap assembler unit.
@@ -26,8 +26,8 @@ python3 "$testkit/tests/validation/exec-image-cutover-v1388/make-candidate-v1388
     printf '.text\n'
     printf '.equ EXEC_DXR_F_COMPRESSED,0100000\n'
     printf '.equ EXEC_USER_ORIGIN,020\n'
-    if test -f "$loader/proc_swap_reload_v20261210_3.s"; then
-        cat "$loader/proc_swap_reload_v20261210_3.s"
+    if test -f "$loader/proc_swap_reload.s"; then
+        cat "$loader/proc_swap_reload.s"
     else
         sed -n '/^proc_swap_reload_pure:$/,/^\/\* Provider-independent backing immutability guards/p' \
             "$loader/proc_pure_backing_pdp6.s" | sed '$d'
@@ -49,9 +49,9 @@ shared_budget=212
 adapter_budget=51
 combined_budget=98
 if "$dump" -t "$work/shared.dobj" |
-    grep -q 'exec_image_full_bounded_v1391'; then
+    grep -q 'exec_image_full_bounded'; then
     bounded=1
-    symbol=exec_image_full_bounded_v1391
+    symbol=exec_image_full_bounded
     shared_budget=235
     adapter_budget=74
     combined_budget=121

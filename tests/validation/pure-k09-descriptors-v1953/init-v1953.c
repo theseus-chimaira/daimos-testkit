@@ -4,7 +4,7 @@
 
 #define V1953_CHILDREN 4U
 #define V1953_EXTRA_PIPES 6U
-#define V1673_RUN_WORDS (SYS_RUN_V2_FIXED_WORDS + 3U * U_PATH_WORDS + 3U)
+#define V1673_RUN_WORDS (SYS_RUN_FIXED_WORDS + 3U * U_PATH_WORDS + 3U)
 
 extern void v1673_before(void);
 extern void v1673_pressure(void);
@@ -30,7 +30,7 @@ v1673_run_child(int readfd)
         kword_t words[V1673_RUN_WORDS];
         kword_t path[U_PATH_WORDS];
         kword_t child[U_PATH_WORDS];
-        struct sys_run_v2 *run;
+        struct sys_run *run;
         unsigned int path_words;
         unsigned int child_words;
         unsigned int arg0;
@@ -44,7 +44,7 @@ v1673_run_child(int readfd)
                 return -1;
         path_words = 1U + (unsigned int)((path[0] + 5UL) / 6UL);
         child_words = 1U + (unsigned int)((child[0] + 5UL) / 6UL);
-        arg0 = SYS_RUN_V2_FIXED_WORDS + path_words;
+        arg0 = SYS_RUN_FIXED_WORDS + path_words;
         arg1 = arg0 + path_words;
         maps = arg1 + child_words;
         total = maps + 3U;
@@ -52,15 +52,15 @@ v1673_run_child(int readfd)
                 return -1;
         for (i = 0U; i < total; ++i)
                 words[i] = 0UL;
-        run = (struct sys_run_v2 *)words;
-        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2, total);
+        run = (struct sys_run *)words;
+        run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION, total);
         run->flags = SYS_RUN_PGRP_INHERIT;
         run->pgrp = 0UL;
         run->fdmap_count = 3UL;
         run->argc = 2UL;
         run->envc = 0UL;
         for (i = 0U; i < path_words; ++i) {
-                words[SYS_RUN_V2_FIXED_WORDS + i] = path[i];
+                words[SYS_RUN_FIXED_WORDS + i] = path[i];
                 words[arg0 + i] = path[i];
         }
         for (i = 0U; i < child_words; ++i)

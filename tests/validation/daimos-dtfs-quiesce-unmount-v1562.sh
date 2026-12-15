@@ -20,9 +20,9 @@ start = vfs.index('vfs_unmount:\n')
 end = vfs.index('; Validate a zero-based, currently published non-root DTFS',
                 start)
 source = '.text\n.globl vfs_unmount\n' + vfs[start:end]
-assert source.count('pushj   17,vfs_dtfs_quiesce_begin_v1562') == 1
-assert source.count('pushj   17,vfs_dtfs_quiesce_end_v1562') == 2
-assert source.count('pushj   17,vfs_dtfs_owner_admit_v1562') == 0
+assert source.count('pushj   17,vfs_dtfs_quiesce_begin') == 1
+assert source.count('pushj   17,vfs_dtfs_quiesce_end') == 2
+assert source.count('pushj   17,vfs_dtfs_owner_admit') == 0
 assert source.count('trne    3,0620000') == 2
 
 root, v2, seal = 0o050201000000, 0o100000, 0o020000
@@ -85,11 +85,11 @@ for label, fields in cases:
 
 mutants = (
     ('skip-begin',
-     'pushj   17,vfs_dtfs_quiesce_begin_v1562',
+     'pushj   17,vfs_dtfs_quiesce_begin',
      'pushj   17,kret_zero'),
     ('release-without-owner-recheck',
      'vfs_unmount_after_prepare:\n',
-     'vfs_unmount_after_prepare:\n        jrst    vfs_unmount_aux_done_v1560\n'),
+     'vfs_unmount_after_prepare:\n        jrst    vfs_unmount_aux_done\n'),
     ('do-not-block-new-owner',
      'trne    3,0020000', 'trnn    3,0020000'),
 )
@@ -111,7 +111,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 600000 --timeout 18 \
         --workdir "$work/run-$label" --name "dtfs-unmount-$label-v1562" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-quiesce-unmount-v1562.s" \
         "$work/cases-v1562.s" "$source" > "$work/$label.log" 2>&1
 }

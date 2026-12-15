@@ -20,7 +20,7 @@ python3 - "$work/production.s" "$work/unsafe.s" <<'PY'
 from pathlib import Path
 import sys
 s = Path(sys.argv[1]).read_text()
-guard = '        jumpn   1,proc_swap_storage_invariant_v30\n'
+guard = '        jumpn   1,proc_swap_storage_invariant\n'
 assert s.count(guard) == 1
 Path(sys.argv[2]).write_text(s.replace(
     guard, '        jumpn   1,exec_lowmem_return\n', 1))
@@ -32,7 +32,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 180000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-exec-launch-free-v1706-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-exec-launch-free-v1706.s" "$source" \
         > "$work/$name.log" 2>&1
 }

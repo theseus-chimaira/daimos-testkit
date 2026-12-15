@@ -51,12 +51,12 @@ def verify(src):
                      "fs_memfs_service_jump:")
     ordered(acquire,
             "hrlzm   0,fs_provider_ready",
-            "setzm   fs_provider_wait_event_v917",
+            "setzm   fs_provider_wait_event",
             "pushj   17,@fs_memfs_service_jump(7)",
             "jrst    fs_provider_unlock")
     assert serial.count("setom   fs_provider_ready") == 1
     assert "setom   fs_provider_ready" in unlock
-    assert "setom   fs_provider_wait_event_v917" in unlock
+    assert "setom   fs_provider_wait_event" in unlock
     assert "pushj   17,proc_wakeup_event" in unlock
     assert "setom   fs_provider_ready" not in contention
     assert "setom   fs_provider_ready" not in acquire
@@ -64,38 +64,38 @@ def verify(src):
     # No lock theft when another process owns an uncompleted provider.
     ordered(contention,
             "skipn   proc_current_slot",
-            "jrst    fs_provider_lock_refuse_v917",
+            "jrst    fs_provider_lock_refuse",
             "hlrz    0,fs_provider_ready",
             "came    0,proc_current_slot",
-            "jrst    fs_provider_lock_foreign_v1078",
-            "jrst    fs_provider_lock_refuse_v917")
+            "jrst    fs_provider_lock_foreign",
+            "jrst    fs_provider_lock_refuse")
     assert ("came    0,proc_current_slot\n"
-            "        jrst    fs_provider_lock_foreign_v1078\n"
-            "        jrst    fs_provider_lock_refuse_v917") in contention
+            "        jrst    fs_provider_lock_foreign\n"
+            "        jrst    fs_provider_lock_refuse") in contention
     ordered(contention,
-            "fs_provider_lock_foreign_v1078:",
+            "fs_provider_lock_foreign:",
             "trnn    1,04",
-            "jrst    fs_provider_lock_sleep_v915",
-            "jrst    fs_provider_lock_refuse_v917")
+            "jrst    fs_provider_lock_sleep",
+            "jrst    fs_provider_lock_refuse")
     ordered(contention,
-            "fs_provider_lock_refuse_v917:",
+            "fs_provider_lock_refuse:",
             "blt     0,7",
             "sub     17,kconst_7_7",
             "jrst    kret_neg5")
     ordered(contention,
-            "fs_provider_lock_sleep_v915:",
+            "fs_provider_lock_sleep:",
             "pushj   17,proc_wait_event",
             "jrst    fs_provider_lock_retry")
 
     # Fatal cancellation is permitted only before the new provider call.
     ordered(acquire,
             "trne    1,04",
-            "jrst    fs_provider_lock_probe_v1090",
+            "jrst    fs_provider_lock_probe",
             "tlne    1,016",
-            "jrst    fs_provider_lock_refuse_v917",
+            "jrst    fs_provider_lock_refuse",
             "trne    1,01",
-            "jrst    fs_provider_lock_refuse_v917",
-            "fs_provider_lock_probe_v1090:",
+            "jrst    fs_provider_lock_refuse",
+            "fs_provider_lock_probe:",
             "hrlzm   0,fs_provider_ready")
 
     event = section(proc, "proc_event_apply:",
@@ -103,47 +103,47 @@ def verify(src):
     ordered(event,
             "move    1,PROC_FDCTL_OFFSET(1)",
             "trne    1,PROC_FATAL_CLOSE_BIT",
-            "jrst    proc_event_fatal_close_busy_v879")
+            "jrst    proc_event_fatal_close_busy")
     ordered(event,
             "proc_event_fatal_other:",
             "trne    2,1",
             "tlne    1,PROC_WAIT_LH_MASK",
-            "jrst    proc_event_fatal_other_defer_term_v926",
-            "pushj   17,file_close_all_at_v865",
-            "jumpn   1,proc_event_fatal_other_close_fail_v867",
+            "jrst    proc_event_fatal_other_defer_term",
+            "pushj   17,file_close_all_at",
+            "jumpn   1,proc_event_fatal_other_close_fail",
             "pushj   17,proc_finish_slot")
     assert ("tlne    1,PROC_WAIT_LH_MASK\n"
-            "        jrst    proc_event_fatal_other_defer_term_v926") in event
+            "        jrst    proc_event_fatal_other_defer_term") in event
     ordered(event,
-            "evt_def_record_v970:",
+            "evt_def_record:",
             "iorm    2,PROC_FDCTL_OFFSET(1)",
             "move    5,2(012)",
             "andi    6,PROC_WAIT_LH_MASK",
             "caie    6,PROC_WAIT_INTR_LH",
-            "jrst    evt_def_fs_class_v1261",
-            "jrst    evt_def_wake_v1261",
-            "evt_def_fs_class_v1261:",
+            "jrst    evt_def_fs_class",
+            "jrst    evt_def_wake",
+            "evt_def_fs_class:",
             "caie    6,PROC_WAIT_EVENT_LH",
-            "jrst    evt_def_done_v1090",
-            "evt_def_fs_check_v1090:",
+            "jrst    evt_def_done",
+            "evt_def_fs_check:",
             "hrrz    6,5",
-            "caie    6,fs_provider_wait_event_v917",
-            "jrst    evt_def_done_v1090",
-            "evt_def_wake_v1261:",
+            "caie    6,fs_provider_wait_event",
+            "jrst    evt_def_done",
+            "evt_def_wake:",
             "andi    6,PROC_STATE_LH_MASK",
             "caie    6,PROC_STATE_SLEEP",
-            "jrst    evt_def_done_v1090",
+            "jrst    evt_def_done",
             "andb    5,2(012)",
             "move    1,010",
             "pushj   17,proc_runq_add")
-    wake = section(event, "evt_def_record_v970:",
-                   "proc_event_fatal_close_busy_v879:")
+    wake = section(event, "evt_def_record:",
+                   "proc_event_fatal_close_busy:")
     for forbidden in ("mm_free", "fs_provider_unlock",
                       "proc_finish_slot", "file_close_all"):
         assert forbidden not in wake, ("unsafe fatal wake", forbidden)
 
-    finalizer = section(proc, "proc_finish_new_v881:",
-                        "proc_finish_new_self_v920:")
+    finalizer = section(proc, "proc_finish_new:",
+                        "proc_finish_new_self:")
     ordered(finalizer,
             "tlne    1,PROC_WAIT_LH_MASK",
             "jrst    proc_finish_fail",
@@ -152,40 +152,40 @@ def verify(src):
 
     # Rejected provider CLOSE is an occupied process-private owner, not a
     # committed exit. Retry delay is capped; total completion is not.
-    fatal = section(proc, "proc_fatal_close_current_v879:",
+    fatal = section(proc, "proc_fatal_close_current:",
                     "/**\n * @brief Publish the current process-private kernel stack")
     ordered(fatal,
             "iorm    3,-2(2)",
-            "proc_fatal_close_retry_v879:",
+            "proc_fatal_close_retry:",
             "pushj   17,file_close_all",
-            "jumpn   1,proc_fatal_close_wait_v995",
+            "jumpn   1,proc_fatal_close_wait",
             "pushj   17,proc_session_teardown",
-            "jumpe   1,proc_fatal_close_done_v879",
-            "proc_fatal_close_wait_v995:",
+            "jumpe   1,proc_fatal_close_done",
+            "proc_fatal_close_wait:",
             "pushj   17,proc_sleep_ticks",
             "caige   1,01000",
-            "jrst    proc_fatal_close_retry_v879",
-            "proc_fatal_close_done_v879:",
+            "jrst    proc_fatal_close_retry",
+            "proc_fatal_close_done:",
             "jrst    proc_exit_current")
     for forbidden in ("mm_free", "proc_finish_slot",
                       "setom   fs_provider_ready"):
         assert forbidden not in fatal, ("unsafe owner release", forbidden)
 
-    close = section(f, "file_close_entry_v865:",
+    close = section(f, "file_close_entry:",
                     "; int file_dup(int fd)")
     ordered(close,
             "file_close_vfs:", "pushj   17,vfs_sync",
             "file_close_finish:", "jumpn   1,file_close_done",
             "setzm   (010)")
-    allclose = section(f, "file_close_all_at_v865:",
+    allclose = section(f, "file_close_all_at:",
                        "; Shared bulk-word I/O validation")
-    ordered(allclose, "pushj   17,file_close_entry_v865",
+    ordered(allclose, "pushj   17,file_close_entry",
             "jumpe   1,file_close_all_next",
-            "file_close_all_failed_v888:", "seto    012",
+            "file_close_all_failed:", "seto    012",
             "movem   4,1(011)", "move    1,012")
-    assert "proc_control_getteardown_v886:" in proc
+    assert "proc_control_getteardown:" in proc
     assert "trne    6,PROC_FATAL_CLOSE_BIT" in proc
-    assert (".equ    PROC_OOM_BRK_ENABLED_V1000," + EXPECTED_OOM) in disp
+    assert (".equ    PROC_OOM_BRK_ENABLED," + EXPECTED_OOM) in disp
 
 
 verify(FILES)
@@ -193,14 +193,14 @@ verify(FILES)
 # Negative controls change real source code in memory, not runtime fixtures.
 # Each must break one independent ownership or containment invariant.
 MUTATIONS = (
-    ("foreign unlock", "gateway", "fs_provider_lock_foreign_v1078:\n",
-     "fs_provider_lock_foreign_v1078:\n"
+    ("foreign unlock", "gateway", "fs_provider_lock_foreign:\n",
+     "fs_provider_lock_foreign:\n"
      "        setom   fs_provider_ready\n"),
     ("recursive wait", "gateway",
-     "        jrst    fs_provider_lock_refuse_v917\n"
-     "fs_provider_lock_foreign_v1078:",
-     "        jrst    fs_provider_lock_sleep_v915\n"
-     "fs_provider_lock_foreign_v1078:"),
+     "        jrst    fs_provider_lock_refuse\n"
+     "fs_provider_lock_foreign:",
+     "        jrst    fs_provider_lock_sleep\n"
+     "fs_provider_lock_foreign:"),
     ("fatal owner sleep", "gateway",
      "        trnn    1,04                  ; skip wait when fatal-close is set",
      "        trnn    1,00                  ; skip wait when fatal-close is set"),
@@ -218,12 +218,12 @@ MUTATIONS = (
      "        tlnn    1,016                 ; pending INT/TERM/HUP"),
     ("remote stack free", "process",
      "        tlne    1,PROC_WAIT_LH_MASK\n"
-     "        jrst    proc_event_fatal_other_defer_term_v926",
+     "        jrst    proc_event_fatal_other_defer_term",
      "        tlne    1,PROC_WAIT_LH_MASK\n"
-     "        jrst    proc_event_fatal_other_close_fail_v867"),
+     "        jrst    proc_event_fatal_other_close_fail"),
     ("remote fatal owner free", "process",
      "        trne    1,PROC_FATAL_CLOSE_BIT\n"
-     "        jrst    proc_event_fatal_close_busy_v879",
+     "        jrst    proc_event_fatal_close_busy",
      "        trne    1,PROC_FATAL_CLOSE_BIT\n"
      "        jrst    proc_event_fatal_other"),
     ("remote finalizer ignores wait", "process",
@@ -240,7 +240,7 @@ MUTATIONS = (
      "        caie    6,PROC_STATE_SLEEP",
      "        caie    6,PROC_STATE_STOP"),
     ("wrong event wake", "process",
-     "        caie    6,fs_provider_wait_event_v917",
+     "        caie    6,fs_provider_wait_event",
      "        caie    6,0"),
     ("unbounded cpu retry", "process", "        caige   1,01000",
      "        caige   1,0777777"),
@@ -248,8 +248,8 @@ MUTATIONS = (
      "file_close_finish:\n        jumpn   1,file_close_done",
      "file_close_finish:\n        jumpe   1,file_close_done"),
     ("unexpected OOM production default", "syscall",
-     ".equ    PROC_OOM_BRK_ENABLED_V1000," + EXPECTED_OOM,
-     ".equ    PROC_OOM_BRK_ENABLED_V1000," +
+     ".equ    PROC_OOM_BRK_ENABLED," + EXPECTED_OOM,
+     ".equ    PROC_OOM_BRK_ENABLED," +
      ('1' if EXPECTED_OOM == '0' else '0')),
 )
 

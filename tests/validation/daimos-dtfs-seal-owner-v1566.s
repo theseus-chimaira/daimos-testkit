@@ -3,13 +3,13 @@
 ; readonly policy and MM-retained base are actual source-linked checks.
         .text
         .globl main
-        .globl dtfs_intent_mount_seal_v1566
-        .globl dtfs_intent_owned_clean_v1566
+        .globl dtfs_intent_mount_seal
+        .globl dtfs_intent_owned_clean
         .globl vfs_mount_root_base
         .globl vfs_mount_limit
         .globl vfs_mount_policy
         .globl dtfs_media_base
-        .globl vfs_mount_aux_base_v1560
+        .globl vfs_mount_aux_base
         .globl tsfs_file_shape_base
         .globl tsfs_extent_media_base
         .globl __test_exit
@@ -48,7 +48,7 @@ case_next_v1566:
         movei   1,media_v1566
         movem   1,dtfs_media_base
         movei   1,aux_v1566
-        movem   1,vfs_mount_aux_base_v1560
+        movem   1,vfs_mount_aux_base
         movei   1,idhigh_v1566
         movem   1,tsfs_file_shape_base
         movei   1,idlow_v1566
@@ -66,7 +66,7 @@ case_media_ptr_v1566:
 case_aux_ptr_v1566:
         trnn    5,4                     ; absent MM ownership slab
         jrst    case_idhigh_ptr_v1566
-        setzm   vfs_mount_aux_base_v1560
+        setzm   vfs_mount_aux_base
 case_idhigh_ptr_v1566:
         trnn    5,010                   ; absent saved HIGH ID slab
         jrst    case_idlow_ptr_v1566
@@ -82,7 +82,7 @@ case_limit_v1566:
 case_call_v1566:
         move    1,(010)                ; exact requested slot
         move    2,014(010)             ; exact expected root vnode
-        pushj   17,dtfs_intent_mount_seal_v1566
+        pushj   17,dtfs_intent_mount_seal
         came    1,015(010)
         jrst    case_bad_v1566
         move    1,calls_v1566
@@ -117,7 +117,7 @@ case_bad_v1566:
 ; Native entry receives unit, both admitted ID halves, &aux[slot].
 ; Simulate only physical completion, not owner checks. A REAL v1552
 ; lease/raw write/readback is separately tested in other v1566 suites.
-dtfs_intent_owned_clean_v1566:
+dtfs_intent_owned_clean:
         aos     calls_v1566
         move    6,4
         move    7,3
@@ -203,7 +203,7 @@ vfs_mount_limit: .word 2
 vfs_mount_policy: .word 0
 vfs_mount_root_base: .word roots_v1566
 dtfs_media_base: .word media_v1566
-vfs_mount_aux_base_v1560: .word aux_v1566
+vfs_mount_aux_base: .word aux_v1566
 tsfs_file_shape_base: .word idhigh_v1566
 tsfs_extent_media_base: .word idlow_v1566
 roots_v1566: .block 2

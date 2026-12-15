@@ -24,7 +24,7 @@ for mode in watermark legacy; do
     make -s -C "$DAIMOS_REPO/system/boot/pdp6" BUILD="$b" \
         PDP10_PREFIX="$PDP10_PREFIX" DAIMOS_MACHINE=pdp6 COMPILER=gcc \
         BOOT_PROFILE=lowmem ROOT=disk BOOT=dsk \
-        KINIT_OVERLAP_BOOT_V20261210_5="$overlap" KINIT_STACK_WATERMARK="$mark" \
+        KINIT_OVERLAP_BOOT="$overlap" KINIT_STACK_WATERMARK="$mark" \
         BOOT_CORE_WORDS="$core" KINIT_STACK_RESERVE_WORDS=0400 \
         "$b/kinit.lowmem.words" "$b/stage1-dsk.pt" > "$work/$mode-build.log" 2>&1
     sym() { awk -v sym="$1" '$1 == sym {print $2; exit}' "$b/kinit.map"; }

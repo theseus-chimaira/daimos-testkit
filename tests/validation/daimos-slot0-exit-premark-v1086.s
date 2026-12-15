@@ -79,8 +79,8 @@ __test_exit: .block 1
 kret_zero:
         setz    1,
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         movei   1,6
         movem   1,__test_exit
         halt    .

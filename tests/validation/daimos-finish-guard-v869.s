@@ -45,7 +45,7 @@ commit_ready:
  ; Even with a saved user return and empty FILE table, a live
  ; stack reservation refuses before HUP, VM or MM changes.
  movei 1,__uarea+070
- movem 1,proc_exec_resv_head_v1933
+ movem 1,proc_exec_resv_head
  setzm __uarea+070
  movei 1,2
  movei 2,0123
@@ -57,7 +57,7 @@ commit_ready:
  move 1,__ptable+6
  trne 1,0200000
  jrst fail_4
- setzm proc_exec_resv_head_v1933
+ setzm proc_exec_resv_head
  movei 1,2
  movei 2,0123
  pushj 17,proc_finish_slot
@@ -144,8 +144,8 @@ kconst_7_7: .word 7,,7
 proc_table: .word __ptable
 .globl proc_rt_owner
 proc_rt_owner: .word 2
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 __ptable:
  .block 3
  .word parent_uarea,,0400001
@@ -168,7 +168,7 @@ __test_exit: .block 1
 .globl proc_current_slot
 proc_current_slot: .word 0
 
-.globl proc_exec_resv_head_v1933
+.globl proc_exec_resv_head
 
 .text
 .globl kret_one

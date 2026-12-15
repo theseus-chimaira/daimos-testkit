@@ -30,14 +30,14 @@ def fixture(file, words, packed, accepted, needs_input=False):
     lines = [
         "/* Test real Stage-1 block low-core installation v1458. */",
         ".text", ".globl main",
-        ".globl d6codec_block_fixed_v1458",
+        ".globl d6codec_block_fixed",
         "main:",
         " move 5,[012345670123]", " movem 5,060",
         " move 5,[076543210765]", " movem 5,061",
-        " movei 1,d6b_image_start_v1458",
+        " movei 1,d6b_image_start",
         " hrl 1,1",
         " hrri 1,062",
-        " blt 1,062+(d6b_image_end_v1458-d6b_image_start_v1458)-1",
+        " blt 1,062+(d6b_image_end-d6b_image_start)-1",
         " movei 3,compressed",
         " movei 4,0%o" % len(packed),
         " movei 12,restored",
@@ -86,8 +86,8 @@ def main():
     args = p.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     image = args.daimos / (
-        "system/stand/pdp6/common/block_decompressor_v1458.inc")
-    crt = ROOT / "tests/validation/daimos-test-crt0-v1.s"
+        "system/stand/pdp6/common/block_decompressor.inc")
+    crt = ROOT / "tests/validation/daimos-test-crt0.s"
     samples = {
         "one_literal": [0o123456701234],
         "overlap_one": [0o777000111222] * 415,

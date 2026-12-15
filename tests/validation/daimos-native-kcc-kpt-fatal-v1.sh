@@ -46,7 +46,7 @@ if [ -n "${KCC_TRUNCATED_KPT_V1:-}" ]; then
     args="$args -f /CONFIG/TRUNCATED.KPT:$KCC_TRUNCATED_KPT_V1:644:binwords"
 fi
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/pty" "$repo/tools/pty-run-v1.c"
+    -o "$work/pty" "$repo/tools/pty-run.c"
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     BUILD="$work/boot" BOOT_PROFILE=full ROOT=disk \
     BOOT_CORE_WORDS=01000000 SIMH_CPU_KWORDS=256 \
@@ -86,7 +86,7 @@ timeout 600
 end
 PROBES
 fi
-"$repo/tools/daimos-simh-harness-v4.sh" \
+"$repo/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/headless-v1.ini" \
     --pty-run "$work/pty" --login ROOT --boot-timeout 120 \
     --probes "$work/probes" --work-dir "$work/run" \

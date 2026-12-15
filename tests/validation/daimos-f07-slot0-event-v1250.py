@@ -14,7 +14,7 @@ import sys
 NAMES = (
     'drm236_active_request', 'drm236_pending_request',
     'storage_state', 'storage_count',
-    'fs_provider_ready', 'fs_provider_wait_event_v917',
+    'fs_provider_ready', 'fs_provider_wait_event',
     'mach_kernel_stack_base', 'pdp10_pi_level6',
 )
 

@@ -31,7 +31,7 @@ def values(path):
 def verify(kit, build, work):
     if hashlib.sha256((build / "kcore.dxr").read_bytes()).hexdigest() != \
             "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
-            hashlib.sha256((build / "pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+            hashlib.sha256((build / "pure-mres.dxr").read_bytes()).hexdigest() != \
             "55be5113d4d15fe5c4a44409dca22afd463c75f05f661b3f8f71451a057c577f":
         raise ValueError("v1904 not unchanged accepted v1903 KCORE/PURE binaries")
     # Keep every strict v1903 end-to-end native-MM, saved context and

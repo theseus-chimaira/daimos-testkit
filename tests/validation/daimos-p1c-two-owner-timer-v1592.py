@@ -83,7 +83,7 @@ def instrument(root):
             '        .globl daimos_v1592_second_woke\n' + text)
     path.write_text(text)
 
-    path = root / 'storage/backstore_entry_v484.s'
+    path = root / 'storage/backstore_entry.s'
     text = path.read_text()
     old = 'daimos_v1585_end_tick: .block 1\n'
     extra = ''

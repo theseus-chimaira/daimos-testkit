@@ -14,6 +14,6 @@ if a.replace(b'\r',b'')!=(w/'physical.clean').read_bytes():
 PY
 python3 "$here/verify-v1894.py" "$kit" "$V1894_BUILD" "$V1894_WORK"
 python3 "$here/negative-v1894.py" "$kit" "$V1894_BUILD" "$V1894_WORK"
-sha256sum "$V1894_BUILD/kcore.dxr" "$V1894_BUILD/pure-mres-v1612.dxr" \
+sha256sum "$V1894_BUILD/kcore.dxr" "$V1894_BUILD/pure-mres.dxr" \
   "$V1894_WORK/physical.clean"
 echo 'PASS v1894 real original MM refuses source free; exact two unpinned owners safely roll back'

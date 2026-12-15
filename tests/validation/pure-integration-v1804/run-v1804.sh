@@ -11,7 +11,7 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 testkit=$(CDPATH= cd -- "$here/../../.." && pwd)
 
 test -f "$DAIMOS_REPO/system/kernel/proc/syscall_dispatch_pdp6.s"
-test -f "$DAIMOS_REPO/system/kernel/proc/proc_pure_ram_restore_v1391.c"
+test -f "$DAIMOS_REPO/system/kernel/proc/proc_pure_ram_restore.c"
 
 echo "v1804: requester-only K03 OOM source contract"
 python3 "$testkit/tests/validation/daimos-k03-policy-contract-v1802.py"
@@ -20,6 +20,6 @@ echo "v1804: read-only K04 historical physical witness verifier"
 sh "$testkit/tests/validation/daimos-k04-closure-regression-v1801.sh"
 
 echo "v1804: source-linked original RAW/FULL two-owner native test"
-sh "$testkit/tests/validation/pure-multiowner-source-v1684/run-v1684.sh"
+sh "$testkit/tests/validation/pure-multiowner-source/run.sh"
 
 echo "v1804: source gates PASS (physical integrated guest NOT tested)"

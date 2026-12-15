@@ -13,12 +13,12 @@ swap="$DAIMOS_REPO/system/kernel/proc/proc_swap_pdp6.s"
 
 {
     printf '%s\n' '.text' '.globl mm_pin' \
-        '.globl mm_process_verify_pinned_v792' \
+        '.globl mm_process_verify_pinned' \
         '.globl proc_swap_pin_verify_fragment_v1682' \
         '.equ MM_PIN_ONE,010000000' '.equ MM_PIN_FIELD,03770000000' \
         '.equ PROC_TRANSITION_RH,0200000' '.equ MM_TYPE_PROCESS,1'
     sed -n '/^mm_find_base:$/,/^; int mm_is_pinned/p' "$mm" | sed '$d'
-    sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
+    sed -n '/^mm_process_verify_pinned:$/,/^; AC1=base, AC2=+1\/-1/p' "$mm" | sed '$d'
     printf '.data\nmm_arena_count: .word 0\nmm_arenas: .word 0\n.text\n'
     sed -n '/^mm_pin_adjust:$/,/^        \.bss$/p' "$mm" | sed '$d'
     printf '%s\n' 'proc_swap_pin_verify_fragment_v1682:'
@@ -39,7 +39,7 @@ run()
         --exec-mode step --start 1000 --step-limit 200000 \
         --timeout 25 --workdir "$work/run-$label" \
         --name "daimos-k01-swap-owner-v1682-$label" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-swap-owner-v1682.s" "$source" \
         > "$work/$label.log" 2>&1
 }
@@ -51,8 +51,8 @@ run production "$work/production.s" || {
 
 # Remove only the verifier's guarded error jump, not the earlier mm_pin
 # refusal guard. Wrong type/owner/size must now fail this test.
-sed '/^        pushj   17,mm_process_verify_pinned_v792$/,/^        jumpn   1,proc_swap_storage_invariant_v30$/ {
-    s/jumpn   1,proc_swap_storage_invariant_v30/jumpn   1,proc_swap_pin_done_v1682/
+sed '/^        pushj   17,mm_process_verify_pinned$/,/^        jumpn   1,proc_swap_storage_invariant$/ {
+    s/jumpn   1,proc_swap_storage_invariant/jumpn   1,proc_swap_pin_done_v1682/
 }' "$work/production.s" > "$work/unsafe.s"
 if run unsafe "$work/unsafe.s"; then
     echo 'K01 v1682: unsafe owner verification unexpectedly passed' >&2

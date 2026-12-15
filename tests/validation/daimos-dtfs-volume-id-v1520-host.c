@@ -21,7 +21,7 @@ dsys_dtc_read_block(unsigned int unit, unsigned int block, kword_t *dst)
         ++read_count;
         if (block == DTFS_DIR_BLOCK)
                 source = dir_words;
-        else if (block == DTFS_ID_BLOCK_V1520 && !fail_identity_read)
+        else if (block == DTFS_ID_BLOCK && !fail_identity_read)
                 source = id_words;
         else
                 return -1;
@@ -47,12 +47,12 @@ make_native(void)
 static void
 stamp_native(void)
 {
-        id_words[DTFS_ID_MAGIC_WORD_V1520] = DTFS_ID_MAGIC_V1520;
-        id_words[DTFS_ID_HIGH_WORD_V1520] = 0123456701234UL;
-        id_words[DTFS_ID_LOW_WORD_V1520] = 0654321076543UL;
-        id_words[DTFS_ID_CHECK_WORD_V1520] =
+        id_words[DTFS_ID_MAGIC_WORD] = DTFS_ID_MAGIC;
+        id_words[DTFS_ID_HIGH_WORD] = 0123456701234UL;
+        id_words[DTFS_ID_LOW_WORD] = 0654321076543UL;
+        id_words[DTFS_ID_CHECK_WORD] =
             (~(id_words[0] ^ id_words[1] ^ id_words[2])) &
-            DTFS_ID_WORD_MASK_V1520;
+            DTFS_ID_WORD_MASK;
 }
 
 static int
@@ -61,7 +61,7 @@ expect_result(const char *name, int wanted, unsigned int wanted_reads)
         int got;
 
         read_count = 0U;
-        got = dtfs_probe_unit(3U, 0);
+        got = dtfs_probe_unit(3U);
         if (got != wanted || read_count != wanted_reads) {
                 fprintf(stderr, "FAIL v1520: %s result=%d expected=%d"
                     " reads=%u expected=%u\n", name, got, wanted,
@@ -83,21 +83,21 @@ main(void)
         if (expect_result("72-bit identity stamp", SYS_DTFS_TYPE_NATIVE,
             2U) != 0)
                 return 1;
-        ++id_words[DTFS_ID_CHECK_WORD_V1520];
+        ++id_words[DTFS_ID_CHECK_WORD];
         if (expect_result("bad identity checksum", -1, 2U) != 0)
                 return 1;
         stamp_native();
-        id_words[DTFS_ID_USED_WORDS_V1520] = 1UL;
+        id_words[DTFS_ID_USED_WORDS] = 1UL;
         if (expect_result("nonzero identity padding", -1, 2U) != 0)
                 return 1;
         make_native();
-        id_words[DTFS_ID_LOW_WORD_V1520] = 1UL;
+        id_words[DTFS_ID_LOW_WORD] = 1UL;
         if (expect_result("partial identity cannot downgrade to legacy",
             -1, 2U) != 0)
                 return 1;
         make_native();
         stamp_native();
-        id_words[DTFS_ID_LOW_WORD_V1520] = 0UL;
+        id_words[DTFS_ID_LOW_WORD] = 0UL;
         if (expect_result("zero identity half", -1, 2U) != 0)
                 return 1;
         make_native();
@@ -106,10 +106,10 @@ main(void)
                 return 1;
         make_native();
         dir_words[DTFS_MAGIC_WORD] = 0UL;
-        if (expect_result("nonnative directory is not identity-stamped",
-            -1, 2U) != 0)
+        if (expect_result("nonnative directory rejected without further reads",
+            -1, 1U) != 0)
                 return 1;
-        if (dtfs_probe_unit(8U, 0) != -1)
+        if (dtfs_probe_unit(8U) != -1)
                 return 1;
         puts("PASS v1520: invalid physical unit refused");
         return 0;

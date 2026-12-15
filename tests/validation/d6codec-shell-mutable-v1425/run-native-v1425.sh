@@ -2,6 +2,7 @@
 # Verify both synthetic DSH compressed suffixes using native PDP-6 code.
 # The test never changes the DAIMOS kernel, boot media or DSH executable.
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_REPO:?point to the v1424 decoder source worktree}"
 : "${DSH_BUILD_DIR:?point to the compiled DSH assembly directory}"
 : "${DSH_DXR:?point to the matching uncompressed DSH DXR}"
@@ -19,12 +20,12 @@ for scenario in after_exec idle_prompt running_command function_heavy incompress
     for codec in grouped block; do
         case $codec in
             grouped)
-                adapter="$DAIMOS_REPO/system/kernel/core/d6codec_vfs_v1420.s"
-                engine="$DAIMOS_REPO/system/kernel/core/d6codec_stream_v1420.s"
+                adapter="$retired/system/kernel/core/d6codec_vfs_fastpath.s"
+                engine="$retired/system/kernel/core/d6codec_stream_fastpath.s"
                 ;;
             block)
-                adapter="$DAIMOS_REPO/system/kernel/core/d6codec_block_vfs_v1424.s"
-                engine="$DAIMOS_REPO/system/kernel/core/d6codec_block_core_v1424.s"
+                adapter="$retired/system/kernel/core/d6codec_block_vfs_register.s"
+                engine="$retired/system/kernel/core/d6codec_block_core_register.s"
                 ;;
         esac
         name="$scenario-$codec-v1425"
@@ -32,7 +33,7 @@ for scenario in after_exec idle_prompt running_command function_heavy incompress
             --machine pdp6 --mode deposit --exec-mode go \
             --start 1000 --timeout 60 --workdir "$work/native-$name" \
             --name "$name" --expect __test_exit=0 \
-            "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+            "$testkit/tests/validation/daimos-test-crt0.s" \
             "$work/${scenario}_${codec}_v1425.s" \
             "$adapter" "$engine"
     done

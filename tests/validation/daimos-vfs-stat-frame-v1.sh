@@ -21,7 +21,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 1000000 --timeout 15 \
         --workdir "$work/run" --name daimos-vfs-stat-frame-v1 \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$work/test.s" \
+        "$self/daimos-test-crt0.s" "$work/test.s" \
         "$kernel/fs/vfs.s" "$kernel/drivers/device_state.s" \
         "$kernel/core/ret.s" \
         "$self/daimos-vfs-stat-frame-stubs-v1.s" >/dev/null

@@ -27,7 +27,7 @@ pipe_part = pipe.split('pipe_create_free:\n', 1)[1].split(
 d6fs_part = d6fs.split('d6fs_mount_free:\n', 1)[1].split(
     'd6fs_mount_bad:\n', 1)[0]
 tsfs_error = tsfs.split('tsfs_read_block_free:\n', 1)[1].split(
-    'tsfs_read_words_io_error_v1538:', 1)[0]
+    'tsfs_read_words_io_error:', 1)[0]
 # The native test must use the *production* owner value. Do not make a
 # self-consistent fixture by silently substituting another owner ID.
 assert tsfs.count('        .equ    TSFS_DECODE_OWNER,011\n') == 1
@@ -168,8 +168,8 @@ mm_free:
 common_end = '''        aos     free_calls_v1707
         move    1,mm_result_v1707
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         ; Test-only witness. The production symbol is an unconditional HALT.
         aos     invariant_calls_v1707
         sub     17,[FRAME_WORDS,,FRAME_WORDS]
@@ -203,7 +203,7 @@ __test_exit: .block 1
 '''
 
 for name, (snippet, label, frame, owner, entry) in cases.items():
-    guard = '        jumpn   1,proc_swap_storage_invariant_v30\n'
+    guard = '        jumpn   1,proc_swap_storage_invariant\n'
     if name == 'tsfs-error':
         assert snippet.count(guard) == 1
     else:
@@ -244,7 +244,7 @@ run()
         --exec-mode step --start 1000 --step-limit 220000 --timeout 25 \
         --workdir "$work/run-$kind-$variant" \
         --name "daimos-k01-v1707-$kind-$variant" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$work/$kind-fixture.s" "$work/$kind-$variant.s" \
         > "$work/$kind-$variant.log" 2>&1
 }

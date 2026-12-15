@@ -3,6 +3,7 @@
 # Reuse independently host-generated current DXR goldens, never touch
 # production DAIMOS code or testkit's preceding versioned fixtures.
 set -eu
+retired=$(CDPATH= cd -- "$(dirname "$0")/../../fixtures/retired-daimos" && pwd)
 : "${DAIMOS_REPO:?}"
 PDP10_PREFIX=${PDP10_PREFIX:-$HOME/cross}
 TMPDIR=${TMPDIR:-$HOME/tmp}
@@ -10,8 +11,8 @@ export PDP10_PREFIX TMPDIR
 testkit=$(CDPATH= cd -- "$(dirname "$0")/../../.." && pwd -P)
 work="$TMPDIR/d6codec-ram-v1367"
 mkdir -p "$work"
-engine="$DAIMOS_REPO/system/kernel/core/d6codec_stream_v1367.s"
-adapter="$DAIMOS_REPO/system/kernel/core/d6codec_vfs_v1367.s"
+engine="$retired/system/kernel/core/d6codec_stream_compact.s"
+adapter="$retired/system/kernel/core/d6codec_vfs_compact.s"
 
 python3 -B "$testkit/tests/validation/d6codec-current-corpus-v1359/generate-v1359.py" \
   "$DAIMOS_REPO/build/system/boot/pdp6" "$work" >/dev/null
@@ -23,7 +24,7 @@ sed 's/v1366/v1367/g' "$work/test-v1366-source.s" > "$work/test-v1367.s"
   --exec-mode go --start 1000 --timeout 40 \
   --workdir "$work/vfs" --name d6codec-vfs-v1367 \
   --expect __test_exit=0 \
-  "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+  "$testkit/tests/validation/daimos-test-crt0.s" \
   "$work/test-v1367.s" "$adapter" "$engine"
 
 # Includes CRT's call and the fake leaf provider, not real cold-VFS nesting.
@@ -43,12 +44,12 @@ sed 's/v1361/v1367/g' \
   --exec-mode go --start 1000 --timeout 40 \
   --workdir "$work/stress" --name d6codec-stress-v1367 \
   --expect __test_exit=0 \
-  "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+  "$testkit/tests/validation/daimos-test-crt0.s" \
   "$work/stress-v1367.s" "$engine"
 
 # Five independently host-compressed DXR prefixes, each split at
 # three input-window widths, demonstrate continuation correctness.
-for kind in kcore d6fs-mres monitorfs-mres swap-mres-v481 tape-mres; do
+for kind in kcore d6fs-mres monitorfs-mres swap-mres tape-mres; do
   for window in 1 7 64; do
     fixture="$work/native-$kind-$window-v1367.s"
     python3 -B "$testkit/tests/validation/d6codec-native-stream-v1361/generate_dxr_v1361.py" \
@@ -58,7 +59,7 @@ for kind in kcore d6fs-mres monitorfs-mres swap-mres-v481 tape-mres; do
       --exec-mode go --start 1000 --timeout 40 \
       --workdir "$work/native-$kind-$window" \
       --name "d6codec-$kind-$window-v1367" --expect __test_exit=0 \
-      "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+      "$testkit/tests/validation/daimos-test-crt0.s" \
       "$fixture" "$engine"
   done
 done

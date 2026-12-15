@@ -34,7 +34,7 @@ fi
 python3 "$here/verify-v1847.py" "$kit" "$V1847_BUILD" "$work"
 python3 "$here/negative-v1847.py" "$kit" "$V1847_BUILD" "$work"
 sha256sum "$V1847_BUILD/kcore.dxr" \
-    "$V1847_BUILD/pure-mres-v1612.dxr" "$work/physical.clean"
+    "$V1847_BUILD/pure-mres.dxr" "$work/physical.clean"
 echo 'PASS v1847: original fixed-KCORE PI6 after failed FULL source restore'
 echo "v1847 physical evidence: $work"
 echo 'NOT ACCEPTED: actual PI6 interruption inside pinned FULL or persistent MM owner corruption'

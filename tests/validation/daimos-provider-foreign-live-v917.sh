@@ -41,8 +41,8 @@ v917_owner_sleep_bad:
 v917_normal_unlock:
         push    17,1''')
 patch('fs/fs_mres.s',
-      'fs_provider_lock_sleep_v915:\n        movei   1,fs_provider_wait_event_v917',
-      '''fs_provider_lock_sleep_v915:
+      'fs_provider_lock_sleep:\n        movei   1,fs_provider_wait_event',
+      '''fs_provider_lock_sleep:
         move    4,proc_current_slot
         caie    4,3
         jrst    v917_other_wait
@@ -51,7 +51,7 @@ patch('fs/fs_mres.s',
         caie    4,3
         setom   daimos_test_errors_v917
 v917_other_wait:
-        movei   1,fs_provider_wait_event_v917''')
+        movei   1,fs_provider_wait_event''')
 p=root/'fs/fs_mres.s'
 p.write_text(p.read_text()+'''
         .bss

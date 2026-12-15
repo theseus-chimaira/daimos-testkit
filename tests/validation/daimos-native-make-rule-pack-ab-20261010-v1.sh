@@ -6,7 +6,7 @@ mkdir -p "$b"
 kit="$HOME/git/daimos-testkit"
 # Instrument the harness, not native MAKE. Timing starts at command send
 # after login/boot and stops after command completion at the DSH prompt.
-python3 - "$kit/tools/daimos-simh-harness-v4.sh" "$b/harness.sh" <<'PY'
+python3 - "$kit/tools/daimos-simh-harness.sh" "$b/harness.sh" <<'PY'
 import sys
 s=open(sys.argv[1]).read()
 needle='''                send_dsh "$probe_command" "$probe_timeout" "$probe_terminal" "$output" || rc=$?'''
@@ -26,8 +26,8 @@ for variant in before after; do
  script="$b/$variant/runner.sh"
  cp "$kit/tests/validation/daimos-native-make-include-20261009-v1.sh" "$script"
  sed -i "s/tag=daimos-native-make-include-20261009-v1/tag=daimos-make-rule-pack-$variant-20261010-v1/" "$script"
- sed -i "s|\"\$(dirname \"\$0\")/../../tools/pty-run-v1.c\"|\"$kit/tools/pty-run-v1.c\"|g" "$script"
- sed -i "s|\"\$(dirname \"\$0\")/../../tools/daimos-simh-harness-v4.sh\"|\"$b/harness.sh\"|g" "$script"
+ sed -i "s|\"\$(dirname \"\$0\")/../../tools/pty-run.c\"|\"$kit/tools/pty-run.c\"|g" "$script"
+ sed -i "s|\"\$(dirname \"\$0\")/../../tools/daimos-simh-harness.sh\"|\"$b/harness.sh\"|g" "$script"
  echo "Starting native $variant ($commit) $(date +%T)" >&2
  DAIMOS_REPO="$tree" PDP10_PREFIX=/usr/local PDP10_KCC=/usr/local/bin/kcc KCC_BOOT_BUILD=/usr/local/lib/kcc/bootstrap DAS_REPO="$HOME/git/das" KCC_REPO="$HOME/git/kcc" KEEP_WORK=1 sh "$script" > "$b/$variant/output.log" 2>&1 || { tail -25 "$b/$variant/output.log"; exit 1; }
  work=$(sed -n 's/^retained: //p' "$b/$variant/output.log" | tail -1)

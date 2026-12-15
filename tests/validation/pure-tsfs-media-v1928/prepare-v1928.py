@@ -76,20 +76,20 @@ for d,label in records.items():
     out.extend(' .word '+word(v) for v in d)
 (work/'cases.s').write_text('\n'.join(out)+'\n')
 s=(repo/'system/kernel/fs/tsfs_runtime.s').read_text()
-a=s.index('tsfs_identity_v1928: .block 5')
-b=s.index('; int tsfs_root_owns_dtc_unit_v1516',a)
+a=s.index('tsfs_identity: .block 5')
+b=s.index('; int tsfs_root_owns_dtc_unit',a)
 m=s.index('tsfs_mount_set:')
 n=s.index('; int tsfs_lookup',m)
 cache=(repo/'system/kernel/storage/bcache_pdp6.s').read_text()
 c=cache.index('bcache_invalidate_all:')
 d=cache.index('; void bcache_workspace_invalidate',c)
-base='.bss\n.globl tsfs_identity_v1928\n'+s[a:b]+'.text\n.globl tsfs_mount_set\n.globl bcache_invalidate_all\n'+s[m:n]+cache[c:d]
+base='.bss\n.globl tsfs_identity\n'+s[a:b]+'.text\n.globl tsfs_mount_set\n.globl bcache_invalidate_all\n'+s[m:n]+cache[c:d]
 (work/'base.s').write_text(base)
 for name,old,new in [
-    ('unsafe-set-id','        came    4,tsfs_identity_v1928\n        jrst    tsfs_media_conflict_v1928\n',''),
-    ('unsafe-generation','        came    4,tsfs_identity_v1928+2\n        jrst    tsfs_media_conflict_v1928\n',''),
-    ('unsafe-directory','        came    4,tsfs_identity_v1928+4\n        jrst    tsfs_media_conflict_v1928\n',''),
-    ('unsafe-copy-conflict','        jumpg   1,tsfs_media_refuse_v1928\n        and     1,015','        and     1,015'),
+    ('unsafe-set-id','        came    4,tsfs_identity\n        jrst    tsfs_media_conflict\n',''),
+    ('unsafe-generation','        came    4,tsfs_identity+2\n        jrst    tsfs_media_conflict\n',''),
+    ('unsafe-directory','        came    4,tsfs_identity+4\n        jrst    tsfs_media_conflict\n',''),
+    ('unsafe-copy-conflict','        jumpg   1,tsfs_media_refuse\n        and     1,015','        and     1,015'),
     ('unsafe-suspect','        iorm    4,(013)\n',''),
     ('unsafe-cache','        pushj   17,bcache_invalidate_all\n',''),
     ('unsafe-scratch','        setzm   fs_block_workspace\n        move    4,[fs_block_workspace,,fs_block_workspace+1]\n        blt     4,fs_block_workspace+0177\n',''),

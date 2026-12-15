@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil,sys
 src,dst=map(Path,sys.argv[1:3]);v=sys.argv[3];assert v in ('q4','q2','exact','trim','q4trim')
 shutil.copytree(src,dst,symlinks=True)
-p=dst/'userland/dsh/dsh_postfix_parse_v197.c';s=p.read_text()
+p=dst/'userland/dsh/dsh_postfix_parse.c';s=p.read_text()
 if v in ('q4','q2','exact','q4trim'):
  old='''        /* At most seven spare words, independent of input length.
          * PF62_MAX_WORDS is a multiple of eight. */

@@ -33,11 +33,11 @@ parts = [
     '.text',
     '\n'.join(equ),
     '.globl proc_swap_in\n.globl proc_swap_skip_words',
-    '.globl backstore_verify_allocated_v795\n.globl backstore_free',
+    '.globl backstore_verify_allocated\n.globl backstore_free',
     leaf(swap, 'proc_swap_skip_words:\n', '\n.if PROC_SWAP_VERIFY_PURE'),
     leaf(swap, 'proc_swap_in:\n',
          '\n/* An impossible late mode mismatch'),
-    leaf(backing, 'backstore_verify_allocated_v795:\n',
+    leaf(backing, 'backstore_verify_allocated:\n',
          '\n; int backstore_extend(first,old_blocks,new_blocks)'),
     leaf(backing, 'backstore_free:\n', '\n        .bss\n'),
 ]
@@ -54,7 +54,7 @@ PY
     --expect __read_first_v1405=1 --expect __read_count_v1405=010 \
     --expect __read_base_v1405=0306000 \
     --expect __expect_calls_v1405=2 --expect __store_bad_v1405=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/production-v1405.s" \
+    "$self/daimos-test-crt0.s" "$work/production-v1405.s" \
     "$self/daimos-swap-in-checked-release-v1405.s" \
     > "$work/test.log" 2>&1 || {
         tail -65 "$work/test.log" >&2
@@ -81,7 +81,7 @@ PY
 if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 180000 --timeout 25 \
     --workdir "$work/unsafe" --name swap-in-unchecked-v1405 \
-    --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+    --expect __test_exit=0 "$self/daimos-test-crt0.s" \
     "$work/unchecked-v1405.s" \
     "$self/daimos-swap-in-checked-release-v1405.s" \
     > "$work/unsafe.log" 2>&1; then

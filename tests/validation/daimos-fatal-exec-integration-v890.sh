@@ -256,8 +256,8 @@ daimos_test_run_error_v1126: .block 1
     # a live child; find whether owner finalization fails, defers its
     # u-area, or actually publishes ZOMB before changing any policy.
     patch('proc/proc_pdp6.s',
-          'proc_finish_slot_owner_v932:\n        movei   5,1',
-          '''proc_finish_slot_owner_v932:
+          'proc_finish_slot_owner:\n        movei   5,1',
+          '''proc_finish_slot_owner:
         caie    1,2
         jrst    v1126_finish_other
         aos     daimos_test_finish_owner_v1126
@@ -272,8 +272,8 @@ v1126_finish_other:
 v1126_fail_other:
         seto    1,''')
     patch('proc/proc_pdp6.s',
-          'proc_finish_defer_uarea_v881:\n',
-          '''proc_finish_defer_uarea_v881:
+          'proc_finish_defer_uarea:\n',
+          '''proc_finish_defer_uarea:
         caie    10,2
         jrst    v1126_defer_other
         aos     daimos_test_finish_defer_v1126
@@ -331,7 +331,7 @@ daimos_test_busy_probe_v890:
         aos     daimos_test_fd_held_v890
         move    2,proc_current_slot
         iori    2,0400
-        pushj   17,proc_control_getteardown_v886
+        pushj   17,proc_control_getteardown
         movem   1,daimos_test_query_v890
         move    4,1
         lsh     4,-017
@@ -382,8 +382,8 @@ if diagnostic:
     # host timeout. Stop only this copied kernel after six actual owner
     # close passes and sample the same existing test counters.
     patch('proc/proc_pdp6.s',
-          'proc_fatal_close_retry_v879:\n        pushj   17,file_close_all',
-          '''proc_fatal_close_retry_v879:
+          'proc_fatal_close_retry:\n        pushj   17,file_close_all',
+          '''proc_fatal_close_retry:
         move    4,proc_current_slot
         came    4,daimos_test_owner_v890
         jrst    daimos_test_retry_continue_v1126
@@ -428,7 +428,7 @@ daimos_test_idle_second_v1127:
         jrst    daimos_test_idle_regular_v1126
         coni    0004,5
         movem   5,daimos_test_pi_last_v1127
-        move    5,proc_finish_last_tick_v881
+        move    5,proc_finish_last_tick
         movem   5,daimos_test_finish_pending_v1127
         move    6,proc_table
         move    5,3(6)                ; PID 1 descriptor metadata
@@ -484,7 +484,7 @@ daimos_test_child_sched_v1127: .block 1
         # AC10 is the retained owner slot; all counters are test-only.
         patch('proc/proc_pdp6.s',
               '''        pushj   17,proc_tty_release_session
-        jumpn   1,proc_finish_prevm_fail_v1081''',
+        jumpn   1,proc_finish_prevm_fail''',
               '''        pushj   17,proc_tty_release_session
         jumpe   1,daimos_test_tty_ok_v1128
         caie    10,2
@@ -492,17 +492,17 @@ daimos_test_child_sched_v1127: .block 1
         aos     daimos_test_tty_fail_v1128
         movem   1,daimos_test_tty_error_v1128
 daimos_test_tty_ok_v1128:
-        jumpn   1,proc_finish_prevm_fail_v1081''')
+        jumpn   1,proc_finish_prevm_fail''')
         patch('proc/proc_pdp6.s',
               '''        pushj   17,vm_space_destroy
         jumpe   1,proc_finish_vm_done''',
               '''        pushj   17,vm_space_destroy
         jumpe   1,proc_finish_vm_done
         caie    10,2
-        jrst    proc_finish_prevm_fail_v1081
+        jrst    proc_finish_prevm_fail
         aos     daimos_test_vm_fail_v1128
         movem   1,daimos_test_vm_error_v1128
-        jrst    proc_finish_prevm_fail_v1081''')
+        jrst    proc_finish_prevm_fail''')
         patch('proc/proc_pdp6.s',
               '''proc_finish_vm_done:
         ; Clear the PREVM stage''',
@@ -513,9 +513,9 @@ daimos_test_tty_ok_v1128:
 daimos_test_vm_done_other_v1128:
         ; Clear the PREVM stage''')
         patch('proc/proc_pdp6.s',
-              '''proc_finish_defer_uarea_v881:
+              '''proc_finish_defer_uarea:
         ; VM has been destroyed.''',
-              '''proc_finish_defer_uarea_v881:
+              '''proc_finish_defer_uarea:
         caie    10,2
         jrst    daimos_test_defer_other_v1128
         aos     daimos_test_defer_v1128
@@ -545,13 +545,13 @@ if discard_probe:
     # These probes alter no registers and never modify a release result.
     proc_labels = (
         ('slot', 'proc_slot_discard'),
-        ('new', 'proc_discard_new_v892'),
+        ('new', 'proc_discard_new'),
         ('live', 'proc_discard_live'),
-        ('vm_retry', 'proc_discard_vm_retry_v894'),
-        ('prevm_fail', 'proc_discard_prevm_fail_v1085'),
+        ('vm_retry', 'proc_discard_vm_retry'),
+        ('prevm_fail', 'proc_discard_prevm_fail'),
         ('vm_done', 'proc_discard_vm_done'),
-        ('uarea_retry', 'proc_discard_retry_uarea_v892'),
-        ('uarea_defer', 'proc_discard_defer_uarea_v892'),
+        ('uarea_retry', 'proc_discard_retry_uarea'),
+        ('uarea_defer', 'proc_discard_defer_uarea'),
         ('ok', 'proc_discard_ok'),
         ('fail', 'proc_discard_fail'),
         ('return', 'proc_discard_return'),
@@ -667,9 +667,9 @@ daimos_mm_original_v1142:
         move    5,1'''.replace('caie    3,01003',
                              'caie    3,' + mm_owner))
     patch('proc/proc_pdp6.s',
-          '''proc_discard_defer_uarea_v892:
+          '''proc_discard_defer_uarea:
         ; The u-area still belongs''',
-          '''proc_discard_defer_uarea_v892:
+          '''proc_discard_defer_uarea:
         caie    11,3
         jrst    daimos_discard_original_v1142
         came    1,[-5]              ; verify real MM_ERR_BUSY
@@ -910,16 +910,16 @@ proc_address = final_address(proc, 'proc_slot_discard', 'proc_pdp6.dobj')
 run_address = final_address(run, 'proc_run_block', 'proc_run.dobj')
 assert proc_address('proc_uarea_release') == linked['proc_uarea_release']
 assert run_address('proc_run_claimed_bad') == linked['proc_run_claimed_bad']
-proc_stages = ('proc_slot_discard', 'proc_discard_new_v892',
-               'proc_discard_live', 'proc_discard_vm_retry_v894',
-               'proc_discard_prevm_fail_v1085', 'proc_discard_vm_done',
-               'proc_discard_retry_uarea_v892',
-               'proc_discard_defer_uarea_v892', 'proc_discard_ok',
+proc_stages = ('proc_slot_discard', 'proc_discard_new',
+               'proc_discard_live', 'proc_discard_vm_retry',
+               'proc_discard_prevm_fail', 'proc_discard_vm_done',
+               'proc_discard_retry_uarea',
+               'proc_discard_defer_uarea', 'proc_discard_ok',
                'proc_discard_fail', 'proc_discard_return',
                'proc_uarea_release')
 if release_breaks:
     proc_stages += ('proc_uarea_release_fail',
-                    'proc_uarea_release_invalid_v1097',
+                    'proc_uarea_release_invalid',
                     'proc_runq_remove', 'proc_trim_high')
 run_stages = ('proc_run_claimed_bad', 'proc_run_return')
 stages = [(name, proc_address(name)) for name in proc_stages]

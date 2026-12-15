@@ -11,7 +11,7 @@ import sys
 
 BLOCK = 1024
 WORDS = 128
-MAGIC = 0o446466575422
+MAGIC = 0o446466575400
 SALT = 0o246134572610
 MASK = 0o777777777777
 
@@ -25,12 +25,12 @@ def word(data, index):
 def header(data):
     assert len(data) == 0o1102 * BLOCK
     values = [word(data, i) for i in range(WORDS)]
-    assert values[0] == MAGIC and values[1] and values[2]
-    assert values[3] == (~(values[0] ^ values[1] ^ values[2])) & MASK
-    assert values[4] == 0, 'volume not physically CLEAN after unmount'
-    assert values[5] == (~(values[0] ^ values[1] ^ values[2] ^
+    assert values[0] == MAGIC and values[1]
+    assert values[2] == (~(values[0] ^ values[1])) & MASK
+    assert values[3] == 0, 'volume not physically CLEAN after unmount'
+    assert values[4] == (~(values[0] ^ values[1] ^
                           SALT)) & MASK
-    assert not any(values[6:]), 'nonzero physical RBN0 padding'
+    assert not any(values[5:]), 'nonzero physical RBN0 padding'
     return values
 
 
@@ -38,7 +38,7 @@ def check(before_path, after_path):
     before = Path(before_path).read_bytes()
     after = Path(after_path).read_bytes()
     assert header(before) == header(after), (
-        'the original 72-bit ID or full CLEAN seal changed')
+        'the original 36-bit ID or full CLEAN seal changed')
     changes = [i for i, pair in enumerate(zip(before, after))
                if pair[0] != pair[1]]
     assert changes, 'the guest did not write physical tape'
@@ -52,7 +52,7 @@ def check(before_path, after_path):
     assert word(after, 0o145 * WORDS + 2) == 0o20000001
     print('PASS v1572: real production V2 WRITE_INTENT, second write, '
           'CLEAN/unmount, %d changed bytes' % len(changes))
-    print('PASS v1572: unchanged full 72-bit physical CLEAN ID, SHA256',
+    print('PASS v1572: unchanged full 36-bit physical CLEAN ID, SHA256',
           hashlib.sha256(after).hexdigest())
 
 

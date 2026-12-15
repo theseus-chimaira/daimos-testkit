@@ -71,7 +71,7 @@ grep -q 'policy=1x-RAM' "$work/swap-plan.out"
 python3 - "$work/disks" write <<'PYSWAP'
 import os, struct, sys
 path,mode=sys.argv[1],sys.argv[2]
-BW=128; MAGIC=0o442654636222; MASK=(1<<36)-1
+BW=128; MAGIC=0o442662575764; MASK=(1<<36)-1
 fps=[open(os.path.join(path,'dsk%d.dsk'%i),'r+b') for i in range(3)]
 def rd(f,s,w): f.seek((s*BW+w)*8); return struct.unpack('<Q',f.read(8))[0]&MASK
 def wr(f,s,w,v): f.seek((s*BW+w)*8); f.write(struct.pack('<Q',v&MASK))
@@ -95,7 +95,7 @@ PYSWAP
 ./d6swap -n 3 -d "$work/disks" --resize-tail 3 --output "$work/resized" >"$work/swap-resize.out" 2>&1
 python3 - "$work/resized" <<'PYSWAPCHECK'
 import os, struct, sys
-path=sys.argv[1]; BW=128; MAGIC=0o442654636222; MASK=(1<<36)-1
+path=sys.argv[1]; BW=128; MAGIC=0o442662575764; MASK=(1<<36)-1
 fps=[open(os.path.join(path,'dsk%d.dsk'%i),'rb') for i in range(3)]
 def rd(f,s,w): f.seek((s*BW+w)*8); return struct.unpack('<Q',f.read(8))[0]&MASK
 m=[]; tail=None
@@ -126,14 +126,14 @@ grep -q 'clean$' "$work/fsck-source.out"
 ./d6fsck -n 3 -d "$work/resized" >"$work/fsck.out" 2>&1
 grep -q 'clean$' "$work/fsck.out"
 
-# Legacy V2 media may have a real DBOOT swap tail but zero D6FS swap fields.
+# Missing explicit ownership is invalid with a nonempty raw swap tail.
 # Zero only the swap reservation in both A/B copies, preserving logstore.
 cp -R "$work/disks" "$work/legacy"
 python3 - "$work/legacy" <<'PYLEGACY'
 import os, struct, sys
 path=sys.argv[1]
 BW=128
-MAGIC=0o442654636222
+MAGIC=0o442662575764
 MASK=(1<<36)-1
 fps=[open(os.path.join(path,'dsk%d.dsk'%i),'r+b') for i in range(3)]
 def rd(f,sec,w):
@@ -165,11 +165,19 @@ for lbn in (desc[0o10],desc[0o11]):
     wr(fps[mi],sec,0o17,high & 0o000077770000)
 for f in fps: f.close()
 PYLEGACY
-./d6fsck -n 3 -d "$work/legacy" >"$work/legacy-pre.out" 2>&1
-./d6swap -n 3 -d "$work/legacy" --migrate-reservation >"$work/migrate.out" 2>&1
-./d6swap -n 3 -d "$work/legacy" --show >"$work/legacy-show.out"
-grep -q 'reservation=[0-7][0-7]*+6 logstore=1+4' "$work/legacy-show.out"
-./d6fsck -n 3 -d "$work/legacy" >"$work/legacy-post.out" 2>&1
-grep -q 'clean$' "$work/legacy-post.out"
-
+cp -R "$work/legacy" "$work/legacy-before"
+if ./d6fsck -n 3 -d "$work/legacy" >"$work/legacy-pre.out" 2>&1; then
+        echo 'missing swap reservation accepted by checker' >&2; exit 1
+fi
+grep -q 'missing explicit swap reservation' "$work/legacy-pre.out"
+if ./d6swap -n 3 -d "$work/legacy" --show >"$work/legacy-show.out" 2>&1; then
+        echo 'missing swap reservation accepted by maintenance library' >&2; exit 1
+fi
+grep -q 'missing explicit swap reservation' "$work/legacy-show.out"
+if ./d6swap -n 3 -d "$work/legacy" --migrate-reservation >"$work/migrate.out" 2>&1; then
+        echo 'retired migration option accepted' >&2; exit 1
+fi
+for m in 0 1 2; do
+        cmp "$work/legacy-before/dsk$m.dsk" "$work/legacy/dsk$m.dsk"
+done
 echo 'd6-maintenance-v2 PASS'

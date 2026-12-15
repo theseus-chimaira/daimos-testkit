@@ -27,13 +27,13 @@ assert s.count(start) == s.count(end) == 1
 s = s.replace(start + s.split(start,1)[1].split(end,1)[0] + end,
               '        addi    1,01000                ; PROC_UAREA_MM_OWNER_BASE\n', 1)
 # Remove post-VM first-refusal probe, then graft v1783 PREVM B probe.
-a = '''        iorm    5,proc_finish_last_tick_v881 ; pending; no extra RAM word
+a = '''        iorm    5,proc_finish_last_tick ; pending; no extra RAM word
 '''
 b = a + s.split(a,1)[1].split('proc_finish_fail:\n',1)[0]
 assert s.count(b) == 1
 s = s.replace(b,a+'        popj    17,\n',1)
 # Replace only the VM retry / PREVM failure subroutine with validated B.
-start = 'proc_finish_vm_retry_v997:\n'
+start = 'proc_finish_vm_retry:\n'
 end = 'proc_finish_vm_done:\n'
 assert s.count(start) == s.count(end) == 1
 assert t.count(start) == t.count(end) == 1

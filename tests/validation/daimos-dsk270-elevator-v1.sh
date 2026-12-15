@@ -23,7 +23,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 1000000 --timeout 10 \
         --workdir "$work/run" --name daimos-dsk270-elevator \
         --expect __test_exit=0 --expect fail_id=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dsk270-elevator-v1.s" \
         "$storage" \
         "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \

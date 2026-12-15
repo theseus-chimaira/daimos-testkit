@@ -54,7 +54,7 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" image \
         tail -65 "$work/build-v1653.log" >&2
         exit 1
     }
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
+grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
 grep -qx 'set cpu 32k' "$boot/boot.ini"
 awk '!/^attach -q (dsk[0-9]+|dr[0-9]+) /' \
     "$boot/boot.ini" >"$work/noaux.ini"

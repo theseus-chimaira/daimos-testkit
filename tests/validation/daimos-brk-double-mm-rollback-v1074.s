@@ -74,7 +74,7 @@ run_case:
         add 17,[5,,5]
         movei 0,040000
         movem 0,(17)
-        jrst vm_brk_rollback_new_v1074
+        jrst vm_brk_rollback_new
 
         .globl mm_free
 mm_free:
@@ -101,14 +101,14 @@ error_record:
 
 ; Simulate the existing production invariant HALT with a witness. This
 ; hook is only in the test executable and is never part of DAIMOS KCORE.
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos __invariants
         sub 17,[5,,5]
         popj 17,
 
-        .globl vm_brk_fail_cause_pi_v999
-vm_brk_fail_cause_pi_v999:
+        .globl vm_brk_fail_cause_pi
+vm_brk_fail_cause_pi:
         movem 2,__cause
         sub 17,[5,,5]
         popj 17,

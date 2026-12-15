@@ -32,8 +32,8 @@ mkdir -p "$work"
 # slot. Supply a stable, nonzero current slot for the gateway contract.
 printf '%s\n' '.data' '.globl proc_current_slot' \
   'proc_current_slot: .word 2' \
-  '.globl fs_provider_wait_event_v917' \
-  'fs_provider_wait_event_v917: .word 1' >> "$work/gateway.s"
+  '.globl fs_provider_wait_event' \
+  'fs_provider_wait_event: .word 1' >> "$work/gateway.s"
 sed -n '/^[[:space:]]*\.globl mfsdev_lookup/,$p' \
   "$self/daimos-vfs-stat-frame-stubs-v1.s" > "$work/dependencies.s"
 PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
@@ -41,7 +41,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
   --start 1000 --step-limit 1000000 --timeout 20 \
   --workdir "$work/run" --name daimos-rename-gateway-v466 \
   --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" "$work/test.s" "$work/rename.s" "$work/mapper.s" \
+  "$self/daimos-test-crt0.s" "$work/test.s" "$work/rename.s" "$work/mapper.s" \
   "$DAIMOS_REPO/system/kernel/fs/vfs.s" \
   "$DAIMOS_REPO/system/kernel/drivers/device_state.s" \
   "$DAIMOS_REPO/system/kernel/core/ret.s" \

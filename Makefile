@@ -3,11 +3,11 @@ test-d6codec-lowcore-map-v1821:
 	@python3 tests/validation/d6codec-v1459-integration/lowcore-map-v1821.py \
 	 --build '$(abspath $(DAIMOS_REPO))/build'
 
-.PHONY: test-native-manual-coverage-v1820
-test-native-manual-coverage-v1820: check-prefix
+.PHONY: test-native-manual-coverage
+test-native-manual-coverage: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 	 PDP10_PREFIX='$(PDP10_PREFIX)' \
-	 python3 tests/validation/daimos-native-manual-coverage-v1820.py
+	 python3 tests/validation/daimos-native-manual-coverage.py
 
 .PHONY: test-bcache-low-placement-v1819
 test-bcache-low-placement-v1819: check-prefix
@@ -21,12 +21,29 @@ test-dtfs-write-abi-v1818: check-prefix
 	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
 	 sh tests/validation/daimos-dtfs-write-preserve-v1818.sh
 
-.PHONY: test-d6codec-host-reference-v1824
-test-d6codec-host-reference-v1824:
+DAIMOS_BUILD_DXR_DIR ?= $(abspath $(DAIMOS_REPO))/build/system/boot/pdp6
+.PHONY: test-d6codec-native
+test-d6codec-native: check-prefix
+	@set -eu; work=$$(mktemp -d "$(TMPDIR)/d6codec-native.XXXXXXXX"); \
+	 echo "Evidence: $$work"; \
+	 for test in fixed-native-v1458 vfs-native-v1458; do \
+	   python3 -B "tests/validation/d6codec-fixed-v1458/$$test.py" \
+	     --daimos '$(abspath $(DAIMOS_REPO))' --boot '$(DAIMOS_BUILD_DXR_DIR)' \
+	     --prefix '$(PDP10_PREFIX)' --work "$$work/$$test"; \
+	 done
+
+# Historical complete-buffer codec, separate from the current production decoder.
+.PHONY: test-d6codec-buffer
+test-d6codec-buffer: check-prefix
+	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/d6codec-buffer/run.sh
+
+.PHONY: test-d6codec-host-reference
+test-d6codec-host-reference:
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-	 DAIMOS_BUILD_DXR_DIR='$(abspath $(DAIMOS_REPO))/build/system/boot/pdp6' \
+	 DAIMOS_BUILD_DXR_DIR='$(DAIMOS_BUILD_DXR_DIR)' \
 	 TMPDIR='$(TMPDIR)' HOST_CC='$(HOST_CC)' \
-	 sh tests/validation/d6codec-host-reference-v1824/run-v1824.sh
+	 sh tests/validation/d6codec-host-reference/run.sh
 
 .PHONY: test-pure-stop-foreign-negatives-v1815
 test-pure-stop-foreign-negatives-v1815:
@@ -34,32 +51,32 @@ test-pure-stop-foreign-negatives-v1815:
 	 TMPDIR="$(TMPDIR)" \
 	 sh tests/validation/pure-stop-foreign-v1682/replay-negatives-v1815.sh
 
-.PHONY: test-cmp-v20261212-1 test-cmp-native-v20261212-1
-test-cmp-v20261212-1: check-prefix
+.PHONY: test-cmp test-cmp-native
+test-cmp: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR='$(TMPDIR)' HOST_CC='$(HOST_CC)' \
-	 sh tests/host/cmp-v20261212-1/run-host-v20261212-1.sh
+	 sh tests/host/cmp/run-host.sh
 
-test-cmp-native-v20261212-1: check-prefix
+test-cmp-native: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
-	 TMPDIR='$(TMPDIR)' sh tests/validation/cmp-v20261212-1/run-native-v20261212-1.sh
+	 TMPDIR='$(TMPDIR)' sh tests/validation/cmp/run-native.sh
 
-.PHONY: test-cat-v20261212-1 test-cat-native-v20261212-1 test-cat-profile-v20261212-2
-test-cat-v20261212-1: check-prefix
+.PHONY: test-cat test-cat-native test-cat-profile
+test-cat: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
 	 HOST_CC='$(HOST_CC)' \
-	 sh tests/host/cat-v20261212-1/run-host-v20261212-1.sh
+	 sh tests/host/cat/run-host.sh
 
-test-cat-native-v20261212-1: check-prefix
+test-cat-native: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
-	 sh tests/validation/cat-v20261212-1/run-native-v20261212-1.sh
+	 sh tests/validation/cat/run-native.sh
 
-test-cat-profile-v20261212-2: check-prefix
+test-cat-profile: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
-	 sh tests/validation/cat-v20261212-1/run-profile-v20261212-2.sh
+	 sh tests/validation/cat/run-profile.sh
 
 .PHONY: test-cat-make-consolidation-v1814
 test-cat-make-consolidation-v1814: check-prefix
@@ -213,23 +230,29 @@ test-daimos-swap-physical-owner-v1321-preflight: check-prefix
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" V1321_PREPARE_ONLY=1 \
 	 sh tests/validation/daimos-swap-no-partner-fullguest-v1321.sh
 
-.PHONY: test-daimos-swap-in-device-gateway-v1319
-test-daimos-swap-in-device-gateway-v1319: check-prefix
-	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
-	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-swap-in-device-gateway-v1319.sh
+.PHONY: test-daimos-backstore-failstop
+test-daimos-backstore-failstop: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 sh tests/validation/daimos-backstore-failstop.sh
 
-.PHONY: test-daimos-swap-in-real-transaction-v1316
-test-daimos-swap-in-real-transaction-v1316: check-prefix
+.PHONY: test-daimos-swap-in-device-gateway
+test-daimos-swap-in-device-gateway: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-swap-in-real-transaction-v1316.sh
+	 sh tests/validation/daimos-swap-in-device-gateway.sh
 
-.PHONY: test-daimos-swap-real-mm-no-partner-v1313
-test-daimos-swap-real-mm-no-partner-v1313: check-prefix
+.PHONY: test-daimos-swap-in-real-transaction
+test-daimos-swap-in-real-transaction: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-swap-real-mm-no-partner-v1313.sh
+	 sh tests/validation/daimos-swap-in-real-transaction.sh
+
+.PHONY: test-daimos-swap-real-mm-no-partner
+test-daimos-swap-real-mm-no-partner: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
+	 sh tests/validation/daimos-swap-real-mm-no-partner.sh
 
 .PHONY: test-daimos-swap-postflight-replay-v1311
 test-daimos-swap-postflight-replay-v1311: check-prefix
@@ -259,11 +282,11 @@ test-daimos-swap-no-partner-fullguest-v1304: check-prefix
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
 	 sh tests/validation/daimos-swap-no-partner-fullguest-v1304.sh
 
-.PHONY: test-daimos-swap-no-partner-v1301
-test-daimos-swap-no-partner-v1301: check-prefix
+.PHONY: test-daimos-swap-no-partner
+test-daimos-swap-no-partner: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-swap-no-partner-v1301.sh
+	 sh tests/validation/daimos-swap-no-partner.sh
 
 .PHONY: test-daimos-swap-no-partner-contract-v1300
 test-daimos-swap-no-partner-contract-v1300:
@@ -425,14 +448,14 @@ test-daimos-make-lazy-depth-v1054: check-prefix
 	    PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
 	    sh tests/validation/daimos-make-lazy-depth-v1054.sh
 
-.PHONY: test-daimos-simh-console-pc-v1048
-test-daimos-simh-console-pc-v1048: check-prefix
+.PHONY: test-daimos-simh-console-pc
+test-daimos-simh-console-pc: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
-	    sh tests/validation/daimos-simh-console-pc-v115.sh
+	    sh tests/validation/daimos-simh-console-pc.sh
 
-.PHONY: test-daimos-dsh-image-provenance-v1043
-test-daimos-dsh-image-provenance-v1043:
-	@TMPDIR='$(TMPDIR)' sh tests/validation/check-dsh-image-provenance-v1043.sh
+.PHONY: test-daimos-dsh-image-provenance
+test-daimos-dsh-image-provenance:
+	@TMPDIR='$(TMPDIR)' sh tests/validation/check-dsh-image-provenance.sh
 
 .PHONY: test-daimos-simh-ptr-tsfs-evidence-v1042
 test-daimos-simh-ptr-tsfs-evidence-v1042: check-prefix
@@ -461,15 +484,120 @@ test-daimos-mm-descriptor-capacity-v1030: check-prefix
 	    DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 	    sh tests/native-kernel/mm/capacity-v125/run-v125.sh
 
-.PHONY: test-simh-pdp6-go-pc-v155
-test-simh-pdp6-go-pc-v155: check-prefix
+.PHONY: test-simh-pdp6-go-pc
+test-simh-pdp6-go-pc: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
-	    sh tests/validation/check-simh-pdp6-go-pc-v155.sh
+	    sh tests/validation/check-simh-pdp6-go-pc.sh
 
-.PHONY: test-daimos-dsh-uppercase-literals-v1016
-test-daimos-dsh-uppercase-literals-v1016:
+# Shared host build for the three source-linked executor fixtures.
+.PHONY: test-daimos-dsh-executor
+test-daimos-dsh-executor: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-	    sh tests/host/daimos-dsh-literal-contract-v1016.sh
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-executor.sh
+
+.PHONY: test-daimos-dsh-scope-cleanup
+test-daimos-dsh-scope-cleanup: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-scope-cleanup.sh
+
+.PHONY: test-daimos-dsh-job-progress
+test-daimos-dsh-job-progress: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-job-progress.sh
+
+.PHONY: test-daimos-dsh-run-packed
+test-daimos-dsh-run-packed: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-run-packed.sh
+
+.PHONY: test-daimos-dsh-fds
+test-daimos-dsh-fds: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-fds.sh
+
+.PHONY: test-daimos-dsh-profile
+test-daimos-dsh-profile: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-profile.sh
+
+.PHONY: test-daimos-dsh-parser-oracle
+test-daimos-dsh-parser-oracle: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-parser-oracle.sh
+
+.PHONY: test-daimos-dsh-grammar
+test-daimos-dsh-grammar: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/host/daimos-dsh-grammar.sh
+
+.PHONY: test-daimos-dsh-wildcard
+test-daimos-dsh-wildcard: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-dsh-wildcard.sh
+
+.PHONY: test-daimos-text-shared-read
+test-daimos-text-shared-read: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-text-shared-read.sh
+
+.PHONY: test-daimos-dsh-heap-model
+test-daimos-dsh-heap-model: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-dsh-heap-model.sh
+
+# Native GCC aggregate and BLT word-address regressions.
+.PHONY: test-daimos-gcc-aggregate test-daimos-gcc-blt-word-frame
+test-daimos-gcc-aggregate: check-prefix
+	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-gcc-aggregate.sh
+test-daimos-gcc-blt-word-frame: check-prefix
+	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-gcc-blt-word-frame.sh
+
+.PHONY: test-gcc-address-subtraction
+test-gcc-address-subtraction: check-prefix
+	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/gcc-address-subtraction/run.sh
+
+.PHONY: test-daimos-dsh-alias
+test-daimos-dsh-alias: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-dsh-alias.sh
+
+.PHONY: test-daimos-dsh-records
+test-daimos-dsh-records: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-dsh-records.sh
+
+.PHONY: test-daimos-dsh-native-s6
+test-daimos-dsh-native-s6: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-dsh-native-s6.sh
+
+.PHONY: test-daimos-dsh-packed-append
+test-daimos-dsh-packed-append: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	 PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
+	 sh tests/validation/daimos-dsh-packed-append.sh
+
+.PHONY: test-daimos-dsh-uppercase-literals
+test-daimos-dsh-uppercase-literals:
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+	    sh tests/host/daimos-dsh-literal-contract.sh
 
 .PHONY: test-daimos-tsfs-auxstore-swap-v494
 test-daimos-tsfs-auxstore-swap-v494: check-prefix
@@ -519,11 +647,11 @@ SIMS_REPO ?= ../sims
 PDP10_TOOLS_REPO = $(DAIMOS_REPO)/tools/host
 # Use PDP10_TOOLS_REPO=... to test an independently maintained source tree
 # rather than the default in-tree DAIMOS host utilities.
-.PHONY: test-d6fsck-source-owner-width-v1040
-test-d6fsck-source-owner-width-v1040: check-prefix
+.PHONY: test-d6fsck-source-owner-width
+test-d6fsck-source-owner-width: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
 	    PDP10_TOOLS_REPO='$(abspath $(PDP10_TOOLS_REPO))' \
-	    sh tests/validation/check-d6fsck-fcb-owners-v1040.sh
+	    sh tests/validation/check-d6fsck-fcb-owners.sh
 
 # Termux workspaces may contain binaries copied from a Linux host.  Keep
 # Android host helpers in an architecture-specific directory so Make cannot
@@ -535,15 +663,15 @@ BUILD_ROOT ?= $(CURDIR)/build/$(COMPILER)
 endif
 HOST_CC ?= cc
 HOST_CFLAGS ?= -std=c99 -O2 -Wall -Wextra
-HARNESS = tools/daimos-simh-harness-v4.sh
-PTY_RUN_SRC = tools/pty-run-v1.c
-PTY_RUN = $(BUILD_ROOT)/tools/pty-run-v1
-TCP_RUN_SRC = tools/tcp-run-v1.c
-TCP_RUN = $(BUILD_ROOT)/tools/tcp-run-v1
-PROBES = probes/daimos-runtime-probes-v590.txt
-DSH_PROBES = probes/daimos-dsh-conformance-v1.txt
-PROBE_CHECK = tests/validation/check-probe-format-v1.sh
-COVERAGE = tests/validation/check-command-coverage-v1.sh
+HARNESS = tools/daimos-simh-harness.sh
+PTY_RUN_SRC = tools/pty-run.c
+PTY_RUN = $(BUILD_ROOT)/tools/pty-run
+TCP_RUN_SRC = tools/tcp-run.c
+TCP_RUN = $(BUILD_ROOT)/tools/tcp-run
+PROBES = probes/daimos-runtime-probes.txt
+DSH_PROBES = probes/daimos-dsh-conformance.txt
+PROBE_CHECK = tests/validation/check-probe-format.sh
+COVERAGE = tests/validation/check-command-coverage.sh
 REPORT_MD = reports/daimos-runtime-probes-v3.md
 KERNEL_BUILD = $(BUILD_ROOT)/tests/system/kernel
 KERNEL_SMOKE_BUILD = $(BUILD_ROOT)/tests/system/kernel-smoke
@@ -552,7 +680,7 @@ KERNEL_HOST_CHECK = $(KERNEL_BUILD)/host-check-v1
 DTFS_RUN = tests/system/dtfs-native-v1/run.sh
 
 .PHONY: check-prefix check coverage image inventory runtime runtime-build regression dtfs-runtime d6fs-mres dtfs-mres mm-core target target-memfs-pdp6 target-memfs-fifo-pdp6 target-swap-pure-text-pdp6 \
-	target-file-pdp6 target-file-walk-pdp6 target-module-runtime-pdp6 target-d6lz-pdp6 target-wordtoken-pdp6 kernel-runtime stand-runtime d6fs-hdd-runtime d6fs-hdd-multi d6fs-recovery simulator-test test-daimos-stage1-kinit-entry test-daimos-kinit-sixbit-lifetime test-daimos-kcc-pdp6-codegen test-daimos-monitorfs-devices-online test-daimos-wcnsls-raw test-daimos-apr-user-protection test-daimos-apr-injected-fault test-daimos-apr-aap test-daimos-badmap-map test-daimos-badmap-root test-daimos-d6fs-context-dispatch test-daimos-d6fs-multimount test-daimos-d6set1-scratch test-daimos-d6fs-direct-backing-drm test-daimos-bcache-multisource test-daimos-bcache-allocation test-daimos-d6fs-remount test-daimos-d6fs-super-recovery test-daimos-vfs-storage-reservation test-daimos-logstore-v1 test-daimos-mtc516-online test-daimos-dsk270-online test-daimos-dsk270-elevator test-daimos-drm236-online test-daimos-drm236-minit test-daimos-drm236-capacity test-daimos-drm-stage1-boot test-daimos-dsk-root-discovery test-daimos-dtc-online test-daimos-dtc-stream-online test-daimos-tsfs-image-online test-daimos-tsfs-scan test-daimos-tsfs-multiextent test-daimos-tsfs-d6lz test-daimos-tsfs-dir test-daimos-tsfs-mount test-daimos-dtc-reverse-online test-daimos-low-memory-boot test-daimos-scheduler-multiproc test-daimos-scheduler-realtime test-daimos-scheduler-rt-revoke test-daimos-rt-required test-daimos-process-lifecycle test-daimos-process-id-lifetime test-daimos-process-hierarchy test-daimos-domain test-daimos-monitorfs-process-decimal test-daimos-process-events test-daimos-process-tty test-daimos-tty-session-state test-daimos-tty-routing test-daimos-dpy-interrupt-policy test-daimos-tty-s6rec test-daimos-tty-s6rec-input test-daimos-pt-wordio test-daimos-card-wordio test-daimos-lpt-s6rec test-daimos-exec-abi test-daimos-exec-replace test-daimos-exec-child-session test-daimos-userspace-bootstrap test-daimos-userspace-multitty test-daimos-make-boot-multitty test-daimos-login-password test-daimos-init-once test-daimos-session-teardown test-daimos-job-pipeline test-daimos-user-kuuo-isolation test-daimos-no-kernel-uuo test-daimos-trap-frequency test-daimos-proc-uarea-layout test-daimos-credentials test-daimos-credentials-fs test-daimos-proc-stack-watermark test-daimos-idle-stack-watermark test-daimos-pipe-wordfifo test-daimos-pipe-anon test-daimos-pipe-fifo test-daimos-swap-wait test-daimos-swap-stress test-daimos-d6fs-fcb-validate test-daimos-vfs-stat-frame test-daimos-pre-dsh-fs-closure test-daimos-dtfs-chain-walk test-daimos-dtfs-resize test-daimos-kfmt-u18 test-daimos-permanent-size test-daimos-p10fold-build test-host-d6lz-exec test-daimos-d6lz-native-exec test-pdp10-tools test-pdp10-tools-mkd6fs-encoding clean
+	target-file-pdp6 target-file-walk-pdp6 target-module-runtime-pdp6 test-d6codec-native target-wordtoken-pdp6 kernel-runtime stand-runtime d6fs-hdd-runtime d6fs-hdd-multi d6fs-recovery simulator-test test-daimos-stage1-kinit-entry test-daimos-kinit-sixbit-lifetime test-daimos-kcc-pdp6-codegen test-daimos-monitorfs-devices-online test-daimos-wcnsls-raw test-daimos-apr-user-protection test-daimos-apr-injected-fault test-daimos-apr-aap test-daimos-badmap-map test-daimos-badmap-root test-daimos-d6fs-context-dispatch test-daimos-d6fs-multimount test-daimos-d6set1-scratch test-daimos-d6fs-direct-backing-drm test-daimos-bcache-multisource test-daimos-bcache-allocation test-daimos-d6fs-remount test-daimos-d6fs-super-recovery test-daimos-vfs-storage-reservation test-daimos-logstore test-daimos-mtc516-online test-daimos-dsk270-online test-daimos-dsk270-elevator test-daimos-drm236-online test-daimos-drm236-minit test-daimos-drm236-capacity test-daimos-drm-stage1-boot test-daimos-dsk-root-discovery test-daimos-dtc-online test-daimos-dtc-stream-online test-daimos-tsfs-image-online test-daimos-tsfs-scan test-daimos-tsfs-multiextent test-daimos-tsfs-d6lz test-daimos-tsfs-dir test-daimos-tsfs-mount test-daimos-dtc-reverse-online test-daimos-low-memory-boot test-daimos-scheduler-multiproc test-daimos-scheduler-realtime test-daimos-scheduler-rt-revoke test-daimos-rt-required test-daimos-process-lifecycle test-daimos-process-id-lifetime test-daimos-process-hierarchy test-daimos-domain test-daimos-monitorfs-process-decimal test-daimos-process-events test-daimos-process-tty test-daimos-tty-session-state test-daimos-tty-routing test-daimos-dpy-interrupt-policy test-daimos-tty-s6rec test-daimos-tty-s6rec-input test-daimos-pt-wordio test-daimos-card-wordio test-daimos-lpt-s6rec test-daimos-exec-abi test-daimos-exec-replace test-daimos-exec-child-session test-daimos-userspace-bootstrap test-daimos-userspace-multitty test-daimos-make-boot-multitty test-daimos-login-password test-daimos-init-once test-daimos-session-teardown test-daimos-job-pipeline test-daimos-user-kuuo-isolation test-daimos-no-kernel-uuo test-daimos-trap-frequency test-daimos-proc-uarea-layout test-daimos-credentials test-daimos-credentials-fs test-daimos-proc-stack-watermark test-daimos-idle-stack-watermark test-daimos-pipe-wordfifo test-daimos-pipe-anon test-daimos-pipe-fifo test-daimos-swap-wait test-daimos-swap-stress test-daimos-d6fs-fcb-validate test-daimos-vfs-stat-frame test-daimos-pre-dsh-fs-closure test-daimos-dtfs-chain-walk test-daimos-dtfs-resize test-daimos-kfmt-u18 test-daimos-permanent-size test-daimos-p10fold-build test-host-d6lz-exec test-daimos-d6lz-native-exec test-pdp10-tools test-pdp10-tools-mkd6fs-encoding clean
 	test-daimos-pi-restore test-daimos-tsfs-boot-eight test-daimos-tsfs-aap-64k-boot
 .PHONY: test-daimos-boot-source-matrix test-daimos-root-class-matrix test-daimos-auto-root-priority test-daimos-boot-root-cross-matrix test-daimos-root-login-lifecycle test-daimos-monitorfs-live-state test-daimos-monitorfs-storage-accounting test-daimos-dsh-conformance test-daimos-dsh-pipeline test-daimos-dsh-source test-daimos-dsh-argument-frames test-daimos-dsh-foreground test-daimos-native-tools test-daimos-img2dpic test-type340-timing regression regression-status regression-restart test-daimos-sleep test-daimos-multiuser-kernel-auth test-daimos-multiuser-auth-runtime
 .PHONY: test-daimos-compiler-selection-20261012-v1
@@ -594,10 +722,10 @@ check: $(PTY_RUN)
 
 coverage:
 	$(COVERAGE) --daimos-repo '$(DAIMOS_REPO)' --probes '$(PROBES)' \
-		--script 'tests/validation/daimos-dtc-online-v1.sh' \
-		--script 'tests/validation/daimos-tsfs-mount-v1.sh' \
-		--script 'tests/validation/daimos-low-memory-boot-v2.sh' \
-		--script 'tests/validation/daimos-dpy-native-refresh-smoke-v1.sh'
+		--script 'tests/validation/daimos-dtc-online.sh' \
+		--script 'tests/validation/daimos-tsfs-mount.sh' \
+		--script 'tests/validation/daimos-low-memory-boot.sh' \
+		--script 'tests/validation/daimos-dpy-native-refresh-smoke.sh'
 
 image:
 	$(MAKE) -C '$(abspath $(DAIMOS_REPO))/system/boot/pdp6' image \
@@ -625,53 +753,63 @@ test-daimos-dsh-conformance: check-prefix $(PTY_RUN) image
 		--pty-run '$(abspath $(PTY_RUN))' --login ROOT --probes '$(DSH_PROBES)'
 
 test-daimos-dsh-pipeline: check-prefix $(PTY_RUN) image
-	@$(PROBE_CHECK) probes/daimos-dsh-pipeline-regression-20261010-v1.txt
+	@$(PROBE_CHECK) probes/daimos-dsh-pipeline-regression.txt
 	@env -u MAKEFLAGS -u MFLAGS PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' $(HARNESS) \
 		--daimos-repo '$(DAIMOS_REPO)' --dofile '$(abspath $(KERNEL_DOS))' \
 		--pty-run '$(abspath $(PTY_RUN))' --login ROOT \
-		--probes probes/daimos-dsh-pipeline-regression-20261010-v1.txt
+		--probes probes/daimos-dsh-pipeline-regression.txt
 
-.PHONY: test-daimos-dsh-pipeline-failed-launch-reap-v1019
-test-daimos-dsh-pipeline-failed-launch-reap-v1019: check-prefix $(PTY_RUN) image
-	@$(PROBE_CHECK) probes/daimos-dsh-pipeline-failed-launch-reap-v1019.txt
+.PHONY: test-daimos-dsh-pipeline-failed-launch-reap
+test-daimos-dsh-pipeline-failed-launch-reap: check-prefix $(PTY_RUN) image
+	@$(PROBE_CHECK) probes/daimos-dsh-pipeline-failed-launch-reap.txt
 	@env -u MAKEFLAGS -u MFLAGS PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' $(HARNESS) \
 		--daimos-repo '$(DAIMOS_REPO)' --dofile '$(abspath $(KERNEL_DOS))' \
 		--pty-run '$(abspath $(PTY_RUN))' --login ROOT --isolate-media \
-		--probes probes/daimos-dsh-pipeline-failed-launch-reap-v1019.txt \
-		--markdown-report '$(abspath $(BUILD_ROOT))/reports/dsh-pipeline-reap-v1019.md'
+		--probes probes/daimos-dsh-pipeline-failed-launch-reap.txt \
+		--markdown-report '$(abspath $(BUILD_ROOT))/reports/dsh-pipeline-reap.md'
 
 .PHONY: test-daimos-simh-isolate-media-v1
 test-daimos-simh-isolate-media-v1:
-	@TMPDIR='$(TMPDIR)' sh tests/validation/daimos-simh-isolate-media-20261021-v1.sh
+	@TMPDIR='$(TMPDIR)' sh tests/validation/daimos-simh-isolate-media.sh
 
 test-daimos-dsh-source: check-prefix $(PTY_RUN) image
-	@$(PROBE_CHECK) probes/daimos-dsh-source-nested-regression-20261010-v1.txt
+	@$(PROBE_CHECK) probes/daimos-dsh-source-nested-regression.txt
 	@env -u MAKEFLAGS -u MFLAGS PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' $(HARNESS) \
 		--daimos-repo '$(DAIMOS_REPO)' --dofile '$(abspath $(KERNEL_DOS))' \
 		--pty-run '$(abspath $(PTY_RUN))' --login ROOT \
-		--probes probes/daimos-dsh-source-nested-regression-20261010-v1.txt
+		--probes probes/daimos-dsh-source-nested-regression.txt
 
 test-daimos-dsh-argument-frames: check-prefix $(PTY_RUN) image
-	@$(PROBE_CHECK) probes/daimos-dsh-argument-frames-20261010-v1.txt
+	@$(PROBE_CHECK) probes/daimos-dsh-argument-frames.txt
 	@env -u MAKEFLAGS -u MFLAGS PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' $(HARNESS) \
 		--daimos-repo '$(DAIMOS_REPO)' --dofile '$(abspath $(KERNEL_DOS))' \
 		--pty-run '$(abspath $(PTY_RUN))' --login ROOT \
-		--probes probes/daimos-dsh-argument-frames-20261010-v1.txt
+		--probes probes/daimos-dsh-argument-frames.txt
 
-test-daimos-dsh-variable-heap-20261012-v1: check-prefix $(PTY_RUN) image
-	@$(PROBE_CHECK) probes/daimos-dsh-variable-heap-20261012-v1.txt
+test-daimos-dsh-variable-heap: check-prefix $(PTY_RUN) image
+	@$(PROBE_CHECK) probes/daimos-dsh-variable-heap.txt
 	@env -u MAKEFLAGS -u MFLAGS PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' $(HARNESS) \
 		--daimos-repo '$(DAIMOS_REPO)' --dofile '$(abspath $(KERNEL_DOS))' \
 		--pty-run '$(abspath $(PTY_RUN))' --login ROOT \
-		--probes probes/daimos-dsh-variable-heap-20261012-v1.txt
+		--probes probes/daimos-dsh-variable-heap.txt
 
 test-daimos-dsh-resource-contract:
-	@DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" tests/validation/daimos-dsh-resource-contract-20261010-v1.sh
+	@DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" tests/validation/daimos-dsh-resource-contract.sh
 
 test-daimos-dsh-foreground: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		tests/validation/daimos-dsh-foreground-v1.sh
+		tests/validation/daimos-dsh-foreground.sh
+
+.PHONY: test-daimos-native-dlink-symbols test-ovlhash
+test-daimos-native-dlink-symbols: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		tests/validation/native-dlink-symbols/run.sh
+
+test-ovlhash: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		tests/validation/ovlhash/run.sh
 
 test-daimos-native-tools: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
@@ -707,19 +845,19 @@ dtfs-mres:
 d6fs-hdd-runtime: $(PTY_RUN)
 	TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' BUILD_ROOT='$(abspath $(BUILD_ROOT))' \
-		PTY_RUN='$(abspath $(PTY_RUN))' tests/system/d6fs-hdd-v2/run.sh
+		PTY_RUN='$(abspath $(PTY_RUN))' tests/system/d6fs-hdd/run.sh
 
 d6fs-hdd-multi: $(PTY_RUN) $(TCP_RUN)
 	TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' BUILD_ROOT='$(abspath $(BUILD_ROOT))' \
 		PTY_RUN='$(abspath $(PTY_RUN))' TCP_RUN='$(abspath $(TCP_RUN))' \
-		tests/system/d6fs-hdd-v2/run-multimember-v582.sh
+		tests/system/d6fs-hdd/run-multimember.sh
 
 d6fs-recovery: $(PTY_RUN) $(TCP_RUN)
 	TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' BUILD_ROOT='$(abspath $(BUILD_ROOT))' \
 		PTY_RUN='$(abspath $(PTY_RUN))' TCP_RUN='$(abspath $(TCP_RUN))' \
-		tests/system/d6fs-hdd-v2/run-recovery-v1.sh
+		tests/system/d6fs-hdd/run-recovery.sh
 
 d6fs-mres:
 	TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
@@ -727,32 +865,42 @@ d6fs-mres:
 		tests/system/d6fs-mres-v1/run.sh
 
 
-mm-core:
-	mkdir -p '$(BUILD_ROOT)/tests/system/mm-v1'
-	$(HOST_CC) -std=c99 -O2 -Wall -Wextra -Werror \
-		-I'$(PDP10_PREFIX)/include' \
-		-I'$(DAIMOS_REPO)/system/kernel' \
-		-I'$(DAIMOS_REPO)/system/kernel/core' \
-		-I'$(DAIMOS_REPO)/system/kernel/drivers' \
-		-I'$(DAIMOS_REPO)/system/kernel/fs' \
-		-I'$(DAIMOS_REPO)/system/kernel/mm' \
-		-I'$(DAIMOS_REPO)/system/kernel/modules' \
-		-I'$(DAIMOS_REPO)/system/kernel/proc' \
-		-I'$(DAIMOS_REPO)/system/kernel/storage' \
-		-o '$(BUILD_ROOT)/tests/system/mm-v1/test' \
-		tests/system/mm-v1/test.c '$(DAIMOS_REPO)/system/kernel/mm/mm.c' \
-		tests/system/mm-v1/vm_host_v656.c \
-		'$(DAIMOS_REPO)/system/kernel/mm/mm_boot.c' \
-		'$(DAIMOS_REPO)/system/kernel/modules/module_runtime.c' \
-		'$(DAIMOS_REPO)/system/kernel/proc/proc.c' \
-		'$(DAIMOS_REPO)/system/kernel/proc/proc_boot.c' \
-		'$(DAIMOS_REPO)/system/kernel/proc/proc_storage_map_v28.c' \
-		'$(DAIMOS_REPO)/system/kernel/proc/vm_pdp6_swap.c' \
-		'$(DAIMOS_REPO)/system/kernel/proc/proc_swap_boot.c'
-	'$(BUILD_ROOT)/tests/system/mm-v1/test'
+# Native port of the original MM boot/arena assertions.
+# Shared native MM relocation/compaction regressions.
+.PHONY: test-daimos-mm-compaction test-daimos-mm-relocation
+test-daimos-mm-compaction: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-mm-compaction.sh
+test-daimos-mm-relocation: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-mm-relocation.sh
+
+.PHONY: test-daimos-mm-boot
+test-daimos-mm-boot: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-mm-boot.sh
+
+# The previous host-only model is archived under tests/system/mm-legacy-model.
+# Use the actual allocator, VM, scheduler and swap implementations instead.
+.PHONY: test-daimos-proc-slot-policy test-daimos-k01-pressure-chain test-daimos-k01-vm-retire
+test-daimos-proc-slot-policy:
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' TMPDIR='$(TMPDIR)' \
+	 CC='$(HOST_CC)' sh tests/validation/daimos-proc-slot-policy.sh
+test-daimos-k01-pressure-chain: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-k01-pressure-chain.sh
+test-daimos-k01-vm-retire: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-k01-vm-retire.sh
+
+mm-core: test-daimos-mm-boot test-daimos-mm-compaction test-daimos-mm-relocation \
+         test-daimos-proc-slot-policy test-daimos-scheduler-policy \
+         target-backstore-pdp6 target-swap-pure-text-pdp6 \
+         test-daimos-k01-pressure-chain test-daimos-k01-vm-retire
+	@echo 'MM core native regression suite PASS'
 
 
-target: mm-core target-backstore-pdp6 target-monitorfs-wordio-pdp6 target-memfs-pdp6 target-memfs-fifo-pdp6 target-file-pdp6 target-file-walk-pdp6 target-module-runtime-pdp6 target-swap-pure-text-pdp6 target-stage1-d6lz-pdp6 target-wordtoken-pdp6 test-daimos-compiler-selection-20261012-v1 test-daimos-d6fs-fcb-validate test-daimos-vfs-stat-frame test-daimos-pre-dsh-fs-closure test-daimos-dtfs-chain-walk test-daimos-dtfs-resize test-daimos-kfmt-u18 test-daimos-pi-restore
+target: mm-core target-backstore-pdp6 target-monitorfs-wordio-pdp6 target-memfs-pdp6 target-memfs-fifo-pdp6 target-file-pdp6 target-file-walk-pdp6 target-module-runtime-pdp6 target-swap-pure-text-pdp6 test-d6codec-native target-wordtoken-pdp6 test-daimos-compiler-selection-20261012-v1 test-daimos-d6fs-fcb-validate test-daimos-vfs-stat-frame test-daimos-pre-dsh-fs-closure test-daimos-dtfs-chain-walk test-daimos-dtfs-resize test-daimos-kfmt-u18 test-daimos-pi-restore
 
 # Compiler and assembler code-generation regressions are owned by
 # ../pdp10-testkit, never by this DAIMOS OS target sweep.
@@ -760,11 +908,11 @@ target: mm-core target-backstore-pdp6 target-monitorfs-wordio-pdp6 target-memfs-
 target-swap-pure-text-pdp6: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		tests/target/daimos-swap-pure-text-pdp6-v1/run.sh
+		tests/target/daimos-swap-pure-text-pdp6/run.sh
 
 target-backstore-pdp6:
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
-		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' tests/target/daimos-backstore-pdp6-v1/run.sh
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' tests/target/daimos-backstore-pdp6/run.sh
 
 target-monitorfs-wordio-pdp6:
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
@@ -817,17 +965,9 @@ target-module-runtime-pdp6:
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' tests/target/daimos-module-runtime-pdp6-v1/run.sh
 
-target-d6lz-pdp6:
-	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
-		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' tests/target/daimos-d6lz-pdp6-v1/run.sh
-
 target-wordtoken-pdp6:
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' tests/target/daimos-wordtoken-pdp6-v1/run.sh
-
-target-stage1-d6lz-pdp6:
-	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
-		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' tests/target/daimos-stage1-d6lz-pdp6-v1/run.sh
 
 test-daimos-stage1-size:
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
@@ -900,15 +1040,15 @@ simulator-test: check target d6fs-mres dtfs-mres test-daimos-permanent-size test
 # that earlier PASS rows came from an older revision.
 regression: check-prefix
 	@MAKE='$(MAKE)' COMPILER='$(COMPILER)' PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' TMPDIR='$(TMPDIR)' \
-		tests/validation/daimos-regression-resume-v1.sh
+		tests/validation/daimos-regression-resume.sh
 
 regression-status: check-prefix
 	@MAKE='$(MAKE)' COMPILER='$(COMPILER)' PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' TMPDIR='$(TMPDIR)' \
-		tests/validation/daimos-regression-resume-v1.sh --status
+		tests/validation/daimos-regression-resume.sh --status
 
 regression-restart: check-prefix
 	@MAKE='$(MAKE)' COMPILER='$(COMPILER)' PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' TMPDIR='$(TMPDIR)' \
-		tests/validation/daimos-regression-resume-v1.sh --restart
+		tests/validation/daimos-regression-resume.sh --restart
 
 
 # DAIMOS-specific validation tests migrated from pdp10-testkit.
@@ -991,29 +1131,59 @@ test-daimos-proc-timer-frontier: check-prefix
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 		tests/validation/daimos-proc-timer-frontier-v1.sh
 
-.PHONY: test-daimos-f07-software-timer-v1252
-test-daimos-f07-software-timer-v1252: check-prefix
+.PHONY: test-daimos-f07-software-timer
+test-daimos-f07-software-timer: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		sh tests/validation/daimos-f07-software-timer-v1252.sh
+		sh tests/validation/daimos-f07-software-timer.sh
 
-.PHONY: test-daimos-sched-resident-tie-v1256
-test-daimos-sched-resident-tie-v1256: check-prefix
+.PHONY: test-daimos-scheduler-policy
+test-daimos-scheduler-policy: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		sh tests/validation/daimos-sched-resident-tie-v1256.sh
+		sh tests/validation/daimos-scheduler-policy.sh
 
-.PHONY: test-daimos-mm-arena-feasibility-v1260
-test-daimos-mm-arena-feasibility-v1260: check-prefix
+.PHONY: test-daimos-sched-vm-none
+test-daimos-sched-vm-none: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		sh tests/validation/daimos-mm-arena-feasibility-v1260.sh
+		sh tests/validation/daimos-sched-vm-none.sh
 
-.PHONY: test-daimos-mm-brk-impossible-v1260
-test-daimos-mm-brk-impossible-v1260: check-prefix
+.PHONY: test-daimos-swap-checked-scheduler
+test-daimos-swap-checked-scheduler: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		sh tests/validation/daimos-mm-brk-impossible-v1260.sh
+		sh tests/validation/daimos-swap-checked-scheduler.sh
+
+.PHONY: test-daimos-backstore-retry-scheduler
+test-daimos-backstore-retry-scheduler: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		sh tests/validation/daimos-backstore-retry-scheduler.sh
+
+.PHONY: test-daimos-backstore-permanent-refusal
+test-daimos-backstore-permanent-refusal: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		sh tests/validation/daimos-backstore-permanent-refusal.sh
+
+.PHONY: test-daimos-sched-resident-tie
+test-daimos-sched-resident-tie: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		sh tests/validation/daimos-sched-resident-tie.sh
+
+.PHONY: test-daimos-mm-arena-feasibility
+test-daimos-mm-arena-feasibility: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		sh tests/validation/daimos-mm-arena-feasibility.sh
+
+.PHONY: test-daimos-mm-brk-impossible
+test-daimos-mm-brk-impossible: check-prefix
+	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' \
+		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
+		sh tests/validation/daimos-mm-brk-impossible.sh
 
 test-daimos-multiuser-kernel-auth:
 	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
@@ -1122,7 +1292,7 @@ test-daimos-low-memory-boot: check-prefix
 	@test -n "$(TMPDIR)" || { echo "TMPDIR must be set" >&2; exit 2; }
 	@PATH="$(PDP10_TOOLS_BIN):$$PATH" PDP10_PREFIX="$(PDP10_PREFIX)" \
 		TMPDIR="$(TMPDIR)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
-		tests/validation/daimos-low-memory-boot-v2.sh
+		tests/validation/daimos-low-memory-boot.sh
 
 test-daimos-scheduler-rt-revoke: check-prefix
 	@TMPDIR='$(TMPDIR)' PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
@@ -1288,7 +1458,14 @@ test-daimos-dpy-native-refresh: check-prefix
 	@test -n "$(TMPDIR)" || { echo "TMPDIR must be set" >&2; exit 2; }
 	@PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" \
 		DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
-		tests/validation/daimos-dpy-native-refresh-smoke-v1.sh
+		tests/validation/daimos-dpy-native-refresh-smoke.sh
+
+test-daimos-wcnsls-raw: check-prefix
+	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
+	@test -n "$(TMPDIR)" || { echo "TMPDIR must be set" >&2; exit 2; }
+	@PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" \
+		DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
+		sh tests/validation/daimos-wcnsls-raw.sh
 
 test-daimos-exec-abi: check-prefix
 	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
@@ -1419,20 +1596,20 @@ test-daimos-idle-stack-watermark: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 		TMPDIR='$(TMPDIR)' tests/validation/daimos-idle-stack-watermark-v1.sh
 
-.PHONY: test-daimos-stack-watermark-bounds-v1239
-test-daimos-stack-watermark-bounds-v1239: check-prefix
+.PHONY: test-daimos-stack-watermark-bounds
+test-daimos-stack-watermark-bounds: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		TMPDIR='$(TMPDIR)' sh tests/validation/daimos-stack-watermark-bounds-v1239.sh
+		TMPDIR='$(TMPDIR)' sh tests/validation/daimos-stack-watermark-bounds.sh
 
-.PHONY: test-daimos-uarea-canary-boundary-v1243
-test-daimos-uarea-canary-boundary-v1243: check-prefix
+.PHONY: test-daimos-uarea-canary-boundary
+test-daimos-uarea-canary-boundary: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		TMPDIR='$(TMPDIR)' sh tests/validation/daimos-uarea-canary-boundary-v1243.sh
+		TMPDIR='$(TMPDIR)' sh tests/validation/daimos-uarea-canary-boundary.sh
 
-.PHONY: test-daimos-swap-exchange-backing-v1241
-test-daimos-swap-exchange-backing-v1241: check-prefix
+.PHONY: test-daimos-swap-exchange-backing
+test-daimos-swap-exchange-backing: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		TMPDIR='$(TMPDIR)' sh tests/validation/daimos-swap-exchange-backing-v1241.sh
+		TMPDIR='$(TMPDIR)' sh tests/validation/daimos-swap-exchange-backing.sh
 
 test-daimos-stage1-kinit-entry: check-prefix
 	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
@@ -1562,12 +1739,12 @@ test-daimos-vfs-storage-reservation: check-prefix
 		TMPDIR="$(TMPDIR)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
 		tests/validation/daimos-vfs-storage-reservation-v1.sh
 
-test-daimos-logstore-v1: check-prefix
+test-daimos-logstore: check-prefix
 	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
 	@test -n "$(TMPDIR)" || { echo "TMPDIR must be set" >&2; exit 2; }
 	@PATH="$(PDP10_TOOLS_BIN):$$PATH" PDP10_PREFIX="$(PDP10_PREFIX)" \
 		TMPDIR="$(TMPDIR)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
-		tests/validation/daimos-logstore-v1.sh
+		tests/validation/daimos-logstore.sh
 
 test-daimos-mtc516-online: check-prefix
 	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
@@ -1597,38 +1774,38 @@ test-daimos-drm236-online: check-prefix
 		TMPDIR="$(TMPDIR)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
 		tests/validation/daimos-drm236-online-v1.sh
 
-.PHONY: test-daimos-drm236-pi-registers-v1247
-test-daimos-drm236-pi-registers-v1247: check-prefix
+.PHONY: test-daimos-drm236-pi-registers
+test-daimos-drm236-pi-registers: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
 		DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
-		sh tests/validation/daimos-drm236-pi-registers-v1247.sh
+		sh tests/validation/daimos-drm236-pi-registers.sh
 
-.PHONY: test-daimos-f07-pi-map-probe-v1249
-test-daimos-f07-pi-map-probe-v1249:
-	@python3 tests/validation/daimos-f07-pi-map-probe-test-v1249.py
+.PHONY: test-daimos-f07-pi-map-probe
+test-daimos-f07-pi-map-probe:
+	@python3 tests/validation/daimos-f07-pi-map-probe-test.py
 
-.PHONY: test-daimos-f07-slot0-wait-probe-v1250
-test-daimos-f07-slot0-wait-probe-v1250:
-	@python3 tests/validation/daimos-f07-slot0-wait-report-test-v1250.py
+.PHONY: test-daimos-f07-slot0-wait-probe
+test-daimos-f07-slot0-wait-probe:
+	@python3 tests/validation/daimos-f07-slot0-wait-report-test.py
 
-.PHONY: test-daimos-f07-dispatch-tally-v1253
-test-daimos-f07-dispatch-tally-v1253: check-prefix
+.PHONY: test-daimos-f07-dispatch-tally
+test-daimos-f07-dispatch-tally: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 		PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
-		python3 tests/validation/daimos-f07-dispatch-tally-test-v1253.py \
+		python3 tests/validation/daimos-f07-dispatch-tally-test.py \
 		'$(abspath $(DAIMOS_REPO))'
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' \
 		PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
-		sh tests/validation/daimos-f07-dispatch-native-v1253.sh
+		sh tests/validation/daimos-f07-dispatch-native.sh
 
-.PHONY: test-daimos-f07-provider-snapshot-v1254
-test-daimos-f07-provider-snapshot-v1254:
-	@python3 tests/validation/daimos-f07-provider-report-test-v1254.py
+.PHONY: test-daimos-f07-provider-snapshot
+test-daimos-f07-provider-snapshot:
+	@python3 tests/validation/daimos-f07-provider-report-test.py
 
-.PHONY: test-daimos-f07-provider-order-v1259
-test-daimos-f07-provider-order-v1259:
+.PHONY: test-daimos-f07-provider-order
+test-daimos-f07-provider-order:
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' TMPDIR='$(TMPDIR)' \
-		python3 tests/validation/daimos-f07-provider-order-test-v1259.py
+		python3 tests/validation/daimos-f07-provider-order-test.py
 
 test-daimos-drm236-minit: check-prefix
 	@test -n "$(DAIMOS_REPO)" || { echo "DAIMOS_REPO must be set" >&2; exit 2; }
@@ -1642,7 +1819,7 @@ test-daimos-dtc-online: check-prefix
 	@test -n "$(TMPDIR)" || { echo "TMPDIR must be set" >&2; exit 2; }
 	@PATH="$(PDP10_TOOLS_BIN):$$PATH" PDP10_PREFIX="$(PDP10_PREFIX)" \
 		TMPDIR="$(TMPDIR)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
-		tests/validation/daimos-dtc-online-v1.sh
+		tests/validation/daimos-dtc-online.sh
 
 
 test-daimos-dtc-stream-online: check-prefix
@@ -1894,30 +2071,30 @@ test-daimos-fatal-exec-return-break-v1136: check-prefix
 # ordinary compiler sweep in pdp10-testkit.
 PDP10_TESTKIT_REPO ?= $(abspath ../pdp10-testkit)
 
-.PHONY: test-daimos-native-toolchain-list-v1 test-daimos-native-toolchain-run-v1 test-daimos-native-toolchain-verify-v2
-test-daimos-native-toolchain-list-v1:
-	@python3 tools/run-native-toolchain-v1.py list
-test-daimos-native-toolchain-run-v1:
+.PHONY: test-daimos-native-toolchain-list test-daimos-native-toolchain-run test-daimos-native-toolchain-verify
+test-daimos-native-toolchain-list:
+	@python3 tools/run-native-toolchain.py list
+test-daimos-native-toolchain-run:
 	@test -n "$(TEST_ID)" || { echo "TEST_ID is required" >&2; exit 2; }
-	@python3 tools/run-native-toolchain-v1.py run "$(TEST_ID)"
-test-daimos-native-toolchain-verify-v2:
-	@python3 tools/test-native-toolchain-dispatch-v2.py
+	@python3 tools/run-native-toolchain.py run "$(TEST_ID)"
+test-daimos-native-toolchain-verify:
+	@python3 tools/test-native-toolchain-dispatch.py
 
-.PHONY: test-testkit-scope-v1 test-daimos-migrated-os-host-v1
+.PHONY: test-testkit-scope-v1 test-daimos-migrated-os-host
 test-testkit-scope-v1:
 	@PDP10_TESTKIT_REPO='$(PDP10_TESTKIT_REPO)' \
 	 python3 '$(PDP10_TESTKIT_REPO)/tools/test-testkit-boundary-v1.py'
 
-test-daimos-migrated-os-host-v1:
+test-daimos-migrated-os-host:
 	@set -e; for test in \
-	 test-aap-kernel-coverage-v1.py \
-	 test-aap-daimos-asm-coverage-v1.py \
-	 test-pdp6-boot-failure-v1.py \
-	 test-pdp6-kernel-boot-profile-v1.py \
-	 test-pdp6-root-media-v1.py \
-	 test-pdp6-root-snapshot-v1.py \
-	 test-pdp6-linked-profile-v1.py \
-	 test-pdp6-fresh-media-profile-v1.py; do \
+	 test-aap-kernel-coverage.py \
+	 test-aap-daimos-asm-coverage.py \
+	 test-pdp6-boot-failure.py \
+	 test-pdp6-kernel-boot-profile.py \
+	 test-pdp6-root-media.py \
+	 test-pdp6-root-snapshot.py \
+	 test-pdp6-linked-profile.py \
+	 test-pdp6-fresh-media-profile.py; do \
 	  PDP10_TESTKIT_REPO='$(PDP10_TESTKIT_REPO)' python3 "tests/validation/$$test"; \
 	 done
 
@@ -1997,7 +2174,22 @@ test-daimos-oom-failed-run-enabled-v1112: check-prefix
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" V1112_OOM_ENABLED=1 \
 	 sh tests/validation/daimos-oom-failed-run-v1112.sh
 
-.PHONY: test-daimos-mm-exhaustion-class-v1111
+.PHONY: test-daimos-mm-extents
+test-daimos-mm-extents: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-mm-extents.sh
+
+.PHONY: test-daimos-mm-apr-relocation
+test-daimos-mm-apr-relocation: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-mm-apr-relocation.sh
+
+.PHONY: test-daimos-mm-capacity
+test-daimos-mm-capacity: check-prefix
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
+	 TMPDIR='$(TMPDIR)' sh tests/validation/daimos-mm-capacity.sh
+
+.PHONY: test-daimos-mm-exhaustion-class
 .PHONY: test-daimos-oom-brk-real-mm-v1113
 .PHONY: test-daimos-oom-mm-slots-v1114
 .PHONY: test-daimos-oom-mm-fragment-v1115
@@ -2040,10 +2232,10 @@ test-daimos-oom-brk-real-mm-v1113: check-prefix
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
 	 sh tests/validation/daimos-oom-brk-real-mm-v1113.sh
 
-test-daimos-mm-exhaustion-class-v1111: check-prefix
+test-daimos-mm-exhaustion-class: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-mm-exhaustion-class-v1111.sh
+	 sh tests/validation/daimos-mm-exhaustion-class.sh
 
 test-daimos-oom-brk-negatives-v1110: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
@@ -2065,17 +2257,17 @@ test-daimos-oom-requester-provider-mm-v1077: check-prefix
 .PHONY: test-daimos-provider-lock-contract-v325
 .PHONY: test-daimos-provider-fatal-contention-v1078
 .PHONY: test-daimos-provider-inflight-owner-v1088
-.PHONY: test-daimos-provider-pending-fatal-v1090
-test-daimos-provider-pending-fatal-v1090: check-prefix
+.PHONY: test-daimos-provider-pending-fatal
+test-daimos-provider-pending-fatal: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-provider-pending-fatal-v1090.sh
+	 sh tests/validation/daimos-provider-pending-fatal.sh
 
-.PHONY: test-daimos-pipe-fatal-wait-v1261
-test-daimos-pipe-fatal-wait-v1261: check-prefix
+.PHONY: test-daimos-pipe-fatal-wait
+test-daimos-pipe-fatal-wait: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/daimos-pipe-fatal-wait-v1261.sh
+	 sh tests/validation/daimos-pipe-fatal-wait.sh
 
 .PHONY: test-daimos-provider-pending-live-v1091
 test-daimos-provider-pending-live-v1091: check-prefix
@@ -2481,11 +2673,11 @@ test-daimos-procinfo-zombie-v354: check-prefix
 test-daimos-f07-requester-stage-v1259:
 	@TMPDIR='$(TMPDIR)' python3 tests/validation/daimos-f07-requester-stage-test-v1259.py
 
-.PHONY: test-daimos-pure-ram-rollback-v1395
-test-daimos-pure-ram-rollback-v1395: check-prefix
+.PHONY: test-daimos-pure-ram-rollback
+test-daimos-pure-ram-rollback: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
 	 TMPDIR="$${TMPDIR:-$$HOME/tmp}" \
-	 sh tests/validation/pure-ram-rollback-v1395/run-v1395.sh
+	 sh tests/validation/pure-ram-rollback/run.sh
 
 .PHONY: test-daimos-xip-restricted-policy-v1394
 test-daimos-xip-restricted-policy-v1394: check-prefix
@@ -2532,10 +2724,10 @@ test-pure-runtime-highwater-native-v1674:
 
 # DAIMOS WRITECHAR integration (explicit opt-in; never in default sweeps).
 # The first test records calls; only the second boots a real OS guest.
-.PHONY: test-daimos-gcc-stdio-console-abi-v1
-test-daimos-gcc-stdio-console-abi-v1: check-prefix
+.PHONY: test-daimos-gcc-stdio-console-abi
+test-daimos-gcc-stdio-console-abi: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' \
-	 sh tests/validation/daimos-gcc-stdio-console-abi-v1.sh
+	 sh tests/validation/daimos-gcc-stdio-console-abi.sh
 
 .PHONY: test-daimos-gcc-stdio-console-guest-v1
 test-daimos-gcc-stdio-console-guest-v1: check-prefix
@@ -2549,16 +2741,16 @@ test-pure-pi6-fault-native-v1677:
 	 sh tests/validation/pure-pi6-fault-pressure-v1677/run-v1677.sh
 
 # v1678: native original PDP-6 MM precommit pin/rebase rejection and retry.
-.PHONY: test-pure-mm-precommit-native-v1678
-test-pure-mm-precommit-native-v1678:
+.PHONY: test-pure-mm-precommit-native
+test-pure-mm-precommit-native:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?original PURE source checkout required}" \
-	 sh tests/validation/pure-mm-precommit-v1678/run-v1678.sh
+	 sh tests/validation/pure-mm-precommit/run.sh
 
 # v1679: native PDP-6 repeat-MM-refusal owner and bystander safety.
-.PHONY: test-pure-mm-persistent-native-v1679
-test-pure-mm-persistent-native-v1679:
+.PHONY: test-pure-mm-persistent-native
+test-pure-mm-persistent-native:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source required}" \
-	 sh tests/validation/pure-mm-persistent-v1679/run-v1679.sh
+	 sh tests/validation/pure-mm-persistent/run.sh
 
 # v1680: native PDP-6 terminal pinned-owner retry, isolation and mutation.
 .PHONY: test-pure-terminal-pin-native-v1680
@@ -2579,10 +2771,10 @@ test-pure-terminal-finalizer-native-v1681:
 	 sh tests/validation/pure-terminal-finalizer-v1681/run-v1681.sh
 
 # v1684: native C89 two-source PURE ownership under original FULL + VFS.
-.PHONY: test-pure-multiowner-source-native-v1684
-test-pure-multiowner-source-native-v1684:
+.PHONY: test-pure-multiowner-source-native
+test-pure-multiowner-source-native:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?source-matched DAIMOS required}" \
-	 sh tests/validation/pure-multiowner-source-v1684/run-v1684.sh
+	 sh tests/validation/pure-multiowner-source/run.sh
 
 # v1804: opt-in combined K03/K04/RAW PURE source acceptance gate.
 # K04 witness replay is read-only; this does not boot an integrated guest.
@@ -2596,25 +2788,25 @@ test-pure-integration-native-v1804:
 .PHONY: test-pure-integration-native-v1807
 test-pure-integration-native-v1807: \
  test-pure-pi6-fault-native-v1677 \
- test-pure-mm-precommit-native-v1678 \
- test-pure-mm-persistent-native-v1679 \
+ test-pure-mm-precommit-native \
+ test-pure-mm-persistent-native \
  test-pure-terminal-pin-native-v1680 \
  test-pure-prevm-finalizer-native-v1680 \
  test-pure-terminal-finalizer-native-v1681 \
- test-pure-multiowner-source-native-v1684 \
+ test-pure-multiowner-source-native \
  test-pure-runtime-highwater-native-v1674 \
  test-pure-integration-native-v1804
 	@echo 'PASS v1807: native RAW PURE/K04 integration matrix (physical acceptance separate)'
 
 # v1808: committed-state READY_ONCE after a lost PURE restore reply.
-.PHONY: test-pure-k05-restore-reply-native-v1808
-test-pure-k05-restore-reply-native-v1808:
+.PHONY: test-pure-k05-restore-reply-native
+test-pure-k05-restore-reply-native:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS v1808 K05 source checkout required}" \
-	 sh tests/validation/pure-restore-reply-v1808/run-v1808.sh
+	 sh tests/validation/pure-restore-reply/run.sh
 
 .PHONY: test-pure-integration-native-v1808
 test-pure-integration-native-v1808: test-pure-integration-native-v1807 \
- test-pure-k05-restore-reply-native-v1808
+ test-pure-k05-restore-reply-native
 	@echo 'PASS v1808: v1807 native suite plus K05 restore lost-success regression'
 
 # K05: MM source-free result ambiguity during bounded FULL restore.
@@ -3220,10 +3412,10 @@ test-pure-mm-arena-v1922:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
 	 sh tests/validation/pure-mm-arena-v1922/run-v1922.sh
 
-.PHONY: test-pure-backing-identity-v1923
-test-pure-backing-identity-v1923:
+.PHONY: test-pure-backing-identity
+test-pure-backing-identity:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	 sh tests/validation/pure-backing-identity-v1923/run-v1923.sh
+	 sh tests/validation/pure-backing-identity/run.sh
 
 .PHONY: test-pure-provider-identity-v1924
 test-pure-provider-identity-v1924:
@@ -3239,10 +3431,10 @@ test-pure-dtfs-media-v1925:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
 	 sh tests/validation/pure-dtfs-media-v1925/run-bridge-v1925.sh
 
-.PHONY: test-pure-drop-availability-v1926
-test-pure-drop-availability-v1926:
+.PHONY: test-pure-drop-availability
+test-pure-drop-availability:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	 sh tests/validation/pure-drop-availability-v1926/run-v1926.sh
+	 sh tests/validation/pure-drop-availability/run.sh
 
 .PHONY: test-pure-d6fs-media-v1927
 test-pure-d6fs-media-v1927:
@@ -3261,7 +3453,7 @@ test-pure-d6fs-loss-v1929:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
 	 sh tests/validation/pure-d6fs-media-v1927/run-native-v1927.sh
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	 sh tests/validation/pure-drop-availability-v1926/run-v1926.sh
+	 sh tests/validation/pure-drop-availability/run.sh
 
 .PHONY: test-pure-d6fs-retry-v1930
 test-pure-d6fs-retry-v1930:
@@ -3300,10 +3492,10 @@ test-pure-namespace-epoch-v1936:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
 	 sh tests/validation/pure-namespace-epoch-v1936/run-v1936.sh
 
-.PHONY: test-pure-stack-lifetime-v1937
-test-pure-stack-lifetime-v1937:
+.PHONY: test-pure-stack-lifetime
+test-pure-stack-lifetime:
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
-	 sh tests/validation/pure-stack-lifetime-v1937/run-v1937.sh
+	 sh tests/validation/pure-stack-lifetime/run.sh
 	@DAIMOS_REPO="$${DAIMOS_REPO:?DAIMOS source checkout required}" \
 	 sh tests/validation/daimos-uarea-ownership-v956.sh
 
@@ -3498,10 +3690,10 @@ test-daimos-minit-bindings-v20261210_4:
 	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
 	    sh tests/validation/daimos-minit-bindings-v20261210_4.sh
 
-.PHONY: test-daimos-swap-reload-v20261210_4
-test-daimos-swap-reload-v20261210_4: check-prefix
+.PHONY: test-daimos-swap-reload
+test-daimos-swap-reload: check-prefix
 	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
-	    sh tests/validation/daimos-swap-reload-v20261210_4.sh
+	    sh tests/validation/daimos-swap-reload.sh
 
 .PHONY: test-daimos-kinit-overlap-boot-v20261210_5
 test-daimos-kinit-overlap-boot-v20261210_5: check-prefix

@@ -4,7 +4,7 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__req
-        pushj 17,proc_swap_exchange_cancel_v782
+        pushj 17,proc_swap_exchange_cancel
         jumpn 1,fail
         move 1,__shrunk
         caie 1,1
@@ -22,7 +22,7 @@ check_refusal_v1405:
         movei 1,cancel_refusal_v1405
         movem 1,__resume_v1405
         movei 1,__req
-        pushj 17,proc_swap_exchange_cancel_v782
+        pushj 17,proc_swap_exchange_cancel
         jrst fail
 cancel_refusal_v1405:
         move 1,__invariant_calls_v1405
@@ -55,8 +55,8 @@ backstore_free:
 free_ok_v1405:
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         aos __invariant_calls_v1405
         jrst @__resume_v1405
         .data

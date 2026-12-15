@@ -66,7 +66,7 @@ EOF
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
  --start 1000 --step-limit 20000 --timeout 15 --workdir "$work/run" \
  --name daimos-mres-memfs-native-v693 --expect __test_exit=0 \
- "$self/daimos-test-crt0-v1.s" "$work/entries.s" "$work/test.s" > "$work/log" 2>&1 || {
+ "$self/daimos-test-crt0.s" "$work/entries.s" "$work/test.s" > "$work/log" 2>&1 || {
  cat "$work/log"; exit 1;
  }
 echo 'v693: MEMFS absent default and patched reclaim/shutdown calls PASS (PDP-6)'

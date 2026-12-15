@@ -13,9 +13,9 @@ work=$(mktemp -d "$TMPDIR/pure-quiesce-run-audit-v1646.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 build=$PURE_QUIESCE_RUN_BUILD_V1646
 python3 "$here/check-v2-v1647.py" \
-    "$build/media/dtc3-home-v22.tap"
+    "$build/media/dtc3-home.tap"
 python3 "$here/test-v2-v1647.py" \
-    "$build/media/dtc3-home-v22.tap"
+    "$build/media/dtc3-home.tap"
 
 # The only admitted difference from the exact compiled production VFS
 # is the accepted v1565-style real scheduler interval.  Verify whole
@@ -45,11 +45,11 @@ new = (
     "        move    1,-1(17)\n"
     "        pushj   17,vfs_sync\n")
 assert compiled == ".globl proc_sleep_ticks\n" + original.replace(old, new, 1)
-assert "vfs_dtfs_owner_admit_v1562:" in original
-assert "vfs_dtfs_quiesce_begin_v1562:" in original
-assert "vfs_unmount_owner_check_v1523:" in original
+assert "vfs_dtfs_owner_admit:" in original
+assert "vfs_dtfs_quiesce_begin:" in original
+assert "vfs_unmount_owner_check:" in original
 proc = Path(sys.argv[3]).read_text(encoding="ascii")
-assert proc.count("vfs_dtfs_owner_admit_v1562(backing) != 0") == 1
+assert proc.count("vfs_dtfs_owner_admit(backing) != 0") == 1
 assert "proc_swap_records[slot].state = packed;" in proc
 print("v1646: complete copied VFS equals production plus ONE real sleep")
 PY

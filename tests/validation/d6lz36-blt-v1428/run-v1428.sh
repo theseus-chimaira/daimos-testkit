@@ -15,7 +15,7 @@ python3 -B "$here/tests/validation/d6lz36-blt-v1428/generate-v1428.py" \
     --library "$work/libd6lz36-v1428.so" \
     --snapshot "$TMPDIR/d6codec-shell-live-v1426" \
     --output "$work/generated"
-crt="$here/tests/validation/daimos-test-crt0-v1.s"
+crt="$here/tests/validation/daimos-test-crt0.s"
 runtime="$DAIMOS_REPO/system/kernel/core/d6lz_pdp6.s"
 core="$DAIMOS_REPO/system/stand/pdp6/common/decompressor.inc"
 for file in "$work/generated"/*_v1428.s; do

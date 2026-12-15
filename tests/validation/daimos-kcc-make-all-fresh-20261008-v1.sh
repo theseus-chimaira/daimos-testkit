@@ -21,7 +21,7 @@ timeout 120
 end
 PROBES
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty" \
-    "$os_testkit/tools/pty-run-v1.c"
+    "$os_testkit/tools/pty-run.c"
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     PDP10_PREFIX="$PDP10_PREFIX" BUILD="$work/boot" \
     KCC_REPO="${KCC_REPO:-$HOME/git/kcc}" \
@@ -31,7 +31,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         tail -50 "$work/build.log" >&2
         exit 1
     }
-"$os_testkit/tools/daimos-simh-harness-v4.sh" \
+"$os_testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
     --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
     --work-dir "$work/run" --markdown-report "$work/report.md"

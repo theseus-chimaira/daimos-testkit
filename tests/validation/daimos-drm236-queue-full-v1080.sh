@@ -12,7 +12,7 @@ driver=${DRM_IO_SOURCE:-$DAIMOS_REPO/system/kernel/drivers/drm236_io.s}
     --exec-mode step --start 1000 --step-limit 18000 --timeout 15 \
     --workdir "$work/run" --name drm236-queue-full-v1080 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-drm236-queue-full-v1080.s" \
     "$driver" \
     "$DAIMOS_REPO/system/kernel/drivers/device_state.s" \

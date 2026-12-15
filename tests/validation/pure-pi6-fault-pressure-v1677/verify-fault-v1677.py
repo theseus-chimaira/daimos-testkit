@@ -35,7 +35,7 @@ def verify(console, coremap, puremap):
     if jump >> 27 != 0o254:
         raise ValueError("service entry is not original patched JRST")
     entry = jump & 0o777777
-    local = symbol(puremap, "proc_pure_mres_reclaim_v1612")
+    local = symbol(puremap, "proc_pure_mres_reclaim")
     counter = symbol(puremap, "v1677_fault_return_count")
     core = word(symbol(coremap, "mm_core_words"))
     physical = entry - local + counter

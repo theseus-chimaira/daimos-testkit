@@ -49,7 +49,7 @@ if [ -n "${EDCORE_PREBUILT_BUILD:-}" ]; then
 .PHONY: edcore-repack-v4
 edcore-repack-v4:
 	$(MKDSK) -n 4 -m clean -p $(IMAGE_BOOT_WORDS) -o $(DISK_DIR) --d6fs-layout --logstore-blocks $(D6FS_LOGSTORE_BLOCKS) --swap-tail-blocks $(D6FS_SWAP_TAIL_BLOCKS) --spare-blocks $(D6FS_SPARE_BLOCKS) --member-sectors 0130000,0130000,0130000,0130000
-	$(MKD6FS) -n 4 -d $(DISK_DIR) $(D6FS_ROOT_ARGS) $(if $(EDCORE_DSH_BUNDLE),-f "/SYSTEM/DSHOVL02:$(EDCORE_DSH_BUNDLE):444:binwords") $(if $(EDCORE_DSH_INTERACTIVE_BUNDLE),-f "/SYSTEM/DSHINT31:$(EDCORE_DSH_INTERACTIVE_BUNDLE):444:binwords")
+	$(MKD6FS) -n 4 -d $(DISK_DIR) $(D6FS_ROOT_ARGS) $(if $(EDCORE_DSH_BUNDLE),-f "/SYSTEM/DSHOVL:$(EDCORE_DSH_BUNDLE):444:binwords") $(if $(EDCORE_DSH_INTERACTIVE_BUNDLE),-f "/SYSTEM/DSHINT:$(EDCORE_DSH_INTERACTIVE_BUNDLE):444:binwords")
 	$(LOGSTORE) -n 4 -d $(DISK_DIR) --init
 MAKE
     mkdir -p "$work/media"
@@ -71,7 +71,7 @@ else
     mkdir -p "$work/media"
     cp -a "$build/disk" "$build/drum" "$work/media/"
 fi
-"$PDP10_PREFIX/bin/d6fsck" -n 4 -d "$work/media/disk" > "$work/preflight.log" 2>&1
+"${D6FSCK:-$PDP10_PREFIX/bin/d6fsck}" -n 4 -d "$work/media/disk" > "$work/preflight.log" 2>&1
 cp -a "$build/media" "$work/extra-media"
 "$base/../lib/daimos-simh-headless.sh" "$build/boot.ini" \
     "$work/headless.ini" "$dcs_port" "$ge_port"
@@ -82,7 +82,7 @@ sed -e "s|$build/disk/|$work/media/disk/|g" \
     "$work/headless.ini" > "$work/boot.ini"
 for relay in pty tcp; do
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-        -o "$work/$relay" "$base/../../tools/$relay-run-v1.c"
+        -o "$work/$relay" "$base/../../tools/$relay-run.c"
 done
 {
     # Literal terminal control characters; assert the executed output line,
@@ -133,7 +133,7 @@ terminal eof
 end
 EOF
 } > "$work/probes"
-"$base/../../tools/daimos-simh-harness-v4.sh" \
+"$base/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot.ini" \
     --pty-run "$work/pty" --tcp-run "$work/tcp" --dcs-port "$dcs_port" \
     --login ROOT --probes "$work/probes" --work-dir "$work/run" \
@@ -141,7 +141,7 @@ EOF
         cat "$work/report.md" >&2 2>/dev/null || true
         exit 1
     }
-"$PDP10_PREFIX/bin/d6fsck" -n 4 -d "$work/media/disk" \
+"${D6FSCK:-$PDP10_PREFIX/bin/d6fsck}" -n 4 -d "$work/media/disk" \
     > "$work/postflight.log" 2>&1
 # COMM can be USER for a swapped or otherwise unreadable startup image.
 # PS's parent PID identifies the actual executing shell without relying

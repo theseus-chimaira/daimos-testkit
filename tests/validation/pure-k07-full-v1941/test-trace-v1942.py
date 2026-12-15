@@ -52,7 +52,7 @@ case = {
     "target-unpinned": change_word("FULL", dst, dm, dm & ~(255 << 21)),
     "foreign-target": change_word("FULL", dst, dm, (dm & ~0o777777) | 4),
     "foreign-uarea": change_word("FULL", ua, um, (um & ~0o777777) | 0o1004),
-    "reservation-leak": change_word("Z", s["proc_exec_resv_head_v1933"], 0, 1),
+    "reservation-leak": change_word("Z", s["proc_exec_resv_head"], 0, 1),
     "child-owner-leak": change_word("Z", z, zm, (zm & ~0o777777) | 3),
     "wrong-entry": trace.replace("Breakpoint, PC: 040756", "Breakpoint, PC: 040757", 1),
     "missing-wait-marker": trace.replace("wwwwZV1941_STAGE_Z", "wwwZV1941_STAGE_Z", 1),

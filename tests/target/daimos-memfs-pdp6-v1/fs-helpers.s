@@ -106,8 +106,8 @@ fs_provider_reg_call:
         caie    7,4
         jrst    kret_neg1
         jrst    memfs_mres_dispatch
-        .globl  proc_storage_expect_v30
-proc_storage_expect_v30:
+        .globl  proc_storage_expect
+proc_storage_expect:
         setz    1,
         popj    17,
         .globl  proc_swap_detach
@@ -118,8 +118,8 @@ proc_swap_detach:
         popj    17,
         ; A late teardown error after releasing one of several backing
         ; owners is not recoverable. The real KCORE invariant HALTs too.
-        .globl  proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl  proc_swap_storage_invariant
+proc_swap_storage_invariant:
         .globl  daimos_memfs_invariant_hit_v1403
         movei   1,1
         movem   1,daimos_memfs_invariant_hit_v1403

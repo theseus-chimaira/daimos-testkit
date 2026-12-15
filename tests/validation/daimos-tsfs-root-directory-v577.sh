@@ -42,9 +42,9 @@ trap cleanup EXIT HUP INT TERM
 mkdir -p "$work/media"
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$tcp" \
-        "$(dirname "$0")/../../tools/tcp-run-v1.c"
+        "$(dirname "$0")/../../tools/tcp-run.c"
 
 "$make_cmd" -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
 : >"$work/empty"

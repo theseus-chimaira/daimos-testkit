@@ -5,13 +5,13 @@
         .globl __test_exit
         .globl mach_kernel_sp
         .globl mach_user_sp
-        .globl mach_stack_state_v1
+        .globl mach_stack_state
         .globl mach_syscall_save
         .globl pdp10_pi_level6
         .globl pdp10_pi_level6_dispatch_jump
         .globl pdp10_pi_handler_return
         .globl exec_native_syscall
-        .globl proc_fatal_close_current_v879
+        .globl proc_fatal_close_current
         .globl file_table
 main:
         movem   17,main_sp_v1
@@ -31,7 +31,7 @@ main:
         move    1,[123456,,654321]
         movem   1,user_stack_v1
         movei   1,1
-        movem   1,mach_stack_state_v1
+        movem   1,mach_stack_state
         move    17,[-010,,user_stack_v1-1]
         jrst    1,user_v1
 user_v1:
@@ -53,7 +53,7 @@ exec_native_syscall:
         sub     6,[2,,2]               ; remove both halves of two pushes
         came    6,mach_kernel_sp
         aos     error_v1
-        skipn   mach_stack_state_v1
+        skipn   mach_stack_state
         jrst    check_selector_v1
         aos     error_v1
 check_selector_v1:
@@ -76,7 +76,7 @@ finish_v1:
 proc_sched_resched_current:
         aos error_v1
         popj 17,
-proc_fatal_close_current_v879:
+proc_fatal_close_current:
         aos     error_v1
         jrst    finish_v1
 
@@ -85,7 +85,7 @@ tick_v1:
         move    1,17
         came    1,mach_kernel_sp
         aos     error_v1
-        move    1,mach_stack_state_v1
+        move    1,mach_stack_state
         caie    1,0100
         aos     error_v1
         push    17,3

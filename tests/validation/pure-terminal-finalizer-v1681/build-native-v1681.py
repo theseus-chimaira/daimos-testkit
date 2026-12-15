@@ -25,14 +25,14 @@ def main():
     tests = Path(sys.argv[2]) / "tests/validation"
     work = Path(sys.argv[3]);work.mkdir(parents=True, exist_ok=True)
     source = (kernel / "proc/proc_pdp6.s").read_text(encoding="ascii")
-    head = ".text\n.globl proc_finish_slot\n.globl proc_finish_service_v881\n.globl proc_finish_backoff_advance_v885\n"
+    head = ".text\n.globl proc_finish_slot\n.globl proc_finish_service\n.globl proc_finish_backoff_advance\n"
     head += ".equ PROC_WORDS,3\n.equ PROC_TRANSITION_RH,0200000\n"
     head += ".equ PROC_STATE_LH_MASK,0700000\n"
     head += ".equ PROC_FILE_TABLE_OFFSET,026\n.equ PROC_FDCTL_OFFSET,024\n"
     head += ".equ PROC_FINALIZE_OFFSET,067\n"
     head += ".equ PROC_FINALIZE_MARK_LH,0400000\n"
     head += ".equ PROC_FINALIZE_PREVM_LH,0100000\n"
-    head += ".equ PROC_FINISH_ARMED_LH_V1763,040000\n"
+    head += ".equ PROC_FINISH_ARMED_LH,040000\n"
     # K05 v1902 also scans one mutually exclusive PURE rollback tag.
     # This historical v1681 guest exercises ORIGINAL FINALIZE owners,
     # never a PURE recovery. Extract the original new tag constant;
@@ -41,19 +41,19 @@ def main():
     head += ".equ PROC_FATAL_CLOSE_BIT,4\n.equ CTX_PC,020\n"
     head += ".equ PROC_WAIT_LH_MASK,060000\n"
     body = between(source, "proc_finish_slot:\n", "\nproc_slot_discard:\n")
-    backoff = between(source, "proc_finish_backoff_advance_v885:\n",
+    backoff = between(source, "proc_finish_backoff_advance:\n",
                       "\n        .bss\n")
     # v1937 added a real stack-owned EXEC reservation check before
     # foreign teardown. Link the original guard, not a permissive stub.
     backing_source = (kernel / "proc/proc_pure_backing_pdp6.s").read_text(
         encoding="ascii")
-    stack_guard = between(backing_source, "proc_exec_stack_busy_v1937:\n",
+    stack_guard = between(backing_source, "proc_exec_stack_busy:\n",
                           "\n; Release exactly this stack record")
     (work / "original-finalizer.s").write_text(
         head + body + "\n" + backoff +
-        "\n.globl proc_exec_stack_busy_v1937\n" + stack_guard +
-        "\n.bss\n.globl proc_exec_resv_head_v1933\n"
-        "proc_exec_resv_head_v1933: .block 1\n", encoding="ascii")
+        "\n.globl proc_exec_stack_busy\n" + stack_guard +
+        "\n.bss\n.globl proc_exec_resv_head\n"
+        "proc_exec_resv_head: .block 1\n", encoding="ascii")
 
     vm = (kernel / "proc/vm_pdp6.s").read_text(encoding="ascii")
     part = between(vm,"vm_space_destroy:\n", "\n/**\n")
@@ -120,9 +120,9 @@ vfs_mount_root_base: .word 0
 vfs_namespace_root: .word 0
 .globl kconst_2_2
 kconst_2_2: .word 2,,2
-.globl proc_swap_storage_invariant_v30
+.globl proc_swap_storage_invariant
 .text
-proc_swap_storage_invariant_v30:
+proc_swap_storage_invariant:
  movei 1,0777
  movem 1,__test_exit
  halt .
@@ -135,14 +135,14 @@ proc_swap_service_one:
 fs_provider_reg_call:
  seto 1,
  popj 17,
-.globl vfs_dtfs_owner_admit_v1562
-vfs_dtfs_owner_admit_v1562:
+.globl vfs_dtfs_owner_admit
+vfs_dtfs_owner_admit:
  seto 1,
  popj 17,
 """
     (work / "driver-v1681.s").write_text(fixture, encoding="ascii")
 
-    term = (kernel / "proc/proc_pure_packed_detach_v1609.s").read_text(
+    term = (kernel / "proc/proc_pure_packed_detach.s").read_text(
         encoding="ascii")
     pre = (".equ PROC_SWAP_TEXT_SHIFT,026\n"
            ".equ PROC_SWAP_TEXT_MASK,037777\n"
@@ -151,8 +151,8 @@ vfs_dtfs_owner_admit_v1562:
     (work / "original-pure-term.s").write_text(pre + term,
                                                 encoding="ascii")
     (work / "term-entry.s").write_text(
-        ".text\n.globl proc_swap_term_v1666\n"
-        "proc_swap_term_v1666:\n jrst pdp6_pure_detach_v1609\n",
+        ".text\n.globl proc_swap_term\n"
+        "proc_swap_term:\n jrst pdp6_pure_detach\n",
         encoding="ascii")
     backing = (0o500 << 0o26) | 0o12345
     test = (tests / "pure-terminal-finalizer-v1681/test-native-v1681.s").read_text(

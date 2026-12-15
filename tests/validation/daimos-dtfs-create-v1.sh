@@ -15,8 +15,7 @@ mkdir -p "$work"
     -S "$self/daimos-dtfs-create-v1.c" -o "$work/oracle.s"
 
 {
-    printf '%s\n' '.set DTFS_ENABLE_TENEX,1' '.set DTFS_ENABLE_ITS,1' \
-        '.set DTFS_ENABLE_FOREIGN,1' '.text'
+    printf '%s\n' '.text'
     cat <<'ASM'
 dtfs_restore4:
         pop 17,013
@@ -38,6 +37,6 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
     --start 1000 --step-limit 2000000 --timeout 20 \
     --workdir "$work/run" --name daimos-dtfs-create-v1 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/oracle.s" "$work/create.s" \
+    "$self/daimos-test-crt0.s" "$work/oracle.s" "$work/create.s" \
     "$DAIMOS_REPO/system/kernel/core/ret.s" >/dev/null
-printf '%s\n' 'dtfs-create: PASS (native/TENEX/ITS success and rollback paths)'
+printf '%s\n' 'dtfs-create: PASS (native success and rollback paths)'

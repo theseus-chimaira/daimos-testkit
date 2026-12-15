@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+s6_test_source=$(CDPATH= cd -- "$(dirname "$0")/../fixtures/native-c-reference" && pwd)/dsh_s6_test.c
 : "${DAIMOS_REPO:?set DAIMOS_REPO}" "${PDP10_PREFIX:?}"
 : "${TMPDIR:=$HOME/tmp}"
 mkdir -p "$TMPDIR"
@@ -14,6 +15,6 @@ cc -std=c89 -O2 -Wall -Wextra -ffunction-sections -fdata-sections \
  -I"$DAIMOS_REPO/system/kernel/drivers" -I"$DAIMOS_REPO/system/kernel/modules" \
  -I"$DAIMOS_REPO/system/kernel/proc" -I"$DAIMOS_REPO/system/kernel/boot" \
  "$base/daimos-dsh-bracketed-expansion-20261011-v1.c" \
- "$DAIMOS_REPO/userland/dsh/dsh_s6.c" \
+ "$s6_test_source" \
  "$DAIMOS_REPO/userland/dsh/dsh_env.c" -o "$bin"
 "$bin"

@@ -2,10 +2,10 @@
 ; The record validator and arm service are linked from actual DAIMOS source.
         .text
         .globl main
-        .globl dtfs_intent_arm_v1551
+        .globl dtfs_intent_arm
         .globl dtfs_dtc_read_jump
         .globl dtfs_dtc_write_jump
-        .globl dtfs_mark_unit_suspect_v1522
+        .globl dtfs_mark_unit_suspect
         .globl bcache_invalidate_all
         .globl __test_exit
 
@@ -73,7 +73,7 @@ case_check_buffer_v1551:
         jrst    case_call_v1551
         setz    4,
 case_call_v1551:
-        pushj   17,dtfs_intent_arm_v1551
+        pushj   17,dtfs_intent_arm
         came    1,1(014)                ; exact error/status expectation
         jrst    case_failed_v1551
         move    1,read_count_v1551
@@ -195,7 +195,7 @@ raw_error_v1551:
         seto    1,
         popj    17,
 
-dtfs_mark_unit_suspect_v1522:
+dtfs_mark_unit_suspect:
         caie    1,2
         jrst    poison_wrong_v1551
         caie    2,0400000              ; exactly WRITE_UNCERTAIN

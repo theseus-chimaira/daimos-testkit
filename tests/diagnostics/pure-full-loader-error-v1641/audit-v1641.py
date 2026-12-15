@@ -17,8 +17,8 @@ def audit(kmap, mmap, dxrtext, trace, source, plain, compressed, manifest):
                            "pure-full-restore-v1638/audit-v1638.py"))
     syms, mres = h["symbols"](kmap), h["symbols"](mmap)
     stage = h["stage"]
-    assert mres["proc_pure_ram_restore_v1391"] == 0o2207
-    assert mres["exec_image_full_bounded_v1391"] == 0o3224
+    assert mres["proc_pure_ram_restore"] == 0o2207
+    assert mres["exec_image_full_bounded"] == 0o3224
     base = 0o32026
     callback_return = base + 0o2333
     service_return = base + 0o433

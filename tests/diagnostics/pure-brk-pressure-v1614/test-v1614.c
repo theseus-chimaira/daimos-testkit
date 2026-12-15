@@ -21,7 +21,7 @@
 #define P14_SPINS            020000U
 #define P14_PATH_WORDS       3U
 #define P14_ARG_WORDS        2U
-#define P14_PATH_OFF         SYS_RUN_V2_FIXED_WORDS
+#define P14_PATH_OFF         SYS_RUN_FIXED_WORDS
 #define P14_ARG0_OFF         (P14_PATH_OFF + P14_PATH_WORDS)
 #define P14_ARG1_OFF         (P14_ARG0_OFF + P14_PATH_WORDS)
 #define P14_MAP_OFF          (P14_ARG1_OFF + P14_ARG_WORDS)
@@ -117,7 +117,7 @@ static int
 p14_spawn(int fd)
 {
     kword_t block[P14_BLOCK_WORDS];
-    struct sys_run_v2 *run = (struct sys_run_v2 *)block;
+    struct sys_run *run = (struct sys_run *)block;
     unsigned int i;
     for (i = 0U; i < P14_BLOCK_WORDS; ++i)
         block[i] = 0UL;
@@ -136,7 +136,7 @@ p14_spawn(int fd)
     block[P14_MAP_OFF] = SYS_RUN_FD_MAP(0U, (unsigned int)fd);
     block[P14_MAP_OFF + 1U] = SYS_RUN_FD_MAP(1U, 1U);
     block[P14_MAP_OFF + 2U] = SYS_RUN_FD_MAP(2U, 2U);
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
         P14_BLOCK_WORDS);
     return dsys_run(run);
 }

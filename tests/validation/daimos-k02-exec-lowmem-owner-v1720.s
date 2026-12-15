@@ -328,8 +328,8 @@ startup_ok:
         setz    1,
         popj    17,
 
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt    5
         jrst    .-1
 

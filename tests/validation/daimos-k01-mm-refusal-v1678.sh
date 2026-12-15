@@ -22,6 +22,6 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
     --exec-mode step --start 1000 --step-limit 100000 \
     --timeout 25 --workdir "$work/run" \
     --name daimos-k01-mm-refusal-v1678 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-k01-mm-refusal-v1678.s" "$work/production.s" >/dev/null
 echo 'K01 v1678: MM_BUSY and MM_INVAL preserved, alternate move, fragmentation, NOMEM and owner identity PASS'

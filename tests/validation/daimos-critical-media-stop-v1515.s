@@ -3,11 +3,11 @@
 ; driver error or claim that a watchdog establishes media disappearance.
         .text
         .globl  main
-        .globl  kcore_critical_device_lost_v1515
+        .globl  kcore_critical_device_lost
         .globl  __test_exit
 main:
         move    1,test_reason_v1515
-        pushj   17,kcore_critical_device_lost_v1515
+        pushj   17,kcore_critical_device_lost
         ; No critical-media failure may return here and resume user work.
         movei   1,7
         movem   1,__test_exit

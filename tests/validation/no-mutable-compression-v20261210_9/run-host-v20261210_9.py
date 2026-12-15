@@ -52,7 +52,7 @@ for p in (plain, marked):
         p.with_suffix('.abs'))
 assert plain.with_suffix('.abs').read_bytes() == marked.with_suffix('.abs').read_bytes()
 compressed = work / 'marked-compressed.dxr'
-run(tools / 'd6block-v1452', '-x', marked, compressed)
+run(tools / 'd6block', '-x', marked, compressed)
 c = words(compressed)
 assert c[2] == b[2] and c[1] == (b[1] | 0o100000)
 assert c[-1] == b[-1]
@@ -74,7 +74,7 @@ for p in (marked, compressed):
     run(tools / 'mkinitfs0', '--format', 'words', '-o', bad.with_suffix('.words'),
         '/SYSTEM/INIT:' + str(bad) + ':555:dxr', bad=True)
     if p == marked:
-        run(tools / 'd6block-v1452', '-x', bad, bad.with_suffix('.cx'), bad=True)
+        run(tools / 'd6block', '-x', bad, bad.with_suffix('.cx'), bad=True)
     disk = work / (bad.stem + '-disk')
     disk.mkdir()
     boot = work / 'boot.words'

@@ -21,7 +21,7 @@ PDP10_DLINK="$work/dlink-v1812"
 export PDP10_DLINK
 mkdir -p "$work/go" "$work/step"
 
-set -- "$sources/daimos-test-crt0-v1.s" \
+set -- "$sources/daimos-test-crt0.s" \
        "$sources/d6codec-native-v014/test_v014.s" \
        "$sources/d6codec-native-v014/encoder_v014.s" \
        "$sources/d6codec-native-v014/decode_v014.s"

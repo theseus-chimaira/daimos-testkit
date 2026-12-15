@@ -21,23 +21,23 @@ def symbols(path):
 def main(original, build, outdir, dxrcheck):
     original, build, outdir = map(Path, (original, build, outdir))
     outdir.mkdir(parents=True, exist_ok=True)
-    mres = symbols(build / "pure-mres-v1612.map")
+    mres = symbols(build / "pure-mres.map")
     core = symbols(build / "kcore.map")
     expect = {
-        "proc_pure_ram_restore_v1391": 0o2216,
-        "exec_image_full_bounded_v1391": 0o3243,
-        "proc_pure_mres_service_v1612": 0o363,
+        "proc_pure_ram_restore": 0o2216,
+        "exec_image_full_bounded": 0o3243,
+        "proc_pure_mres_service": 0o363,
     }
     for name, value in expect.items():
         if mres.get(name) != value:
             raise ValueError("unrecognized v1658 MRES %s" % name)
-    if core.get("kcore_root_fs_io_failure_v1538") != 0o3761:
+    if core.get("kcore_root_fs_io_failure") != 0o3761:
         raise ValueError("unrecognized source-built fixed KCORE")
     if (build / "boot.ini").read_text(encoding="ascii").count(
             "set cpu 48k\n") != 1:
         raise ValueError("not the original 48K physical profile")
     dump = subprocess.check_output([str(dxrcheck), "-d",
-                                    str(build / "pure-mres-v1612.dxr")],
+                                    str(build / "pure-mres.dxr")],
                                    text=True)
     for offset, word in ((0o3243, "200000000004"),
                          (0o447, "260740002216"),

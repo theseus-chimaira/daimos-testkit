@@ -43,16 +43,16 @@ def audit(kmap, pmap, pdxr, trace, tool):
     kernel = symbols(kmap)
     pure = symbols(pmap)
     for name, offset in (
-            ("mm_pure_release_prefix_v1384", 0o2563),
-            ("mm_pure_commit_prefix_v1384", 0o2565)):
+            ("mm_pure_release_prefix", 0o2563),
+            ("mm_pure_commit_prefix", 0o2565)):
         if pure.get(name) != offset:
             raise ValueError("original PURE MM transaction label moved")
     image = image_words(pdxr, tool)
     if (image.get(0o2563) != 0o201000000001 or
             image.get(0o2565) != 0o201000000002):
         raise ValueError("PURE MM release/commit instruction bytes moved")
-    if (0o32027 + pure["mm_pure_commit_prefix_v1384"] != 0o34614 or
-            0o32027 + pure["mm_pure_release_prefix_v1384"] != 0o34612):
+    if (0o32027 + pure["mm_pure_commit_prefix"] != 0o34614 or
+            0o32027 + pure["mm_pure_release_prefix"] != 0o34612):
         raise ValueError("PURE MRES relocated away from physical guest")
 
     text = Path(trace).read_text()

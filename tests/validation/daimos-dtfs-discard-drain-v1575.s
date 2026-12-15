@@ -3,7 +3,7 @@
 ; No Type-551 hardware I/O is required after the provider lease drains.
         .text
         .globl main
-        .globl dtfs_discard_drain_v1575
+        .globl dtfs_discard_drain
         .globl dtfs_cache_mount
         .globl bcache_invalidate_all
         .globl kret_zero
@@ -14,7 +14,7 @@ main:
         movem 1,dtfs_cache_mount
         setzm invalidate_calls_v1575
         movei 1,2                     ; zero-based poisoned mount slot
-        pushj 17,dtfs_discard_drain_v1575
+        pushj 17,dtfs_discard_drain
         jumpn 1,discard_fail_v1575
         skipn dtfs_cache_mount
         jrst discard_cache_ok_v1575

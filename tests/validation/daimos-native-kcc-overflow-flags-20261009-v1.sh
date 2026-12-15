@@ -40,7 +40,7 @@ C_SOURCE
 
 "$PDP10_PREFIX/bin/csix" -e "$work/flagtest.c" "$work/flagtest.s6"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty" \
-        "$os_testkit/tools/pty-run-v1.c"
+        "$os_testkit/tools/pty-run.c"
 
 cat > "$work/probes" <<'PROBES'
 probe native-kcc-int-overflow-flags
@@ -68,7 +68,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
             exit 1
         }
 
-"$os_testkit/tools/daimos-simh-harness-v4.sh" \
+"$os_testkit/tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
         --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
         --timeout 120 --boot-timeout 90 \

@@ -22,6 +22,6 @@ source="$DAIMOS_REPO/system/kernel/fs/file_runtime.s"
     --exec-mode step --start 1000 --step-limit 350000 --timeout 15 \
     --workdir "$work/run" --name daimos-file-directmount-20261026-v417 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-file-directmount-20261026-v417.s" "$work/file-leaves.s" >/dev/null
 echo 'file-directmount-v417: PASS (mounts 2/26/63, lock, DUP/DUP2, close and unmount)'

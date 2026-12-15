@@ -56,7 +56,7 @@ check_tag:
  jrst first_retry
  jrst fail_12
 first_retry:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,check_first_retry
  jrst fail_13
 check_first_retry:
@@ -73,7 +73,7 @@ check_first_retry:
  jrst final_retry
  jrst fail_17
 final_retry:
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  caie 1,1
  jrst fail_18
  move 1,__release_calls
@@ -107,7 +107,7 @@ final_retry:
  caie 1,1
  jrst fail_26
  ; Repeated idle reaper scan after commit must be a no-op.
- pushj 17,proc_finish_service_v881
+ pushj 17,proc_finish_service
  jumpe 1,final_noop
  jrst fail_27
 final_noop:
@@ -241,8 +241,8 @@ proc_table: .word __ptable
 proc_rt_owner: .word 2
 .globl proc_sched_kick
 proc_sched_kick: .word 0
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 .globl proc_timer_clock
 proc_timer_clock: .word 0
 __ptable: .block 6

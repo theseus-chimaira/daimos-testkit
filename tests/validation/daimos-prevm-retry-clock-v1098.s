@@ -3,8 +3,8 @@
 ; before slot-0 teardown; that marker is NOT the retry-clock pending bit.
         .text
         .globl main
-        .globl proc_finish_mark_pending_v892
-        .globl proc_finish_last_tick_v881
+        .globl proc_finish_mark_pending
+        .globl proc_finish_last_tick
         .globl proc_timer_clock
 
 main:
@@ -12,13 +12,13 @@ main:
         hrli    17,-0400
         move    0,[0500000,,0333]
         movem   0,__uarea+067
-        setzm   proc_finish_last_tick_v881
+        setzm   proc_finish_last_tick
         movei   0,02345
         movem   0,proc_timer_clock
         movei   3,__uarea
         move    4,__uarea+067
-        pushj   17,proc_finish_mark_pending_v892
-        move    0,proc_finish_last_tick_v881
+        pushj   17,proc_finish_mark_pending
+        move    0,proc_finish_last_tick
         camn    0,[0400020,,02345]
         jrst    v1098_first_clock
         jrst    v1098_fail1
@@ -31,13 +31,13 @@ v1098_first_clock:
 v1098_keep_backoff:
         ; A previously failing owner retains its existing backoff.
         move    0,[0400100,,02000]
-        movem   0,proc_finish_last_tick_v881
+        movem   0,proc_finish_last_tick
         movei   0,04000
         movem   0,proc_timer_clock
         movei   3,__uarea
         move    4,__uarea+067
-        pushj   17,proc_finish_mark_pending_v892
-        move    0,proc_finish_last_tick_v881
+        pushj   17,proc_finish_mark_pending
+        move    0,proc_finish_last_tick
         camn    0,[0400100,,02000]
         jrst    v1098_new_owner
         jrst    v1098_fail3
@@ -45,14 +45,14 @@ v1098_keep_backoff:
 v1098_new_owner:
         ; An entirely new finalizer resets an older shared backoff.
         move    0,[0401000,,0123]
-        movem   0,proc_finish_last_tick_v881
+        movem   0,proc_finish_last_tick
         setzm   __uarea+067
         movei   0,010000
         movem   0,proc_timer_clock
         movei   3,__uarea
         move    4,[0400000,,012345]
-        pushj   17,proc_finish_mark_pending_v892
-        move    0,proc_finish_last_tick_v881
+        pushj   17,proc_finish_mark_pending
+        move    0,proc_finish_last_tick
         camn    0,[0400020,,010000]
         jrst    v1098_new_owner_marker
         jrst    v1098_fail4
@@ -66,15 +66,15 @@ v1098_stale_epoch:
         ; A PREVM marker may exist even though no timer is armed.
         ; The previous shared delay/epoch must not be reused.
         move    0,[01000,,0123]
-        movem   0,proc_finish_last_tick_v881
+        movem   0,proc_finish_last_tick
         move    0,[0500000,,012345]
         movem   0,__uarea+067
         movei   0,07000
         movem   0,proc_timer_clock
         movei   3,__uarea
         move    4,__uarea+067
-        pushj   17,proc_finish_mark_pending_v892
-        move    0,proc_finish_last_tick_v881
+        pushj   17,proc_finish_mark_pending
+        move    0,proc_finish_last_tick
         camn    0,[0400020,,07000]
         jrst    v1098_ok
         jrst    v1098_fail6
@@ -104,7 +104,7 @@ v1098_done:
         jrst    4,0
 
         .data
-proc_finish_last_tick_v881: .word 0
+proc_finish_last_tick: .word 0
 proc_timer_clock: .word 0
 __uarea: .block 0100
         .bss

@@ -61,7 +61,7 @@ duplicate_v1500:
 
         ; Actual slot-0 finalizer retries the pre-VM owner and then
         ; twice-rejected u-area MM release without HUP or double VM.
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,first_retry_v1500
         jrst    fail_v1500
 first_retry_v1500:
@@ -77,7 +77,7 @@ vm_done_v1500:
         move    1,__release_calls
         caie    1,1
         jrst    fail_v1500
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,second_retry_v1500
         jrst    fail_v1500
 second_retry_v1500:
@@ -85,7 +85,7 @@ second_retry_v1500:
         move    1,__release_calls
         caie    1,2
         jrst    fail_v1500
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         caie    1,1
         jrst    fail_v1500
         aos     __stage_v1500
@@ -105,7 +105,7 @@ second_retry_v1500:
         lsh     1,-041
         caie    1,4                 ; zombie only after all release
         jrst    fail_v1500
-        pushj   17,proc_finish_service_v881
+        pushj   17,proc_finish_service
         jumpe   1,pass_v1500
         jrst    fail_v1500
 pass_v1500:
@@ -117,8 +117,8 @@ done_v1500:
         movem   1,__test_exit
         jrst    4,0
 
-        .globl file_close_all_at_v865
-file_close_all_at_v865:
+        .globl file_close_all_at
+file_close_all_at:
         aos     __close_v1500
         setz    1,
         popj    17,
@@ -126,15 +126,15 @@ file_close_all_at_v865:
 file_close_all:
         setz    1,
         popj    17,
-        .globl proc_fatal_close_current_v879
-proc_fatal_close_current_v879:
+        .globl proc_fatal_close_current
+proc_fatal_close_current:
         seto    1,
         popj    17,
         .globl proc_runq_add
 proc_runq_add:
         popj    17,
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917:
+        .globl fs_provider_wait_event
+fs_provider_wait_event:
         popj    17,
         .globl proc_event_nonfatal
 proc_event_nonfatal:

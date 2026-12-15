@@ -20,7 +20,7 @@ def verify(coremap, text, provider="disk", root="disk"):
     names = V['GLOBALS'] + (
         'mm_arenas', 'mm_extents', 'proc_swap_blocks_used',
         'backstore_blocks_used', 'backstore_enabled', 'backstore_blocks',
-        'backstore_bitmap', 'proc_exec_resv_head_v1933', 'storage_state',
+        'backstore_bitmap', 'proc_exec_resv_head', 'storage_state',
         'storage_count', 'mfsdev_io_in', 'mfsdev_io_out',
         'mfsdev_storage_errors')
     a = {x: V['lookup'](coremap, x) for x in names}
@@ -43,7 +43,7 @@ def verify(coremap, text, provider="disk", root="disk"):
         # tape_wait_done clears ownership, not the last positive
         # transfer length. A 128-word completed tape read leaves 0200.
         assert word('storage_count') == (0o200 if root == "tape" else 0)
-        assert word('proc_exec_resv_head_v1933') == 0
+        assert word('proc_exec_resv_head') == 0
         n = word('mm_extent_count')
         assert 0 < n <= 40
         arenas = []
@@ -84,7 +84,7 @@ def verify(coremap, text, provider="disk", root="disk"):
         pins = [e for e in ext if e[3]]
         assert len(pins)==1 and pins[0][2:]==(3,1,2)
         t, r, mode = [word(x) for x in (
-            'proc_table','proc_swap_records','proc_storage_runtime_v29')]
+            'proc_table','proc_swap_records','proc_storage_runtime')]
         high=word('proc_high_slot')
         assert high==(8 if l=='B' else 2)
         assert d[t]==d[t+1]==0 and d[t+2]>>33==2

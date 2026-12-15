@@ -43,14 +43,14 @@ PY
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $inc -S "$src/proc/vm_pdp6_swap.c" -o "$work/swap.s" >"$work/swap.log" 2>&1
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $inc -S "$work/test.c" -o "$work/test.s" >"$work/test.log" 2>&1
 { printf '.text\n.globl vm_space_destroy\n'; sed -n '/^vm_space_destroy:$/,/^\/\*\*$/p' "$src/proc/vm_pdp6.s" | sed '$d'; } > "$work/vm.s"
-sed -n '/^vm_xip_owns_v20261210_18:$/,/^\/\*\* @brief Program the PDP-6 APR/p' "$src/proc/vm_pdp6.s" | sed '$d' >> "$work/vm.s"
-{ printf '.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n.equ PROC_SWAP_BACKING_OFFSET,0506\n.equ EXEC_USER_ORIGIN,020\n'; cat "$src/proc/proc_pure_packed_detach_v1609.s"; } > "$work/terminal.s"
-printf '.text\n.globl proc_swap_term_v1666\nproc_swap_term_v1666:\n        jrst pdp6_pure_detach_v1609\n' > "$work/entry.s"
+sed -n '/^vm_xip_owns:$/,/^\/\*\* @brief Program the PDP-6 APR/p' "$src/proc/vm_pdp6.s" | sed '$d' >> "$work/vm.s"
+{ printf '.equ PROC_SWAP_TEXT_SHIFT,026\n.equ PROC_SWAP_TEXT_MASK,037777\n.equ PROC_SWAP_BACKING_OFFSET,0506\n.equ EXEC_USER_ORIGIN,020\n'; cat "$src/proc/proc_pure_packed_detach.s"; } > "$work/terminal.s"
+printf '.text\n.globl proc_swap_term\nproc_swap_term_v1666:\n        jrst pdp6_pure_detach\n' > "$work/entry.s"
 run_guest() {
     name=$1
     leaf=$2
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go --start 1000 --timeout 30 --workdir "$work/$name" --name "$name" --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" "$work/swap.s" "$work/vm.s" "$work/entry.s" "$leaf" "$src/core/ret.s" "$src/mm/mm_pure_rebase_v1381.s" "$src/proc/proc_storage_runtime_v30.s" "$src/drivers/device_state.s" "$work/test.s"
+        "$kit/tests/validation/daimos-test-crt0.s" "$work/swap.s" "$work/vm.s" "$work/entry.s" "$leaf" "$src/core/ret.s" "$src/mm/mm_pure_rebase.s" "$src/proc/proc_storage_runtime.s" "$src/drivers/device_state.s" "$work/test.s"
 }
 run_guest pure-terminal-v1920 "$work/terminal.s"
 echo 'PASS v1920 27 terminal owner/arena cases'
@@ -61,11 +61,11 @@ import sys
 p, work = map(Path, sys.argv[1:])
 s=p.read_text()
 mutants={
-    'unsafe-marker': ('        tlne    6,040000               ; nonterminal retry/escrow\n        jrst    ppure_detach_bad_early_v1900', '        move    6,6'),
-    'unsafe-geometry': ('        pushj   17,mm_pure_table_v1922\n        pop     17,0\n        jumpn   1,ppure_detach_scan_bad_v1920', '        pop     17,0'),
-    'unsafe-success': ('        movei   0,2\n        pushj   17,ppure_detach_scan_v1920\n        jumpn   1,ppure_detach_bad_v1609', '        jumpe   1,ppure_detach_publish_v1900\n        movei   0,2\n        pushj   17,ppure_detach_scan_v1920\n        jumpn   1,ppure_detach_bad_v1609'),
-    'unsafe-replacement': ('        came    7,016                   ; never adopt a replacement\n        jrst    ppure_detach_scan_bad_v1920', '        move    7,7'),
-    'unsafe-post-overlap': ('        camle   012,016\n        jrst    ppure_detach_scan_bad_v1920', '        move    012,012'),
+    'unsafe-marker': ('        tlne    6,040000               ; nonterminal retry/escrow\n        jrst    ppure_detach_bad_early', '        move    6,6'),
+    'unsafe-geometry': ('        pushj   17,mm_pure_table\n        pop     17,0\n        jumpn   1,ppure_detach_scan_bad', '        pop     17,0'),
+    'unsafe-success': ('        movei   0,2\n        pushj   17,ppure_detach_scan\n        jumpn   1,ppure_detach_bad', '        jumpe   1,ppure_detach_publish\n        movei   0,2\n        pushj   17,ppure_detach_scan\n        jumpn   1,ppure_detach_bad'),
+    'unsafe-replacement': ('        came    7,016                   ; never adopt a replacement\n        jrst    ppure_detach_scan_bad', '        move    7,7'),
+    'unsafe-post-overlap': ('        camle   012,016\n        jrst    ppure_detach_scan_bad', '        move    012,012'),
 }
 for name,(old,new) in mutants.items():
     assert s.count(old)==1,name

@@ -18,9 +18,9 @@ def patch(old, new):
     assert s.count(old) == 1, 'nonunique v969 injection anchor'
     s = s.replace(old, new, 1)
 
-patch('''proc_session_teardown_commit_v875:
+patch('''proc_session_teardown_commit:
         ; No member can have an unclosed FD after successful HUP.''',
-'''proc_session_teardown_commit_v875:
+'''proc_session_teardown_commit:
         ; Inject one MM pin on the real final-session exit path.
         aos     daimos_test_pin_entry_v969
         skipn   daimos_test_pin_armed_v969
@@ -82,7 +82,7 @@ daimos_test_retry_base_ok_v969:
         jumpn   1,daimos_test_retry_error_v969
         movei   1,1
         setz    2,
-        pushj   17,proc_finish_slot_owner_v932
+        pushj   17,proc_finish_slot_owner
         jumpn   1,daimos_test_retry_error_v969
         move    1,proc_tty_records
         andi    1,0377
@@ -275,9 +275,9 @@ daimos_test_vm_arm_done_v1124:
     # at the next *actual* service entry, then pin the still-owned
     # u-area so the next real MM free fails at POSTVM instead. These
     # hooks make no synthetic allocator or service return codes.
-    patch('''proc_finish_service_v881:
+    patch('''proc_finish_service:
         push    17,10''',
-    '''proc_finish_service_v881:
+    '''proc_finish_service:
         skipn   daimos_test_vm_busy_v1124
         jrst    daimos_test_service_normal_v1124
         skipn   daimos_test_vm_unpin_v1124
@@ -338,9 +338,9 @@ daimos_test_service_normal_v1124:
 
     # Halt only after the real slot-0 retry has committed and the
     # terminal descriptor, TTY session and canonical base are empty.
-    patch('''proc_finish_service_result_v892:
-        jumpn   1,proc_finish_service_failed_v1102''',
-    '''proc_finish_service_result_v892:
+    patch('''proc_finish_service_result:
+        jumpn   1,proc_finish_service_failed''',
+    '''proc_finish_service_result:
         caie    10,1
         jrst    daimos_test_service_result_normal_v1124
         jumpn   1,daimos_test_service_result_normal_v1124
@@ -364,7 +364,7 @@ daimos_test_service_result_bad_v1124:
         halt    1
         jrst    .-1
 daimos_test_service_result_normal_v1124:
-        jumpn   1,proc_finish_service_failed_v1102''')
+        jumpn   1,proc_finish_service_failed''')
 
     if pi6_owner:
         # Save the final clock after the real slot-0 finalizer commits.
@@ -413,9 +413,9 @@ daimos_test_bystander_sleeps_v1147: .block 1
         # The original session member (slot 2) is still alive when
         # the session leader starts its first HUP preflight. Record
         # deferred delivery at the real event/owner-return boundaries.
-        patch('''proc_event_fatal_other_defer_term_v926:
+        patch('''proc_event_fatal_other_defer_term:
         hlrz    1,(012)''',
-              '''proc_event_fatal_other_defer_term_v926:
+              '''proc_event_fatal_other_defer_term:
         caie    010,2                  ; original session member
         jrst    daimos_defer_other_v1148
         caie    011,2                  ; HUP event only
@@ -425,9 +425,9 @@ daimos_defer_other_v1148:
         hlrz    1,(012)''')
         mach = Path(sys.argv[1]).parent / 'mach_user_pdp6.s'
         machine = mach.read_text()
-        anchor = '''proc_deferred_hup_v970:
+        anchor = '''proc_deferred_hup:
         movei 1,0400002'''
-        replacement = '''proc_deferred_hup_v970:
+        replacement = '''proc_deferred_hup:
         move    3,proc_current_slot
         caie    3,2
         jrst    daimos_hup_owner_other_v1148

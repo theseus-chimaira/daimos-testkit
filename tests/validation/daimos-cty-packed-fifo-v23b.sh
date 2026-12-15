@@ -17,6 +17,6 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)
     --exec-mode step --start 1000 --step-limit 150000 --timeout 15 \
     --workdir "$work/run" --name daimos-cty-packed-fifo-v23b \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-cty-packed-fifo-v23b.s" "$work/cty-fifo.s" >/dev/null
 echo 'cty-packed-fifo-v23b: PASS (NUL, 10-byte saturation, ordering and reuse)'

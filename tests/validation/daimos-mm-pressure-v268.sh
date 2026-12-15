@@ -13,6 +13,6 @@ printf '%s\n' '.data' '.globl mm_extent_capacity' 'mm_extent_capacity: .word 021
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
   --start 1000 --step-limit 400000 --timeout 25 \
   --workdir "$work/run" --name daimos-mm-pressure-v268 \
-  --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+  --expect __test_exit=0 "$self/daimos-test-crt0.s" \
   "$self/daimos-mm-pressure-v268.s" "$work/mm.s" >/dev/null
 printf '%s\n' 'daimos-mm-pressure-v268: PASS (132→136, rejection, middle reclaim, refill)'

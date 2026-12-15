@@ -25,8 +25,8 @@ for name,shapes in [('dsh',[(2,1,0o11,0o10),(3,2,0o10,0o12)]),('xargs',[(2,1,0o1
  (w/(name+'.s')).write_text('\n'.join(lines)+'\n')
 PY
 for name in dsh xargs; do
- case $name in dsh) h=$V98_WORK/dsh/3/30-p10frame_small_v301-v98.s;; xargs) h=$V98_WORK/xargs/1/03-frame-small-v88-v98.s;; esac
+ case $name in dsh) h=$V98_WORK/dsh/3/30-p10frame_small-v98.s;; xargs) h=$V98_WORK/xargs/1/03-frame-small-v88-v98.s;; esac
  for cpu in pdp6 ka10; do
-  "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$name-$cpu" --name "frame-args-v98-$name-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$name.s" "$h"
+  "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$name-$cpu" --name "frame-args-v98-$name-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$name.s" "$h"
  done
 done

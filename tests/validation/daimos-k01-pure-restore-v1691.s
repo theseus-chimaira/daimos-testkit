@@ -28,8 +28,8 @@ backstore_free:
         aos free_calls_v1691
         setz 1,
         popj 17,
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         movei 1,076
         popj 17,
 .bss

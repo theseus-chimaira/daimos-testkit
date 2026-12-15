@@ -9,8 +9,8 @@ work=$(mktemp -d "$TMPDIR/daimos-tty-session-actual-mm-v968.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 # Test the production assembly leaf when present. Keep the existing
 # C-reference path for historical checkouts and negative controls.
-if test -f "$DAIMOS_REPO/system/kernel/proc/proc_resident_v20261210_1.s"; then
-    python3 - "$DAIMOS_REPO/system/kernel/proc/proc_resident_v20261210_1.s" "$work/tty.s" <<'PYASM'
+if test -f "$DAIMOS_REPO/system/kernel/proc/proc_resident.s"; then
+    python3 - "$DAIMOS_REPO/system/kernel/proc/proc_resident.s" "$work/tty.s" <<'PYASM'
 from pathlib import Path
 import os
 import sys
@@ -20,16 +20,16 @@ b=s.index('; Reject invalid tty/mode',a)
 frag=s[a:b]
 negative=os.environ.get('DAIMOS_V1093_NEGATIVE','')
 if negative == 'collapse':
-    frag=frag.replace('jumpn   1,tty_reset_return_v20261210_1',
-        'jumpe   1,tty_reset_success_test_v1093\n        seto    1,\n        jrst    tty_reset_return_v20261210_1\ntty_reset_success_test_v1093:',1)
+    frag=frag.replace('jumpn   1,tty_reset_return',
+        'jumpe   1,tty_reset_success_test_v1093\n        seto    1,\n        jrst    tty_reset_return\ntty_reset_success_test_v1093:',1)
 elif negative == 'premature':
-    frag=frag.replace('jumpn   1,tty_reset_return_v20261210_1',
+    frag=frag.replace('jumpn   1,tty_reset_return',
         'push    17,1',1)
     frag=frag.replace('movei   1,0\ntty_reset_return_v20261210_1:',
         'pop     17,1\ntty_reset_return_v20261210_1:',1)
 else:
     assert not negative
-Path(sys.argv[2]).write_text('.text\n.globl proc_tty_line_reset\n.globl proc_tty_line_try_reset_v897\n'+frag)
+Path(sys.argv[2]).write_text('.text\n.globl proc_tty_line_reset\n.globl proc_tty_line_try_reset\n'+frag)
 PYASM
 else
 python3 - "$DAIMOS_REPO/system/kernel/proc/proc.c" "$work/tty.c" <<'PY'
@@ -39,7 +39,7 @@ s=Path(sys.argv[1]).read_text()
 start=s.index('void\nproc_tty_line_reset(')
 end=s.index('/** Change TTY input mode',start)
 frag=s[start:end]
-assert 'proc_tty_line_try_reset_v897' in frag
+assert 'proc_tty_line_try_reset' in frag
 Path(sys.argv[2]).write_text('''#include "proc.h"
 #include "mm.h"
 #define PROC_TTY_LINE_MM_OWNER_BASE 02000U
@@ -78,7 +78,7 @@ sed -n '/^        \.globl mach_pi_disable$/,$p' \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode step --start 1000 --step-limit 190000 --timeout 25 \
     --workdir "$work/run" --name tty-session-actual-mm-v968 --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" "$work/tty.s" "$work/leaf.s" "$DAIMOS_REPO/system/kernel/core/ret.s" \
+    "$self/daimos-test-crt0.s" "$work/tty.s" "$work/leaf.s" "$DAIMOS_REPO/system/kernel/core/ret.s" \
     "$self/daimos-tty-session-actual-mm-v968.s" > "$work/log" 2>&1 || {
         tail -70 "$work/log" >&2
         exit 1

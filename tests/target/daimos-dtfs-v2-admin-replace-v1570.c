@@ -82,9 +82,9 @@ main(int argc, kword_t **argv)
             (int)V1570_WORDS ||
         dsys_seek(fd, 0UL, SYS_SEEK_SET) != 0UL ||
         dsys_chdir(target_v1570) != 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0)
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0)
         return fail_v1570("FAIL_SEED_OR_UNPOISONED_ADMIN", 3);
 
     if (step_v1570("READY_ARM") != 0 || ack_v1570() != 0)
@@ -98,21 +98,21 @@ main(int argc, kword_t **argv)
     /* A same reel cannot replace its own poisoned open FILE/cwd.
      * Releasing the FD is explicit: ordinary close must fail. */
     if (dsys_fsinfo(1U, &info_v1570) >= 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_close(fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) != 0 ||
         dsys_close(fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_DROP_FD_V1531,
+        dsys_dtfs_recover(SYS_DTFS_DROP_FD,
             (unsigned int)fd) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_chdir(root_v1570) != 0)
         return fail_v1570("FAIL_OWNER_RELEASE", 7);
 
     /* All old owners gone, but the physical RBN0 still names the
      * SAME original poisoned 72-bit ID and is still DIRTY. Neither
      * operator reinsertion nor an independent raw re-read repairs it. */
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) == 0 ||
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) == 0 ||
         dsys_fsinfo(1U, &info_v1570) >= 0)
         return fail_v1570("FAIL_SAME_ID_RETIRED", 8);
     if (step_v1570("SAME_REJECTED") != 0 ||
@@ -123,8 +123,8 @@ main(int argc, kword_t **argv)
      * and attached a separately formatted, different-ID DTVOL2/CLEAN.
      * This privileged operation discards the *old owner*, not its data.
      * The new volume must be freshly mounted READ-ONLY. */
-    if (dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 0U) == 0 ||
-        dsys_dtfs_recover_v1531(SYS_DTFS_REPLACE_SLOT_V1531, 1U) != 0 ||
+    if (dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 0U) == 0 ||
+        dsys_dtfs_recover(SYS_DTFS_REPLACE_SLOT, 1U) != 0 ||
         dsys_fsinfo(1U, &info_v1570) != 0)
         return fail_v1570("FAIL_REPLACE_RETIRE", 10);
     if (step_v1570("RETIRED") != 0 ||

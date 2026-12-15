@@ -12,7 +12,7 @@
 
 #define RUN_PATH_WORDS     3U
 #define RUN_ARG_WORDS      2U
-#define RUN_PATH_OFF       SYS_RUN_V2_FIXED_WORDS
+#define RUN_PATH_OFF       SYS_RUN_FIXED_WORDS
 #define RUN_ARG0_OFF       (RUN_PATH_OFF + RUN_PATH_WORDS)
 #define RUN_ARG1_OFF       (RUN_ARG0_OFF + RUN_PATH_WORDS)
 #define RUN_MAP_OFF        (RUN_ARG1_OFF + RUN_ARG_WORDS)
@@ -44,13 +44,13 @@ static int
 run_self(unsigned int mode, int input_fd, int reject_fdmap)
 {
         kword_t block[RUN_BLOCK_WORDS];
-        struct sys_run_v2 *req;
+        struct sys_run *req;
         unsigned int i;
         unsigned int n;
 
         for (i = 0U; i < RUN_BLOCK_WORDS; ++i)
                 block[i] = 0UL;
-        req = (struct sys_run_v2 *)block;
+        req = (struct sys_run *)block;
         req->flags = SYS_RUN_PGRP_INHERIT;
         req->argc = 2UL;
         for (i = 0U; i < RUN_PATH_WORDS; ++i) {
@@ -67,7 +67,7 @@ run_self(unsigned int mode, int input_fd, int reject_fdmap)
         if (reject_fdmap)
                 block[RUN_MAP_OFF + n++] = SYS_RUN_FD_MAP(3U, 15U);
         req->fdmap_count = (kword_t)n;
-        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+        req->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
             RUN_MAP_OFF + n);
         return dsys_run(req);
 }

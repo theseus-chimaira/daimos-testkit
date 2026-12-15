@@ -59,9 +59,9 @@ probes = (
                   '        jrst    proc_swap_in_restore\n'),
     ('swapin_pressure', 'proc_swap_in_pressure:'),
     ('swapin_fail', 'proc_swap_in_fail:'),
-    ('cooldown', 'proc_swap_service_cooldown_v833:'),
-    ('exchanged', 'proc_swap_service_exchanged_v834:'),
-    ('restored', 'proc_swap_service_restore_done_v842:'),
+    ('cooldown', 'proc_swap_service_cooldown:'),
+    ('exchanged', 'proc_swap_service_exchanged:'),
+    ('restored', 'proc_swap_service_restore_done:'),
 )
 for label, _ in probes:
     sym = 'daimos_f07s_%s_v1209' % label

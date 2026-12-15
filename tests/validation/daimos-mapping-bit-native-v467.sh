@@ -21,6 +21,6 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode step \
   --start 1000 --step-limit 200000 --timeout 15 \
   --workdir "$work/run" --name daimos-mapping-bit-v467 --expect __test_exit=0 \
-  "$self/daimos-test-crt0-v1.s" "$work/test.s" "$work/hold.s" \
+  "$self/daimos-test-crt0.s" "$work/test.s" "$work/hold.s" \
   "$self/daimos-mapping-bit-native-stubs-v467.s" >/dev/null
 printf '%s\n' 'daimos-mapping-bit-native-v467: PASS'

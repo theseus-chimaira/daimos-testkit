@@ -21,7 +21,7 @@ for emu in simh aap; do
         --exec-mode "$mode" --step-limit 1000000 --timeout 60 \
         --workdir "$work/$emu" --name dsh_heap_pressure_v5 \
         --gcc-extra -Os --expect __test_exit=0 "$@" \
-        "$base/daimos-test-crt0-v1.s" "$work/exit.s" \
+        "$base/daimos-test-crt0.s" "$work/exit.s" \
         "$base/daimos-dsh-heap-pressure-20261206-v5.c" \
         "$DAIMOS_REPO/userland/dsh/dsh_heap.c" \
         > "$work/$emu.log" 2>&1 || { tail -45 "$work/$emu.log"; exit 1; }

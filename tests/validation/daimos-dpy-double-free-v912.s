@@ -14,7 +14,7 @@ main:
  jrst v912_double_refused
  jrst fail_26
 v912_double_refused:
- move 1,dpy_list_orphan_v912
+ move 1,dpy_list_orphan
  caie 1,__newlist
  jrst fail_27
  move 1,dpy_list_base
@@ -37,7 +37,7 @@ v912_still_owned:
  move 1,__alloc_calls
  caie 1,1
  jrst fail_32
- move 1,dpy_list_orphan_v912
+ move 1,dpy_list_orphan
  caie 1,__newlist
  jrst fail_33
  ; Once rollback MM recovers, drain orphan BEFORE the next allocation.
@@ -51,7 +51,7 @@ v912_still_owned:
  jrst v912_orphan_drained
  jrst fail_34
 v912_orphan_drained:
- skipn dpy_list_orphan_v912
+ skipn dpy_list_orphan
  jrst v912_clean
  jrst fail_35
 v912_clean:
@@ -321,8 +321,8 @@ __new_base: .word __newlist
 __newlist: .block 3
 __fail_old: .word 1
 __fail_new: .word 0
-.globl dpy_list_orphan_v912
-dpy_list_orphan_v912: .word 0
+.globl dpy_list_orphan
+dpy_list_orphan: .word 0
 __fail_alloc: .word 0
 __alloc_calls: .word 0
 __freed_new: .word 0

@@ -10,7 +10,7 @@ def check(predicate, message):
     if not predicate:
         raise SystemExit('v659: '+message)
 from pathlib import Path
-moved=Path(sys.argv[1]).parent.parent/'storage/backstore_io_v20261210_8.s'
+moved=Path(sys.argv[1]).parent.parent/'storage/backstore_io.s'
 body=moved.read_text() if moved.exists() else s
 loop=body.split('blockset_direct_tail_loop:',1)[1].split('; Direct DEVICE path:',1)[0]
 check(re.search(r'skipn\s+volume_data_blocks\s*\n\s*jrst\s+device_range_translate',loop),

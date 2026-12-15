@@ -36,7 +36,7 @@ incs="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules 
     printf '.equ PROC_SWAP_TEXT_MASK,037777\n'
     printf '.equ PROC_SWAP_BACKING_OFFSET,0506\n'
     printf '.equ EXEC_USER_ORIGIN,020\n'
-    cat "$src/proc/proc_pure_packed_detach_v1609.s"
+    cat "$src/proc/proc_pure_packed_detach.s"
 } > "$work/packed-detach-v1609.s"
 
 # v1666: terminal service is no longer resident in fixed KCORE.
@@ -45,21 +45,21 @@ incs="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules 
 # directly; v1666 KINIT selector tests verify the export mapping.
 cat >"$work/pure-terminal-entry-v1666.s" <<'EOF'
         .text
-        .globl proc_swap_term_v1666
-proc_swap_term_v1666:
-        jrst pdp6_pure_detach_v1609
+        .globl proc_swap_term
+proc_swap_term:
+        jrst pdp6_pure_detach
 EOF
 
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/guest" --name pure-ram-teardown-v1609 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/vm-pdp6-swap-v1609.s" "$work/vm-leaf-v1609.s" \
     "$work/pure-terminal-entry-v1666.s" \
     "$work/packed-detach-v1609.s" \
     "$src/core/ret.s" \
-    "$src/mm/mm_pure_rebase_v1381.s" "$src/proc/proc_storage_runtime_v30.s" \
+    "$src/mm/mm_pure_rebase.s" "$src/proc/proc_storage_runtime.s" \
     "$src/drivers/device_state.s" \
     "$work/test-native-v1609.s"
 
@@ -82,11 +82,11 @@ if "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/unsafe" --name pure-terminal-pin-unsafe-v1680 \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$work/vm-pdp6-swap-v1609.s" "$work/vm-leaf-v1609.s" \
     "$work/pure-terminal-entry-v1666.s" \
     "$work/unsafe-no-pin-guard-v1680.s" \
-    "$src/core/ret.s" "$src/mm/mm_pure_rebase_v1381.s" "$src/proc/proc_storage_runtime_v30.s" \
+    "$src/core/ret.s" "$src/mm/mm_pure_rebase.s" "$src/proc/proc_storage_runtime.s" \
     "$src/drivers/device_state.s" \
     "$work/test-native-v1609.s" >"$work/unsafe.log" 2>&1; then
     echo 'FAIL v1680: unsafe pinned owner still called MM_FREE' >&2

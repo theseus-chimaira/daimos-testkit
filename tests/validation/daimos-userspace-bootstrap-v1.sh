@@ -37,7 +37,7 @@ for image in init.dxr login.dxr dsh.dxr; do
 done
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 PATH="$PDP10_PREFIX/bin:$PATH" \
         "$make_cmd" -C "$DAIMOS_REPO/system/boot/pdp6" image \
         BUILD="$build/system/boot/pdp6" \

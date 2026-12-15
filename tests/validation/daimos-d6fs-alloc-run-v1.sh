@@ -16,5 +16,5 @@ for cpu in pdp6 ka10; do
     "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
         --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$cpu" \
         --name d6fs-alloc-run-v1 --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$self/daimos-d6fs-alloc-run-v1.s" "$w/alloc.s"
+        "$self/daimos-test-crt0.s" "$self/daimos-d6fs-alloc-run-v1.s" "$w/alloc.s"
 done

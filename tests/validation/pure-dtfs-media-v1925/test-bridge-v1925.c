@@ -26,10 +26,11 @@ bridge_case_v1925(unsigned int full, unsigned int fault, unsigned int provider)
         roots_v1385[0] = root;
         shape_v1926[0] = provider == 7U ? (1UL << 24U) : 1UL;
         extent_v1926[0] = 2UL;
-        media_v1926[0] = provider == 7U ? (020UL << 18U) | 0200UL : 0UL;
-        u[PROC_CRED_OFFSET] = (kword_t)provider << PROC_SWAP_PROVIDER_SHIFT_V1924;
+        media_v1926[0] = provider == 7U ? (020UL << 18U) | 0200UL :
+            (provider == 5U ? 0100000UL : 0UL);
+        u[PROC_CRED_OFFSET] = (kword_t)provider << PROC_SWAP_PROVIDER_SHIFT;
         expected_vnode_v1385 = VFS_NODE(provider, VFS_MOUNT_KIND(1U, 1U + (provider & 1U)), 012345UL);
-        if (proc_pure_ram_drop_v1381(SLOT) != MM_OK)
+        if (proc_pure_ram_drop(SLOT) != MM_OK)
                 return 1;
         PROC_SET_TRANSITION(p);
         checks_v1925 = bad_order_v1925 = 0U;
@@ -37,9 +38,9 @@ bridge_case_v1925(unsigned int full, unsigned int fault, unsigned int provider)
         read_mode_v1385 = 0;
         header_reads_v1385 = payload_reads_v1385 = compressed_calls_v1391 = 0U;
         if (full)
-                rc = proc_pure_ram_restore_v1391(SLOT, exec_image_full_bounded_v1391);
+                rc = proc_pure_ram_restore(SLOT, exec_image_full_bounded);
         else
-                rc = proc_pure_restore_v1384(SLOT, exec_image_prefix_backing_v1386);
+                rc = proc_pure_restore(SLOT, exec_image_prefix_backing);
         if (bad_order_v1925 || checks_v1925 != (fault == 1U ? 1U : expected_checks))
                 return 2;
         if (fault) {
@@ -50,7 +51,7 @@ bridge_case_v1925(unsigned int full, unsigned int fault, unsigned int provider)
                     MM_EXTENT_PINS(&mm_extents[0]) || !PROC_TRANSITION(p) ||
                     VM_PDP6_BASE(p) || !check_suffix_v1384() ||
                     u[PROC_SWAP_BACKING_OFFSET] != BACKING || u[PROC_FINALIZE_OFFSET] ||
-                    proc_storage_expect_v30(SLOT, PROC_STORAGE_PACKED))
+                    proc_storage_expect(SLOT, PROC_STORAGE_PACKED))
                         return 3;
                 if (payload_reads_v1385 != (fault == 1U ? 0U : 1U))
                         return 4;
@@ -59,9 +60,9 @@ bridge_case_v1925(unsigned int full, unsigned int fault, unsigned int provider)
                 checks_v1925 = fail_v1925 = bad_order_v1925 = 0U;
                 header_reads_v1385 = payload_reads_v1385 = 0U;
                 if (full)
-                        rc = proc_pure_ram_restore_v1391(SLOT, exec_image_full_bounded_v1391);
+                        rc = proc_pure_ram_restore(SLOT, exec_image_full_bounded);
                 else
-                        rc = proc_pure_restore_v1384(SLOT, exec_image_prefix_backing_v1386);
+                        rc = proc_pure_restore(SLOT, exec_image_prefix_backing);
                 if (checks_v1925 != 2U || bad_order_v1925)
                         return 5;
         }

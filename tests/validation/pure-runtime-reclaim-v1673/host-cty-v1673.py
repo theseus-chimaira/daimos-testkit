@@ -146,7 +146,7 @@ def run(argv, extra_snapshot=None, before_release=None, after_release=None, sett
                 # The original two-bit mode map and three-word process
                 # descriptors are authoritative. Reading the MM owner
                 # kind alone would not establish a committed RAW swap.
-                storage = source_symbol(coremap, "proc_storage_runtime_v29")
+                storage = source_symbol(coremap, "proc_storage_runtime")
                 proc_ptr = examine_word(source_symbol(coremap, "proc_table"))
                 high = examine_word(source_symbol(coremap, "proc_high_slot"))
                 rec_ptr = examine_word(source_symbol(coremap, "proc_swap_records"))

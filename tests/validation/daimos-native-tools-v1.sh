@@ -26,7 +26,7 @@ trap cleanup EXIT HUP INT TERM
 mkdir -p "$obj"
 
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$(dirname "$0")/../../tools/pty-run-v1.c"
+        "$(dirname "$0")/../../tools/pty-run.c"
 
 cpp="-I$DAIMOS_REPO/system/kernel/boot -I$DAIMOS_REPO/system/kernel/core"
 cpp="$cpp -I$DAIMOS_REPO/system/kernel/drivers -I$DAIMOS_REPO/system/kernel/fs"
@@ -120,7 +120,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" \
         BUILD="$build/system/boot/pdp6" USERLAND_BUILD_ROOT="$build" \
         PDP10_PREFIX="$PDP10_PREFIX" D6FS_EXTRA_ARGS="$extra" >/dev/null
 
-"$(dirname "$0")/../../tools/daimos-simh-harness-v4.sh" \
+"$(dirname "$0")/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" \
         --pty-run "$pty" --login ROOT --probes "$probes" \

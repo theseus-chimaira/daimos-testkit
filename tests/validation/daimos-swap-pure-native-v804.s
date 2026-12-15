@@ -11,7 +11,7 @@ init:
  caige 6,0200
  jrst init
  movei 1,__pure
- pushj 17,proc_swap_exchange_pure_v785
+ pushj 17,proc_swap_exchange_pure
  jumpn 1,fail
  move 1,__zero_calls
  caie 1,1
@@ -33,7 +33,7 @@ verify:
  setzm __reload_calls
  setzm __pure+3
  movei 1,__pure
- pushj 17,proc_swap_exchange_pure_v785
+ pushj 17,proc_swap_exchange_pure
  jumpn 1,fail
  skipn __zero_calls
  jrst verify_no_reload
@@ -92,8 +92,8 @@ reload_loop:
 reload_bad:
  seto 1,
  popj 17,
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
 .data
 __pure: .word 01234

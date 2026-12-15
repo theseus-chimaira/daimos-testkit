@@ -39,7 +39,7 @@ for src in stdlib; do
 done
 "$das" -F -C -O "$obj/memcpy.dobj" "$DAIMOS_REPO/userland/libc/memcpy.s"
 "$das" -F -C -O "$obj/memmove.dobj" "$DAIMOS_REPO/userland/libc/memmove.s"
-"$das" -F -C -O "$obj/memset.dobj" "$DAIMOS_REPO/userland/libc/memset-v1.s"
+"$das" -F -C -O "$obj/memset.dobj" "$DAIMOS_REPO/userland/libc/memset.s"
 "$kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs -S "$self/$tag.c" -o "$obj/test.s"
 "$das" -F -C -O "$obj/test.dobj" "$obj/test.s"
 # String functions now reside in separate native archive members.
@@ -53,7 +53,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -s -C "$DAIMOS_REPO/userland/libc" \
 
 cc_host=${HOST_CC:-cc}
 "$cc_host" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$self/../../tools/pty-run-v1.c"
+        "$self/../../tools/pty-run.c"
 cat >"$probes" <<'EOF'
 probe brk-exhaustion-no-kill
 command /CONFIG/BRK.TEST; ECHO STATUS:$?
@@ -74,7 +74,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         D6FS_EXTRA_ARGS="-f /CONFIG/BRK.TEST:$obj/test.dxr:555:dxr" \
         $extra_make >/dev/null
 
-"$self/../../tools/daimos-simh-harness-v4.sh" \
+"$self/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" \
         --pty-run "$pty" --login ROOT --probes "$probes" \

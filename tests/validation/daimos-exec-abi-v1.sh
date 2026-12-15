@@ -16,7 +16,7 @@ load="$DAIMOS_REPO/system/kernel/proc/exec_load.s"
 grep -q '#define SYS_EXT_EXEC[[:space:]]*022U' "$sh" || {
         echo "$tag: SYS_EXT_EXEC ABI missing" >&2; exit 1;
 }
-grep -q 'int dsys_exec(struct sys_exec_v1 \*args);' "$dh" || {
+grep -q 'int dsys_exec(struct sys_exec_args \*args);' "$dh" || {
         echo "$tag: dsys_exec declaration missing" >&2; exit 1;
 }
 grep -q '^dsys_exec:' "$ss" || {

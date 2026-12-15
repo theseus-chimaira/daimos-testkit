@@ -22,29 +22,29 @@ import sys
 repo, tests, work = [Path(s) for s in sys.argv[1:]]
 mapper = (repo / 'system/kernel/storage/blockset_dispatch.s').read_text()
 gateway = (repo / 'system/kernel/fs/fs_mres.s').read_text()
-fatal = (repo / 'system/kernel/proc/proc_storage_runtime_v30.s').read_text()
+fatal = (repo / 'system/kernel/proc/proc_storage_runtime.s').read_text()
 first = 'blockset_direct_configure:\n'
 last = 'blockset_tail_blocks:\n'
 assert gateway.count(first) == gateway.count(last) == 1
 sys.path.insert(0, str(tests.parent/'lib'))
-from backing_source_v20261210_8 import backing_source
+from backing_source import backing_source
 bridge = backing_source(repo/'system/kernel', configuration=True)
 check_opcode = 'skipe' if 'skipe   backstore_blocks_used' in bridge else 'skipn'
-leaf = 'kcore_critical_device_lost_v1515:\n'
+leaf = 'kcore_critical_device_lost:\n'
 assert fatal.count(leaf) == 1
 halt = fatal[fatal.index(leaf):]
 assert halt.count('halt    .') == 3
 assert 'blockset_map_block:\n' in mapper
 assert 'blockset_boot:         .block 012' in mapper
-assert 'jrst    kcore_critical_device_lost_v1515' in bridge
+assert 'jrst    kcore_critical_device_lost' in bridge
 
 linked = ('.text\n'
           '.globl volume_tail_configure\n'
           '.globl blockset_runtime_service_call\n'
           '.globl backstore_read\n'
           '.globl backstore_write\n'
-          '.globl kcore_critical_media_swap_halt_v1515\n'
-          '.globl kcore_critical_media_root_halt_v1515\n'
+          '.globl kcore_critical_media_swap_halt\n'
+          '.globl kcore_critical_media_root_halt\n'
           + bridge + halt + '\n' + mapper)
 (work / 'linked-source-v1582.s').write_text(linked)
 
@@ -57,7 +57,7 @@ mutants = (
      'add     1,backing_region_count', 'dsk-three-read'),
     ('misroute-drum', 'trne    0,0400000', 'trnn    0,0400000',
      'drm-three-read'),
-    ('lose-fatal', 'jrst    kcore_critical_device_lost_v1515',
+    ('lose-fatal', 'jrst    kcore_critical_device_lost',
      'popj    17,', 'drm-middle-fatal'),
     ('bypass-mapper-failure', 'jumpl   1,blockset_direct_tail_done',
      'jrst    device_block_transfer', 'mapper-missing-fatal'),
@@ -183,7 +183,7 @@ run_one() {
         --expect "observed_writes_v1582=$writes" \
         --expect "observed_drums_v1582=$drums" \
         --expect "backstore_blocks_used=$owner" \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/case-$scenario-v1582.s" "$source" \
         > "$work/$label.log" 2>&1
 }
@@ -198,8 +198,8 @@ import sys
 report, labels = (Path(x).read_text() for x in sys.argv[1:])
 pc = re.findall(r'HALT instruction, PC: ([0-7]{6})', report)
 syms = dict(re.findall(r'(?m)^(\S+)\s+([0-7]{6})\s*$', labels))
-expected = syms['kcore_critical_media_swap_halt_v1515']
-root = syms['kcore_critical_media_root_halt_v1515']
+expected = syms['kcore_critical_media_swap_halt']
+root = syms['kcore_critical_media_root_halt']
 assert pc == [expected] and pc != [root], (pc, expected, root)
 PY
 }

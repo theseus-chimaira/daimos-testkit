@@ -15,11 +15,11 @@ spec.loader.exec_module(measurement)
 
 def main():
     work, daimos = (Path(arg).resolve() for arg in sys.argv[1:])
-    engine = daimos / "system/kernel/core/d6codec_block_core_v1424.s"
-    adapter = daimos / "system/kernel/core/d6codec_block_vfs_v1424.s"
+    engine = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_block_core_register.s')
+    adapter = (Path(__file__).resolve().parent / '../../fixtures/retired-daimos/system/kernel/core/d6codec_block_vfs_register.s')
     runner = Path.home() / "cross/bin/p10run"
     sim = Path.home() / "cross/bin/pdp6"
-    crt = ROOT / "tests/validation/daimos-test-crt0-v1.s"
+    crt = ROOT / "tests/validation/daimos-test-crt0.s"
     results = []
     for task in ("zeros", "normal", "literal", "overlap", "worst"):
         source = work / ("%s_bench_v1421.s" % task)

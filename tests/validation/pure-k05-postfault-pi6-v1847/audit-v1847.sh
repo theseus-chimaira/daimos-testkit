@@ -19,5 +19,5 @@ tr -d '\r' <"$V1847_WORK/physical.log" | \
 python3 "$here/verify-v1847.py" "$kit" "$V1847_BUILD" "$V1847_WORK"
 python3 "$here/negative-v1847.py" "$kit" "$V1847_BUILD" "$V1847_WORK"
 sha256sum "$V1847_BUILD/kcore.dxr" \
-    "$V1847_BUILD/pure-mres-v1612.dxr" "$V1847_WORK/physical.clean"
+    "$V1847_BUILD/pure-mres.dxr" "$V1847_WORK/physical.clean"
 echo 'PASS v1847: original source-linked PI6 physical trace and negative controls'

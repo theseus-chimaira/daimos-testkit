@@ -3,7 +3,7 @@
 ; watchdog is treated as positive physical evidence by this fixture.
         .text
         .globl  main
-        .globl  tsfs_confirmed_root_member_loss_v1537
+        .globl  tsfs_confirmed_root_member_loss
         .globl  __test_exit
         .globl  vfs_namespace_root
         .globl  vfs_mount_limit
@@ -14,7 +14,7 @@ main:
         lsh     4,030
         movem   4,tsfs_shape_v1537+3
         move    1,test_unit_v1537
-        pushj   17,tsfs_confirmed_root_member_loss_v1537
+        pushj   17,tsfs_confirmed_root_member_loss
         camn    1,test_expected_v1537
         jrst    pass_v1537
         movei   1,7

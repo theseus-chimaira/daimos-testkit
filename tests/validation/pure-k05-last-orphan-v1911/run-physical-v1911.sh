@@ -19,7 +19,7 @@ for unit in 0 1 2; do
   cmp "$source_work/tsfs-v1638${unit}.dta" \
       "$V1911_BUILD/media/dtc${unit}.tap"
 done
-"$V1911_BUILD/tsfscheck-v1461" \
+"$V1911_BUILD/tsfscheck" \
   "$source_work/tsfs-v16380.dta" \
   "$source_work/tsfs-v16381.dta" \
   "$source_work/tsfs-v16382.dta"

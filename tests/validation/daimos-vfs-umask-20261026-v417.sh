@@ -17,6 +17,6 @@ source="$DAIMOS_REPO/system/kernel/fs/vfs.s"
     --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
     --workdir "$work/run" --name daimos-vfs-umask-20261026-v417 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-vfs-umask-20261026-v417.s" "$work/vfs-create.s" >/dev/null
 echo 'vfs-umask-v417: PASS (credential UMASK9, not obsolete FILE map)'

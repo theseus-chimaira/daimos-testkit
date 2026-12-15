@@ -14,7 +14,7 @@ self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
         "$DAIMOS_REPO/system/kernel/proc/vm_pdp6.s" | sed '$d'
     sed -n '/^fs_copy_words:$/,/^        \.globl  fs_zero_words/p' \
         "$DAIMOS_REPO/system/kernel/fs/fs_mres.s" | sed '$d'
-    sed -n '/^        \.globl  kret_restore6_v20261211_34$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
+    sed -n '/^        \.globl  kret_restore6$/,/^        popj    17,$/p' "$DAIMOS_REPO/system/kernel/core/ret.s"
     printf '%s\n' '.data' '.globl kconst_6_6' 'kconst_6_6: .word 6,,6'
 } > "$work/production.s"
 python3 - "$work/production.s" "$work/unsafe.s" <<'PY'
@@ -32,7 +32,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 200000 --timeout 25 \
         --workdir "$work/$name" --name "k01-relocate-slot-v1692-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-relocate-slot-v1692.s" "$source" \
         > "$work/$name.log" 2>&1
 }

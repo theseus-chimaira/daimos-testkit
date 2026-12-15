@@ -19,5 +19,5 @@ PY
 python3 "$here/verify-v1890.py" "$kit" "$V1890_BUILD" "$V1890_WORK"
 python3 "$here/negative-v1890.py" "$kit" "$V1890_BUILD" "$V1890_WORK"
 sha256sum "$V1890_BUILD/kcore.dxr" \
-    "$V1890_BUILD/pure-mres-v1612.dxr" "$V1890_WORK/physical.clean"
+    "$V1890_BUILD/pure-mres.dxr" "$V1890_WORK/physical.clean"
 echo 'PASS v1890: source-linked physical pin2, -5, quarantine and real PCLK'

@@ -13,7 +13,7 @@ src="$DAIMOS_REPO/system/kernel/mm/mm_pdp6.s"
     printf '%s\n' '.text' '.equ MM_TYPE_PROCESS,1' \
         '.equ MM_PIN_FIELD,03770000000' '.equ MM_PIN_ONE,010000000' \
         '.globl mm_process_grow_pinned'
-    sed -n '/^mm_process_verify_pinned_v792:$/,/^; AC1=base, AC2=+1\/-1/p' "$src" | sed '$d'
+    sed -n '/^mm_process_verify_pinned:$/,/^; AC1=base, AC2=+1\/-1/p' "$src" | sed '$d'
 } > "$work/production.s"
 run()
 {
@@ -24,7 +24,7 @@ run()
         --timeout 25 --workdir "$work/run-$name" \
         --name "daimos-k01-grow-registers-v1684-$name" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" "$source" \
+        "$self/daimos-test-crt0.s" "$source" \
         "$self/daimos-k01-grow-registers-v1684.s" \
         > "$work/$name.log" 2>&1
 }

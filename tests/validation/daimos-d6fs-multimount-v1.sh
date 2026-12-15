@@ -21,7 +21,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
         --start 1000 --step-limit 1000000 --timeout 15 \
         --workdir "$work/run" --name daimos-d6fs-multimount-v1 \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-d6fs-multimount-v1.s" \
         "$self/pure-d6fs-media-v1927/mount-fixture-v1927.s" \
         "$work/mount.s" >/dev/null

@@ -14,9 +14,9 @@ def prepare(kit, build, probe, work, dxrcheck, objdump):
     source = runpy.run_path(str(kit / "tests/validation/"
                   "pure-k05-source-free-reply-physical-v1893/prepare-v1893.py"))
     core = baseline["symbols"](build / "kcore.map")
-    pure = baseline["symbols"](build / "pure-mres-v1612.map")
-    if "proc_pure_recover_arm_v1902" not in core or \
-            "proc_pure_mres_service_v1612" not in pure:
+    pure = baseline["symbols"](build / "pure-mres.map")
+    if "proc_pure_recover_arm" not in core or \
+            "proc_pure_mres_service" not in pure:
         raise ValueError("v1902 recovery code missing from source-built images")
     init = (build.parent / "user/init-v1614.c").read_text(encoding="ascii")
     if init.count("#define P14_CHILDREN         5U") != 1 or \

@@ -22,16 +22,16 @@ def symbols_from_map(contents):
 
 
 def validate(symbols):
-    start = symbols["d6codec_block_core_v1458"]
+    start = symbols["d6codec_block_core"]
     assert start == 0o62, "block decoder not placed at fixed 000062"
-    assert symbols["d6b_image_start_v1458"] == start, \
+    assert symbols["d6b_image_start"] == start, \
         "decoder image start does not equal entry"
-    assert symbols["d6b_image_end_v1458"] - start == 53, \
+    assert symbols["d6b_image_end"] - start == 53, \
         "decoder core no longer occupies exactly 53 words"
     end = start + 53
-    assert symbols["d6codec_decode_vfs_v1458"] >= end, \
+    assert symbols["d6codec_decode_vfs"] >= end, \
         "VFS adapter overlaps fixed decoder image"
-    assert symbols["d6codec_decode_buffer_v1458"] >= end, \
+    assert symbols["d6codec_decode_buffer"] >= end, \
         "buffer adapter overlaps fixed decoder image"
     assert symbols["__kcore_low_end"] >= end, \
         "KCORE permanent boundary cuts through decoder"
@@ -43,10 +43,10 @@ def validate(symbols):
 
 def negative_controls(symbols):
     cases = (
-        ("moved-fixed-core", "d6codec_block_core_v1458", 0o60),
-        ("expanded-fixed-core", "d6b_image_end_v1458", 0o62 + 54),
-        ("overlapped-vfs", "d6codec_decode_vfs_v1458", 0o70),
-        ("overlapped-buffer", "d6codec_decode_buffer_v1458", 0o70),
+        ("moved-fixed-core", "d6codec_block_core", 0o60),
+        ("expanded-fixed-core", "d6b_image_end", 0o62 + 54),
+        ("overlapped-vfs", "d6codec_decode_vfs", 0o70),
+        ("overlapped-buffer", "d6codec_decode_buffer", 0o70),
     )
     for label, key, replacement in cases:
         candidate = dict(symbols)
@@ -77,8 +77,8 @@ def main():
     validate(symbols)
     print("PASS v1821: linked fixed decoder at 000062, size 53, "
           "VFS %06o, buffer %06o, KCORE boundary %06o" %
-          (symbols["d6codec_decode_vfs_v1458"],
-           symbols["d6codec_decode_buffer_v1458"],
+          (symbols["d6codec_decode_vfs"],
+           symbols["d6codec_decode_buffer"],
            symbols["__kcore_low_end"]))
     negative_controls(symbols)
 

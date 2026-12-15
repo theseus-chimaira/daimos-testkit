@@ -48,7 +48,7 @@ PROBES
 sampler=$!
 cleanup_sampler() { kill "$sampler" 2>/dev/null || true; }
 trap cleanup_sampler EXIT HUP INT TERM
-"$os_testkit/tools/daimos-simh-harness-v4.sh" \
+"$os_testkit/tools/daimos-simh-harness.sh" \
  --daimos-repo "$DAIMOS_REPO" --dofile "$boot" --pty-run "$pty" \
  --login ROOT --probes "$work/probes" --work-dir "$work/run" \
  --markdown-report "$work/report.md" || :

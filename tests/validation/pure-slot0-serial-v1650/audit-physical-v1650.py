@@ -23,7 +23,7 @@ def section(source, first, last):
 def audit(repo, testkit, build, trace):
     root = Path(repo) / "system/kernel"
     kmap = Path(build, "kcore.map").read_text(encoding="ascii")
-    mmap = Path(build, "pure-mres-v1612.map").read_text(encoding="ascii")
+    mmap = Path(build, "pure-mres.map").read_text(encoding="ascii")
     recorded = Path(trace).read_text(encoding="ascii")
     oracle = runpy.run_path(str(Path(testkit) /
         "tests/diagnostics/pure-full-restore-v1638/audit-v1638.py"))
@@ -36,10 +36,10 @@ def audit(repo, testkit, build, trace):
 
     # The loader's original physical address is not a guessed symbol:
     # v1643 verified the exact MRES loaded base and bounded entry opcode.
-    loader = 0o32026 + mres["exec_image_full_bounded_v1391"]
+    loader = 0o32026 + mres["exec_image_full_bounded"]
     assert loader == 0o35252
     idle = names["proc_idle_loop"]
-    idle_end = names["proc_finish_backoff_advance_v885"]
+    idle_end = names["proc_finish_backoff_advance"]
     assert 0 < idle < idle_end < loader
 
     original = recorded.replace("V1643_", "V1638_")
@@ -72,9 +72,9 @@ def audit(repo, testkit, build, trace):
                 in ends if typ in (1, 4) and 2 <= owner <= 7]
 
     sched = (root / "proc/proc_pdp6.s").read_text(encoding="ascii")
-    service = (root / "proc/proc_pure_service_pdp6_v1612.c").read_text(
+    service = (root / "proc/proc_pure_service_pdp6.c").read_text(
         encoding="ascii")
-    full_source = (root / "proc/proc_pure_ram_restore_v1391.c").read_text(
+    full_source = (root / "proc/proc_pure_ram_restore.c").read_text(
         encoding="ascii")
     vfs = (root / "fs/vfs.s").read_text(encoding="ascii")
     tick = section(sched, "proc_sched_tick_idle_check:\n",
@@ -98,8 +98,8 @@ def audit(repo, testkit, build, trace):
     assert idle_source.index("trnn    1,0400") < idle_source.index(
         "pushj   17,proc_swap_service_one")
     assert "proc_current_slot != 0UL" in service
-    assert "proc_pure_ram_restore_v1391(slot," in service
-    assert "exec_image_full_bounded_v1391);" in service
+    assert "proc_pure_ram_restore(slot," in service
+    assert "exec_image_full_bounded);" in service
     items = ("rc = mm_pin(source);",
              "rc = mm_pin(target);",
              "if (loader(backing, target, PROC_UAREA_BASE(p), words))",
@@ -112,9 +112,9 @@ def audit(repo, testkit, build, trace):
         offsets.append(full_source.index(item))
     assert offsets == sorted(offsets)
     unmount = section(vfs, "vfs_unmount:\n",
-                      "vfs_unmount_owner_check_v1523:\n")
-    assert unmount.index("pushj   17,vfs_unmount_owner_check_v1523") < \
-           unmount.index("pushj   17,vfs_dtfs_quiesce_begin_v1562")
+                      "vfs_unmount_owner_check:\n")
+    assert unmount.index("pushj   17,vfs_unmount_owner_check") < \
+           unmount.index("pushj   17,vfs_dtfs_quiesce_begin")
     print("v1650: original 48K MRES loader PC %06o; idle %06o..%06o" %
           (loader, idle, idle_end))
     print("v1650: FULL source %06o..%06o, target %06o..%06o, slot %o pin1" %

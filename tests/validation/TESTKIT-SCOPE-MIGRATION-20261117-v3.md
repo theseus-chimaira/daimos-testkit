@@ -23,7 +23,7 @@ includes the 59 native KCC/DAS/DLINK files and 12 additional native KCC
 preprocessor/parser/optimizer/Makefile and progress assertions.
 
 All eight relocated bounded OS host checks are callable through
-`make test-daimos-migrated-os-host-v1`; the guest/boot cases are
+`make test-daimos-migrated-os-host`; the guest/boot cases are
 **explicitly opt-in** via the following Makefile targets:
 
 * `test-daimos-aap-stage1-v1`

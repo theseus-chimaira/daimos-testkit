@@ -25,14 +25,14 @@ def leaf(start,stop):
 source=(
     '.text\n.globl vfs_mount_found\n'
     '.globl vfs_unmount_after_prepare\n'
-    '.globl vfs_dtfs_aux_empty_v1560\n'
+    '.globl vfs_dtfs_aux_empty\n'
     +leaf('vfs_mount_found:\n','; Publish one validated slot')
     +leaf('vfs_mount_publish_slot:\n','; int vfs_remount(node)')
     +leaf('vfs_unmount_after_prepare:\n','; Retire exactly one unmounted slot')
     +leaf('vfs_unmount_fail:\n','; AC1=public mount ID.')
-    +leaf('vfs_dtfs_owner_aux_v20261210_15:\n','; v1562: mount-owner')
+    +leaf('vfs_dtfs_owner_aux:\n','; v1562: mount-owner')
 )
-assert source.count('pushj   17,vfs_dtfs_aux_empty_v1560')==2
+assert source.count('pushj   17,vfs_dtfs_aux_empty')==2
 assert 'move    2,(17)\n        movei   1,1(2)' in source
 assert source.count('move    3,-1(17)               ; saved mounted root')==1
 
@@ -67,12 +67,12 @@ for title,*values in cases:
 
 mutants=(
     ('mount-bypass-retained-owner',
-     'pushj   17,vfs_dtfs_aux_empty_v1560\n'
+     'pushj   17,vfs_dtfs_aux_empty\n'
      '        move    6,1                     ; preserve status across pop',
      'setz    1, ; owner lost on mount\n'
      '        move    6,1'),
     ('unmount-bypass-retained-owner',
-     'pushj   17,vfs_dtfs_aux_empty_v1560\n'
+     'pushj   17,vfs_dtfs_aux_empty\n'
      '        jumpn   1,vfs_unmount_fail',
      'setz    1, ; owner lost on unmount\n'
      '        jumpn   1,vfs_unmount_fail'),
@@ -101,7 +101,7 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 230000 --timeout 18 \
         --workdir "$work/run-$label" --name "dtfs-aux-lifecycle-$label-v1560" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-aux-lifecycle-v1560.s" \
         "$work/cases-v1560.s" "$source" > "$work/$label.log" 2>&1
 }

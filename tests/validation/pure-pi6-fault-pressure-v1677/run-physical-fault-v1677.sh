@@ -18,18 +18,18 @@ v1673="$kit/tests/validation/pure-runtime-reclaim-v1673"
 work=${V1677_WORK_DIR:-$(mktemp -d "$TMPDIR/daimos-v1677-physical-fault.XXXXXX")}
 mkdir -p "$work"
 for f in "$V1677_BUILD/kcore.map" \
-         "$V1677_BUILD/pure-mres-v1612.map" \
-         "$V1677_BUILD/pure-mres-v1612.dxr" \
+         "$V1677_BUILD/pure-mres.map" \
+         "$V1677_BUILD/pure-mres.dxr" \
          "$V1677_BUILD/boot.ini" \
          "$V1677_FIXTURE/v1673-test-init.map"; do
     test -s "$f" || { echo "Missing v1677 source file: $f" >&2; exit 1; }
 done
 grep -q '^v1677_fault_return_count[[:space:]]' \
-    "$V1677_BUILD/pure-mres-v1612.map" || {
+    "$V1677_BUILD/pure-mres.map" || {
     echo 'FAIL v1677: PURE test-only fault counter absent' >&2
     exit 1
 }
-V1677_PURE_MAP="$V1677_BUILD/pure-mres-v1612.map" \
+V1677_PURE_MAP="$V1677_BUILD/pure-mres.map" \
 V1673_ONLY_VARIANT="$V1677_VARIANT" \
 V1673_WORK_DIR="$work" \
 V1673_GENERAL_BUILD="$V1677_BUILD" \
@@ -43,10 +43,10 @@ KEEP_TEST=1 sh "$v1673/run-physical-v1673.sh"
 variant=$V1677_VARIANT
 python3 "$here/verify-fault-v1677.py" \
     "$work/$variant-48-console.clean" "$V1677_BUILD/kcore.map" \
-    "$V1677_BUILD/pure-mres-v1612.map"
+    "$V1677_BUILD/pure-mres.map"
 python3 "$here/test-fault-negative-v1677.py" \
     "$work/$variant-48-console.clean" "$V1677_BUILD/kcore.map" \
-    "$V1677_BUILD/pure-mres-v1612.map" "$work/unsafe-witness-v1677"
+    "$V1677_BUILD/pure-mres.map" "$work/unsafe-witness-v1677"
 if [ "${V1677_FAST:-0}" = 1 ]; then
     echo "PASS v1677: $variant physical A/B/C and real MRES fault witness"
     echo "v1677 scoped no-write-watch evidence: $work"

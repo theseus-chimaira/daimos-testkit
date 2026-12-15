@@ -191,7 +191,7 @@ end
 EOF
 
 echo 'V1373 PHASE 5: native PDP-6 current compiler output vs independent host'
-if ! sh "$testkit/tools/daimos-simh-harness-v4.sh" \
+if ! sh "$testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$daimos" --dofile "$work/boot-v1373.simh" \
     --pty-run "$v1370/pty-run-v1370" --login ROOT \
     --probes "$work/probes-v1373" --isolate-media \

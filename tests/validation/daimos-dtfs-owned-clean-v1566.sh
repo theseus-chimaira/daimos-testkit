@@ -14,25 +14,25 @@ python3 - "$DAIMOS_REPO" "$self" "$work" <<'PY'
 from pathlib import Path
 import sys
 repo,self,work=(Path(s) for s in sys.argv[1:])
-source=(repo/'system/kernel/fs/dtfs_intent_owned_arm_v1552.s').read_text()
+source=(repo/'system/kernel/fs/dtfs_intent_owned_arm.s').read_text()
 fixture=(self/'daimos-dtfs-owned-scratch-v1552.s').read_text()
-assert fixture.count('pushj   17,dtfs_intent_owned_arm_v1552') == 1
-assert fixture.count('dtfs_intent_arm_v1551:\n') == 1
-assert fixture.count('dtfs_intent_clean_v1566:\n') == 1
-assert fixture.count('dtfs_mark_unit_suspect_v1522:\n') == 1
-fixture=fixture.replace('dtfs_intent_owned_arm_v1552',
-                        'dtfs_intent_owned_clean_v1566')
-fixture=fixture.replace('dtfs_intent_arm_v1551:\n',
+assert fixture.count('pushj   17,dtfs_intent_owned_arm') == 1
+assert fixture.count('dtfs_intent_arm:\n') == 1
+assert fixture.count('dtfs_intent_clean:\n') == 1
+assert fixture.count('dtfs_mark_unit_suspect:\n') == 1
+fixture=fixture.replace('dtfs_intent_owned_arm',
+                        'dtfs_intent_owned_clean')
+fixture=fixture.replace('dtfs_intent_arm:\n',
                         'test_clean_stub_swap_v1566:\n',1)
-fixture=fixture.replace('dtfs_intent_clean_v1566:\n',
-                        'dtfs_intent_arm_v1551:\n',1)
+fixture=fixture.replace('dtfs_intent_clean:\n',
+                        'dtfs_intent_arm:\n',1)
 fixture=fixture.replace('test_clean_stub_swap_v1566:\n',
-                        'dtfs_intent_clean_v1566:\n',1)
-old=('dtfs_mark_unit_suspect_v1522:\n'
+                        'dtfs_intent_clean:\n',1)
+old=('dtfs_mark_unit_suspect:\n'
      '        seto    1,\n'
      '        popj    17,')
 assert fixture.count(old)==1
-fixture=fixture.replace(old, '''dtfs_mark_unit_suspect_v1522:
+fixture=fixture.replace(old, '''dtfs_mark_unit_suspect:
         caie    1,2
         jrst    bad_mm_call_v1552
         caie    2,0400000
@@ -67,7 +67,7 @@ mutants = (
      'movei   5,2                     ; final DIRTY -> CLEAN',
      'setz    5,                      ; calls ARM instead'),
     ('skip-pre-io-poison',
-     'pushj   17,dtfs_mark_unit_suspect_v1522',
+     'pushj   17,dtfs_mark_unit_suspect',
      'move    1,1                   ; no uncertainty marker'),
     ('skip-mm-pin', 'pushj   17,mm_pin',
      'setz    1,                      ; forgot physical pin'),
@@ -76,8 +76,8 @@ mutants = (
     ('skip-mm-free', 'pushj   17,mm_free',
      'setz    1,                      ; forgot physical free'),
     ('forget-retained-MM',
-     'dtfs_owned_arm_release_fail_v1552:\n',
-     'dtfs_owned_arm_release_fail_v1552:\n'
+     'dtfs_owned_arm_release_fail:\n',
+     'dtfs_owned_arm_release_fail:\n'
      '        setzm   (013) ; lost leaked physical scratch\n'),
     ('skip-existing-owner',
      'skipn   (013)                   ; prevent overwriting a leaked owner',
@@ -97,11 +97,11 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 240000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-owned-clean-$label-v1566" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$work/owned-clean-fixture-v1566.s" \
         "$source" > "$work/$label.log" 2>&1
 }
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm_v1552.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_owned_arm.s"; then
     tail -85 "$work/baseline.log" >&2
     echo 'FAIL v1566: real pinned MM CLEAN lease' >&2
     exit 1

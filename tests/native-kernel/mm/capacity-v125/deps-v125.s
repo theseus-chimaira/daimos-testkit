@@ -39,6 +39,10 @@ mach_pi_restore:
 .globl reclaim_enabled
 .globl reclaim_base
 .globl mm_extents
+.globl proc_current_slot
+; Standalone MM has no active process. Supply the actual external
+; scheduler state word required by the production compaction path.
+proc_current_slot: .block 1
 ; Production KINIT reserves this array outside linked KCORE. The
 ; standalone native test must provide its own 32-entry backing store.
 mm_extents: .block 0100

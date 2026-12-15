@@ -10,12 +10,12 @@ export TMPDIR PDP10_PREFIX
 testkit=$(CDPATH= cd -- "$(dirname "$0")/../../.." && pwd)
 work=$(mktemp -d "$TMPDIR/pure-dtfs-media-v1925.XXXXXX")
 trap 'echo "v1925 evidence: $work"' EXIT
-include="-I$DAIMOS_REPO/system/kernel/proc -I$DAIMOS_REPO/system/kernel/core -I$DAIMOS_REPO/system/kernel/mm -I$DAIMOS_REPO/system/kernel/fs -I$DAIMOS_REPO/system/kernel/storage -I$DAIMOS_REPO/system/kernel/modules -I$DAIMOS_REPO/system/kernel/drivers -I$PDP10_PREFIX/include -I$testkit/tests/validation/pure-ram-lifecycle-v1377 -I$testkit/tests/validation/pure-ram-registryfree-v1379 -I$testkit/tests/validation/pure-ram-inplace-v1381"
-for src in proc_pure_ram_v1381 proc_pure_restore_v1384 proc_pure_ram_restore_v1391; do
+include="-I$DAIMOS_REPO/system/kernel/proc -I$DAIMOS_REPO/system/kernel/core -I$DAIMOS_REPO/system/kernel/mm -I$DAIMOS_REPO/system/kernel/fs -I$DAIMOS_REPO/system/kernel/storage -I$DAIMOS_REPO/system/kernel/modules -I$DAIMOS_REPO/system/kernel/drivers -I$PDP10_PREFIX/include -I$testkit/tests/validation/pure-ram-lifecycle -I$testkit/tests/validation/pure-ram-registryfree -I$testkit/tests/validation/pure-ram-inplace"
+for src in proc_pure_ram proc_pure_restore proc_pure_ram_restore; do
     case "$src" in
-        proc_pure_ram_v1381) flag=DAIMOS_SWAPLESS_PURE_RAM_V1381 ;;
-        proc_pure_restore_v1384) flag=DAIMOS_SWAPLESS_PREFIX_V1384 ;;
-        *) flag=DAIMOS_PURE_FULL_V1391 ;;
+        proc_pure_ram) flag=DAIMOS_SWAPLESS_PURE_RAM ;;
+        proc_pure_restore) flag=DAIMOS_SWAPLESS_PREFIX ;;
+        *) flag=DAIMOS_PURE_FULL ;;
     esac
     "$KCC_BIN_V1392" -Pgnu99 -O -x=pdp6 -m=gas \
         -D"$flag"=1 $include \
@@ -23,7 +23,7 @@ for src in proc_pure_ram_v1381 proc_pure_restore_v1384 proc_pure_ram_restore_v13
         -o "$work/$src.s"
 done
 {
-    cat "$testkit/tests/validation/pure-ram-prefix-v1384/test-native-v1384.c"
+    cat "$testkit/tests/validation/pure-ram-prefix/test-prefix.c"
     cat "$(dirname "$0")/test-bridge-v1925.c"
 } > "$work/test.c"
 "$KCC_BIN_V1392" -Pgnu99 -O -x=pdp6 -m=gas \
@@ -48,9 +48,9 @@ done
 # as in the already accepted v1487 native DXR suite.
 cat > "$work/codec-alias-v1608.s" <<'ASM'
         .text
-        .globl d6codec_decode_vfs_v1458
+        .globl d6codec_decode_vfs
         .globl d6lz36_decode_vfs
-d6codec_decode_vfs_v1458:
+d6codec_decode_vfs:
         jrst    d6lz36_decode_vfs
 ASM
 run_guest() {
@@ -61,28 +61,28 @@ run_guest() {
     --exec-mode go --start 1000 --timeout 30 \
     --workdir "$work/$name" --name "$name" \
     --expect __test_exit=0 \
-    "$testkit/tests/validation/daimos-test-crt0-v1.s" \
+    "$testkit/tests/validation/daimos-test-crt0.s" \
     "$(dirname "$0")/provider-bridge-v1925.s" \
     "$image" \
-    "$work/proc_pure_ram_v1381.s" \
-    "$work/proc_pure_restore_v1384.s" \
-    "$work/proc_pure_ram_restore_v1391.s" \
-    "$DAIMOS_REPO/system/kernel/mm/mm_pure_rebase_v1381.s" \
-    "$DAIMOS_REPO/system/kernel/mm/mm_pure_expand_v1384.s" \
-    "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime_v30.s" \
+    "$work/proc_pure_ram.s" \
+    "$work/proc_pure_restore.s" \
+    "$work/proc_pure_ram_restore.s" \
+    "$DAIMOS_REPO/system/kernel/mm/mm_pure_rebase.s" \
+    "$DAIMOS_REPO/system/kernel/mm/mm_pure_expand.s" \
+    "$DAIMOS_REPO/system/kernel/proc/proc_storage_runtime.s" \
     "$DAIMOS_REPO/system/kernel/drivers/device_state.s" \
     "$unpack" \
     "$work/codec-alias-v1608.s" \
     "$work/test-native-v1390.s"
 
 }
-run_guest pure-dtfs-media-v1925 "$DAIMOS_REPO/system/kernel/proc/exec_image_common_v1386.s" "$work/unpack-backing-v1390.s"
-python3 - "$DAIMOS_REPO/system/kernel/proc/exec_image_common_v1386.s" "$work" <<'PY'
+run_guest pure-dtfs-media-v1925 "$DAIMOS_REPO/system/kernel/proc/exec_image_common.s" "$work/unpack-backing-v1390.s"
+python3 - "$DAIMOS_REPO/system/kernel/proc/exec_image_common.s" "$work" <<'PY'
 from pathlib import Path
 import sys
 p, work = map(Path, sys.argv[1:])
 s = p.read_text()
-for name, old in [('skip-first','        pushj   17,ei_bridge_media_v1925\n        jumpn   1,ei_bridge_bad_v1386\n'),('skip-last','        pushj   17,ei_bridge_media_v1925\n        jumpn   1,ei_bridge_return_v1386\n')]:
+for name, old in [('skip-first','        pushj   17,ei_bridge_media\n        jumpn   1,ei_bridge_bad\n'),('skip-last','        pushj   17,ei_bridge_media\n        jumpn   1,ei_bridge_return\n')]:
     assert s.count(old)==1
     (work/(name+'.s')).write_text(s.replace(old,'',1))
 PY

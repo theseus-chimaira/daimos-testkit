@@ -120,7 +120,7 @@ static void das_wait_sleep_v109(unsigned slot)
 }
 """
 for k,n in [('READCHAR','dsys_readchar'),('WAIT','dsys_wait'),
-            ('READWORDS','dsys_read_words'),('LINE','dsh_transient_v43')]:
+            ('READWORDS','dsys_read_words'),('LINE','dsh_transient')]:
     helper=re.sub(r'\b'+k+r'\b','0%oU'%m[n],helper)
 s=s.replace(needle,helper+'\n'+needle)
 needle='das_obs_heap_v105(o,slot,sp,words);'
@@ -135,6 +135,6 @@ s=s.replace(needle,'o->active = 0;\n        das_wait_v109[slot].pending=0;\n    
 dest=work/'observer/kx10_cpu-observer-v109.c'
 dest.write_text(s)
 (work/'observer/identity.txt').write_text((old/'observer/identity.txt').read_text()+
-    'wait sample: readchar=%06o wait=%06o readwords=%06o line=%06o\n'%tuple(m[n] for n in ('dsys_readchar','dsys_wait','dsys_read_words','dsh_transient_v43')))
+    'wait sample: readchar=%06o wait=%06o readwords=%06o line=%06o\n'%tuple(m[n] for n in ('dsys_readchar','dsys_wait','dsys_read_words','dsh_transient')))
 cmd=(old/'observer/command.sh').read_text().replace(str(src),str(dest)).replace(str(old/'observer/bin/pdp6'),str(work/'observer/bin/pdp6'))
 (work/'observer/command.sh').write_text(cmd)

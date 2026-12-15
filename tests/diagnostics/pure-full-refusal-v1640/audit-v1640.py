@@ -21,9 +21,9 @@ def audit(kcore_map, mres_map, mres_dxrcheck, trace, guest,
                                 ("symbols", "stage", "dxr_words"))
     syms, mres = symbols(kcore_map), symbols(mres_map)
     base = 0o32026
-    assert mres["proc_pure_ram_restore_v1391"] == 0o2207
+    assert mres["proc_pure_ram_restore"] == 0o2207
     assert mres["mm_alloc_aligned_noreclaim"] == 0o1461
-    assert mres["exec_image_full_bounded_v1391"] == 0o3224
+    assert mres["exec_image_full_bounded"] == 0o3224
     locations = {"alloc": base + 0o2310,
                  "rollback": base + 0o433,
                  "loader": base + 0o3224}

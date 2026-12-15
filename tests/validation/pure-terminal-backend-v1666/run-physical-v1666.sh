@@ -41,17 +41,17 @@ fi
 
 test -s "$boot/boot.ini"
 test -s "$boot/kinit.dxr"
-test -s "$boot/purev1612-mres.dobj"
+test -s "$boot/pure-mres.dobj"
 for n in 0 1 2; do
     test -s "$boot/media/dtc$n.tap"
 done
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
+grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
 # v1666 moved RAW owner teardown out of fixed KCORE: GCC 024076.
 grep -q '^__kcore_low_end[[:space:]]*024076' "$boot/kcore.map"
-grep -q '^proc_swap_term_v1666[[:space:]]' "$boot/kcore.map"
-grep -q '^pdp6_pure_detach_v1609[[:space:]]' \
-    "$boot/pure-mres-v1612.map"
-if grep -q '^pdp6_pure_detach_v1609[[:space:]]' "$boot/kcore.map"; then
+grep -q '^proc_swap_term[[:space:]]' "$boot/kcore.map"
+grep -q '^pdp6_pure_detach[[:space:]]' \
+    "$boot/pure-mres.map"
+if grep -q '^pdp6_pure_detach[[:space:]]' "$boot/kcore.map"; then
     echo 'FAIL v1666: RAW terminal scanner still linked in KCORE' >&2
     exit 1
 fi

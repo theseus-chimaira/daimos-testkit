@@ -6,13 +6,13 @@ main:
  movei 1,01234
  movem 1,__b_uarea+0506
  movei 1,__records_req
- pushj 17,proc_swap_exchange_records_v786
+ pushj 17,proc_swap_exchange_records
  jumpn 1,fail
  movei 1,__account_req
- pushj 17,proc_swap_exchange_account_v787
+ pushj 17,proc_swap_exchange_account
  jumpn 1,fail
  movei 1,__publish_req
- pushj 17,proc_swap_exchange_publish_v788
+ pushj 17,proc_swap_exchange_publish
  jumpn 1,fail
  hrrz 1,__a+1
  jumpn 1,fail
@@ -46,11 +46,11 @@ metadata_backing_ok_v1241:
  jrst fail
  movei 1,1
  movei 2,1
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  movei 1,2
  setz 2,
- pushj 17,proc_storage_expect_v30
+ pushj 17,proc_storage_expect
  jumpn 1,fail
  setz 1,
  jrst done
@@ -66,8 +66,8 @@ mm_unpin:
 backstore_free:
  setz 1,
  popj 17,
-.globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+.globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
  halt .
 .data
 __records_req: .word __a
@@ -95,8 +95,8 @@ __a_record: .word 01234
 __b_record: .word 010,,2
 .globl proc_swap_blocks_used
 proc_swap_blocks_used: .word 4
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes
  .word 4
 __modes: .word 020
 .bss

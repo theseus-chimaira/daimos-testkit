@@ -40,7 +40,7 @@ def verify(kit, build, work):
     ini = (work/"physical.ini").read_text(encoding="ascii")
     if hashlib.sha256((build/"kcore.dxr").read_bytes()).hexdigest() != \
             "a201a7fdcf481b436b06694e5dd55c9367036ebd9f64c630486f854b1a4f89be" or \
-            hashlib.sha256((build/"pure-mres-v1612.dxr").read_bytes()).hexdigest() != \
+            hashlib.sha256((build/"pure-mres.dxr").read_bytes()).hexdigest() != \
             "09f65d0ca272986b462c63580eae3c4006490004cd060529ce40f10a55949351":
         raise ValueError("original fixed KCORE/PURE escrow binaries changed")
     if e["source_meta"] != core["mm_extents"]+0o37 or \

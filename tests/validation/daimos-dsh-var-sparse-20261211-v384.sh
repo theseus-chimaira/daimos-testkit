@@ -20,8 +20,8 @@ for emu in simh aap; do
     p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode step \
         --step-limit 15000000 --start 1000 --timeout 90 \
         --workdir "$work/$emu" --name "dsh_sparse_v$version" --expect __test_exit=0 \
-        "$here/daimos-test-crt0-v1.s" "$work/test.s" "$work/vars.s" \
-        "$lib/dsh_s6_pdp6_v20.s" > "$work/$emu.log" 2>&1 || { cat "$work/$emu.log"; exit 1; }
+        "$here/daimos-test-crt0.s" "$work/test.s" "$work/vars.s" \
+        "$lib/dsh_s6_pdp6.s" > "$work/$emu.log" 2>&1 || { cat "$work/$emu.log"; exit 1; }
     cat "$work/$emu.log"
 done
 printf 'Evidence: %s\n' "$work"

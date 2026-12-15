@@ -1,13 +1,13 @@
 #include "dsh.h"
 #include "syscall.h"
-extern int dsh_append_env_record_v65(kword_t *,unsigned int,
+extern int dsh_append_env_record(kword_t *,unsigned int,
     unsigned int *,const struct dsh_var *);
 kword_t __test_exit;
 static kword_t block[194],payload[22];
 static struct dsh_s6 a,b;
 static struct dsh_var v;
 
-extern int dsh_append_record_v65(kword_t *,unsigned int,
+extern int dsh_append_record(kword_t *,unsigned int,
     unsigned int *,const kword_t *);
 extern int dsh_append_path_v65(kword_t *,unsigned int,
     unsigned int *,const struct dsh_s6 *);
@@ -26,7 +26,7 @@ static int test_records(void)
                 for(cap=0;cap<=n;++cap) {
                         for(j=0;j<194U;++j)block[j]=076543UL;
                         used=0;
-                        rc=dsh_append_record_v65(block+1,cap,&used,record);
+                        rc=dsh_append_record(block+1,cap,&used,record);
                         if(rc || used!=n)return 10;
                         if(block[0]!=076543UL)return 11;
                         for(j=0;j<193U;++j)
@@ -34,7 +34,7 @@ static int test_records(void)
                                     ((cap==n && j<n)?record[j]:076543UL))return 12;
                 }
                 used=193U-n;
-                if(dsh_append_record_v65(block,192U,&used,record)!=-1 ||
+                if(dsh_append_record(block,192U,&used,record)!=-1 ||
                     used!=193U-n)return 13;
                 a.len=len;
                 for(i=1;i<n;++i)a.words[i-1U]=record[i];
@@ -46,9 +46,9 @@ static int test_records(void)
                 for(i=0;i<n;++i)if(block[193U-n+i]!=record[i])return 15;
         }
         record[0]=67U;used=0;
-        if(dsh_append_record_v65(block,192U,&used,record)!=-1 || used)return 16;
+        if(dsh_append_record(block,192U,&used,record)!=-1 || used)return 16;
         record[0]=1UL<<35U;
-        if(dsh_append_record_v65(block,192U,&used,record)!=-1 || used)return 17;
+        if(dsh_append_record(block,192U,&used,record)!=-1 || used)return 17;
         return 0;
 }
 
@@ -74,7 +74,7 @@ int main(void)
                 len=nl+1U+vl;n=1U+(len+5U)/6U;
                 used=192U-n;
                 for(i=0;i<194U;++i)block[i]=012345UL;
-                rc=dsh_append_env_record_v65(block+1,192U,&used,&v);
+                rc=dsh_append_env_record(block+1,192U,&used,&v);
                 if(len>102U) {
                         if(rc!=-1 || used!=192U-n)return 1;
                         continue;
@@ -90,7 +90,7 @@ int main(void)
                             !=(kword_t)(ch-040))return 3;
                 }
                 used=193U-n;
-                if(dsh_append_env_record_v65(block+1,192U,&used,&v)!=-1 ||
+                if(dsh_append_env_record(block+1,192U,&used,&v)!=-1 ||
                     used!=193U-n)return 4;
                 /* Count-only mode must never touch even the first word.
                  * Check every capacity for representative boundary pairs. */
@@ -98,7 +98,7 @@ int main(void)
                         for(cap=0;cap<n;++cap) {
                                 for(k=0;k<194U;++k)block[k]=012345UL;
                                 used=0;
-                                if(dsh_append_env_record_v65(block+1,cap,&used,&v) ||
+                                if(dsh_append_env_record(block+1,cap,&used,&v) ||
                                     used!=n)return 5;
                                 for(k=0;k<194U;++k)if(block[k]!=012345UL)return 6;
                         }
@@ -109,7 +109,7 @@ int main(void)
                 v.meta=i==0U?0UL:((kword_t)65U<<(i==1U?
                     DSH_VAR_NAME_SHIFT:DSH_VAR_VALUE_SHIFT))|(kword_t)payload;
                 used=0;
-                if(dsh_append_env_record_v65(block,192U,&used,&v)!=-1 || used)return 7;
+                if(dsh_append_env_record(block,192U,&used,&v)!=-1 || used)return 7;
         }
         return test_records();
 }

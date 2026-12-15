@@ -76,9 +76,9 @@ daimos_sess_fail_done_v1729:
 daimos_foreign_done_v1729:
         ; Once a fatal event is pending''')
     patch('proc/proc_pdp6.s',
-          '''proc_event_fatal_other_defer_term_v926:
+          '''proc_event_fatal_other_defer_term:
         hlrz    1,(012)''',
-          '''proc_event_fatal_other_defer_term_v926:
+          '''proc_event_fatal_other_defer_term:
         move    4,010
         caie    4,4
         jrst    daimos_defer_done_v1729
@@ -86,9 +86,9 @@ daimos_foreign_done_v1729:
 daimos_defer_done_v1729:
         hlrz    1,(012)''')
     patch('proc/proc_pdp6.s',
-          '''proc_event_fatal_other_close_fail_v867:
+          '''proc_event_fatal_other_close_fail:
         pop     17,012''',
-          '''proc_event_fatal_other_close_fail_v867:
+          '''proc_event_fatal_other_close_fail:
         move    4,010
         caie    4,4
         jrst    daimos_closefail_done_v1729
@@ -96,9 +96,9 @@ daimos_defer_done_v1729:
 daimos_closefail_done_v1729:
         pop     17,012''')
     patch('fs/file_runtime.s',
-          '''file_close_all_at_v865:
+          '''file_close_all_at:
         push    17,010''',
-          '''file_close_all_at_v865:
+          '''file_close_all_at:
         aos     daimos_fdclose_v1729
         push    17,010''')
 
@@ -185,9 +185,9 @@ daimos_exec_load_done_v1729:
         move    16,1''')
 
     patch('proc/proc_pdp6.s',
-          '''proc_fatal_close_current_v879:
+          '''proc_fatal_close_current:
         ; User APR and EXEC fatal traps require a live current u-area.''',
-          '''proc_fatal_close_current_v879:
+          '''proc_fatal_close_current:
         move    4,proc_current_slot
         caie    4,5
         jrst    daimos_exec_fatal_done_v1729

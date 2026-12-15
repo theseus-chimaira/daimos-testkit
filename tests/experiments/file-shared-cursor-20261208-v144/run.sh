@@ -19,11 +19,11 @@ s=s.replace('vfs_readchar:\n','').replace('vfs_writechar:\n','').replace('vfs_st
 s=s.replace('vfs_sync:\n        setz    1,','vfs_sync:\n        skipn   file_test_sync_fail\n        jrst    kret_zero\n        seto    1,')
 s+='''
 .text
-.globl vfs_dtfs_poisoned_slot_v1531
-.globl vfs_dtfs_owner_admit_v1562
-vfs_dtfs_poisoned_slot_v1531:
+.globl vfs_dtfs_poisoned_slot
+.globl vfs_dtfs_owner_admit
+vfs_dtfs_poisoned_slot:
  jrst kret_neg1
-vfs_dtfs_owner_admit_v1562:
+vfs_dtfs_owner_admit:
  jrst kret_zero
 vfs_readchar:
  movei 4,0102

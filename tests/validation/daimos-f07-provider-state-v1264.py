@@ -40,7 +40,7 @@ def validate_f07(text):
         'jrst    daimos_test_gateway_done_v1264',
         'daimos_test_gateway_sleep_v1264:',
         'caie    7,0300000            ; SLEEP',
-        'caie    7,fs_provider_wait_event_v917',
+        'caie    7,fs_provider_wait_event',
         'daimos_test_gateway_done_v1264:',
         'caie    7,daimos_test_hold_event_v1150',
     )
@@ -60,12 +60,12 @@ def main():
             raise AssertionError('strict v1150 unexpectedly relaxed')
         if 'caie    7,0300000            ; SLEEP' not in strict:
             raise AssertionError('strict v1150 lost sleep check')
-        if 'caie    7,fs_provider_wait_event_v917' not in strict:
+        if 'caie    7,fs_provider_wait_event' not in strict:
             raise AssertionError('strict v1150 lost event check')
         for line in ('caie    7,0200000            ; RUN',
                      'jrst    daimos_test_gateway_done_v1264',
                      'caie    7,0300000            ; SLEEP',
-                     'caie    7,fs_provider_wait_event_v917',
+                     'caie    7,fs_provider_wait_event',
                      'caie    7,daimos_test_hold_event_v1150',
                      'setom   daimos_test_error_v1150'):
             altered = f07.replace(line, '; removed guard', 1)

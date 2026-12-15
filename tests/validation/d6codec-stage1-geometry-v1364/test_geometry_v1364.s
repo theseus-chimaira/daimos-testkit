@@ -1,41 +1,41 @@
 /* Physical memory geometry: original KINIT header lengths in 18-bit halves. */
         .text
         .globl main
-        .globl d6stage_geometry_v1364
+        .globl d6stage_geometry
 main:
         ; Normal 32K compressed image.
         movei 1,1
         movei 2,2
         move 3,[0100000]
         movei 4,0400
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         jumpn 0,fail1
         ; Exactly enough KINIT output plus stack reserve.
         move 1,[047400]
         setz 2,
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         jumpn 0,fail2
         ; A single additional output word would violate stack reserve.
         move 1,[047401]
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         camn 0,[-1]
         jrst check_stage_max
         jrst fail3
 check_stage_max:
         movei 1,1
         move 2,[047777]
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         jumpn 0,fail4
         ; One additional compressed word exceeds the actual 32K core.
         move 2,[050000]
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         camn 0,[-1]
         jrst check_zero_input
         jrst fail5
 check_zero_input:
         setz 1,
         setz 2,
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         camn 0,[-1]
         jrst check_full_profile
         jrst fail6
@@ -44,10 +44,10 @@ check_full_profile:
         movei 1,1
         move 2,[0747777]
         move 3,[01000000]
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         jumpn 0,fail7
         move 2,[0750000]
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         camn 0,[-1]
         jrst verify_registers
         jrst fail8
@@ -57,7 +57,7 @@ verify_registers:
         movei 2,2
         move 3,[01000000]
         movei 4,0400
-        pushj 17,d6stage_geometry_v1364
+        pushj 17,d6stage_geometry
         jumpn 0,fail9
         caie 1,1
         jrst fail9

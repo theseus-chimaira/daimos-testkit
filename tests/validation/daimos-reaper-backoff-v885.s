@@ -5,17 +5,17 @@ main:
  hrli 17,-0400
  ; Each failed service round doubles a shared retry interval.
  move 1,[0400020,,0377]
- movem 1,proc_finish_last_tick_v881
+ movem 1,proc_finish_last_tick
  movei 6,040
  movei 7,5
 loop:
- pushj 17,proc_finish_backoff_advance_v885
- hlrz 2,proc_finish_last_tick_v881
+ pushj 17,proc_finish_backoff_advance
+ hlrz 2,proc_finish_last_tick
  move 3,6
  iori 3,0400000
  came 2,3
  jrst fail_1
- move 2,proc_finish_last_tick_v881
+ move 2,proc_finish_last_tick
  andi 2,0177777
  caie 2,0377
  jrst fail_2
@@ -26,38 +26,38 @@ loop:
  movem 6,__cap
  movei 7,4
 cap_loop:
- pushj 17,proc_finish_backoff_advance_v885
- hlrz 2,proc_finish_last_tick_v881
+ pushj 17,proc_finish_backoff_advance
+ hlrz 2,proc_finish_last_tick
  caie 2,0401000
  jrst fail_3
  sojg 7,cap_loop
  ; On success the pending high bit disappears.  A service pass
  ; must clear all stale interval bits, but preserve timer epoch.
  movsi 2,0400000
- andcam 2,proc_finish_last_tick_v881
- pushj 17,proc_finish_backoff_advance_v885
- hlrz 2,proc_finish_last_tick_v881
+ andcam 2,proc_finish_last_tick
+ pushj 17,proc_finish_backoff_advance
+ hlrz 2,proc_finish_last_tick
  jumpe 2,check_epoch
  jrst fail_4
 check_epoch:
- hrrz 2,proc_finish_last_tick_v881
+ hrrz 2,proc_finish_last_tick
  caie 2,0377
  jrst fail_5
  ; A newly pending owner is allowed to start back at 020 ticks.
  move 2,[0400020,,01234]
- movem 2,proc_finish_last_tick_v881
- pushj 17,proc_finish_backoff_advance_v885
- hlrz 2,proc_finish_last_tick_v881
+ movem 2,proc_finish_last_tick
+ pushj 17,proc_finish_backoff_advance
+ hlrz 2,proc_finish_last_tick
  caie 2,0400040
  jrst fail_6
  ; A freshly deferred process resets an old saturated shared delay.
  ; A *repeated* MM failure on the same owner must retain that delay.
  move 2,[0401000,,0377]
- movem 2,proc_finish_last_tick_v881
+ movem 2,proc_finish_last_tick
  movei 12,__ptable
  movei 11,012345
- pushj 17,proc_finish_defer_uarea_v881
- hlrz 2,proc_finish_last_tick_v881
+ pushj 17,proc_finish_defer_uarea
+ hlrz 2,proc_finish_last_tick
  caie 2,0400020
  jrst fail_7
  move 2,__uarea+067
@@ -69,9 +69,9 @@ check_saved_status:
  caie 2,012345
  jrst fail_9
  move 2,[0401000,,0377]
- movem 2,proc_finish_last_tick_v881
- pushj 17,proc_finish_defer_uarea_v881
- hlrz 2,proc_finish_last_tick_v881
+ movem 2,proc_finish_last_tick
+ pushj 17,proc_finish_defer_uarea
+ hlrz 2,proc_finish_last_tick
  caie 2,0401000
  jrst fail_10
 pass: setz 1,
@@ -101,8 +101,8 @@ done: movem 1,__test_exit
 proc_finish_fail:
  popj 17,
 .data
-.globl proc_finish_last_tick_v881
-proc_finish_last_tick_v881: .word 0
+.globl proc_finish_last_tick
+proc_finish_last_tick: .word 0
 __cap: .word 0
 __ptable: .word __uarea,,0400000
 .bss

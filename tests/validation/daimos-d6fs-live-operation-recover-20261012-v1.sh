@@ -25,7 +25,7 @@ contains (HALT
 not_contains OPERATION-CUT-NOT-TRIGGERED
 end
 PROBES
-"$self/../../tools/daimos-simh-harness-v6.sh" --daimos-repo "$DAIMOS_REPO" \
+"$self/../../tools/daimos-simh-harness-snapshot.sh" --daimos-repo "$DAIMOS_REPO" \
     --dofile "$image" --pty-run "$pty_run" --login ROOT \
     --probes "$work/cut.probes" --work-dir "$work/cut-simh" \
     --boot-timeout 120 --timeout 25
@@ -74,7 +74,7 @@ command HALT
 terminal eof
 end
 PROBES
-"$self/../../tools/daimos-simh-harness-v6.sh" --daimos-repo "$DAIMOS_REPO" \
+"$self/../../tools/daimos-simh-harness-snapshot.sh" --daimos-repo "$DAIMOS_REPO" \
     --dofile "$work/reboot.ini" --pty-run "$pty_run" --login ROOT \
     --probes "$work/reboot.probes" --work-dir "$work/reboot-simh" \
     --boot-timeout 120 --timeout 25

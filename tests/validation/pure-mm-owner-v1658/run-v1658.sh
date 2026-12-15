@@ -11,19 +11,19 @@ testkit=$(CDPATH= cd -- "$here/../../.." && pwd)
 src="$DAIMOS_REPO/system/kernel"
 work=$(mktemp -d "$TMPDIR/daimos-mm-owner-v1658.XXXXXX")
 trap 'echo "v1658 native evidence: $work"' EXIT HUP INT TERM
-inc="-I$src/proc -I$src/mm -I$src/core -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$testkit/tests/validation/pure-ram-lifecycle-v1377 -I$testkit/tests/validation/pure-ram-registryfree-v1379 -I$testkit/tests/validation/pure-ram-inplace-v1381"
+inc="-I$src/proc -I$src/mm -I$src/core -I$src/fs -I$src/storage -I$src/modules -I$src/drivers -I$PDP10_PREFIX/include -I$testkit/tests/validation/pure-ram-lifecycle -I$testkit/tests/validation/pure-ram-registryfree -I$testkit/tests/validation/pure-ram-inplace"
 
 sh "$testkit/tests/validation/pure-full-commit-v1654/run-v1654.sh" >"$work/v1654-baseline.log" 2>&1
 sh "$testkit/tests/validation/pure-service-v1612/run-v1612.sh" >"$work/v1612-baseline.log" 2>&1
 echo 'v1658: original FULL fault and source-linked service baselines PASS'
 
 for spec in \
-    'proc_pure_ram_v1381 DAIMOS_SWAPLESS_PURE_RAM_V1381' \
-    'proc_pure_restore_v1384 DAIMOS_SWAPLESS_PREFIX_V1384' \
-    'proc_pure_ram_restore_v1391 DAIMOS_PURE_FULL_V1391'; do
+    'proc_pure_ram DAIMOS_SWAPLESS_PURE_RAM' \
+    'proc_pure_restore DAIMOS_SWAPLESS_PREFIX' \
+    'proc_pure_ram_restore DAIMOS_PURE_FULL'; do
     set -- $spec
     extra=
-    if [ "$1" = proc_pure_ram_v1381 ]; then
+    if [ "$1" = proc_pure_ram ]; then
         extra=-Dmm_unpin=mm_unpin_fault_v1658
     fi
     "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
@@ -34,14 +34,14 @@ for spec in \
     }
 done
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $inc \
-    -S "$src/proc/proc_pure_service_pdp6_v1612.c" \
+    -S "$src/proc/proc_pure_service_pdp6.c" \
     -o "$work/service.s" >"$work/service.log" 2>&1 || {
     cat "$work/service.log" >&2
     exit 1
 }
 {
     printf '#define DAIMOS_TEST_PURE_ROLLBACK_V1395 1\n'
-    cat "$testkit/tests/validation/pure-ram-prefix-v1384/test-native-v1384.c"
+    cat "$testkit/tests/validation/pure-ram-prefix/test-prefix.c"
     printf '#define main baseline_main_v1658\n'
     cat "$testkit/tests/validation/pure-service-v1611/test-native-v1611.c"
     printf '#undef main\n'
@@ -49,8 +49,8 @@ done
 } >"$work/test.c"
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas \
     -DDAIMOS_TEST_PURE_SERVICE_V1612=1 \
-    -Dproc_pure_mres_reclaim_v1611=proc_pure_mres_reclaim_v1612 \
-    -Dproc_pure_mres_service_v1611=proc_pure_mres_service_v1612 \
+    -Dproc_pure_mres_reclaim_v1611=proc_pure_mres_reclaim \
+    -Dproc_pure_mres_service_v1611=proc_pure_mres_service \
     $inc -S "$work/test.c" -o "$work/test.s" \
     >"$work/test.log" 2>&1 || {
     cat "$work/test.log" >&2
@@ -65,23 +65,23 @@ run_guest() {
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode go --start 1000 --timeout 30 \
         --workdir "$work/$name" --name "$name" --expect __test_exit=0 \
-        "$testkit/tests/validation/daimos-test-crt0-v1.s" \
-        "$work/proc_pure_ram_v1381.s" \
-        "$work/proc_pure_restore_v1384.s" \
-        "$work/proc_pure_ram_restore_v1391.s" \
+        "$testkit/tests/validation/daimos-test-crt0.s" \
+        "$work/proc_pure_ram.s" \
+        "$work/proc_pure_restore.s" \
+        "$work/proc_pure_ram_restore.s" \
         "$work/service.s" \
-        "$src/mm/mm_pure_rebase_v1381.s" \
+        "$src/mm/mm_pure_rebase.s" \
         "$mmfile" \
-        "$src/proc/proc_storage_runtime_v30.s" \
+        "$src/proc/proc_storage_runtime.s" \
         "$src/drivers/device_state.s" \
         "$work/test.s" >"$target" 2>&1
 }
 
-run_guest pure-mm-owner-v1658 "$src/mm/mm_pure_expand_v1384.s" \
+run_guest pure-mm-owner-v1658 "$src/mm/mm_pure_expand.s" \
     "$work/native-pass.log" || { tail -70 "$work/native-pass.log" >&2; exit 1; }
 echo 'v1658: native atomic retype+unpin, DROP completed/refused owner PASS'
 
-python3 - "$src/mm/mm_pure_expand_v1384.s" "$work/unsafe-pin.s" <<'PY'
+python3 - "$src/mm/mm_pure_expand.s" "$work/unsafe-pin.s" <<'PY'
 from pathlib import Path
 import sys
 src = Path(sys.argv[1]).read_text()

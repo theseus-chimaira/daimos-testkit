@@ -250,7 +250,7 @@ __test_exit: .block 1
 ; Like v905, this fixture models no allocated TTY canonical line.
 ; A checked release must therefore succeed before session detachment.
 .text
-.globl proc_tty_line_try_reset_v897
-proc_tty_line_try_reset_v897:
+.globl proc_tty_line_try_reset
+proc_tty_line_try_reset:
  setz 1,
  popj 17,

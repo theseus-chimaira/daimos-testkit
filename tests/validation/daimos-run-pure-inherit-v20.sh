@@ -18,6 +18,6 @@ source="$DAIMOS_REPO/system/kernel/proc/proc_run.s"
     --exec-mode step --start 1000 --step-limit 100000 --timeout 15 \
     --workdir "$work/run" --name daimos-run-pure-inherit-v20 \
     --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-run-pure-inherit-v20.s" "$work/inherit.s" >/dev/null
 echo 'run-pure-inherit-v20: PASS (RUN retains credentials but not parental PURE backing bit)'

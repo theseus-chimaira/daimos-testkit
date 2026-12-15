@@ -4,10 +4,10 @@ main:
         movei 17,__stack-1
         hrli 17,-0400
         movei 1,__grow_request
-        pushj 17,proc_swap_exchange_prepare_ram_v780
+        pushj 17,proc_swap_exchange_prepare_ram
         jumpn 1,fail
         movei 1,__grow_request
-        pushj 17,proc_swap_exchange_mm_v779
+        pushj 17,proc_swap_exchange_mm
         jumpn 1,fail
         move 1,__sequence
         caie 1,012
@@ -17,10 +17,10 @@ main:
         jrst fail
         setzm __sequence
         movei 1,__shrink_request
-        pushj 17,proc_swap_exchange_prepare_ram_v780
+        pushj 17,proc_swap_exchange_prepare_ram
         jumpn 1,fail
         movei 1,__shrink_request
-        pushj 17,proc_swap_exchange_mm_v779
+        pushj 17,proc_swap_exchange_mm
         jumpn 1,fail
         move 1,__sequence
         caie 1,023
@@ -61,8 +61,8 @@ mm_process_shrink_pinned:
         movem 5,__sequence
         setz 1,
         popj 17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         halt .
         .data
 __grow_request: .word 02000

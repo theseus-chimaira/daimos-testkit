@@ -24,12 +24,12 @@ inc="-I$src/proc -I$src/core -I$src/mm -I$src/fs -I$src/storage -I$src/modules -
     --exec-mode step --start 1000 --step-limit 350000 --timeout 35 \
     --workdir "$work/guest" --name pure-terminal-finalizer-v1681 \
     --expect __test_exit=0 \
-    "$kit/tests/validation/daimos-test-crt0-v1.s" \
+    "$kit/tests/validation/daimos-test-crt0.s" \
     "$work/original-finalizer.s" "$work/original-vm-destroy.s" \
     "$work/production-parent-v1807.s" \
     "$work/production-pi-v1807.s" \
     "$work/original-mm.s" "$work/original-pure-term.s" \
-    "$work/actual-detach.s" "$src/mm/mm_pure_rebase_v1381.s" "$src/proc/proc_storage_runtime_v30.s" \
+    "$work/actual-detach.s" "$src/mm/mm_pure_rebase.s" "$src/proc/proc_storage_runtime.s" \
     "$work/term-entry.s" "$work/test-fixture.s" >"$work/guest.log" 2>&1 || {
     tail -65 "$work/guest.log"; exit 1;
 }
@@ -84,12 +84,12 @@ run_mutant_v1681()
         --exec-mode step --start 1000 --step-limit 350000 --timeout 35 \
         --workdir "$work/mutant-$name" --name "pure-unsafe-$name-v1681" \
         --expect __test_exit=0 \
-        "$kit/tests/validation/daimos-test-crt0-v1.s" \
+        "$kit/tests/validation/daimos-test-crt0.s" \
         "$finalizer" "$work/original-vm-destroy.s" \
         "$work/production-parent-v1807.s" \
         "$work/production-pi-v1807.s" \
         "$mm" "$work/original-pure-term.s" \
-        "$work/actual-detach.s" "$src/mm/mm_pure_rebase_v1381.s" "$src/proc/proc_storage_runtime_v30.s" \
+        "$work/actual-detach.s" "$src/mm/mm_pure_rebase.s" "$src/proc/proc_storage_runtime.s" \
         "$work/term-entry.s" "$work/test-fixture.s" >"$log" 2>&1; then
         echo "FAIL v1681: unsafe original source $name passed" >&2
         exit 1
@@ -114,7 +114,7 @@ python3 - "$work/original-finalizer.s" "$work/unsafe-stack-guard-v1987.s" <<'PYG
 from pathlib import Path
 import sys
 s=Path(sys.argv[1]).read_text()
-a="proc_exec_stack_busy_v1937:\n"
+a="proc_exec_stack_busy:\n"
 assert s.count(a)==1
 Path(sys.argv[2]).write_text(s.replace(a,a+"        jrst kret_zero\n",1))
 PYGUARD

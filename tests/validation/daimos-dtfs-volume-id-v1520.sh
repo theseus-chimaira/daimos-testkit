@@ -19,7 +19,7 @@ from pathlib import Path
 import sys
 
 MASK = 0o777777777777
-MARKER = 0o446466575421
+MARKER = 0o446451440000
 BLOCK_WORDS = 0o200
 TOTAL_WORDS = 0o1102 * BLOCK_WORDS
 
@@ -97,13 +97,13 @@ restore = dtfs[dtfs.index('dtfs_restore4:\n'):
 cache = (repo / 'system/kernel/storage/bcache_pdp6.s').read_text()
 invalidate = cache[cache.index('bcache_invalidate_all:\n'):
                    cache.index('; void bcache_workspace_invalidate')]
-head = ('.text\n.set DTFS_ENABLE_TENEX,0\n'
-        '.set DTFS_ENABLE_ITS,0\n.set DTFS_ENABLE_FOREIGN,0\n'
+head = ('.text\n'
+        ''
         '.globl dtfs_mount_unit\n.globl bcache_invalidate_all\n')
 source = head + restore + mount + invalidate
 required = ('movei   2,0144', 'setz    2,',
-            'dtfs_mount_identity_nonzero_loop_v1520:',
-            'dtfs_mount_identity_padding_loop_v1520:',
+            'dtfs_mount_identity_nonzero_loop:',
+            'dtfs_mount_identity_padding_loop:',
             'move    2,tsfs_file_shape_base',
             'move    2,tsfs_extent_media_base',
             'sub     17,kconst_3_3')
@@ -116,8 +116,8 @@ mutants = (
     ('ignore-padding',
      'skipn   (1)', 'skipn   [0]'),
     ('accept-any-nonempty',
-     'jumpe   3,dtfs_mount_identity_valid_v1520',
-     'jrst    dtfs_mount_identity_valid_v1520'),
+     'jumpe   3,dtfs_mount_identity_valid',
+     'jrst    dtfs_mount_identity_valid'),
     ('skip-high-ID-publication',
      'move    1,-2(17)               ; high half of volume identifier',
      'setz    1,                      ; high half of volume identifier'),
@@ -137,10 +137,10 @@ run_native() {
         --exec-mode step --start 1000 --step-limit 600000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-id-$label-v1520" \
         --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-volume-id-native-v1520.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate_v1550.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_v2_mount_exclusive_v1557.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_durable_mount_exclusive.s" \
         "$program" > "$work/$label.log" 2>&1
 }
 

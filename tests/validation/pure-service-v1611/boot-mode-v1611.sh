@@ -31,7 +31,7 @@ build_mode()
 }
 
 build_mode 0
-if grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$work/kinit.map"; then
+if grep -q '^proc_pure_mres_package[[:space:]]' "$work/kinit.map"; then
     echo 'FAIL v1612: default KINIT unexpectedly contains PURE' >&2
     exit 1
 fi
@@ -39,18 +39,18 @@ cp "$work/kcore.dxr" "$work/kcore-original.dxr"
 echo 'PASS v1612: default KINIT excludes PURE MRES'
 
 build_mode 1
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$work/kinit.map" || {
+grep -q '^proc_pure_mres_package[[:space:]]' "$work/kinit.map" || {
     echo 'FAIL v1612: opt-in KINIT lost PURE MRES package' >&2
     exit 1
 }
-grep -q '^proc_pure_mres_reclaim_v1612[[:space:]]' \
-    "$work/pure-mres-v1612.map"
-grep -q '^proc_pure_mres_service_v1612[[:space:]]' \
-    "$work/pure-mres-v1612.map"
-test -s "$work/pure-mres-v1612.fold"
-grep -q '^FOLD[[:space:]]' "$work/pure-mres-v1612.fold"
+grep -q '^proc_pure_mres_reclaim[[:space:]]' \
+    "$work/pure-mres.map"
+grep -q '^proc_pure_mres_service[[:space:]]' \
+    "$work/pure-mres.map"
+test -s "$work/pure-mres.fold"
+grep -q '^FOLD[[:space:]]' "$work/pure-mres.fold"
 section=$("$PDP10_PREFIX/bin/pdp10-objdump" -h \
-    "$work/purev1612-mres.dobj" | grep '^mres:')
+    "$work/pure-mres.dobj" | grep '^mres:')
 echo "$section" | grep -q 'resident=2196' || {
     echo "FAIL v1612: folded PURE module exceeded 2196 words: $section" >&2
     exit 1
@@ -62,7 +62,7 @@ cmp "$work/kcore-original.dxr" "$work/kcore.dxr" || {
 echo 'PASS v1612: folded opt-in KINIT, 2196 words, no fixed KCORE growth'
 
 build_mode 0
-if grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$work/kinit.map"; then
+if grep -q '^proc_pure_mres_package[[:space:]]' "$work/kinit.map"; then
     echo 'FAIL v1612: PURE package survived same-build disable' >&2
     exit 1
 fi

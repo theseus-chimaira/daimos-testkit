@@ -22,7 +22,7 @@ with (d/'pools.tsv').open('w') as f:
 PY
 while IFS="$(printf '\t')" read -r n pool src; do
  for cpu in pdp6 ka10; do
-  "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$n-$cpu" --name "pool-v89-$n-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$src" "$pool"
+  "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 100000 --timeout 20 --workdir "$w/$n-$cpu" --name "pool-v89-$n-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$src" "$pool"
  done
 done < "$w/pools.tsv"
 # Existing V68 parser fixture, actual pooled DLINK parser and helper bodies.
@@ -33,7 +33,7 @@ for d in boot core drivers fs mm modules proc storage; do incs="$incs -I$DAIMOS_
 d=$V89_WORK/variants/alternatives-dlink/both-small
 h=$V88_WORK/variants/alternatives-dlink/both-small
 for cpu in pdp6 ka10; do
- "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/parser-$cpu" --name "parser-v89-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/parser.s" "$d/pooled-06-dobj-read-v81-v88.s" "$d/frame-descriptors-v89.s" "$h/frame-large-v88.s" "$h/frame-small-v88.s" "$lib/strlen-v1.s" "$lib/strcmp-v1.s" "$lib/strcpy-v2.s"
+ "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/parser-$cpu" --name "parser-v89-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/parser.s" "$d/pooled-06-dobj-read-v81-v88.s" "$d/frame-descriptors-v89.s" "$h/frame-large-v88.s" "$h/frame-small-v88.s" "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
 done
 # Existing V132 caller, the Os V301 shapes, actual XARGS retained helper.
 "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -march=pdp6 -mcpu=pdp6 -Os -S "$k/tests/semantic/regression/gcc-pdp6-pop-frame-v132.c" -o "$w/frame-base.s"

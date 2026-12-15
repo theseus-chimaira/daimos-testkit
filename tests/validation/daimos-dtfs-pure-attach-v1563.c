@@ -21,7 +21,7 @@ static int errors;
  * separately against its real assembly. This fixture checks that C calls
  * that interface before writing ANY SIDL backing or slot extension. */
 int
-vfs_dtfs_owner_admit_v1562(vnode_t node)
+vfs_dtfs_owner_admit(vnode_t node)
 {
         ++checks;
         if (VFS_PROVIDER(node) != DTFS_PROVIDER &&

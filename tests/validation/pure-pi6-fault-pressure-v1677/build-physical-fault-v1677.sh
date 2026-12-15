@@ -15,7 +15,7 @@ PDP10_PREFIX=${PDP10_PREFIX:-$HOME/cross}
 export TMPDIR PDP10_PREFIX
 mkdir -p "$V1677_BASE"
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-source="$DAIMOS_REPO/system/kernel/proc/proc_pure_service_pdp6_v1612.c"
+source="$DAIMOS_REPO/system/kernel/proc/proc_pure_service_pdp6.c"
 fault="$V1677_BASE/proc-pure-service-inject-v1677.c"
 build="$V1677_BASE/$V1677_VARIANT-build"
 python3 "$here/make-service-fault-v1677.py" "$source" "$fault"
@@ -37,7 +37,7 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" image \
     BOOT_CORE_WORDS=0200000 SIMH_CPU_KWORDS=64 \
     TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
     DAIMOS_PURE_MRES_ENABLED=1 \
-    DAIMOS_SWAPLESS_ONLY_V1668="$strict" \
+    DAIMOS_SWAPLESS_ONLY="$strict" \
     DAIMOS_VM_PURE_SERVICE_SOURCE="$relative" \
     SYSTEM_INIT_DXR="$V1677_FIXTURE/v1673-test-init.dxr" \
     SYSTEM_MOUNTALL_DXR="$V1677_FIXTURE/v1673-test-sleep.dxr" \
@@ -46,7 +46,7 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" image \
     exit 1
 }
 grep -q '^v1677_fault_return_count[[:space:]]' \
-    "$build/pure-mres-v1612.map" || {
+    "$build/pure-mres.map" || {
     echo 'FAIL v1677: injected MRES counter not linked' >&2
     exit 1
 }
@@ -57,4 +57,4 @@ if [ -n "${V1677_CONTROL_KCORE:-}" ]; then
     }
 fi
 echo "PASS v1677 source-built $V1677_VARIANT fault image: $build"
-sha256sum "$build/kcore.dxr" "$build/pure-mres-v1612.dxr"
+sha256sum "$build/kcore.dxr" "$build/pure-mres.dxr"

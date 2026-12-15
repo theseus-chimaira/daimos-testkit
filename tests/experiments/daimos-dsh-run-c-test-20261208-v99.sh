@@ -46,12 +46,12 @@ for d in boot core drivers fs mm modules proc storage; do incs="$incs -I$DAIMOS_
 for cc in gcc kcc; do
     if [ "$cc" = gcc ]; then c="$DSH_GCC"; flags='-std=gnu99 -Os -march=pdp6 -mcpu=pdp6'; else c=kcc; flags='-Pgnu99 -O -x=pdp6 -m=gas'; fi
     "$c" $flags $incs -S "$base/daimos-dsh-run-native-20261207-v65.c" -o "$w/$cc-test.s"
-    p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --timeout 120 --workdir "$w/$cc-simh" --name run_c_v99 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$cc-test.s" "$DAIMOS_REPO/userland/libc/s6_join-v1.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$cc.log" 2>&1 || { tail -30 "$w/$cc.log"; exit 1; }
+    p10run --machine pdp6 --emulator simh --mode deposit --exec-mode go --timeout 120 --workdir "$w/$cc-simh" --name run_c_v99 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$cc-test.s" "$DAIMOS_REPO/userland/libc/s6_join.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$cc.log" 2>&1 || { tail -30 "$w/$cc.log"; exit 1; }
     echo "$cc differential PASS"
 done
 for v in old new; do
     cp "$w/$v.inc" "$w/run-builders-v65.inc"
     "$DSH_GCC" -std=gnu99 -Os -march=pdp6 -mcpu=pdp6 $incs -S "$w/speed.c" -o "$w/$v-speed.s"
-    p10run --machine pdp6 --emulator aap --mode deposit --exec-mode step --step-limit 30000000 --timeout 120 --workdir "$w/$v-aap" --name run_c_v99 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$v-speed.s" "$DAIMOS_REPO/userland/libc/s6_join-v1.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$v.log" 2>&1 || { tail -30 "$w/$v.log"; exit 1; }
+    p10run --machine pdp6 --emulator aap --mode deposit --exec-mode step --step-limit 30000000 --timeout 120 --workdir "$w/$v-aap" --name run_c_v99 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$v-speed.s" "$DAIMOS_REPO/userland/libc/s6_join.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$v.log" 2>&1 || { tail -30 "$w/$v.log"; exit 1; }
     printf '%s ' "$v"; grep '^P10RUN_STOP_V1' "$w/$v-aap/run_c_v99.report.txt"
 done

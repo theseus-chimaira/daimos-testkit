@@ -19,7 +19,7 @@ EVENTS = ("v1673_before", "v1673_pressure", "v1673_reaped")
 GLOBALS = ("mm_core_words", "mm_extent_capacity", "mm_extent_count",
            "mm_arena_count", "sys_resident_words_immediate",
            "proc_table", "proc_high_slot", "proc_swap_records",
-           "proc_storage_runtime_v29")
+           "proc_storage_runtime")
 
 
 def lookup(path, symbol):
@@ -155,8 +155,8 @@ def read_event(event, addresses, expected_core):
     table = item("proc_table")
     high = item("proc_high_slot")
     records = item("proc_swap_records")
-    storage = item("proc_storage_runtime_v29")
-    slots = physical(addresses["proc_storage_runtime_v29"] + 1)
+    storage = item("proc_storage_runtime")
+    slots = physical(addresses["proc_storage_runtime"] + 1)
     if not (0 < table and 0 < records and 0 < storage and
             1 < high <= slots <= 64 and
             slots == min(64, 2 * (core_words >> 13)) and

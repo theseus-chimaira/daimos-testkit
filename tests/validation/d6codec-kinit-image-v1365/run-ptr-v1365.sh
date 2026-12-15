@@ -8,11 +8,11 @@ export PDP10_PREFIX TMPDIR
 PATH="$PDP10_PREFIX/bin:$PATH"
 export PATH
 work="$TMPDIR/d6codec-kinit-v1365"
-source="$work/stage1-generated-v1365/stage1-ptr-v1364.s"
+source="$work/stage1-generated-v1365/stage1-ptr364.s"
 stream="$work/kinit-grouped-v1365.words"
 test -s "$source" && test -s "$stream"
-dxr="$work/stage1-ptr-v1365.dxr"
-paper="$work/stage1-ptr-v1365.pt"
+dxr="$work/stage1-ptr365.dxr"
+paper="$work/stage1-ptr365.pt"
 das -F -K -O "$dxr" "$source"
 dxrconvert --pdp6-readin -b 060 "$dxr" "$paper"
 payload=$(( $(wc -l < "$stream") - 3 ))

@@ -10,7 +10,7 @@ work=$(mktemp -d "$TMPDIR/daimos-native-kcc-make-dryonly-20261010-v1.XXXXXX")
 trap 'if [ "${KEEP_WORK:-0}" = 1 ]; then echo "retained: $work"; else rm -rf "$work"; fi' EXIT HUP INT TERM
 
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -o "$work/pty" \
-    "$os_testkit/tools/pty-run-v1.c"
+    "$os_testkit/tools/pty-run.c"
 cat > "$work/probes" <<'EOF_PROBES'
 probe kcc-native-default-target
 command MAKE -Q -C /OPTION/SOURCE/KCC; ECHO STATUS:$?
@@ -76,7 +76,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     exit 1
 }
 
-"$os_testkit/tools/daimos-simh-harness-v4.sh" \
+"$os_testkit/tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot/boot.ini" \
     --pty-run "$work/pty" --login ROOT --probes "$work/probes" \
     --work-dir "$work/run" --markdown-report "$work/report.md"

@@ -35,31 +35,31 @@ def section(a, b):
     assert b in text[start:], b
     return text[start:text.index(b, start)]
 
-bridge = section('dtfs_dtc_read:\n', '        .if DTFS_ENABLE_FOREIGN\n')
+bridge = section('dtfs_dtc_read:\n', '        .globl  dtfs_load\n')
 bridge = bridge.replace('dtfs_dtc_read_jump:\n        jrst    0',
                         'dtfs_dtc_read_jump:\n        jrst    test_raw_read_v1522')
 bridge = bridge.replace('dtfs_dtc_write_jump:\n        jrst    0',
                         'dtfs_dtc_write_jump:\n        jrst    test_raw_write_v1522')
-assert 'dtfs_mark_unit_suspect_v1522:' in bridge
-parser = section('dtfs_identity_validate_v1522:\n', 'dtfs_lookup:\n')
+assert 'dtfs_mark_unit_suspect:' in bridge
+parser = section('dtfs_identity_validate:\n', 'dtfs_lookup:\n')
 sync = section('dtfs_sync:\n', '; Shared clean DTC block-cache veneers.')
 # The v1575 poisoned-owner drain now follows dtfs_space. Keep the exact
 # original FSINFO operation and exits but exclude the separate operator
 # discard path from this source-linked read/write/identity oracle.
 space = section('dtfs_space:\n',
                 '; v1575 trusted-operator poisoned-owner discard drain.')
-assert 'dtfs_space_failed_revalidate_v1522:' in space
-native = text.index('.else\n; Native-only build:')
+assert 'dtfs_space_failed_revalidate:' in space
+native = text.index('; Packed media contains unit and transaction flags')
 load = text[native:]
 load = load[load.index('dtfs_load:\n'):]
-load = load[:load.index('\n.endif\n')]
-guard = section('dtfs_identity_revalidate_v1522:\n',
-                '\n\n.if DTFS_ENABLE_FOREIGN\n; Compact directory enumeration.')
+load = load[:load.index('; PURE reconstruction:')]
+guard = section('dtfs_identity_revalidate:\n',
+                '; Native-only compact directory enumeration.')
 source = ('.text\n.globl dtfs_dtc_read\n.globl dtfs_dtc_write\n'
           '.globl dtfs_load\n.globl dtfs_sync\n.globl dtfs_space\n'
           + bridge + parser + sync + space + load + '\n' + guard
           + '\n' + cache)
-assert source.count('pushj   17,dtfs_intent_mount_gate_v1561') == 1
+assert source.count('pushj   17,dtfs_intent_mount_gate') == 1
 (out / 'source-v1522.s').write_text(source)
 
 # Native oracle must reject source-level violations, not just compare text.
@@ -77,16 +77,16 @@ mutations = (
      'came    4,fs_block_workspace+2',
      'came    4,4'),
     ('accept-legacy',
-     'move    4,(4)\n        jumpe   4,dtfs_identity_revalidate_fail_v1522\n        came    4,fs_block_workspace+1',
+     'move    4,(4)\n        jumpe   4,dtfs_identity_revalidate_fail\n        came    4,fs_block_workspace+1',
      'move    4,(4)\n        jumpe   4,kret_zero\n        came    4,fs_block_workspace+1'),
     ('unsafe-write-retry',
      'trne    5,0400000              ; WRITE_UNCERTAIN',
      'trne    5,0                    ; WRITE_UNCERTAIN'),
     ('lose-raw-slot',
-     'dtfs_revalidate_valid_v1556:\n'
+     'dtfs_revalidate_valid:\n'
      '        pop     17,5                    ; original mount media word\n'
      '        pop     17,6',
-     'dtfs_revalidate_valid_v1556:\n'
+     'dtfs_revalidate_valid:\n'
      '        pop     17,5                    ; original mount media word\n'
      '        pop     17,5                  ; destroy original mount slot'),
     ('stale-workspace-tag-v1527',
@@ -106,10 +106,10 @@ run_native() {
         --exec-mode step --start 1000 --step-limit 450000 \
         --timeout 30 --workdir "$work/run-$name" \
         --name "dtfs-mounted-$name-v1522" --expect __test_exit=0 \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-mounted-id-v1522.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate_v1550.s" \
-        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_gate_v1561.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_validate.s" \
+        "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_gate.s" \
         "$source" > "$work/$name.log" 2>&1
 }
 

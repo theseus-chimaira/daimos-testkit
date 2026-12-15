@@ -17,7 +17,7 @@ ASM
 "$DXR_TOOLS/dlink" -b 020 --stack-words 256 -o "$w/p.dxr" "$w/p.dobj"
 "$DXR_TOOLS/dxrcheck" "$w/p.dxr"
 "$DXR_TOOLS/dxrconvert" --simh -b 020 "$w/p.dxr" "$w/p.ini"
-"$DXR_TOOLS/d6block-v1452" -x "$w/p.dxr" "$w/p.comp"
+"$DXR_TOOLS/d6block" -x "$w/p.dxr" "$w/p.comp"
 python3 - "$w" <<'PY'
 import pathlib, struct, sys
 p=pathlib.Path(sys.argv[1])
@@ -31,7 +31,7 @@ PY
 for n in old1 old2 oldst2 zero large badtext; do
     if "$DXR_TOOLS/dxrcheck" "$w/$n.dxr" > "$w/error" 2>&1; then echo "unexpected acceptance: $n" >&2; exit 1; fi
     if "$DXR_TOOLS/dxrconvert" --simh -b 020 "$w/$n.dxr" "$w/invalid.ini" > "$w/error" 2>&1; then echo "unexpected conversion: $n" >&2; exit 1; fi
-    if "$DXR_TOOLS/d6block-v1452" -x "$w/$n.dxr" "$w/invalid.comp" > "$w/error" 2>&1; then echo "unexpected compression: $n" >&2; exit 1; fi
+    if "$DXR_TOOLS/d6block" -x "$w/$n.dxr" "$w/invalid.comp" > "$w/error" 2>&1; then echo "unexpected compression: $n" >&2; exit 1; fi
 done
 for n in 0 1025 -1; do
     if "$DXR_TOOLS/dlink" --stack-words "$n" -o "$w/invalid.dxr" "$w/p.dobj" > "$w/error" 2>&1; then echo "unexpected stack size: $n" >&2; exit 1; fi

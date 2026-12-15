@@ -32,7 +32,7 @@ def instrument(kernel):
     swap_path = kernel / 'proc/proc_swap_pdp6.s'
     proc_path = kernel / 'proc/proc_pdp6.s'
     mach_path = kernel / 'proc/mach_user_pdp6.s'
-    data_path = kernel / 'storage/backstore_entry_v484.s'
+    data_path = kernel / 'storage/backstore_entry.s'
     swap = swap_path.read_text()
     proc = proc_path.read_text()
     mach = mach_path.read_text()
@@ -59,9 +59,9 @@ def instrument(kernel):
     # victim is selected only after one physical swap read. AC10 is the
     # actual validated process slot at this instruction boundary.
     proc = replace_once(proc,
-        'evt_def_record_v970:\n'
+        'evt_def_record:\n'
         '        iorm    2,PROC_FDCTL_OFFSET(1)\n',
-        'evt_def_record_v970:\n'
+        'evt_def_record:\n'
         '        push    17,4\n'
         '        move    4,010\n'
         '        caige   4,0100\n'
@@ -77,8 +77,8 @@ def instrument(kernel):
         '        iorm    2,PROC_FDCTL_OFFSET(1)\n')
 
     proc = replace_once(proc,
-        'proc_fatal_close_current_v879:\n',
-        'proc_fatal_close_current_v879:\n'
+        'proc_fatal_close_current:\n',
+        'proc_fatal_close_current:\n'
         '        push    17,4\n'
         '        skipn   daimos_v1494_armed\n'
         '        jrst    daimos_v1504_fatal_other\n'
@@ -91,8 +91,8 @@ def instrument(kernel):
         '        pop     17,4\n')
 
     proc = replace_once(proc,
-        'proc_finish_common_v932:\n',
-        'proc_finish_common_v932:\n'
+        'proc_finish_common:\n',
+        'proc_finish_common:\n'
         '        push    17,4\n'
         '        skipn   daimos_v1494_armed\n'
         '        jrst    daimos_v1504_finish_other\n'
@@ -118,9 +118,9 @@ def instrument(kernel):
         '        pop     17,4\n')
 
     mach = replace_once(mach,
-        'proc_deferred_term_v970:\n'
+        'proc_deferred_term:\n'
         '        movei 1,0400001\n',
-        'proc_deferred_term_v970:\n'
+        'proc_deferred_term:\n'
         '        push    17,4\n'
         '        skipn   daimos_v1494_armed\n'
         '        jrst    daimos_v1504_term_other\n'

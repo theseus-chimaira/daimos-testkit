@@ -6,12 +6,12 @@ main:
  movei 1,01234
  movem 1,__uarea+0506
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  jumpn 1,fail
  movei 1,0777
  movem 1,__pure
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  camn 1,[-1]
  jrst bad_backing_rejected
  jrst fail
@@ -20,7 +20,7 @@ bad_backing_rejected:
  movem 1,__pure
  setzm __bitmap
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  camn 1,[-1]
  jrst bitmap_rejected
  jrst fail
@@ -30,7 +30,7 @@ bitmap_rejected:
  movei 1,4
  movem 1,__b_record
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  camn 1,[-1]
  jrst restore
  jrst fail
@@ -39,7 +39,7 @@ restore:
  movem 1,__b_record
  setzm __b
  movei 1,__request
- pushj 17,proc_swap_exchange_live_v794
+ pushj 17,proc_swap_exchange_live
  camn 1,[-1]
  jrst pass
  jrst fail
@@ -78,8 +78,8 @@ __pure: .word 01234
  .word 02000
  .word __uarea
  .word 0
-.globl proc_storage_runtime_v29
-proc_storage_runtime_v29: .word __modes
+.globl proc_storage_runtime
+proc_storage_runtime: .word __modes
  .word 4
 __modes: .word 020
 .bss

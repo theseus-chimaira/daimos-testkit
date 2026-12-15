@@ -37,11 +37,11 @@ for src in stdlib printf; do
                 "$src.c" -o "$obj/$src.s")
         "$das" -F -C -O "$obj/$src.dobj" "$obj/$src.s"
 done
-"$das" -F -C -O "$obj/dformat-f0-v33.dobj" \
-        "$DAIMOS_REPO/userland/libc/dformat-f0-v33.s"
+"$das" -F -C -O "$obj/dformat-f0.dobj" \
+        "$DAIMOS_REPO/userland/libc/dformat-f0.s"
 "$das" -F -C -O "$obj/memcpy.dobj" "$DAIMOS_REPO/userland/libc/memcpy.s"
 "$das" -F -C -O "$obj/memmove.dobj" "$DAIMOS_REPO/userland/libc/memmove.s"
-"$das" -F -C -O "$obj/memset.dobj" "$DAIMOS_REPO/userland/libc/memset-v1.s"
+"$das" -F -C -O "$obj/memset.dobj" "$DAIMOS_REPO/userland/libc/memset.s"
 "$kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs -S "$self/$tag.c" -o "$obj/test.s"
 "$das" -F -C -O "$obj/test.dobj" "$obj/test.s"
 # String functions now reside in separate native archive members.
@@ -51,12 +51,12 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -s -C "$DAIMOS_REPO/userland/libc" \
 "$dlink" --daimos-uuo-relax -b 020 -o "$obj/test.dxr" -M "$obj/test.map" \
         "$obj/crt0.dobj" "$obj/syscall-helpers.dobj" "$obj/syscall.dobj" \
         "$obj/stdlib.dobj" "$obj/printf.dobj" \
-        "$obj/dformat-f0-v33.dobj" "$obj/memcpy.dobj" \
+        "$obj/dformat-f0.dobj" "$obj/memcpy.dobj" \
         "$obj/memmove.dobj" "$obj/memset.dobj" "$obj/test.dobj" "$libc_strings/libc/libc.a"
 
 cc_host=${HOST_CC:-cc}
 "$cc_host" -std=c99 -O2 -Wall -Wextra -o "$pty" \
-        "$self/../../tools/pty-run-v1.c"
+        "$self/../../tools/pty-run.c"
 cat >"$probes" <<'EOF'
 probe libc-heap-printf
 command /CONFIG/LIBC.TEST; ECHO STATUS:$?
@@ -77,7 +77,7 @@ PATH="$PDP10_PREFIX/bin:$PATH" make -C "$DAIMOS_REPO/system/boot/pdp6" image \
         D6FS_EXTRA_ARGS="-f /CONFIG/LIBC.TEST:$obj/test.dxr:555:dxr" \
         $extra_make >/dev/null
 
-"$self/../../tools/daimos-simh-harness-v4.sh" \
+"$self/../../tools/daimos-simh-harness.sh" \
         --daimos-repo "$DAIMOS_REPO" \
         --dofile "$build/system/boot/pdp6/boot.ini" \
         --pty-run "$pty" --login ROOT --probes "$probes" \

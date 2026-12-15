@@ -27,7 +27,7 @@ PDP10_PREFIX="$PDP10_PREFIX" TMPDIR="$work" \
 "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit --exec-mode go \
     --start 1000 --timeout 30 --workdir "$work/run" --name daimos-dtc-reverse \
     --ini "$ini" --expect __test_exit=0 \
-    "$self/daimos-test-crt0-v1.s" \
+    "$self/daimos-test-crt0.s" \
     "$self/daimos-dtc-reverse-online-v1.s" \
     "$DAIMOS_REPO/system/kernel/drivers/tape_io.s" \
     "$DAIMOS_REPO/system/kernel/storage/storage_router.s" \

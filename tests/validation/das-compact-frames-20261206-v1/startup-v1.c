@@ -18,7 +18,7 @@ static unsigned int append(unsigned int pos, const char *s)
 
 int main(int argc, kword_t **argv, kword_t **envp)
 {
-    struct sys_run_v2 *r=(struct sys_run_v2 *)block;
+    struct sys_run *r=(struct sys_run *)block;
     unsigned int nenv, i, j, p;
     char name[103], output[24], scratch[16];
     const char *base="/WORK/START";
@@ -34,7 +34,7 @@ int main(int argc, kword_t **argv, kword_t **envp)
     for (j=0U;j<i;++j) output[j]=scratch[j];
     output[j++]='.';output[j++]='D';output[j++]='O';
     output[j++]='B';output[j++]='J';output[j]=0;
-    p=SYS_RUN_V2_FIXED_WORDS;
+    p=SYS_RUN_FIXED_WORDS;
     p=append(p,"/OPTION/BASE/EXEC/DAS");
     p=append(p,"DAS"); p=append(p,"-S"); p=append(p,"-C");
     p=append(p,"-T"); p=append(p,scratch);
@@ -50,7 +50,7 @@ int main(int argc, kword_t **argv, kword_t **envp)
     }
     block[p++]=SYS_RUN_FD_MAP(1U,1U);
     block[p++]=SYS_RUN_FD_MAP(2U,2U);
-    r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION_2,p);
+    r->version_words=SYS_RUN_HEADER(SYS_RUN_VERSION,p);
     r->flags=SYS_RUN_PGRP_INHERIT; r->pgrp=0;
     r->fdmap_count=2U; r->argc=8U; r->envc=nenv;
     pid=dsys_run(r);

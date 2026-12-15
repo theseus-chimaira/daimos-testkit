@@ -130,7 +130,7 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" image \
 }
 grep -F "F /SYSTEM/INIT $work/user/init.dxr " \
     "$boot/tsfs-root.manifest" >/dev/null
-grep -q '^proc_pure_mres_package_v1612[[:space:]]' "$boot/kinit.map"
+grep -q '^proc_pure_mres_package[[:space:]]' "$boot/kinit.map"
 
 awk '!/^attach -q (dsk[0-9]+|dr[0-9]+) /' \
     "$boot/boot.ini" >"$work/noaux.ini"

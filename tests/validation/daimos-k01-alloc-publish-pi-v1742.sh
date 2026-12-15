@@ -72,7 +72,7 @@ run()
     "$PDP10_PREFIX/bin/p10run" --machine pdp6 --mode deposit \
         --exec-mode step --start 1000 --step-limit 200000 --timeout 25 \
         --workdir "$work/run-$name" --name "k01-alloc-publish-pi-v1742-$name" \
-        --expect __test_exit=0 "$self/daimos-test-crt0-v1.s" \
+        --expect __test_exit=0 "$self/daimos-test-crt0.s" \
         "$self/daimos-k01-alloc-publish-pi-v1742.s" "$source" \
         > "$work/$name.log" 2>&1
 }

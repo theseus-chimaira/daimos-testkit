@@ -69,7 +69,7 @@ def emit(name, addr, value):
     (root / (name + '.log')).write_text(before + head + changed + end + after,
                                       encoding='ascii')
 
-storage = words[symbol('proc_storage_runtime_v29')]
+storage = words[symbol('proc_storage_runtime')]
 mode_address = storage + 2 // 18
 mode = words[mode_address]
 if ((mode >> 4) & 3) != 2:

@@ -66,10 +66,10 @@ def audit(map_text, mres_map, mres_dxrcheck, trace, original_source,
           plain_dxr, compressed_dxr, manifest):
     syms = symbols(map_text)
     mres = symbols(mres_map)
-    assert mres["exec_image_full_bounded_v1391"] == 0o3224
-    assert mres["proc_pure_ram_restore_v1391"] == 0o2207
-    assert mres["mm_pure_commit_prefix_v1384"] == 0o2565
-    full_pc = 0o32026 + mres["exec_image_full_bounded_v1391"]
+    assert mres["exec_image_full_bounded"] == 0o3224
+    assert mres["proc_pure_ram_restore"] == 0o2207
+    assert mres["mm_pure_commit_prefix"] == 0o2565
+    full_pc = 0o32026 + mres["exec_image_full_bounded"]
     opcode = re.search(r"(?m)^IMAGE  003224 ([0-7]{12})$",
                        mres_dxrcheck)
     assert opcode, "linked bounded FULL callback missing"

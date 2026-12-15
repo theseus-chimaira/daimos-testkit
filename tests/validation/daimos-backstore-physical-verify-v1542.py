@@ -28,7 +28,7 @@ def witness_value(posthalt, address, label):
 
 
 def verify(mapping, transcript, raw, gateway, driver, samples):
-    fatal_entry = symbol_value(mapping, "kcore_critical_device_lost_v1515")
+    fatal_entry = symbol_value(mapping, "kcore_critical_device_lost")
     addresses = {
         "pi2_errors": symbol_value(mapping, "daimos_v1511_device_errors"),
         "enabled": symbol_value(mapping, "backstore_enabled"),
@@ -59,7 +59,7 @@ def verify(mapping, transcript, raw, gateway, driver, samples):
     for instruction in (
             "skipn   backstore_enabled",
             "skipn   backstore_blocks_used",
-            "movei   1,2\n        jrst    kcore_critical_device_lost_v1515"):
+            "movei   1,2\n        jrst    kcore_critical_device_lost"):
         if instruction not in gate:
             raise AssertionError("production BACKSTORE gate changed")
 
@@ -79,7 +79,7 @@ def verify(mapping, transcript, raw, gateway, driver, samples):
 
 def reject_mutants(data):
     mapping, transcript, raw, gateway, driver, samples = data
-    pc = symbol_value(mapping, "kcore_critical_device_lost_v1515") + 7
+    pc = symbol_value(mapping, "kcore_critical_device_lost") + 7
     correct = "%06o" % pc
     post = raw.split("HALT instruction, PC:", 1)[1]
     err = symbol_value(mapping, "daimos_v1511_device_errors")

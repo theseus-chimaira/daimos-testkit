@@ -14,7 +14,7 @@ python3 - "$DAIMOS_REPO" "$work" <<'PY'
 from pathlib import Path
 import sys
 repo, work = (Path(s) for s in sys.argv[1:])
-src = (repo / 'system/kernel/fs/dtfs_intent_mount_seal_v1566.s').read_text()
+src = (repo / 'system/kernel/fs/dtfs_intent_mount_seal.s').read_text()
 v2, armed, seal, uncertain, suspect = (0o100000, 0o040000,
                                       0o020000, 0o400000, 0o200000)
 normal = v2 | armed | seal | 3
@@ -136,13 +136,13 @@ mutants = (
     ('permit-write-uncertain',
      'trne    013,0600030', 'trnn    013,0600030'),
     ('permit-MM-owner',
-     'skipn   (014)\n        jrst    dtfs_seal_get_id_v1566',
-     'skipe   (014)\n        jrst    dtfs_seal_get_id_v1566'),
+     'skipn   (014)\n        jrst    dtfs_seal_get_id',
+     'skipe   (014)\n        jrst    dtfs_seal_get_id'),
     ('forget-physical-clean',
-     'pushj   17,dtfs_intent_owned_clean_v1566',
+     'pushj   17,dtfs_intent_owned_clean',
      'setz    1,                         ; bypassed real CLEAN'),
     ('accept-missing-uncertainty-marker',
-     'came    1,2\n        jrst    dtfs_seal_refuse_v1566',
+     'came    1,2\n        jrst    dtfs_seal_refuse',
      'move    1,1\n        jrst    dtfs_seal_no_media_check_v1566\n'
      'dtfs_seal_no_media_check_v1566:'),
     ('clear-quiescence-too-early',
@@ -167,11 +167,11 @@ run_case() {
         --exec-mode step --start 1000 --step-limit 480000 --timeout 20 \
         --workdir "$work/run-$label" --name "dtfs-seal-owner-$label-v1566" \
         --expect '__test_exit=0' \
-        "$self/daimos-test-crt0-v1.s" \
+        "$self/daimos-test-crt0.s" \
         "$self/daimos-dtfs-seal-owner-v1566.s" \
         "$work/cases-v1566.s" "$source" > "$work/$label.log" 2>&1
 }
-if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_seal_v1566.s"; then
+if ! run_case baseline "$DAIMOS_REPO/system/kernel/fs/dtfs_intent_mount_seal.s"; then
     tail -95 "$work/baseline.log" >&2
     echo 'FAIL v1566: real mounted owner seal guard' >&2
     exit 1

@@ -12,7 +12,7 @@
 
 #define V1653_PATH_WORDS 3U
 #define V1653_ARG_WORDS 2U
-#define V1653_PATH_OFF SYS_RUN_V2_FIXED_WORDS
+#define V1653_PATH_OFF SYS_RUN_FIXED_WORDS
 #define V1653_ARG0_OFF (V1653_PATH_OFF + V1653_PATH_WORDS)
 #define V1653_ARG1_OFF (V1653_ARG0_OFF + V1653_PATH_WORDS)
 #define V1653_MAP_OFF (V1653_ARG1_OFF + V1653_ARG_WORDS)
@@ -44,7 +44,7 @@ static int
 v1653_run_child(void)
 {
     kword_t block[V1653_BLOCK_WORDS];
-    struct sys_run_v2 *run = (struct sys_run_v2 *)block;
+    struct sys_run *run = (struct sys_run *)block;
     unsigned int i;
 
     for (i = 0U; i < V1653_BLOCK_WORDS; ++i)
@@ -64,7 +64,7 @@ v1653_run_child(void)
     block[V1653_MAP_OFF] = SYS_RUN_FD_MAP(0U, 0U);
     block[V1653_MAP_OFF + 1U] = SYS_RUN_FD_MAP(1U, 1U);
     block[V1653_MAP_OFF + 2U] = SYS_RUN_FD_MAP(2U, 2U);
-    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION_2,
+    run->version_words = SYS_RUN_HEADER(SYS_RUN_VERSION,
         V1653_BLOCK_WORDS);
     return dsys_run(run);
 }

@@ -16,7 +16,7 @@ for root in tape disk; do
     test -s "$build/module_minit.s"
     # This is the compiled KINIT implementation, not a source-text guard.
     if [ "$root" = tape ]; then
-        awk '/^proc_swap_minit_v481:/{active=1} active && /^minit_register:/{exit} active {print}' \
+        awk '/^proc_swap_minit:/{active=1} active && /^minit_register:/{exit} active {print}' \
             "$build/module_minit.s" > "$build/swap-minit.txt"
         grep -q 'auxstore_boot_discover' "$build/swap-minit.txt" || {
             echo 'TSFS swap selection does not discover AUXSTORE' >&2; exit 1;
@@ -28,7 +28,7 @@ for root in tape disk; do
             echo 'TSFS with valid backing cannot install SWAP' >&2; exit 1;
         }
     else
-        grep -q 'proc_swap_minit_v481:' "$build/module_minit.s"
+        grep -q 'proc_swap_minit:' "$build/module_minit.s"
     fi
 done
 echo 'daimos-tsfs-swapless-minit-v490: PASS'

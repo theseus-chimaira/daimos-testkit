@@ -10,19 +10,19 @@ import sys
 
 
 def check(source):
-    exchange = source.split('proc_swap_exchange_sector_v771:', 1)[1]
-    exchange = exchange.split('proc_swap_exchange_overlap_v772:', 1)[0]
+    exchange = source.split('proc_swap_exchange_sector:', 1)[1]
+    exchange = exchange.split('proc_swap_exchange_overlap:', 1)[0]
     instructions = '\n'.join(line.split(';', 1)[0] for line in
                              exchange.splitlines())
     if 'fs_block_workspace' in instructions:
         raise ValueError('swap exchange aliases filesystem I/O workspace')
     if 'bcache_workspace_invalidate' in instructions:
         raise ValueError('swap exchange must not mutate filesystem cache')
-    if 'movei   3,proc_swap_sector_buffer_v1237' not in instructions:
+    if 'movei   3,proc_swap_sector_buffer' not in instructions:
         raise ValueError('swap disk read is not directed to private scratch')
-    if 'hrli    1,proc_swap_sector_buffer_v1237' not in instructions:
+    if 'hrli    1,proc_swap_sector_buffer' not in instructions:
         raise ValueError('swap restore is not sourced from private scratch')
-    if ('proc_swap_sector_buffer_v1237:\n'
+    if ('proc_swap_sector_buffer:\n'
             '        .block  0200') not in source:
         raise ValueError('missing exact 128-word owned swap buffer')
 
@@ -33,7 +33,7 @@ def main():
     source = Path(sys.argv[1]).read_text()
     check(source)
     # Negative control must fail for the original shared scratch address.
-    mutant = source.replace('movei   3,proc_swap_sector_buffer_v1237',
+    mutant = source.replace('movei   3,proc_swap_sector_buffer',
                             'movei   3,fs_block_workspace', 1)
     try:
         check(mutant)

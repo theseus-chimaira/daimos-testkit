@@ -33,7 +33,7 @@ def main():
             device_dir = work / device
             device_dir.mkdir(exist_ok=True)
             text = (src / device / "stage1.s").read_text()
-            assert "block_decompressor_v1458.inc" in text
+            assert "block_decompressor.inc" in text
             if version == "v1452":
                 # After production cutover the selected Stage-1 already
                 # includes v1458. Reconstruct the older reference only

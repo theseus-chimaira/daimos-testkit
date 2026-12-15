@@ -69,7 +69,7 @@ common:
         jrst    fail
         skipe   uarea+024
         jrst    fail
-        skipe   proc_exec_resv_head_v1933
+        skipe   proc_exec_resv_head
         jrst    fail
         move    1,freed
         caie    1,1
@@ -124,8 +124,8 @@ proc_wait_event:
         .globl proc_wakeup_event
 proc_wakeup_event:
         popj    17,
-        .globl proc_swap_storage_invariant_v30
-proc_swap_storage_invariant_v30:
+        .globl proc_swap_storage_invariant
+proc_swap_storage_invariant:
         jrst    fail
         .globl file_lookup_path
 file_lookup_path:
@@ -223,8 +223,8 @@ startup_ok:
         movei   1,01000
         movem   1,3(4)
         jrst    kret_zero
-        .globl d6codec_decode_vfs_v1458
-d6codec_decode_vfs_v1458:
+        .globl d6codec_decode_vfs
+d6codec_decode_vfs:
         jrst    fail
         .globl fs_mres_no_service
         .globl kret_neg1
@@ -253,8 +253,8 @@ proc_current_ptr: .word descriptor
 file_table: .word 0
         .globl fs_provider_ready
 fs_provider_ready: .word 1
-        .globl fs_provider_wait_event_v917
-fs_provider_wait_event_v917: .word 1
+        .globl fs_provider_wait_event
+fs_provider_wait_event: .word 1
         .globl proc_high_slot
 proc_high_slot: .word 2
         .globl proc_table

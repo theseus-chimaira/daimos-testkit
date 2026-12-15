@@ -13,7 +13,7 @@ def extra_snapshot(token, coremap, core, examine_word, examine_range):
         return examine_word(V['source_symbol'](coremap, name))
 
     for name in ('proc_swap_blocks_used', 'backstore_blocks_used',
-                 'backstore_enabled', 'proc_exec_resv_head_v1933',
+                 'backstore_enabled', 'proc_exec_resv_head',
                  'storage_state', 'storage_count'):
         read(name)
     ptr = read('backstore_bitmap')

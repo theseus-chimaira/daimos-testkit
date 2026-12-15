@@ -14,7 +14,7 @@ def check(repo):
     vfs = (fs / 'vfs.s').read_text()
     mres = (fs / 'fs_mres.s').read_text()
     assert mres.count('d6fs_reader_slots_base:\n'
-                      'vfs_mount_aux_base_v1560:\n') == 1, (
+                      'vfs_mount_aux_base:\n') == 1, (
         'auxiliary MM slot must alias D6FS reader storage exactly')
 
     def section(start, end):
@@ -25,8 +25,8 @@ def check(repo):
                     '; Publish one validated slot')
     unmount = section('vfs_unmount_after_prepare:\n',
                       '; Retire exactly one unmounted slot')
-    discard = section('vfs_dtfs_discard_slot_v1531:\n',
-                      'vfs_dtfs_discard_bad_v1531:')
+    discard = section('vfs_dtfs_discard_slot:\n',
+                      'vfs_dtfs_discard_bad:')
     discard_io=discard.index('pushj   17,fs_provider_reg_call')
     discard_pre=discard[:discard_io]
     discard_post=discard[discard_io:]
@@ -40,44 +40,44 @@ def check(repo):
 
     before('mount must refuse before publication', mount, (
         'caie    2,5                     ; DTFS_PROVIDER',
-        'pushj   17,vfs_dtfs_aux_empty_v1560',
+        'pushj   17,vfs_dtfs_aux_empty',
         'jumpn   6,kret_neg1',
         'pushj   17,vfs_mount_publish_slot',
     ))
-    shared = section('vfs_dtfs_owner_aux_v20261210_15:\n',
+    shared = section('vfs_dtfs_owner_aux:\n',
                      '; v1560: exact provider-private MM ownership')
     before('shared gate checks owner before scratch', shared, (
-        'pushj   17,vfs_unmount_owner_check_v1523',
-        'jumpn   1,vfs_dtfs_owner_aux_fail_v20261210_15',
-        'jrst    vfs_dtfs_aux_empty_v1560',
+        'pushj   17,vfs_unmount_owner_check',
+        'jumpn   1,vfs_dtfs_owner_aux_fail',
+        'jrst    vfs_dtfs_aux_empty',
     ))
-    first, sealed = unmount.split('vfs_unmount_aux_done_v1560:', 1)
+    first, sealed = unmount.split('vfs_unmount_aux_done:', 1)
     before('ordinary unmount must recheck after sleeping calls', first, (
-        'pushj   17,vfs_unmount_owner_check_v1523',
-        'pushj   17,vfs_dtfs_aux_empty_v1560',
+        'pushj   17,vfs_unmount_owner_check',
+        'pushj   17,vfs_dtfs_aux_empty',
     ))
     assert first.rstrip().endswith('jumpn   1,vfs_unmount_fail')
     before('sealed unmount must recheck after provider I/O', sealed, (
         'pushj   17,fs_provider_reg_call',
-        'pushj   17,vfs_dtfs_owner_aux_v20261210_15',
+        'pushj   17,vfs_dtfs_owner_aux',
         'jumpn   1,vfs_unmount_fail\nvfs_unmount_seal_done_v1566:',
         'pushj   17,file_unlock_mount',
         'pushj   17,vfs_mount_retire_slot',
     ))
     before('admin discard must refuse owner before provider call', discard_pre, (
-        'pushj   17,vfs_dtfs_owner_aux_v20261210_15',
-        'jumpn   1,vfs_dtfs_discard_bad_v1531\n'
+        'pushj   17,vfs_dtfs_owner_aux',
+        'jumpn   1,vfs_dtfs_discard_bad\n'
         '        move    1,010                   ; zero-based poisoned slot',
     ))
     before('admin discard must retain owner after provider call', discard_post, (
         'pushj   17,fs_provider_reg_call',
-        'pushj   17,vfs_dtfs_poisoned_slot_v1531',
-        'pushj   17,vfs_dtfs_owner_aux_v20261210_15',
-        'jumpn   1,vfs_dtfs_discard_bad_v1531\nvfs_poison_retire_v1939:',
+        'pushj   17,vfs_dtfs_poisoned_slot',
+        'pushj   17,vfs_dtfs_owner_aux',
+        'jumpn   1,vfs_dtfs_discard_bad\nvfs_poison_retire_v1939:',
         'pushj   17,file_unlock_mount',
         'pushj   17,vfs_mount_retire_slot',
     ))
-    assert vfs.count('vfs_dtfs_aux_empty_v1560:\n') == 1
+    assert vfs.count('vfs_dtfs_aux_empty:\n') == 1
     print('PASS v1560: mount/unmount/admin-discard owner-before-retire ordering')
 
 
@@ -98,26 +98,26 @@ def test_mutants(repo):
              'jumpn   1,vfs_unmount_fail\nvfs_unmount_aux_done_v1560:',
              'jumpe   1,vfs_unmount_fail\nvfs_unmount_aux_done_v1560:'),
             ('drop-admin-early-check','vfs.s',
-             'pushj   17,vfs_dtfs_owner_aux_v20261210_15\n'
-             '        jumpn   1,vfs_dtfs_discard_bad_v1531\n'
+             'pushj   17,vfs_dtfs_owner_aux\n'
+             '        jumpn   1,vfs_dtfs_discard_bad\n'
              '        move    1,010                   ; zero-based poisoned slot',
              'setz    1, ; incorrectly drain with owner\n'
-             '        jumpn   1,vfs_dtfs_discard_bad_v1531\n'
+             '        jumpn   1,vfs_dtfs_discard_bad\n'
              '        move    1,010                   ; zero-based poisoned slot'),
             ('drop-admin-final-check','vfs.s',
-             'pushj   17,vfs_dtfs_owner_aux_v20261210_15\n'
-             '        jumpn   1,vfs_dtfs_discard_bad_v1531\n'
-             'vfs_poison_retire_v1939:',
+             'pushj   17,vfs_dtfs_owner_aux\n'
+             '        jumpn   1,vfs_dtfs_discard_bad\n'
+             'vfs_poison_retire:',
              'setz    1, ; incorrectly abandon owner\n'
-             '        jumpn   1,vfs_dtfs_discard_bad_v1531\n'
-             'vfs_poison_retire_v1939:'),
+             '        jumpn   1,vfs_dtfs_discard_bad\n'
+             'vfs_poison_retire:'),
             ('drop-shared-scratch','vfs.s',
-             '        jrst    vfs_dtfs_aux_empty_v1560\nvfs_dtfs_owner_aux_fail_v20261210_15:',
+             '        jrst    vfs_dtfs_aux_empty\nvfs_dtfs_owner_aux_fail_v20261210_15:',
              '        jrst    kret_zero\nvfs_dtfs_owner_aux_fail_v20261210_15:'),
             ('split-shared-pointer','fs_mres.s',
              'd6fs_reader_slots_base:\nvfs_mount_aux_base_v1560:',
              'd6fs_reader_slots_base:\n        .word 0\n'
-             'vfs_mount_aux_base_v1560:'),
+             'vfs_mount_aux_base:'),
         )
         for label,filename,before,after in mutants:
             path=fs/filename

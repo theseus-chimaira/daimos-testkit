@@ -18,7 +18,7 @@ for v in old new; do
         for emu in simh aap; do
             mode=go; [ "$emu" != aap ] || mode=step
             dir="$w/$cc-$v-$emu"
-            p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --start 1000 --timeout 120 --workdir "$dir" --name sink_v101 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$cc-$v.s" > "$dir.log" 2>&1 || { tail -30 "$dir.log"; exit 1; }
+            p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --start 1000 --timeout 120 --workdir "$dir" --name sink_v101 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$cc-$v.s" > "$dir.log" 2>&1 || { tail -30 "$dir.log"; exit 1; }
             echo "$cc $v $emu PASS"
             if [ "$emu" = aap ]; then grep '^P10RUN_STOP_V1' "$dir/sink_v101.report.txt"; fi
         done

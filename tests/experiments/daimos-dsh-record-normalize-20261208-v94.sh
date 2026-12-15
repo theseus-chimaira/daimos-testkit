@@ -25,7 +25,7 @@ for cc in gcc kcc; do
         "$c" $flags $incs -S "$base/daimos-dsh-record-normalize-20261208-v94.c" -o "$w/$cc-$v.s"
         for emu in simh aap; do
             mode=go; [ "$emu" != aap ] || mode=step
-            p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --start 1000 --timeout 120 --workdir "$w/$cc-$v-$emu" --name normalize_v94 --expect __test_exit=0 "$base/../validation/daimos-test-crt0-v1.s" "$w/$cc-$v.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6_v20.s" > "$w/$cc-$v-$emu.log" 2>&1 || { tail -30 "$w/$cc-$v-$emu.log"; exit 1; }
+            p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 15000000 --start 1000 --timeout 120 --workdir "$w/$cc-$v-$emu" --name normalize_v94 --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/$cc-$v.s" "$DAIMOS_REPO/userland/dsh/dsh_s6_pdp6.s" > "$w/$cc-$v-$emu.log" 2>&1 || { tail -30 "$w/$cc-$v-$emu.log"; exit 1; }
             echo "$cc $v $emu PASS"
             if [ "$emu" = aap ]; then grep '^P10RUN_STOP_V1' "$w/$cc-$v-$emu/normalize_v94.report.txt"; fi
         done
