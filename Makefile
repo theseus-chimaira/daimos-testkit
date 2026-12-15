@@ -2083,7 +2083,7 @@ test-daimos-native-toolchain-verify:
 .PHONY: test-testkit-scope-v1 test-daimos-migrated-os-host
 test-testkit-scope-v1:
 	@PDP10_TESTKIT_REPO='$(PDP10_TESTKIT_REPO)' \
-	 python3 '$(PDP10_TESTKIT_REPO)/tools/test-testkit-boundary-v1.py'
+	 python3 '$(PDP10_TESTKIT_REPO)/tools/test-testkit-boundary.py'
 
 test-daimos-migrated-os-host:
 	@set -e; for test in \
