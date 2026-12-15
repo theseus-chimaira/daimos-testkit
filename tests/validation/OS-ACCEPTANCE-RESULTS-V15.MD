@@ -5,7 +5,7 @@ are authoritative. This summary consolidates historical OS reports,
 not their test code. No new test execution or PASS result is claimed.
 
 Retain the scoped KCORE closures documented in DAIMOS/KCORE.MD and
-pdp10-doc/STATUS/KCORE-ACCEPTANCE-V15.MD. The external testkit must
+pdp10-doc/STATUS/KCORE-ACCEPTANCE.MD. The external testkit must
 continue to test original owner transitions, negative fault controls,
 actual device-model I/O/PI scheduling, terminal and process lifetime,
 native record semantics and clean media. A host-only verification or

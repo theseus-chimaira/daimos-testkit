@@ -1508,7 +1508,7 @@ real boot.ini, host tool and D6FS-root media SHA256 are archived:
 `$TMPDIR/daimos-e13-release-media-v1160.qel3Zm.tar.gz`.
 
 The 256K DSK/D6FS first release candidate is described in
-`pdp10-doc/KERNEL/OOM-RELEASE-PROFILE-V1160.MD` (S07/S08 closed).
+`pdp10-doc/KERNEL/OOM-RELEASE-PROFILE.MD` (S07/S08 closed).
 E13 remains OPEN until required other targets/media are covered;
 this simulator guest uses a test-only INIT, so normal userland swap
 activation is not thereby certified. 51/65 mandatory checks complete,
