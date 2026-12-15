@@ -645,9 +645,8 @@ DAS_REPO ?= ../das
 AAP_PDP6_REPO ?= ../pdp6
 SIMH_PDP6 ?= $(PDP10_PREFIX)/bin/pdp6
 SIMS_REPO ?= ../sims
-PDP10_TOOLS_REPO = $(DAIMOS_REPO)/tools/host
-# Use PDP10_TOOLS_REPO=... to test an independently maintained source tree
-# rather than the default in-tree DAIMOS host utilities.
+PDP10_TOOLS_REPO ?= $(DAIMOS_REPO)/../daimos-tools
+# Source-linked host tests use the canonical daimos-tools repository.
 .PHONY: test-d6fsck-source-owner-width
 test-d6fsck-source-owner-width: check-prefix
 	@PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \

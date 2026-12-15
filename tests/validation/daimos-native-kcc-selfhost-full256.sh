@@ -28,15 +28,11 @@ for tool in pty-run tcp-run; do
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
         -o "$work/$tool" "$repo/tools/$tool.c"
 done
-# Build only the formatter and its sibling checker: the requested reserve
-# must work even when the installed mkd6fs predates this option.
-make -C "$DAIMOS_REPO/tools/host" BUILD_ROOT="$work/host" \
-    "$work/host/tools/host/mkd6fs" "$work/host/tools/host/d6fsck" \
-    > "$work/formatter.log" 2>&1 || { tail -30 "$work/formatter.log"; exit 1; }
+# The required canonical formatter is installed before DAIMOS.
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     BUILD="$work/boot" BUILD_ROOT="$work/system" BOOT_PROFILE=full ROOT=disk \
     BOOT_CORE_WORDS=01000000 SIMH_CPU_KWORDS=256 PROC_STACK_WATERMARK=1 \
-    MKD6FS="$work/host/tools/host/mkd6fs" D6FS_EXTRA_ARGS="--free-fcbs 2048" \
+    MKD6FS="$PDP10_PREFIX/bin/mkd6fs" D6FS_EXTRA_ARGS="--free-fcbs 2048" \
     KCC_BOOT_BUILD="$bootstrap" \
     KCC_REPO="${KCC_REPO:-$HOME/git/kcc}" \
     DAS_REPO="${DAS_REPO:-$HOME/git/das}" \

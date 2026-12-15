@@ -14,8 +14,8 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 # A source-linked host linker test must not rely on the installed binary
 # (which can predate the bug fix). Keep the compiler requirement C89.
 ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror \
-    -o "$work/dlink-v1614" "$DAIMOS_REPO/tools/host/dlink.c" \
-    "$DAIMOS_REPO/tools/host/dobj.c"
+    -o "$work/dlink-v1614" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dlink.c" \
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dobj.c"
 das="$PDP10_PREFIX/bin/das"
 check="$PDP10_PREFIX/bin/dxrcheck"
 

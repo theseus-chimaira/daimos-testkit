@@ -11,9 +11,9 @@ mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/daimos-d6fs-orphan-repair-crash-20261012-v1.XXXXXXXX")
 cc=${HOST_CC:-cc}
 "$cc" -std=c99 -O2 -Wall -Wextra -Werror -DD6FSCK_TEST_FAULTS \
-    "$DAIMOS_REPO/tools/host/d6fsck.c" -o "$work/d6fsck-fault"
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6fsck.c" -o "$work/d6fsck-fault"
 "$cc" -std=c99 -O2 -Wall -Wextra -Werror \
-    "$DAIMOS_REPO/tools/host/d6fsck.c" -o "$work/d6fsck-clean"
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6fsck.c" -o "$work/d6fsck-clean"
 # This specific regression starts with two unreachable regular FCBs, 0451/0452.
 if "$work/d6fsck-clean" -n "$D6FS_MEMBERS" -d "$D6FS_DISK" > "$work/source-check.log" 2>&1; then
     echo 'ERROR: expected faulted/orphaned source image' >&2; exit 1

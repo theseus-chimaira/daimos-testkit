@@ -33,7 +33,7 @@ PROBES
 # mount must leave the selected superblock DIRTY.
 fsck="$work/d6fsck"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    "$DAIMOS_REPO/tools/host/d6fsck.c" -o "$fsck"
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6fsck.c" -o "$fsck"
 if "$fsck" -n 4 -d "$disk" > "$work/dirty.log" 2>&1; then
     echo 'FAIL: interrupted filesystem was not dirty' >&2; exit 1
 fi

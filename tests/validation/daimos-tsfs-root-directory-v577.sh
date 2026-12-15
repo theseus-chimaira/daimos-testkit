@@ -46,7 +46,6 @@ mkdir -p "$work/media"
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$tcp" \
         "$(dirname "$0")/../../tools/tcp-run.c"
 
-"$make_cmd" -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
 : >"$work/empty"
 cat > "$work/manifest" <<EOF
 D /SYSTEM
@@ -56,7 +55,7 @@ F /README $work/empty
 D /DOC
 F /DOC/INDEX $work/empty
 EOF
-"$build/tools/host/mktsfs" -n 3 -i 1:2345 -g 7 \
+"$PDP10_PREFIX/bin/mktsfs" -n 3 -i 1:2345 -g 7 \
         -m "$work/manifest" -o "$work/media/member" >/dev/null
 
 # Boot from tape so the resident TSFS provider is actually installed.
@@ -66,7 +65,7 @@ if [ -z "${DAIMOS_TSFS_PREBUILT_BUILD:-}" ]; then
                 BUILD="$build" USERLAND_BUILD_ROOT="$build" \
                 ROOT=tape BOOT=ptr \
                 PDP10_PREFIX="$PDP10_PREFIX" PROC_BOOT_USERS=1 \
-                HOST_TOOLS="$build/tools/host" \
+                HOST_TOOLS="$PDP10_PREFIX/bin" \
                 SIMH_DCS0_PORT="$dcs_port" SIMH_GE0_PORT="$ge_port" >/dev/null
 fi
 # Add test-only directory records to the actual TSFS root media.  No
@@ -78,7 +77,7 @@ F /README $work/empty 0444 0 0
 F /DOC/INDEX $work/empty 0444 0 0
 F /SYSTEM/EXEC/HELLO $work/empty 0555 0 0
 EOF
-"$build/tools/host/mktsfs" -n 3 -i 1:1 -g 1 \
+"$PDP10_PREFIX/bin/mktsfs" -n 3 -i 1:1 -g 1 \
     -m "$work/root-v577.manifest" -o "$work/media/root-v577" >/dev/null
 cp "$work/media/root-v5770.dta" "$build/media/dtc0.tap"
 cp "$work/media/root-v5771.dta" "$build/media/dtc1.tap"

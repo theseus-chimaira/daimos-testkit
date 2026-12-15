@@ -50,8 +50,7 @@ mkdir -p "$work/media"
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$tcp" \
         "$self/../../tools/tcp-run.c"
 
-"$make_cmd" -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
-"$build/tools/host/mktsfs" -n 3 -i 1:2345 -g 7 -o "$work/media/member" >/dev/null
+"$PDP10_PREFIX/bin/mktsfs" -n 3 -i 1:2345 -g 7 -o "$work/media/member" >/dev/null
 
 # A tape-root image contains the resident TSFS provider.  Disk-root images
 # intentionally omit it to conserve memory, so they cannot test MOUNT.TSFS.
@@ -61,11 +60,11 @@ if [ -z "${DAIMOS_TSFS_PREBUILT_BUILD:-}" ]; then
                 BUILD="$build" USERLAND_BUILD_ROOT="$build" \
                 ROOT=tape BOOT=ptr \
                 PDP10_PREFIX="$PDP10_PREFIX" PROC_BOOT_USERS=1 \
-                DAS_REPO="$DAS_REPO" HOST_TOOLS="$build/tools/host" \
+                DAS_REPO="$DAS_REPO" HOST_TOOLS="$PDP10_PREFIX/bin" \
                 SIMH_DCS0_PORT="$dcs_port" SIMH_GE0_PORT="$ge_port" >/dev/null
 fi
 daimos_tsfs_prepare_secondary_v117 "$build" "$work" \
-        "$build/tools/host/mktsfs"
+        "$PDP10_PREFIX/bin/mktsfs"
 
 "$self/../lib/daimos-simh-headless.sh" "$build/boot.tsfs-secondary.ini" \
         "$build/boot.headless.ini" "$dcs_port" "$ge_port"

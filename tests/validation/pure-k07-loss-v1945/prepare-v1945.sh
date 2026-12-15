@@ -28,7 +28,7 @@ incs="$incs -I$DAIMOS_REPO/userland/libc"
 "$cc" -std=c99 -Os $incs -S "$w/user/init-v1945.c" -o "$w/user/init.s"
 "$das" -C -F -O "$w/user/init.dobj" "$w/user/init.s"
 cp "$old/../user/crt0.dobj" "$old/../user/syscall.dobj" "$w/user/"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/dlink-v1945" "$DAIMOS_REPO/tools/host/dlink.c" "$DAIMOS_REPO/tools/host/dobj.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/dlink-v1945" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dlink.c" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dobj.c"
 "$w/dlink-v1945" --pure -b 020 -o "$w/user/init.dxr" -M "$w/user/init.map" "$w/user/crt0.dobj" "$w/user/syscall.dobj" "$w/user/init.dobj" "$("$cc" -print-libgcc-file-name)"
 "$PDP10_PREFIX/bin/dxrcheck" "$w/user/init.dxr"
 cp -a "$old/." "$b/"
@@ -52,7 +52,7 @@ PY
 for unit in 0 1 2; do cp "$w/tsfs-v1945$unit.dta" "$b/media/dtc$unit.tap"; done
 for n in kcore.dxr kinit.lowmem.words pure-mres.dxr; do cmp "$old/$n" "$b/$n"; done
 # Independently formatted foreign reel, not an altered original seal.
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/mkdtfs-v1945" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$w/mkdtfs-v1945" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$w/mkdtfs-v1945" --durable -o "$b/media/foreign-v1945.tap"
 python3 "$kit/tests/diagnostics/pure-quiesce-run-v1646/check-v2-v1647.py" "$b/media/foreign-v1945.tap"
 echo "V1945_BUILD=$b"

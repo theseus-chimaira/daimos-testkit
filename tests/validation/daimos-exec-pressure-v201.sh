@@ -64,8 +64,8 @@ if [ "$small_image" -eq 0 ]; then
     "$obj/pad-v201" "$obj/stage1.dxr" "$obj/stage1.padded.dxr"
     # Match the production block-only EXEC decoder (v1464+).
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-        "$DAIMOS_REPO/tools/host/d6block.c" \
-        "$DAIMOS_REPO/tools/host/d6block-codec.c" -o "$obj/d6block"
+        "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6block.c" \
+        "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6block-codec.c" -o "$obj/d6block"
     "$obj/d6block" -x "$obj/stage1.padded.dxr" \
         "$obj/stage1.large.dxr"
     stage1_dxr="$obj/stage1.large.dxr"

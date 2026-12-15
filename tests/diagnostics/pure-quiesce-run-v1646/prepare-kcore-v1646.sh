@@ -78,7 +78,7 @@ test -s "$boot/kinit.lowmem.words"
 dtc3="$boot/media/dtc3-home.tap"
 test -s "$dtc3"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/mkdtfs-v1647" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+    -o "$work/mkdtfs-v1647" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 rm "$dtc3"
 "$work/mkdtfs-v1647" --durable-v1550 -o "$dtc3"
 python3 "$here/check-v2-v1647.py" "$dtc3"

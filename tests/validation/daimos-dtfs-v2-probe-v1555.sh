@@ -17,7 +17,7 @@ ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror \
     -I "$DAIMOS_REPO/system/kernel/fs" \
     -I "$DAIMOS_REPO/system/kernel/core" \
     -I "$DAIMOS_REPO/system/kernel/storage" \
-    -I "$DAIMOS_REPO/tools/host" \
+    -I "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" \
     -o "$work/probe-v1555" \
     "$self/daimos-dtfs-v2-probe-v1555.c" \
     "$DAIMOS_REPO/userland/dtfs/dtfs_probe.c"

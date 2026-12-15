@@ -51,7 +51,7 @@ if [ -z "${TSFS_BOOT_BUILD:-}" ]; then
         SIMH_CPU_KWORDS=64 COMPILER=gcc ROOT=tape BOOT=dtc \
         TSFS_ROOT_MEMBERS=3 TSFS_INPLACE_BOOT=1 \
         MONITORFS_MRES_ENABLED=1 \
-        MKTSFS="$work/build/tools/host/mktsfs" \
+        MKTSFS="$PDP10_PREFIX/bin/mktsfs" \
         > "$work/image-build.log" 2>&1 || {
         tail -35 "$work/image-build.log" >&2
         exit 1
@@ -69,10 +69,7 @@ test -s "$build/stage1-dtc.pt" || {
     exit 1
 }
 
-converter=${DTA2DTR:-$DAIMOS_REPO/build/tools/host/dta2dtr}
-if [ -z "${DTA2DTR:-}" ] && [ -x "$work/build/tools/host/dta2dtr" ]; then
-    converter="$work/build/tools/host/dta2dtr"
-fi
+converter=${DTA2DTR:-$PDP10_PREFIX/bin/dta2dtr}
 test -x "$converter" || {
     echo "$tag: missing dta2dtr converter: $converter" >&2
     exit 2

@@ -13,8 +13,8 @@ names = ('dlink.c', 'dlink-strip.inc', 'dobj.c', 'dobj.h',
          'darc.c', 'pdp10-objdump.c', 'p10fold.c', 'p10objopt.c',
          'p10stack-policy.inc')
 for name in names:
-    assert (a/name).read_bytes() == (bootstrap/name).read_bytes(), name
-print('PASS nine shared object-tool source files match')
+    assert not (a/name).exists() and (bootstrap/name).is_file(), name
+print('PASS nine object-tool files have one source owner')
 tmp = pathlib.Path(os.environ.get('TMPDIR') or str(pathlib.Path.home()/'tmp'))
 tmp.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='host-object-sync-v1-', dir=tmp) as path:
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='host-object-sync-v1-', dir=tmp) as path
     donor = obj('donor','.text\n.globl donor\ndonor: movei 1,7\npopj 17,\n')
     plan = w/'fold.plan'
     plan.write_text('P10FOLD1\nFOLD\t%s\t0\t%s\t0\t2\n'%(donor,anchor))
-    for tag, src in [('integrated', a),('bootstrap',bootstrap)]:
+    for tag, src in [('canonical', bootstrap)]:
         exe = w/('dlink-'+tag)
         run([os.environ.get('CC','cc'),'-std=c99','-O2','-Wall','-Wextra','-Werror',
              '-o',exe,src/'dlink.c',src/'dobj.c'])
@@ -45,6 +45,4 @@ with tempfile.TemporaryDirectory(prefix='host-object-sync-v1-', dir=tmp) as path
             assert v[1] >> 18 == 6 and v[2] >> 18 == 6
             assert v[4:6] == [base-1,base+5], v
             run(['dxrcheck',out])
-            if tag == 'bootstrap':
-                assert out.read_bytes() == (w/('integrated-%o.dxr'%base)).read_bytes()
             print('PASS %s folded TEXT boundary at %06o'%(tag,base))

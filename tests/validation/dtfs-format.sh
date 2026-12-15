@@ -9,7 +9,7 @@ echo "DTFS format evidence: $w"
 base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 repo=$DAIMOS_REPO
 lib=$repo/userland/libc
-${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$w/mkdtfs" "$repo/tools/host/mkdtfs.c" "$lib/volume_id.c" "$lib/volume_id_time.c"
+${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$w/mkdtfs" -I"${PDP10_TOOLS_REPO:-$repo/../daimos-tools}" "$repo/tools/host/mkdtfs.c" "$lib/volume_id.c" "$lib/volume_id_time.c"
 python3 - "$w" <<'PY'
 from pathlib import Path
 import struct, subprocess, sys, time
@@ -53,8 +53,8 @@ for args in ([],['--durable'],['-s','64'],['-s','-1'],['-s',''],['-s','X']):
     assert not dest.exists()
 print('PASS: independent time/site ID oracle, complete native media, old/invalid CLI refusal, immutable existing file')
 PY
-incs=
-for d in userland/exec userland/libc system/kernel/proc system/kernel/fs system/kernel/core system/kernel/storage tools/host; do
+incs="-I${PDP10_TOOLS_REPO:-$repo/../daimos-tools}"
+for d in userland/exec userland/libc system/kernel/proc system/kernel/fs system/kernel/core system/kernel/storage; do
     incs="$incs -I$repo/$d"
 done
 ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror -Wno-unused-function -DDAIMOS_CMD_PROGRAM=CMD_PROGRAM_MKFS_DTFS -DDAIMOS_CMD_TOKEN=MKFS_DTFS $incs -o "$w/mkfs-target" "$base/daimos-dtfs-mkfs-identity-clear-v1520.c" "$repo/userland/exec/commands.c" "$lib/volume_id.c" "$lib/volume_id_time.c"

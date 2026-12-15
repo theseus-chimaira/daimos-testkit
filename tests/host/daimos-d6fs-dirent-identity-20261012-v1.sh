@@ -6,7 +6,7 @@ set -eu
 : "${TMPDIR:=$HOME/tmp}"
 work=$(mktemp -d "$TMPDIR/daimos-d6fs-dirent-identity-20261012-v1.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
-python3 - "$DAIMOS_REPO/tools/host/d6fsck.c" "$work/d6fsck.c" <<'PY'
+python3 - "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6fsck.c" "$work/d6fsck.c" <<'PY'
 from pathlib import Path
 import sys
 src=Path(sys.argv[1]).read_text()

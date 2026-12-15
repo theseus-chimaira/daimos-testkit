@@ -128,7 +128,7 @@ make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     PDP10_PREFIX="$PDP10_PREFIX" BUILD="$work/boot" \
     PDP10_KCC="${PDP10_KCC:-$HOME/git/kcc/build/kcc}" \
     KCC="${PDP10_KCC:-$HOME/git/kcc/build/kcc}" \
-    HOST_TOOLS="${HOST_TOOLS:-$DAIMOS_REPO/build/tools/host}" \
+    HOST_TOOLS="${HOST_TOOLS:-$PDP10_PREFIX/bin}" \
     KCC_BOOT_BUILD="${KCC_BOOT_BUILD:-$HOME/git/kcc/build-native}" \
     SIMH_DPY_MODE=HEADLESS \
     D6FS_EXTRA_ARGS="-f /CONFIG/MAKETOP:$work/top.s6:644:binwords -f /CONFIG/MAKEINC:$work/fragment.s6:644:binwords -f /CONFIG/MAKEBIG:$work/large.s6:644:binwords -f /CONFIG/MAKEINDEX:$work/index.s6:644:binwords" \

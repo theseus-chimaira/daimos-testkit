@@ -10,11 +10,8 @@ os_testkit=${DAIMOS_TESTKIT_REPO:-$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd
 
 # The project checker uses wide FCB-owner indices. An older installed
 # d6fsck truncates indices >= 254, reporting the final staged file as leaked.
-host_tools=${HOST_TOOLS:-$DAIMOS_REPO/build/tools/host}
-if [ ! -x "$host_tools/d6fsck" ]; then
-        make -C "$DAIMOS_REPO/tools/host" build PDP10_PREFIX="$PDP10_PREFIX" \
-                > /dev/null
-fi
+host_tools=${HOST_TOOLS:-$PDP10_PREFIX/bin}
+test -x "$host_tools/d6fsck"
 
 tag=daimos-native-kcc-overflow-flags-20261009-v1
 work=$(mktemp -d "$TMPDIR/$tag.XXXXXX")

@@ -41,7 +41,7 @@ for name in crt0 syscall; do
 done
 libgcc=$("$cc" -print-libgcc-file-name)
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/dlink-v1951" "$DAIMOS_REPO/tools/host/dlink.c" "$DAIMOS_REPO/tools/host/dobj.c"
+    -o "$work/dlink-v1951" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dlink.c" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dobj.c"
 "$work/dlink-v1951" --pure -b 020 -o "$u/init.dxr" -M "$u/init.map" \
     "$u/crt0.dobj" "$u/syscall.dobj" "$u/init.dobj" "$libgcc"
 "$PDP10_PREFIX/bin/dxrcheck" -d "$u/init.dxr" >"$u/dxrcheck.log"

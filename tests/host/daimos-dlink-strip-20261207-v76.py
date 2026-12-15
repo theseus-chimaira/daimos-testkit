@@ -15,7 +15,7 @@ print('Evidence:', w, flush=True)
 link = w / 'dlink-v76'
 subprocess.run([os.environ.get('HOST_CC', 'cc'), '-std=c89', '-O2', '-Wall',
                 '-Wextra', '-Werror', '-o', str(link),
-                str(repo / 'tools/host/dlink.c'), str(repo / 'tools/host/dobj.c')], check=True)
+                str(repo.parent / 'daimos-tools/dlink.c'), str(repo.parent / 'daimos-tools/dobj.c')], check=True)
 count = 0
 
 

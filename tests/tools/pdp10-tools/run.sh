@@ -9,10 +9,9 @@ repo=$(CDPATH= cd -- "$PDP10_TOOLS_REPO" && pwd)
 work=$TMPDIR/daimos-pdp10-tools-regression-v1-$$
 trap 'rm -rf "$work"' 0 1 2 3 15
 mkdir -p "$work/tests"
-build="$work/build"
-bin="$build/tools/host"
+bin="$repo"
 
-${MAKE:-make} -C "$repo" all BUILD_ROOT="$build"
+${MAKE:-make} -C "$repo" all
 
 for f in mkbootbanner mkinitfs0 mkdsk mkd6fs d6fsck packfs d6bad logstore d6swap mktsfs tsfscheck; do
         ln -s "$bin/$f" "$work/$f"

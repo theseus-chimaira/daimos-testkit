@@ -17,8 +17,8 @@ cc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 das="$PDP10_PREFIX/bin/das"
 dlink="$work/dlink-v1653"
 ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror \
-    -o "$dlink" "$DAIMOS_REPO/tools/host/dlink.c" \
-    "$DAIMOS_REPO/tools/host/dobj.c"
+    -o "$dlink" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dlink.c" \
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dobj.c"
 incs=
 for dir in boot core drivers fs ipc mm modules proc storage; do
     incs="$incs -I$DAIMOS_REPO/system/kernel/$dir"

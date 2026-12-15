@@ -14,7 +14,7 @@ w=$(mktemp -d "$TMPDIR/dsh-history-sessions-v187.XXXXXXXX")
 echo "History sessions evidence: $w"
 d6fsck -n 4 -d "$src/media/disk"
 cp -a --reflink=auto "$src/media" "$src/extra-media" "$w/"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-extract-path.c" -o "$w/extract"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$root/tools/d6fs-extract-path.c" -o "$w/extract"
 "$w/extract" "$w/media/disk" /.DSH_HISTORY "$w/before.bin"
 sed -e "s|$src|$w|g" -e "s/^attach -q dcs0 [0-9][0-9]*$/attach -q dcs0 $dcs/" -e "s/^attach -q ge0 [0-9][0-9]*$/attach -q ge0 $ge/" "$src/boot.ini" > "$w/boot.ini"
 mkfifo "$w/cty.in" "$w/dcs.in"

@@ -7,12 +7,13 @@ export TMPDIR
 mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/d6fs-format-identity-v1927.XXXXXX")
 trap 'echo "v1927 formatter evidence: $work"' EXIT
-make -s -C "$DAIMOS_REPO/tools/host" BUILD="$work" "$work/mkd6fs" "$work/mkdsk" "$work/d6fsck"
+tools=${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}
+make -s -C "$tools" mkd6fs mkdsk d6fsck
 printf '0\n' > "$work/boot.words"
 for d in a b; do
     mkdir -p "$work/$d"
-    "$work/mkdsk" -n 1 -m clean -p "$work/boot.words" -o "$work/$d" --d6fs-layout --logstore-blocks 0 --swap-tail-blocks 0
-    "$work/mkd6fs" -n 1 -d "$work/$d" -D /SYSTEM:0755
+    "$tools/mkdsk" -n 1 -m clean -p "$work/boot.words" -o "$work/$d" --d6fs-layout --logstore-blocks 0 --swap-tail-blocks 0
+    "$tools/mkd6fs" -n 1 -d "$work/$d" -D /SYSTEM:0755
  done
 python3 - "$work" <<'PY'
 from pathlib import Path

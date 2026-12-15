@@ -27,7 +27,7 @@ make -s -C "$DAIMOS_REPO/system/boot/pdp6" -f Makefile -f "$base/../lib/daimos-d
 for relay in pty tcp; do
     "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror "$root/tools/$relay-run-v1.c" -o "$w/$relay"
 done
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-extract-path.c" -o "$w/extract"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$root/tools/d6fs-extract-path.c" -o "$w/extract"
 dcs=${HISTORY_DAMAGE_DCS_PORT:-32984}; ge=${HISTORY_DAMAGE_GE_PORT:-46984}
 sh "$base/../lib/daimos-simh-headless.sh" "$old/boot.ini" "$w/headless.ini" "$dcs" "$ge"
 sed -e "s|$old/disk/|$w/media/disk/|g" -e "s|$old/drum/|$w/media/drum/|g" -e "s|$old/media/|$w/extra-media/|g" -e "s|$old/boot.simh.log|$w/boot.simh.log|g" "$w/headless.ini" > "$w/boot.ini"

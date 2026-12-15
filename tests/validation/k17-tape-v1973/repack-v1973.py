@@ -22,7 +22,7 @@ if mode=="pressure":
            l.split()[1] in ("/SYSTEM/INIT","/SYSTEM/EXEC/MOUNTALL") or
            l.split()[1].startswith("/CONFIG/")]
 manifest.write_text("\n".join(lines)+"\n")
-host=root/"tools/host"
+host=root.parent/"daimos-tools"
 s=(host/"mktsfs.c").read_text()
 assert s.count("        data_member = 0U;")==1
 src=w/"mktsfs-v1973.c"

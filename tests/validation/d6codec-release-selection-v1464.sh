@@ -4,6 +4,7 @@ set -eu
 : "${DAIMOS_REPO:?}"
 
 root=$DAIMOS_REPO
+tools=${PDP10_TOOLS_REPO:-$root/../daimos-tools}
 for device in drm dsk dtc mtc ptr; do
     stage="$root/system/stand/pdp6/$device/stage1.s"
     grep -Fq '.include "../common/block_decompressor.inc"' "$stage" || {
@@ -14,14 +15,15 @@ done
 
 for file in \
     system/stand/pdp6/common/block_decompressor.inc \
-    system/kernel/core/d6block_vfs_fixed.s \
-    tools/host/d6block-codec.c \
-    tools/host/d6block.c; do
+    system/kernel/core/d6block_vfs_fixed.s; do
     test -f "$root/$file" || {
         echo "FAIL v1464: required block codec source missing: $file" >&2
         exit 1
     }
 done
+
+test -f "$tools/d6block-codec.c"
+test -f "$tools/d6block.c"
 
 for file in system/kernel/core/d6lz.h system/kernel/core/d6lz_pdp6.s \
     system/stand/pdp6/common/decompressor.inc tools/host/d6lz.c \
@@ -33,11 +35,11 @@ for file in system/kernel/core/d6lz.h system/kernel/core/d6lz_pdp6.s \
     }
 done
 grep -Fq 'cp core/d6block_vfs_fixed.s' "$root/system/kernel/Makefile"
-grep -Fq '$(BUILD)/d6block:' "$root/tools/host/Makefile"
-grep -Fq 'd6block-codec.c' "$root/tools/host/Makefile"
-grep -Fq 'D6BLOCK_HOST ?= $(BUILD)/d6block' \
+grep -Fq 'd6block: d6block.c' "$tools/Makefile"
+grep -Fq 'd6block-codec.c' "$tools/Makefile"
+grep -Fq 'D6BLOCK_HOST ?= $(HOST_TOOLS)/d6block' \
     "$root/system/boot/pdp6/Makefile"
-grep -Fq 'TSFSCHECK ?= $(BUILD)/tsfscheck' \
+grep -Fq 'TSFSCHECK ?= $(HOST_TOOLS)/tsfscheck' \
     "$root/system/boot/pdp6/Makefile"
 grep -Fq 'd6codec_decode_vfs' "$root/system/kernel/proc/proc_swap_pdp6.s"
 grep -Fq 'd6codec_decode_vfs' "$root/system/kernel/proc/exec_load.s"

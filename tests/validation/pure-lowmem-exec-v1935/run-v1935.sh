@@ -51,7 +51,7 @@ a='        move    1,15\n        move    2,14\n        pushj   17,vm_space_destr
 assert base.count(a)>=1
 (work/'unsafe-map.s').write_text(base.replace(a,'        pushj   17,vm_user_mapping_release\n'+a,1))
 PY
-includes="-I$DAIMOS_REPO/tools/host"
+includes="-I${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}"
 for d in boot core drivers fs ipc mm modules proc storage; do includes="$includes -I$DAIMOS_REPO/system/kernel/$d"; done
 "$PDP10_PREFIX/bin/kcc" -Pgnu99 -O -x=pdp6 -m=gas $includes -S "$DAIMOS_REPO/system/kernel/proc/proc_pure_attach.c" -o "$work/attach.s"
 for variant in base unsafe-live-publish unsafe-live-rollback unsafe-entry unsafe-map; do

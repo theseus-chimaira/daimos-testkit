@@ -6,7 +6,7 @@ set -eu
 
 tag=daimos-img2dpic-v1
 work=$TMPDIR/$tag-$$
-tool=$DAIMOS_REPO/build/tools/host/img2dpic
+tool=$PDP10_PREFIX/bin/img2dpic
 trap 'rm -rf "$work"' 0 1 2 3 15
 mkdir -p "$work"
 

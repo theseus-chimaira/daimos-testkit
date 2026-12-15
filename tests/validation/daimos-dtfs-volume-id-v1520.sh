@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/mkdtfs-v1520" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+    -o "$work/mkdtfs-v1520" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$work/mkdtfs-v1520" -o "$work/first-v1520.dta"
 "$work/mkdtfs-v1520" -o "$work/second-v1520.dta"
 
@@ -55,7 +55,7 @@ ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror \
     -I "$DAIMOS_REPO/system/kernel/fs" \
     -I "$DAIMOS_REPO/system/kernel/core" \
     -I "$DAIMOS_REPO/system/kernel/storage" \
-    -I "$DAIMOS_REPO/tools/host" \
+    -I "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" \
     -o "$work/dtfs-probe-v1520" \
     "$self/daimos-dtfs-volume-id-v1520-host.c" \
     "$DAIMOS_REPO/userland/dtfs/dtfs_probe.c"
@@ -74,7 +74,7 @@ ${HOST_CC:-cc} -std=c89 -O2 -Wall -Wextra -Werror \
     -I "$DAIMOS_REPO/system/kernel/fs" \
     -I "$DAIMOS_REPO/system/kernel/core" \
     -I "$DAIMOS_REPO/system/kernel/storage" \
-    -I "$DAIMOS_REPO/tools/host" \
+    -I "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" \
     -o "$work/mkfs-target-v1520" \
     "$self/daimos-dtfs-mkfs-identity-clear-v1520.c" \
     "$DAIMOS_REPO/userland/exec/commands.c"

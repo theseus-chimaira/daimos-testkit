@@ -21,14 +21,14 @@ def main():
     print('SIXMD evidence:', work, flush=True)
     checker = work / 'sixmd-check-v188'
     subprocess.run([os.environ.get('HOST_CC', 'cc'), '-std=c99', '-O2', '-Wall',
-                    '-Wextra', '-Werror', '-I'+str(root / 'userland/libhelp'),
-                    str(root / 'tools/host/sixmd-check.c'),
-                    str(root / 'userland/libhelp/sixmd-desc.c'),
+                    '-Wextra', '-Werror', '-I'+str(tools),
+                    str(tools / 'sixmd-check.c'),
+                    str(tools / 'sixmd-desc.c'),
                     '-o', str(checker)], check=True)
     main_pages = sorted((root / 'userland/manual').glob('*.SIXMD'))
     assert not (root / 'userland/optional/asmutils').exists()
     opt_pages = []
-    external = [das / 'DAS.SIXMD'] + [tools / (n + '.SIXMD') for n in ('DARC','DLINK','OBJDUMP')]
+    external = [das / 'DAS.SIXMD']
     for p in main_pages + opt_pages + external:
         subprocess.run([str(checker), str(p), p.stem], check=True)
         content = p.read_text(encoding='ascii')

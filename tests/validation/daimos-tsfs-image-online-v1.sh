@@ -9,9 +9,9 @@ work="$TMPDIR/daimos-tsfs-image-online-v1-$$"
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 mkdir -p "$work"
 build="$work/build"
-bin="$build/tools/host"
+bin="$PDP10_TOOLS_REPO"
 
-make -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
+make -C "$PDP10_TOOLS_REPO" all >/dev/null
 "$bin/mktsfs" -n 1 -i 1:2 -g 1 -o "$work/member"
 
 cat > "$work/dtc.ini" <<EOF2

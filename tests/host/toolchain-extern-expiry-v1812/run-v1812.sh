@@ -3,7 +3,7 @@
 set -eu
 TMPDIR=${TMPDIR:-$HOME/tmp}
 PDP10_PREFIX=${PDP10_PREFIX:-$HOME/cross}
-: "${TOOL_SRC_DIR:?set TOOL_SRC_DIR to a DAIMOS tools/host or pdp10-tools checkout}"
+: "${TOOL_SRC_DIR:?set TOOL_SRC_DIR to the daimos-tools checkout}"
 export TMPDIR PDP10_PREFIX
 mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/toolchain-extern-expiry-v1812.XXXXXX")

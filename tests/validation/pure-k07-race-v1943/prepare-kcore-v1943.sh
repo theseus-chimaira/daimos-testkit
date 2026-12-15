@@ -24,7 +24,7 @@ incs="$incs -I$DAIMOS_REPO/userland/libc"
 "$cc" -std=c99 -Os $incs -S "$work/user/init-v1943.c" -o "$work/user/init.s"
 "$das" -C -F -O "$work/user/init.dobj" "$work/user/init.s"
 cp "$V1943_BASE/../user/crt0.dobj" "$V1943_BASE/../user/syscall.dobj" "$work/user/"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/dlink-v1943" "$DAIMOS_REPO/tools/host/dlink.c" "$DAIMOS_REPO/tools/host/dobj.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/dlink-v1943" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dlink.c" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dobj.c"
 "$work/dlink-v1943" --pure -b 020 -o "$work/user/init.dxr" -M "$work/user/init.map" "$work/user/crt0.dobj" "$work/user/syscall.dobj" "$work/user/init.dobj" "$("$cc" -print-libgcc-file-name)"
 python3 - "$DAIMOS_REPO" "$b" <<'PY'
 from pathlib import Path
@@ -72,7 +72,7 @@ make -s -j4 -C "$DAIMOS_REPO/system/boot/pdp6" image BUILD="$b" ROOT=tape BOOT=d
 cmp "$work/vfs-test-v1943.s" "$b/kcore-asm/vfs.s"
 cmp "$work/exec-test-v1943.s" "$b/kcore-asm/exec.s"
 grep '^v1943_.*done' "$b/kcore.map"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/mkdtfs-v1943" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/mkdtfs-v1943" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 rm "$b/media/dtc3-home.tap"
 "$work/mkdtfs-v1943" --durable -o "$b/media/dtc3-home.tap"
 python3 "$kit/tests/diagnostics/pure-quiesce-run-v1646/check-v2-v1647.py" "$b/media/dtc3-home.tap"

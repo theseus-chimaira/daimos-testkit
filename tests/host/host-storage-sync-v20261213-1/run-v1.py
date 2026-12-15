@@ -12,8 +12,8 @@ names = ('mkdsk.c', 'mkd6fs.c', 'd6fsck.c', 'd6maint.c', 'd6maint.h',
          'mktsfs.c', 'tsfscheck.c', 'tsfs-format.c', 'tsfs-format.h',
          'd6block-codec.c', 'd6block-codec.h')
 for name in names:
-    assert (root/'tools/host'/name).read_bytes() == (bootstrap/name).read_bytes(), name
-print('PASS eleven shared storage source files match')
+    assert not (root/'tools/host'/name).exists() and (bootstrap/name).is_file(), name
+print('PASS eleven storage files have one source owner')
 binpath = pathlib.Path(os.environ['HOST_STORAGE_TOOLS'])
 mask = (1 << 18)-1
 

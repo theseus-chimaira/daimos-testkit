@@ -9,15 +9,16 @@ base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 # The private candidate can be tested before source integration.
 source=${SIXMD_SOURCE_V189:-$DAIMOS_REPO}
 lib="$source/userland/libhelp"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$lib" "$source/tools/host/sixmd-check.c" "$lib/sixmd-desc.c" -o "$w/check"
+shared="${PDP10_TOOLS_REPO:-$source/../daimos-tools}"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$lib" -I"$shared" "${PDP10_TOOLS_REPO:-$source/../daimos-tools}/sixmd-check.c" "$shared/sixmd-desc.c" -o "$w/check"
 python3 "$base/daimos-sixmd-desc-20261209-v189.py" "$w" "$w/check"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$w" -I"$lib" "$base/daimos-sixmd-desc-20261209-v189.c" "$lib/sixmd-desc.c" -o "$w/host"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$w" -I"$lib" -I"$shared" "$base/daimos-sixmd-desc-20261209-v189.c" "$shared/sixmd-desc.c" -o "$w/host"
 "$w/host"
 echo 'host decoder PASS'
 for compiler in gcc kcc; do
     if [ "$compiler" = gcc ]; then cc="$DSH_GCC"; flags='-std=gnu99 -Os -march=pdp6 -mcpu=pdp6'; else cc=kcc; flags='-Pgnu99 -O -x=pdp6 -m=gas'; fi
-    for s in "$base/daimos-sixmd-desc-20261209-v189.c" "$lib/sixmd-desc.c"; do
-        "$cc" $flags -I"$w" -I"$lib" -S "$s" -o "$w/$compiler-$(basename "$s" .c).s"
+    for s in "$base/daimos-sixmd-desc-20261209-v189.c" "$shared/sixmd-desc.c"; do
+        "$cc" $flags -I"$w" -I"$lib" -I"$shared" -S "$s" -o "$w/$compiler-$(basename "$s" .c).s"
     done
     for emu in simh aap; do
         mode=go; [ "$emu" != aap ] || mode=step

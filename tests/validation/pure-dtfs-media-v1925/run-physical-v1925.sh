@@ -10,7 +10,7 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 kit=$(CDPATH= cd -- "$here/../../.." && pwd)
 work=$(mktemp -d "$TMPDIR/pure-dtfs-media-v1925.XXXXXX")
 trap 'echo "v1925 physical leaf evidence: $work"' EXIT
-${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/mkdtfs" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/mkdtfs" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$work/mkdtfs" --durable -o "$work/v2original.tap"
 "$work/mkdtfs" --durable -o "$work/v2replacement.tap"
 "$work/mkdtfs" -o "$work/v1original.tap"

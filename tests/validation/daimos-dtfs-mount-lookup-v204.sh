@@ -15,7 +15,7 @@ boot=$DAIMOS_TSFS_ROOT_BOOT_INI
 media=$(awk '$1=="attach" && $3=="dtc3" {print $4; exit}' "$boot")
 test -n "$media" && test -f "$media"
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-  -o "$work/mkdtfs-v204" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+  -o "$work/mkdtfs-v204" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$work/mkdtfs-v204" -o "$work/dtc3.tap"
 cc -std=c99 -O2 -Wall -Wextra -Werror -o "$work/pty-run" "$kit/tools/pty-run.c"
 for phase in a; do

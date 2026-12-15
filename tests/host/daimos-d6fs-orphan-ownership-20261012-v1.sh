@@ -7,7 +7,7 @@ set -eu
 : "${TMPDIR:=$HOME/tmp}"
 : "${D6FS_MEMBERS:=4}"
 work=$(mktemp -d "$TMPDIR/daimos-d6fs-orphan-ownership-20261012-v1.XXXXXXXX")
-python3 - "$DAIMOS_REPO/tools/host/d6fsck.c" "$work/fixture.c" <<'PY'
+python3 - "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6fsck.c" "$work/fixture.c" <<'PY'
 from pathlib import Path
 import sys
 source = Path(sys.argv[1]).read_text()
@@ -43,7 +43,7 @@ fixture = '''        if (getenv("D6FS_TEST_ORPHAN_WITH_EXTENT")) {
 Path(sys.argv[2]).write_text(source.replace(needle, fixture + needle, 1))
 PY
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/fixture" "$work/fixture.c"
-${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/d6fsck" "$DAIMOS_REPO/tools/host/d6fsck.c"
+${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror -o "$work/d6fsck" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6fsck.c"
 "$work/d6fsck" -n "$D6FS_MEMBERS" -d "$D6FS_CLEAN_DISK" > "$work/source-check.log" 2>&1
 grep -F 'FCBs: clean' "$work/source-check.log" >/dev/null
 # Current stable fixture: root directory slot 7 points to FCB 0451.

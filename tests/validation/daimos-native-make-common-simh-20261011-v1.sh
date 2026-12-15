@@ -8,7 +8,7 @@ export MKBOOTBANNER="${MKBOOTBANNER:-$PDP10_PREFIX/bin/mkbootbanner}"
 export P10FOLD="${P10FOLD:-$PDP10_PREFIX/bin/p10fold}"
 make -C "$DAIMOS_REPO/tools/host" build \
     BUILD_ROOT="$DAIMOS_REPO/build" >/dev/null
-export PATH="$DAIMOS_REPO/build/tools/host:$PATH"
+export PATH="$PDP10_PREFIX/bin:$PATH"
 mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/daimos-native-make-common-simh-20261011-v1.XXXXXX")
 trap 'if [ "${KEEP_WORK:-0}" = 1 ]; then echo "retained: $work"; else rm -rf "$work"; fi' EXIT HUP INT TERM
@@ -144,10 +144,10 @@ end
 EOF
 make -C "$DAIMOS_REPO/system/boot/pdp6" image \
     PDP10_PREFIX="$PDP10_PREFIX" BUILD="$work/boot" \
-    MKD6FS="$DAIMOS_REPO/build/tools/host/mkd6fs" \
+    MKD6FS="$PDP10_PREFIX/bin/mkd6fs" \
     PDP10_KCC="${PDP10_KCC:-$HOME/git/kcc/build/kcc}" \
     KCC="${PDP10_KCC:-$HOME/git/kcc/build/kcc}" \
-    HOST_TOOLS="${HOST_TOOLS:-$DAIMOS_REPO/build/tools/host}" \
+    HOST_TOOLS="${HOST_TOOLS:-$PDP10_PREFIX/bin}" \
     KCC_BOOT_BUILD="${KCC_BOOT_BUILD:-$PDP10_PREFIX/lib/kcc/bootstrap}" \
     SIMH_DPY_MODE=HEADLESS \
     D6FS_EXTRA_ARGS="-f /CONFIG/MKYES:$work/yes.s6:644:binwords -f /CONFIG/MKNO:$work/no.s6:644:binwords -f /CONFIG/MKOPTS:$work/options.s6:644:binwords -f /CONFIG/MKTOUCH:$work/touch.s6:644:binwords -f /CONFIG/MKSPECIAL:$work/special.s6:644:binwords -f /CONFIG/MKPARENT:$work/parent.s6:644:binwords -f /CONFIG/MKCHILD:$work/child.s6:644:binwords -f /CONFIG/MKSRC.C:$work/data.words:644:words" \

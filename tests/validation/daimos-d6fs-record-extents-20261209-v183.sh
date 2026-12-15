@@ -9,7 +9,7 @@ root=$(CDPATH= cd -- "$base/../.." && pwd)
 w=$(mktemp -d "$TMPDIR/d6fs-record-extents-v183.XXXXXXXX")
 echo "Record extent evidence: $w"
 for tool in fragment-record-v183 extract-path-v1; do
-    "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" "$root/tools/d6fs-$tool.c" -o "$w/$tool"
+    "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$root/tools/d6fs-$tool.c" -o "$w/$tool"
 done
 . "$base/../lib/daimos-native-witness-v182.sh"
 record_witness_init_v182 "$w" kcc

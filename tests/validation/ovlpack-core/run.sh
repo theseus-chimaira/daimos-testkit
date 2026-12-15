@@ -104,7 +104,7 @@ PROBES
     --work-dir "$w/run" --markdown-report "$w/report.md" \
     --boot-timeout 120 --timeout 180
 "$p/d6fsck" -n 4 -d "$build/disk" > "$w/postflight.log"
-cc -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_REPO/tools/host" \
+cc -std=c99 -O2 -Wall -Wextra -Werror -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" \
     "$testkit/tools/d6fs-extract-path.c" -o "$w/extract"
 "$w/extract" "$build/disk" /CONFIG/CORE.DOVL "$w/guest.dovl"
 cmp "$w/reference/DOVL" "$w/guest.dovl"

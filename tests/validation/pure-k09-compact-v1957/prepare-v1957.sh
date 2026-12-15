@@ -12,7 +12,7 @@ test "$(grep -c '^F /SYSTEM/EXEC/MOUNTALL ' "$w/manifest")" = 1
 builder="$b/mktsfs"
 if test "${V1957_DATA_MEMBER:-0}" = 1; then
     : "${DAIMOS_REPO:?source checkout required for locality experiment}"
-    host="$DAIMOS_REPO/tools/host"
+    host="${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}"
     # Test-only allocator start member. No production tool or format
     # changes. tsfscheck must independently validate every output.
     python3 - "$host/mktsfs.c" "$w/mktsfs-locality-v1957.c" <<'PY2'

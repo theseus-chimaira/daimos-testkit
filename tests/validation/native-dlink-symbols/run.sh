@@ -170,7 +170,7 @@ fi
     --boot-timeout 120 --timeout 90
 "$p/d6fsck" -n 4 -d "$build/disk" > "$work/postflight.log"
 cc -std=c99 -O2 -Wall -Wextra -Werror \
-    -I"$DAIMOS_REPO/tools/host" "$testkit/tools/d6fs-extract-path.c" \
+    -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$testkit/tools/d6fs-extract-path.c" \
     -o "$work/extract"
 "$work/extract" "$build/disk" /CONFIG/R.DXR "$work/guest-resident.dxr"
 "$work/extract" "$build/disk" /CONFIG/S.OBJ "$work/guest-absolute.dobj"

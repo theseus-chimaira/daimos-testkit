@@ -47,7 +47,6 @@ mkdir -p "$work/media"
 "$host_cc" -std=c99 -O2 -Wall -Wextra -o "$tcp" \
         "$(dirname "$0")/../../tools/tcp-run.c"
 
-"$make_cmd" -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
 : >"$work/empty"
 cat > "$work/manifest" <<EOF
 D /SYSTEM
@@ -57,7 +56,7 @@ F /README $work/empty
 D /DOC
 F /DOC/INDEX $work/empty
 EOF
-"$build/tools/host/mktsfs" -n 3 -i 1:2345 -g 7 \
+"$PDP10_PREFIX/bin/mktsfs" -n 3 -i 1:2345 -g 7 \
         -m "$work/manifest" -o "$work/media/member" >/dev/null
 
 # Boot from tape so the resident TSFS provider is actually installed.
@@ -67,11 +66,11 @@ if [ -z "${DAIMOS_TSFS_PREBUILT_BUILD:-}" ]; then
                 BUILD="$build" USERLAND_BUILD_ROOT="$build" \
                 ROOT=tape BOOT=ptr \
                 PDP10_PREFIX="$PDP10_PREFIX" PROC_BOOT_USERS=1 \
-                HOST_TOOLS="$build/tools/host" \
+                HOST_TOOLS="$PDP10_PREFIX/bin" \
                 SIMH_DCS0_PORT="$dcs_port" SIMH_GE0_PORT="$ge_port" >/dev/null
 fi
 daimos_tsfs_prepare_secondary_v117 "$build" "$work" \
-        "$build/tools/host/mktsfs"
+        "$PDP10_PREFIX/bin/mktsfs"
 "$self/../lib/daimos-simh-headless.sh" "$build/boot.tsfs-secondary.ini" \
         "$build/boot.headless.ini" "$dcs_port" "$ge_port"
 

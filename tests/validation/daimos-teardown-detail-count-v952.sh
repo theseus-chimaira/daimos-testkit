@@ -7,7 +7,7 @@ mkdir -p "$TMPDIR"
 self=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/daimos-teardown-detail-count-v952.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
-includes="-I$DAIMOS_REPO/tools/host"
+includes="-I${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}"
 for d in boot core drivers fs ipc mm modules proc storage; do
     includes="$includes -I$DAIMOS_REPO/system/kernel/$d"
 done

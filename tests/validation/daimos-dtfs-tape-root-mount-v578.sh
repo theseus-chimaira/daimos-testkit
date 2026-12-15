@@ -264,7 +264,7 @@ if [ "${DAIMOS_TSFS_CHECK_MOUNT_CWD_BUSY:-0}" = 1 ] ||
                 # installed mkdtfs that may know only legacy DTID.
                 v1564_mkdtfs="$work/mkdtfs-v1564"
                 "$host_cc" -std=c99 -O2 -Wall -Wextra -Werror \
-                    -o "$v1564_mkdtfs" "$DAIMOS_REPO/tools/host/mkdtfs.c" \
+                    -o "$v1564_mkdtfs" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c" \
                     "$DAIMOS_REPO/userland/libc/volume_id.c" \
                     "$DAIMOS_REPO/userland/libc/volume_id_time.c"
                 if [ -n "${DAIMOS_TSFS_GATE_V2_REPLAY_CLEAN_V1570:-}" ]; then

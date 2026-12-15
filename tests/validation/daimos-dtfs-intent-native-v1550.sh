@@ -12,7 +12,7 @@ if [ "${V1550_KEEP_WORK:-0}" != 1 ]; then
 fi
 
 ${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -Werror \
-    -o "$work/mkdtfs-v1550" "$DAIMOS_REPO/tools/host/mkdtfs.c"
+    -o "$work/mkdtfs-v1550" -I"${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}" "$DAIMOS_REPO/tools/host/mkdtfs.c"
 "$work/mkdtfs-v1550" -o "$work/legacy-v1550.tap"
 "$work/mkdtfs-v1550" --durable -o "$work/clean-v1550.tap"
 

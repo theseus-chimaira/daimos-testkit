@@ -57,7 +57,7 @@ incs="$incs -I$DAIMOS_REPO/userland/libc"
 "$das" -C -F -O "$work/user/init.dobj" "$work/user/init.s"
 cp "$old/../user/crt0.dobj" "$old/../user/syscall.dobj" "$work/user/"
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -o "$work/dlink-v1944" \
-    "$DAIMOS_REPO/tools/host/dlink.c" "$DAIMOS_REPO/tools/host/dobj.c"
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dlink.c" "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/dobj.c"
 "$work/dlink-v1944" --pure -b 020 -o "$work/user/init.dxr" \
     -M "$work/user/init.map" "$work/user/crt0.dobj" \
     "$work/user/syscall.dobj" "$work/user/init.dobj" "$("$cc" -print-libgcc-file-name)"

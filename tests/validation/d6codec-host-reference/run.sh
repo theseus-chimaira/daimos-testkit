@@ -11,7 +11,7 @@ if [ "${D6BLOCK_HOST_KEEP:-0}" != 1 ]; then
 fi
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -fPIC -shared \
     -o "$work/host-block.so" \
-    "$DAIMOS_REPO/tools/host/d6block-codec.c"
+    "${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}/d6block-codec.c"
 python3 -B "$here/check-host.py" \
     --boot "$DAIMOS_BUILD_DXR_DIR" \
     --library "$work/host-block.so"

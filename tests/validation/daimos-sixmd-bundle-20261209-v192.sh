@@ -7,16 +7,17 @@ w=$(mktemp -d "$TMPDIR/sixmd-bundle-tests-v192.XXXXXXXX")
 echo "Bundle evidence: $w"
 base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 source=${SIXMD_SOURCE_V192:-$DAIMOS_REPO}; lib="$source/userland/libhelp"
-incs="-I$DAIMOS_REPO/userland/libc -I$w -I$lib -I$PDP10_PREFIX/include"
+shared="${PDP10_TOOLS_REPO:-$source/../daimos-tools}"
+incs="-I$DAIMOS_REPO/userland/libc -I$w -I$lib -I$shared -I$PDP10_PREFIX/include"
 for d in "$DAIMOS_REPO/system/kernel/"*; do [ ! -d "$d" ] || incs="$incs -I$d"; done
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$lib" "$source/tools/host/sixmd-check.c" "$lib/sixmd-desc.c" -o "$w/check"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$lib" -I"$shared" "${PDP10_TOOLS_REPO:-$source/../daimos-tools}/sixmd-check.c" "$shared/sixmd-desc.c" -o "$w/check"
 python3 "$base/daimos-sixmd-bundle-20261209-v192.py" "$w" "$w/check"
-"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror $incs "$base/daimos-sixmd-bundle-20261209-v192.c" "$lib/sixmd-desc.c" "$lib/sixmd-bundle.c" -o "$w/host"
+"${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror $incs "$base/daimos-sixmd-bundle-20261209-v192.c" "$shared/sixmd-desc.c" "$lib/sixmd-bundle.c" -o "$w/host"
 "$w/host"
 echo 'host lookup PASS'
 for compiler in gcc kcc; do
     if [ "$compiler" = gcc ]; then cc="$DSH_GCC"; flags='-std=gnu99 -Os -march=pdp6 -mcpu=pdp6'; else cc=kcc; flags='-Pgnu99 -O -x=pdp6 -m=gas'; fi
-    for s in "$base/daimos-sixmd-bundle-20261209-v192.c" "$lib/sixmd-desc.c" "$lib/sixmd-bundle.c"; do
+    for s in "$base/daimos-sixmd-bundle-20261209-v192.c" "$shared/sixmd-desc.c" "$lib/sixmd-bundle.c"; do
         "$cc" $flags $incs -S "$s" -o "$w/$compiler-$(basename "$s" .c).s"
     done
     for emu in simh aap; do

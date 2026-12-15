@@ -9,9 +9,9 @@ work="$TMPDIR/$tag-$$"
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 mkdir -p "$work/disk"
 build="$work/build"
-bin="$build/tools/host"
+bin="$PDP10_TOOLS_REPO"
 
-make -C "$PDP10_TOOLS_REPO" build BUILD_ROOT="$build" >/dev/null
+make -C "$PDP10_TOOLS_REPO" all >/dev/null
 printf '0:RESPWN:/SYSTEM/EXEC/LOGIN\n' > "$work/inittab"
 printf '0\n' > "$work/boot.words"
 

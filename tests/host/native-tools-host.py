@@ -23,7 +23,7 @@ def words(values):
 
 with tempfile.TemporaryDirectory(prefix='native-tools-', dir=os.environ.get('TMPDIR', str(Path.home() / 'tmp'))) as tmp:
     bins = {}
-    incs = [ROOT / 'userland/libc', ROOT / 'userland/exec', ROOT / 'tools/host']
+    incs = [ROOT / 'userland/libc', ROOT / 'userland/exec', Path(os.environ.get('PDP10_TOOLS_REPO', str(ROOT.parent / 'daimos-tools')))]
     incs += [p for p in (ROOT / 'system/kernel').iterdir() if p.is_dir()]
     for name in NAMES:
         exe = Path(tmp) / name

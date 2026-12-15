@@ -7,13 +7,7 @@ mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/daimos-d6fs-explicit-zero-v1192.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
-make -s -C "$DAIMOS_REPO/tools/host" \
-    BUILD_ROOT="$work/build" \
-    "$work/build/tools/host/mkdsk" \
-    "$work/build/tools/host/mkd6fs" \
-    "$work/build/tools/host/d6fsck" \
-    "$work/build/tools/host/d6swap"
-tools="$work/build/tools/host"
+tools="$PDP10_PREFIX/bin"
 : > "$work/empty.words"
 
 # A modern, explicit zero-length bootstream, LOGSTORE and BADMAP is valid.
