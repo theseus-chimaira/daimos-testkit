@@ -5,7 +5,6 @@ set -eu
 : "${PDP10_PREFIX:?PDP10_PREFIX must be set}"
 
 DAIMOS_REPO=${DAIMOS_REPO:-../DAIMOS}
-DAIMOS_TOOLS_REPO=${DAIMOS_TOOLS_REPO:-../daimos-tools}
 DAS=${DAS:-$PDP10_PREFIX/bin/das}
 DLINK=${DLINK:-$PDP10_PREFIX/bin/dlink}
 DXRCHECK=${DXRCHECK:-$PDP10_PREFIX/bin/dxrcheck}
@@ -49,8 +48,8 @@ grep -q '^#define PROC_SWAP_TEXT_MASK[[:space:]]*037777UL' \
     "$DAIMOS_REPO/system/kernel/proc/vm_pdp6_swap.c"
 
 grep -q '^#define NL_MAX_IMAGE_WORDS[[:space:]]*0300000UL' \
-    "$DAIMOS_TOOLS_REPO/native/dlink_native.c"
+    "$DAIMOS_REPO/userland/toolchain/dlink.c"
 grep -q 'NL_MAX_RELMAP_WORDS.*NL_MAX_IMAGE_WORDS' \
-    "$DAIMOS_TOOLS_REPO/native/dlink_native.c"
+    "$DAIMOS_REPO/userland/toolchain/dlink.c"
 
 echo 'daimos-large-dxr: PASS'
