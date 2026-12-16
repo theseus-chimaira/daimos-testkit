@@ -29,5 +29,5 @@ d=$V90_WORK/alternatives-dlink/both
 h=$V88_WORK/variants/alternatives-dlink/both-small
 p=$V89_WORK/variants/alternatives-dlink/both-small
 for cpu in pdp6 ka10; do
- "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/parser-$cpu" --name "parser-v90-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/parser.s" "$d/06-pooled-06-dobj-read-v81-v88-v90.s" "$d/13-frame-small-v88-v90.s" "$p/frame-descriptors-v89.s" "$h/frame-large-v88.s" "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
+ "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 12000000 --timeout 60 --workdir "$w/parser-$cpu" --name "parser-v90-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/parser.s" "$d/06-pooled-06-dobj-read-v81-v88-v90.s" "$d/13-frame-small-v88-v90.s" "$p/frame-descriptors-v89.s" "$h/frame-large-v88.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strlen.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcmp.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcpy.s"
 done

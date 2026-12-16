@@ -21,6 +21,6 @@ for variant in reference selected; do
           --start 1000 --step-limit 12000000 --timeout 60 --workdir "$work/$variant-$cpu" \
           --name "dlink-reloc-v56-$variant-$cpu" --expect __test_exit=0 \
           "$validation/daimos-test-crt0.s" "$work/$variant.s" "$V53_WORK/active-dobj-reuse-v53.s" \
-          "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"
+          "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strlen.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcmp.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcpy.s"
     done
 done

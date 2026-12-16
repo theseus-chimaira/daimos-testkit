@@ -16,7 +16,7 @@ for d in boot core drivers fs mm modules proc storage; do incs="$incs -I$DAIMOS_
 "$PDP10_PREFIX/bin/pdp10-dec-none-gcc" -std=gnu99 -Os -fno-builtin -march=pdp6 -mcpu=pdp6 $incs -S "$self/daimos-p10super-native-names-20261211-v51.c" -o "$work/test.s"
 for variant in reference strings unpack; do
     set --
-    if [ "$variant" != reference ]; then set -- "$lib/strlen.s" "$lib/strcmp.s" "$lib/strcpy.s"; fi
+    if [ "$variant" != reference ]; then set -- "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strlen.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcmp.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcpy.s"; fi
     for cpu in pdp6 ka10; do
         "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step \
           --start 1000 --step-limit 12000000 --timeout 60 --workdir "$work/$variant-$cpu" \

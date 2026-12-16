@@ -27,7 +27,7 @@ for compiler in gcc kcc; do
             [ "$compiler" != kcc ] || extra=-DSTRING_CURATED_SMALL
         fi
         "$cc" $flags $incs $extra -S "$base/daimos-libc-native-strings.c" -o "$w/test-$compiler-$emu.s"
-        p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 150000000 --timeout 120 --workdir "$w/$compiler-$emu" --name libc_native_strings --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/test-$compiler-$emu.s" "$lib/strcpy.s" "$lib/strncpy.s" "$lib/strcat.s" "$lib/strncat.s" "$lib/strchr.s" "$lib/strrchr.s" "$lib/strcspn.s" "$lib/strtok.s" > "$w/$compiler-$emu.log" 2>&1 && echo "Native strings $compiler $emu PASS" || { tail -30 "$w/$compiler-$emu.log"; failed=1; }
+        p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 150000000 --timeout 120 --workdir "$w/$compiler-$emu" --name libc_native_strings --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/test-$compiler-$emu.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcpy.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strncpy.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcat.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strncat.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strchr.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strrchr.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcspn.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strtok.s" > "$w/$compiler-$emu.log" 2>&1 && echo "Native strings $compiler $emu PASS" || { tail -30 "$w/$compiler-$emu.log"; failed=1; }
     done
 done
 exit "$failed"

@@ -35,7 +35,8 @@ cmd=[prefix/"bin/p10run","--machine","pdp6","--mode","deposit",
      "--workdir",w/"guest","--name","merge-v64j","--expect","__test_exit=0",
      support/"crt0-upstream-v1.s",w/"test.s",w/"driver.s",
      build/"daimos-libc/libc/string.s",
-     lib/"strcmp.s",lib/"strncmp.s",lib/"strlen.s",
+     *[root/"runtime/libc"/("kcc-libc-"+n+".s")
+       for n in ("strcmp","strncmp","strlen")],
      support/"exit-v1.s",support/"abort-v1.s"]
 with (w/"guest.log").open("wb") as log:
     sp.run(cmd,stdout=log,stderr=sp.STDOUT,check=True)

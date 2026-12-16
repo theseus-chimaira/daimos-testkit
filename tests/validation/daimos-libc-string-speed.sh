@@ -13,7 +13,7 @@ for name in strcpy strncpy strcat strncat strchr strrchr strcspn strtok; do
     "$DSH_GCC" -std=gnu99 -fno-builtin -Os -march=pdp6 -mcpu=pdp6 -DKIND="$kind" -S "$base/daimos-libc-string-speed.c" -o "$w/$name.s"
     for version in control native; do
         impl="$control"
-        [ "$version" = control ] || impl="$lib/$name.s"
+        [ "$version" = control ] || impl="$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-$name.s"
         p10run --machine pdp6 --emulator aap --mode deposit --exec-mode step --step-limit 15000000 --timeout 120 --workdir "$w/$name-$version" --name string_speed --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/$name.s" "$impl" > "$w/$name-$version.log" 2>&1 || { tail -20 "$w/$name-$version.log"; exit 1; }
     done
     old=$(awk '/^P10RUN_STOP_V1 HALT /{print $4}' "$w/$name-control/string_speed.report.txt")

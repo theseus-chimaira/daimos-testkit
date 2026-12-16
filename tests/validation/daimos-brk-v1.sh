@@ -37,9 +37,9 @@ for src in stdlib; do
                 "$src.c" -o "$obj/$src.s")
         "$das" -F -C -O "$obj/$src.dobj" "$obj/$src.s"
 done
-"$das" -F -C -O "$obj/memcpy.dobj" "$DAIMOS_REPO/userland/libc/memcpy.s"
-"$das" -F -C -O "$obj/memmove.dobj" "$DAIMOS_REPO/userland/libc/memmove.s"
-"$das" -F -C -O "$obj/memset.dobj" "$DAIMOS_REPO/userland/libc/memset.s"
+"$das" -F -C -O "$obj/memcpy.dobj" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-memcpy.s"
+"$das" -F -C -O "$obj/memmove.dobj" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-memmove.s"
+"$das" -F -C -O "$obj/memset.dobj" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-memset.s"
 "$kcc" -Pgnu99 -O -x=pdp6 -m=gas $incs -S "$self/$tag.c" -o "$obj/test.s"
 "$das" -F -C -O "$obj/test.dobj" "$obj/test.s"
 # String functions now reside in separate native archive members.

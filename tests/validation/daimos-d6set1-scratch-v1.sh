@@ -25,7 +25,7 @@ incs="$incs -I$DAIMOS_REPO/system/kernel/proc -I$DAIMOS_REPO/system/kernel/stora
 incs="$incs -I$DAIMOS_REPO/userland/libc"
 "$das" -F -C -O "$obj/crt0.dobj" "$DAIMOS_REPO/userland/libc/crt0.s"
 "$das" -F -C -O "$obj/syscall.dobj" "$DAIMOS_REPO/userland/libc/syscall.s"
-"$das" -F -C -O "$obj/memcpy.dobj" "$DAIMOS_REPO/userland/libc/memcpy.s"
+"$das" -F -C -O "$obj/memcpy.dobj" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-memcpy.s"
 "$cc" -std=c99 -Os $incs -S "$DAIMOS_REPO/userland/libc/u.c" -o "$obj/u.s"
 "$das" -F -C -O "$obj/u.dobj" "$obj/u.s"
 "$cc" -std=c99 -Os $incs -S "$DAIMOS_REPO/userland/libc/stdlib.c" -o "$obj/stdlib.s"

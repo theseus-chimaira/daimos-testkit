@@ -21,6 +21,6 @@ assert m and m[0].count('make_streq:')==1
 pathlib.Path(sys.argv[2]).write_text('.text\n.globl make_strlen,make_streq\n'+m[0])
 PY
     for cpu in pdp6 ka10; do
-      "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 15000000 --timeout 90 --workdir "$w/$v-$cpu" --name "make-strings-v81-$v-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/test.s" "$w/$v.s" "$lib/strlen.s" "$lib/strcmp.s"
+      "$PDP10_PREFIX/bin/p10run" --machine "$cpu" --mode deposit --exec-mode step --start 1000 --step-limit 15000000 --timeout 90 --workdir "$w/$v-$cpu" --name "make-strings-v81-$v-$cpu" --expect __test_exit=0 "$base/../validation/daimos-test-crt0.s" "$w/test.s" "$w/$v.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strlen.s" "$PDP10_PREFIX/lib/kcc/freestanding/kcc-libc-strcmp.s"
     done
 done
