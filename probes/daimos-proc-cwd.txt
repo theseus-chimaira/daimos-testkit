@@ -1,0 +1,58 @@
+# Full PDP-6 96K, normal ROOT login through DCS0, minimal DSH.
+# In this boot profile the first external command reuses PID 5.
+# Check its identity before relying on that profile-specific slot.
+probe transient-pid
+command CAT /PROC/5/NAME
+line ^CAT[ ]*$
+end
+probe proc-root
+command CD /PROC; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe transient-cd
+command CD 5; ECHO STATUS:$?
+line ^CD: CANNOT CHDIR: 5$
+line ^STATUS:1$
+end
+probe failed-cwd-unchanged
+command PWD
+line ^/MONITOR/PROCESSES$
+end
+probe active-cd
+command CD 1; ECHO STATUS:$?
+line ^STATUS:0$
+end
+probe active-pwd
+command PWD
+line ^/MONITOR/PROCESSES/1$
+end
+probe active-ls
+command LS
+line ^F STATE$
+line ^F CMDLINE$
+end
+probe non-directory-cd
+command CD STATE; ECHO STATUS:$?
+line ^CD: CANNOT CHDIR: STATE$
+line ^STATUS:1$
+end
+probe redirected-cd
+command CD STATE 2> /TEMP/CDERR; ECHO STATUS:$?
+line ^STATUS:1$
+not_line ^CD: CANNOT CHDIR: STATE$
+end
+probe redirected-cd-record
+command CAT /TEMP/CDERR
+line ^CD: CANNOT CHDIR: STATE$
+end
+probe redirected-cd-cleanup
+command RM /TEMP/CDERR
+end
+probe active-parent
+command CD ..; PWD
+line ^/MONITOR/PROCESSES$
+end
+probe halt
+command HALT
+terminal eof
+end
