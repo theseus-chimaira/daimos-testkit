@@ -70,6 +70,20 @@ probe du-cleanup
 command RM /CONFIG/DUD/A; RMDIR /CONFIG/DUD
 end
 
+probe sort-ordered-duplicates
+setup ECHO B > /CONFIG/SORTIN
+setup ECHO A >> /CONFIG/SORTIN
+setup ECHO AB >> /CONFIG/SORTIN
+setup ECHO A >> /CONFIG/SORTIN
+setup ECHO A > /CONFIG/SORTEXP
+setup ECHO A >> /CONFIG/SORTEXP
+setup ECHO AB >> /CONFIG/SORTEXP
+setup ECHO B >> /CONFIG/SORTEXP
+command SORT /CONFIG/SORTIN > /CONFIG/SORTOUT; ECHO SORTRC:$?; CMP /CONFIG/SORTEXP /CONFIG/SORTOUT; ECHO CMPRC:$?
+contains SORTRC:0
+contains CMPRC:0
+end
+
 probe native-objdump
 command OBJDUMP -H /CONFIG/MAIN.DOBJ
 contains TEXT

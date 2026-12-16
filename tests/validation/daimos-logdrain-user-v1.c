@@ -258,14 +258,13 @@ dsys_rename(kword_t *a, kword_t *b)
 }
 
 int
-dsys_write_words(int fd, kword_t *b, unsigned int n, kword_t chars)
+dsys_write_words(int fd, kword_t *b, unsigned int n)
 {
         if (fd != 3 || b == 0 || n != BLOCKSET_BLOCK_WORDS)
                 return -1;
         ++file_writes;
         file_last_sequence = b[1];
         file_size_words += n;
-        (void)chars;
         return (int)n;
 }
 
@@ -392,6 +391,28 @@ test_mtc_reel(void)
         return 0;
 }
 
+/* Invalid units must be rejected before the drain state is touched. */
+static int
+test_invalid_numbers(void)
+{
+        int argc;
+        kword_t next;
+        kword_t lost;
+
+        clear_media();
+        append_record(1U);
+        argc = make_args("LOGDRAIN", "MTC", "8", 0);
+        if (logdrain_program_main(argc, args) != 1 ||
+            tape_writes != 0U || tape_filemarks != 0U ||
+            best_state(&next, &lost) == 0)
+                return 1;
+        argc = make_args("LOGDRAIN", "CONSOLE", "64", 0);
+        if (logdrain_program_main(argc, args) != 1 ||
+            best_state(&next, &lost) == 0)
+                return 2;
+        return 0;
+}
+
 static int
 test_follow(void)
 {
@@ -423,5 +444,7 @@ main(void)
         if (rc != 0) return 50 + rc;
         rc = test_follow();
         if (rc != 0) return 60 + rc;
+        rc = test_invalid_numbers();
+        if (rc != 0) return 70 + rc;
         return 0;
 }
