@@ -50,6 +50,25 @@ post='''\n#include <assert.h>
 int main(void) {
     unsigned char *a,*b,*c,*d; unsigned before;
     unsigned i;
+    /* Consuming one word of a free neighbor overlaps its old next
+       pointer with the new size field. Preserve a second free block. */
+    a=daimos_malloc(8*sizeof(uintptr_t));
+    b=daimos_malloc(8*sizeof(uintptr_t));
+    c=daimos_malloc(sizeof(uintptr_t));
+    d=daimos_malloc(8*sizeof(uintptr_t));
+    assert(a&&b&&c&&d);
+    daimos_free(b); daimos_free(d);
+    before=used;
+    assert(daimos_realloc(a,9*sizeof(uintptr_t))==a);
+    assert(used==before);
+    assert(heap_free==(struct heap_block *)((uintptr_t *)b-heap_header_words()+1));
+    assert(heap_free->next==(struct heap_block *)((uintptr_t *)d-heap_header_words()));
+    b=daimos_malloc(7*sizeof(uintptr_t));
+    assert(b==(unsigned char *)((uintptr_t *)a+9+heap_header_words()));
+    assert(daimos_malloc(8*sizeof(uintptr_t))==d);
+    assert(used==before);
+    daimos_free(a); daimos_free(b); daimos_free(c); daimos_free(d);
+    heap_free=0; used=0;
     a=daimos_malloc(90); b=daimos_malloc(180); c=daimos_malloc(90);
     assert(a&&b&&c);
     memset(a,0x5a,90); memset(c,0x33,90);
@@ -90,6 +109,8 @@ int main(void) {
 # allocator's real control flow and physical neighbor pointer arithmetic.
 pathlib.Path(sys.argv[2]).write_text(pre+part+post)
 PY
-${HOST_CC:-cc} -std=c99 -O2 -Wall -Wextra -fno-builtin "$work/allocator.c" -o "$work/test"
-"$work/test"
+for opt in O0 O2; do
+    ${HOST_CC:-cc} -std=c99 -"$opt" -Wall -Wextra -fno-builtin "$work/allocator.c" -o "$work/test"
+    "$work/test"
+done
 echo 'PASS: realloc adjacent free, top growth, shrink and coalescing'

@@ -1,6 +1,6 @@
 /* GCC C89 client of the production DAIMOS libc allocator, rebuilt by GCC.
  * The real dsys_brk monitor veneer backs every heap expansion. */
-#include <p10stdio-daimos-v1.h>
+#include <p10stdio-daimos.h>
 
 extern void *malloc(unsigned int);
 extern void free(void *);
@@ -59,6 +59,37 @@ main(void)
     if (a == (unsigned long *)0)
         return 18;
     free(a);
+    /* Grow into a free neighbor by one word; its old next field
+       becomes the new tail size. Keep another free block linked. */
+    a = (unsigned long *)malloc(64U * sizeof(unsigned long));
+    b = (unsigned long *)malloc(64U * sizeof(unsigned long));
+    c = (unsigned long *)malloc(64U * sizeof(unsigned long));
+    d = (unsigned long *)malloc(64U * sizeof(unsigned long));
+    if (!a || !b || !c || !d || b != a + 66U ||
+        c != b + 66U || d != c + 66U)
+        return 30;
+    for (i = 0U; i < 64U; ++i) {
+        a[i] = 03000UL + (unsigned long)i;
+        c[i] = 04000UL + (unsigned long)i;
+    }
+    free(b);
+    free(d);
+    after = dsys_brk(0UL);
+    if (realloc(a, 65U * sizeof(unsigned long)) != a ||
+        dsys_brk(0UL) != after ||
+        !check_words_v1827(a, 64U, 03000UL))
+        return 31;
+    b = (unsigned long *)malloc(63U * sizeof(unsigned long));
+    if (b != a + 67U)
+        return 32;
+    if (malloc(64U * sizeof(unsigned long)) != d ||
+        dsys_brk(0UL) != after ||
+        !check_words_v1827(c, 64U, 04000UL))
+        return 33;
+    free(a);
+    free(b);
+    free(c);
+    free(d);
     if (printf("GCC-HEAP-V1827-PASS\n") < 0)
         return 19;
     return 0;

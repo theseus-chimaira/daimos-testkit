@@ -22,12 +22,13 @@ export PATH="$PDP10_PREFIX/bin:$PATH"
 gcc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 das="$PDP10_PREFIX/bin/das"
 dlink="$PDP10_PREFIX/bin/dlink"
-stdio="$PDP10_PREFIX/lib/gcc-lib/pdp10-dec-none/3.2/freestanding"
+stdio=${P10_STDIO_LIBDIR:-"$PDP10_PREFIX/lib/gcc-lib/pdp10-dec-none/3.2/freestanding"}
+stdio_include=${P10_STDIO_INCLUDEDIR:-"$PDP10_PREFIX/pdp10-dec-none/include"}
 libgcc=$("$gcc" -print-libgcc-file-name)
 
 for file in "$stdio/libp10stdio-integer.a" \
             "$stdio/libp10stdio-daimos.a" \
-            "$PDP10_PREFIX/pdp10-dec-none/include/p10stdio-daimos-v1.h" \
+            "$stdio_include/p10stdio-daimos.h" \
             "$libgcc"; do
     test -f "$file" || { echo "missing real GCC stdio: $file" >&2; exit 2; }
 done
@@ -40,7 +41,7 @@ make -C "$DAIMOS_REPO/userland/libc" build \
 }
 
 "$gcc" -std=c89 -ffreestanding -fno-builtin -march=pdp6 \
-    -O0 -I "$PDP10_PREFIX/pdp10-dec-none/include" \
+    -O0 -I "$stdio_include" \
     -S "$base/daimos-gcc-brk-heap-v1827.c" \
     -o "$obj/brk-heap-v1827.s"
 for file in crt0 syscall; do
@@ -50,7 +51,7 @@ done
 "$das" -F -C -O "$obj/brk-heap-v1827.dobj" \
     "$obj/brk-heap-v1827.s"
 "$gcc" -std=c89 -ffreestanding -fno-builtin -march=pdp6 \
-    -O0 -S "$DAIMOS_REPO/userland/libc/stdlib.c" \
+    -Os -S "$DAIMOS_REPO/userland/libc/stdlib.c" \
     -I "$DAIMOS_REPO/userland/libc" \
     -I "$DAIMOS_REPO/system/kernel/core" \
     -I "$DAIMOS_REPO/system/kernel/fs" \
