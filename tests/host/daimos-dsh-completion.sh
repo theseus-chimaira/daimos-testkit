@@ -6,7 +6,8 @@ export TMPDIR=${TMPDIR:-$HOME/tmp}
 mkdir -p "$TMPDIR"
 w=$(mktemp -d "$TMPDIR/dsh-completion-host.XXXXXX")
 base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-incs="-I$DAIMOS_REPO/userland/dsh -I$DAIMOS_REPO/userland/libc"
+shared="${PDP10_TOOLS_REPO:-$DAIMOS_REPO/../daimos-tools}"
+incs="-I$DAIMOS_REPO/userland/dsh -I$DAIMOS_REPO/userland/libc -I$shared"
 for dir in boot core drivers fs mm modules proc storage; do
     incs="$incs -I$DAIMOS_REPO/system/kernel/$dir"
 done
