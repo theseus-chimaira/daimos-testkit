@@ -1,6 +1,11 @@
 #!/bin/sh
 # Real PDP-6 native I/O and shared OVLPACK core, exact host reference.
 set -eu
+case "${1:-}" in
+    '') host_only=no ;;
+    --host-only) host_only=yes ;;
+    *) echo "usage: $0 [--host-only]" >&2; exit 2 ;;
+esac
 : "$DAIMOS_REPO"
 : "$PDP10_PREFIX"
 TMPDIR=$(printenv TMPDIR || :)
@@ -34,6 +39,10 @@ done
 "$w/ovlpack" --live-tail 0:32 --stream-order 1,0 --verify-bundle "$w/reference/DOVL" \
     --resident-map "$w/pre.map" --resident-image "$w/pre.dxr" \
     --final-map "$w/final.map" --final-image "$w/final.dxr"
+if [ "$host_only" = yes ]; then
+    echo 'PASS: hosted OVLPACK bundle construction and relink verification'
+    exit 0
+fi
 python3 - "$w" <<'PY'
 from pathlib import Path
 import struct

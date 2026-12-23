@@ -7,7 +7,7 @@ unsigned long __test_exit;
 
 struct vector {
     unsigned int length;
-    unsigned long identity;
+    ovl_word identity;
 };
 
 static const struct vector vectors[] = {

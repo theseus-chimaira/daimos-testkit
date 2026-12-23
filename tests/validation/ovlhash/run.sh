@@ -8,6 +8,11 @@ export PATH="$PDP10_PREFIX/bin:$PATH"
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 work=$(mktemp -d "$TMPDIR/ovlhash.XXXXXX")
 echo "Evidence: $work"
+# The same reference vectors must work on LP64 and ILP32 host tools.
+"${HOSTCC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror -I"$DAIMOS_TOOLS_REPO" \
+    "$here/test.c" "$DAIMOS_TOOLS_REPO/ovlhash.c" -o "$work/host"
+"$work/host"
+echo "PASS: host (11 SHA-256 identity vectors)"
 for machine in pdp6 ka10; do
     for compiler in kcc gcc; do
         case "$compiler" in
@@ -19,7 +24,7 @@ for machine in pdp6 ka10; do
                 test) src="$here/test.c";;
                 *) src="$DAIMOS_TOOLS_REPO/ovlhash.c";;
             esac
-            "$cc" $flags -I"$DAIMOS_TOOLS_REPO" -S "$src" -o "$work/$machine-$compiler-$source.s"
+            "$cc" $flags -DOVLPACK_NATIVE -I"$DAIMOS_TOOLS_REPO" -S "$src" -o "$work/$machine-$compiler-$source.s"
         done
         "$PDP10_PREFIX/bin/p10run" --machine "$machine" --mode deposit \
             --exec-mode go --start 1000 --timeout 120 \
