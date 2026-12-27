@@ -1,0 +1,28 @@
+# Exercise the relocated MonitorFS dispatch and preserved process namespace.
+probe monitorfs-device-root
+command LS /DEV
+contains CTY0
+end
+
+probe monitorfs-cty-directory
+command LS /MONITOR/DEVICES/CTY0
+contains IO
+contains STATS
+end
+
+probe monitorfs-cty-stats
+command CAT /MONITOR/DEVICES/CTY0/STATS
+line ^[0-7]{12}$
+end
+
+probe monitorfs-process-directory
+command LS /PROC/1
+contains PPID
+contains STATE
+contains NAME
+end
+
+probe monitorfs-process-name
+command CAT /PROC/1/NAME
+contains INIT
+end
