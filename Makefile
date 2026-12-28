@@ -3770,6 +3770,7 @@ pdp10-js-tests: pdp10-js-daimos-boot-tests
 
 pdp10-js-host-tests:
 	@$(NODE) tests/host/pdp10-js-node.cjs '$(abspath $(PDP10_JS_REPO))'
+	@python3 tests/host/pdp10-js-cgi.py '$(abspath $(PDP10_JS_REPO))'
 
 pdp10-js-boot-tests:
 	@test -n '$(PDP10_JS_MEDIA)' || { echo 'Set PDP10_JS_MEDIA to original TOPS-10 media' >&2; exit 2; }
