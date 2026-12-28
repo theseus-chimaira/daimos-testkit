@@ -98,6 +98,116 @@ async function persistenceTest() {
     console.log("PASS: volatile writes, cross-block persistence, restart read, bounds and injected I/O errors");
 }
 
+// Force a real internal bounds panic after a durable write, at an
+// asynchronous host callback boundary. The machine must not resume.
+async function panicTest() {
+    const name = "dpa0.dsk";
+    const file = path.join(dir, name);
+    const original = fs.readFileSync(file);
+    const data = Buffer.from([1, 2, 3, 4, 5, 0, 0, 0]);
+    const errors = [];
+    const machine = createMachine({ mediaDir: dir, writable: true,
+        onPanic: error => errors.push(error) });
+    const ctx = machine.context;
+    try {
+        ctx.CPU.memory[0o100] = 0o37777 * 2 ** 22 + 0o177;
+        ctx.CPU.memory[0o101] = 0;
+        ctx.CPU.memory[0o200] = Number(data.readBigUInt64LE());
+        const controller = {
+            unit: [{ url: name, cache: [] }],
+            cwa: 0o100, cwc: 0, in22Bit: 1,
+            postProcess: error => { controller.result = error; }
+        };
+        ctx.diskIO(1, controller, 0, 0, 0, 128000, 0);
+        await until(() => controller.result !== undefined);
+        assert.equal(controller.result, 0);
+        let continued = false;
+        ctx.diskBlockReader(name, 0, () => {
+            ctx.readWordByPhysical(-1);
+            continued = true;
+        });
+        await until(() => errors.length === 1);
+        assert.match(errors[0].message, /PDP10-JS panic at PC/);
+        assert.equal(continued, false);
+        assert.equal(ctx.CPU.halt, 2);
+        assert.equal(ctx.reboot(), false);
+        controller.result = undefined;
+        ctx.diskIO(1, controller, 0, 0, 0, 128000, 0);
+        assert.equal(controller.result, undefined);
+        assert.throws(() => ctx.panic(), error => error === errors[0]);
+        assert.equal(errors.length, 1);
+        machine.start();
+        const pc = ctx.CPU.PC;
+        await sleep(30);
+        assert.equal(ctx.CPU.PC, pc);
+        assert.deepEqual(fs.readFileSync(file).subarray(0, data.length), data);
+        // No stale writable session remains.
+        createMachine({ mediaDir: dir, writable: true }).close();
+    } finally {
+        machine.close();
+        fs.writeFileSync(file, original);
+    }
+    console.log("PASS: terminal panic, durable writes, lock release and no restart");
+}
+
+// Exercise the classic scripts with a mocked browser transport. The CGI
+// itself is tested separately; never touch real writable browser media.
+function browserPanicTest() {
+    const vm = require("node:vm");
+    for (const failRelease of [false, true]) {
+        const requests = [], alerts = [], timers = [];
+        let button, clockStopped = false, navigated = false;
+        let releaseFails = failRelease;
+        const sandbox = vm.createContext({
+            URLSearchParams, crypto: require("node:crypto").webcrypto,
+            console: { log() {}, error() {} },
+            location: { search: "?writable", pathname: "/ki10/pdp10.html",
+                replace() { navigated = true; } },
+            document: { createElement: () => ({}),
+                body: { insertBefore(element) { button = element; } } },
+            alert: message => alerts.push(message),
+            setInterval: () => 1,
+            clearInterval: id => { assert.equal(id, 1); clockStopped = true; },
+            setTimeout: fn => timers.push(fn),
+            XMLHttpRequest: class {
+                open(method, url, async) {
+                    assert.equal(async, false);
+                    this.query = url.split("?")[1];
+                }
+                setRequestHeader() {}
+                send() {
+                    requests.push(this.query);
+                    this.status = this.query === "release" && releaseFails ? 500 : 200;
+                }
+            }
+        });
+        for (const script of ["fpp10.js", "pdp10.js", "io.js", "boot.js", "browser-storage.js"])
+            vm.runInContext(fs.readFileSync(path.join(root, script), "utf8"), sandbox);
+        sandbox.startBrowserEmulator();
+        assert.equal(sandbox.diskBlockWriter("dpa0.dsk", 0, Buffer.alloc(8)), true);
+        const writer = sandbox.diskBlockWriter;
+        assert.throws(() => sandbox.readWordByPhysical(-1), /PDP10-JS panic/);
+        assert.equal(clockStopped, true);
+        assert.equal(sandbox.CPU.halt, 2);
+        assert.equal(sandbox.reboot(), false);
+        assert.equal(writer("dpa0.dsk", 0, Buffer.alloc(8)), false);
+        for (const timer of timers) timer();
+        assert.deepEqual(requests, ["acquire", "0:0", "release"]);
+        assert.equal(navigated, false);
+        if (failRelease) {
+            assert.match(alerts[0], /release failed/);
+            releaseFails = false;
+            button.onclick();
+            assert.equal(navigated, true);
+            assert.equal(requests.at(-1), "release");
+        } else {
+            assert.equal(button.disabled, true);
+            assert.match(alerts[0], /Reload the page/);
+        }
+    }
+    console.log("PASS: browser panic release, failed release retry and no restart");
+}
+
 async function main() {
     // A synthetic SIMH RP03 image with a HALT at the boot sector.
     const image = Buffer.alloc(5 * 128 * 8);
@@ -161,6 +271,8 @@ async function main() {
     createMachine({ mediaDir: dir, writable: true }).close();
     console.log("PASS: exclusive writer, symlink alias, hard link rejection, lock release");
     await persistenceTest();
+    await panicTest();
+    browserPanicTest();
     await cliTest();
 }
 
