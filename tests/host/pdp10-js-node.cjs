@@ -78,7 +78,24 @@ async function persistenceTest() {
     assert.deepEqual((await transfer(true, 2, position)).words, words);
     assert.equal((await transfer(true, 1, blockSize + 8)).error, 1);
     assert.equal(fs.statSync(file).size, blockSize + 8);
-    console.log("PASS: volatile writes, cross-block persistence, restart read, bounds error");
+    for (const method of ["writeSync", "fsyncSync"]) {
+        const original = fs[method];
+        let injected = false;
+        fs[method] = function(fd, ...args) {
+            // Do not interfere with session marker writes.
+            if (method === "fsyncSync" || args.length === 4) {
+                injected = true;
+                throw new Error("Injected " + method + " failure");
+            }
+            return original.call(fs, fd, ...args);
+        };
+        try {
+            assert.equal((await transfer(true, 1, position)).error, 1);
+            assert.equal(injected, true);
+        } finally { fs[method] = original; }
+    }
+    createMachine({ mediaDir: dir, writable: true }).close();
+    console.log("PASS: volatile writes, cross-block persistence, restart read, bounds and injected I/O errors");
 }
 
 async function main() {
