@@ -61,7 +61,7 @@ async function run() {
         for (const name of names) {
             machine.input(name + "\r");
             const result = await waitFor(/DIAMON CMD - |\?Illegal instruction[^\r\n]*|\?[^\r\n]*(?:NOT FOUND|error)[^\r\n]*/i, 60000);
-            if (!/DIAMON CMD - $/.test(result) || /\?|\bERROR\b/i.test(result)) {
+            if (!/DIAMON CMD - $/.test(result) || /\?|\b(?:ERROR|NOT FOUND|EXEC ONLY|USER ONLY)\b/i.test(result)) {
                 console.log("\nDIAG FAILURE " + name);
                 process.exitCode = 1;
                 return;

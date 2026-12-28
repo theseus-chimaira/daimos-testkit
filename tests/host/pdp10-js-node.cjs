@@ -208,6 +208,40 @@ function browserPanicTest() {
     console.log("PASS: browser panic release, failed release retry and no restart");
 }
 
+// DBKAH INDPI: the clock request remains asserted across JEN until
+// the clock flag is cleared or the interrupt is disabled.
+async function clockInterruptTest() {
+    const machine = createMachine({ mediaDir: dir });
+    const ctx = machine.context;
+    try {
+        ctx.resetCPU();
+        ctx.CPU.PC = 0o100;
+        ctx.CPU.halt = 0;
+        ctx.CPU.memory[0o100] = 0o254000000100; // JRST 100
+        ctx.CPU.memory[0o42] = 0o265040000200; // JSP 1,200
+        ctx.CPU.memory[0o200] = 0o350000000300; // AOS 300
+        ctx.CPU.memory[0o201] = 0o254520000001; // JEN @1
+        ctx.CPU.memory[0o300] = 0;
+        ctx.XCT(0o700600002300, 0); // PI on, channel 1 enabled
+        ctx.ioAPR(4, 0o2001); // Clock interrupt enabled, channel 1
+        await until(() => (ctx.apr.coniStatus & 0o1000) !== 0);
+        for (let i = 0; i < 6; i++) ctx.executeCycle();
+        assert.equal(ctx.CPU.memory[0o300], 3, "clock request must survive JEN");
+        ctx.ioAPR(4, 0o4001); // disable, without clearing the flag
+        assert.equal(ctx.apr.coniStatus & 0o1000, 0o1000);
+        for (let i = 0; i < 4; i++) ctx.executeCycle();
+        assert.equal(ctx.CPU.memory[0o300], 3);
+        ctx.ioAPR(4, 0o2001); // re-enable an already asserted clock
+        for (let i = 0; i < 4; i++) ctx.executeCycle();
+        assert.equal(ctx.CPU.memory[0o300], 5);
+        ctx.ioAPR(4, 0o1001); // clear flag, keep enable
+        assert.equal(ctx.apr.coniStatus & 0o1000, 0);
+        for (let i = 0; i < 4; i++) ctx.executeCycle();
+        assert.equal(ctx.CPU.memory[0o300], 5);
+    } finally { machine.close(); }
+    console.log("PASS: KI10 level-sensitive clock interrupt, JEN and explicit clear");
+}
+
 async function main() {
     // A synthetic SIMH RP03 image with a HALT at the boot sector.
     const image = Buffer.alloc(5 * 128 * 8);
@@ -270,6 +304,7 @@ async function main() {
     fs.unlinkSync(path.join(alias, "dpa1.dsk"));
     createMachine({ mediaDir: dir, writable: true }).close();
     console.log("PASS: exclusive writer, symlink alias, hard link rejection, lock release");
+    await clockInterruptTest();
     await persistenceTest();
     await panicTest();
     browserPanicTest();
