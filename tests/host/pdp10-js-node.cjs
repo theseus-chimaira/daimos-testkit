@@ -129,6 +129,23 @@ async function main() {
     } finally {
         machine.close();
     }
+    const rebootMachine = createMachine({ mediaDir: dir });
+    try {
+        const ctx = rebootMachine.context;
+        ctx.CPU.halt = 1;
+        ctx.CPU.PC = 123;
+        ctx.CPU.loopPause = 1;
+        assert.equal(ctx.reboot(), false);
+        assert.equal(ctx.CPU.PC, 123);
+        ctx.CPU.loopPause = 0;
+        ctx.RP03.coniStatus |= 16;
+        assert.equal(ctx.reboot(), false);
+        ctx.RP03.coniStatus &= ~16;
+        assert.equal(ctx.reboot(), true);
+        assert.equal(ctx.CPU.memory[0o37000], 0o700200200000);
+        assert.equal(ctx.reboot(), true);
+        console.log("PASS: bootstrap reload and busy reboot rejection");
+    } finally { rebootMachine.close(); }
     const alias = path.join(dir, "alias");
     fs.mkdirSync(alias);
     fs.symlinkSync(path.join(dir, "dpa0.dsk"), path.join(alias, "dpa0.dsk"));
