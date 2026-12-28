@@ -242,6 +242,46 @@ async function clockInterruptTest() {
     console.log("PASS: KI10 level-sensitive clock interrupt, JEN and explicit clear");
 }
 
+// DBKDA FMPL failure and SIMH KI10 exponent-boundary reference vectors.
+// Test both result signs, including exponent overflow with a valid low word.
+function longMultiplyTest() {
+    const machine = createMachine({ mediaDir: dir });
+    const ctx = machine.context;
+    try {
+        const vectors = [
+            [0o744124202161, 0o730436507430, 0o301570431576, 0o000000000000, 0o440300],
+            [0o000600000001, 0o101700000001, 0o301520000001, 0o000000000000, 0o440300],
+            [0o777177777777, 0o101700000001, 0o476257777776, 0o000000000000, 0o440300],
+            [0o032600000001, 0o200700000001, 0o032520000001, 0o000000000000, 0],
+            [0o745177777777, 0o200700000001, 0o745257777776, 0o000000000000, 0],
+            [0o033600000001, 0o200700000001, 0o033520000001, 0o000500000001, 0],
+            [0o744177777777, 0o200700000001, 0o744257777776, 0o000277777777, 0],
+            [0o145600000001, 0o200700000001, 0o145520000001, 0o112500000001, 0],
+            [0o632177777777, 0o200700000001, 0o632257777776, 0o112277777777, 0],
+            [0o377600000001, 0o200700000001, 0o377520000001, 0o344500000001, 0],
+            [0o400177777777, 0o200700000001, 0o400257777776, 0o344277777777, 0],
+            [0o377600000001, 0o201700000001, 0o000520000001, 0o345500000001, 0o440200],
+            [0o400177777777, 0o201700000001, 0o777257777776, 0o345277777777, 0o440200],
+            [0o377600000001, 0o233700000001, 0o032520000001, 0o377500000001, 0o440200],
+            [0o400177777777, 0o233700000001, 0o745257777776, 0o377277777777, 0o440200],
+            [0o377600000001, 0o234700000001, 0o033520000001, 0o000000000000, 0o440200],
+            [0o400177777777, 0o234700000001, 0o744257777776, 0o000000000000, 0o440200]
+        ];
+        for (const [a, b, hi, lo, flags] of vectors) {
+            ctx.resetCPU();
+            ctx.CPU.accumulator[1] = a;
+            ctx.CPU.accumulator[2] = 0o173154732606;
+            ctx.CPU.accumulator[3] = b;
+            ctx.XCT(0o161040000003, 0); // FMPL 1,3
+            const label = a.toString(8) + " * " + b.toString(8);
+            assert.equal(ctx.CPU.accumulator[1], hi, label + ": high word");
+            assert.equal(ctx.CPU.accumulator[2], lo, label + ": low word");
+            assert.equal(ctx.CPU.flags & 0o440340, flags, label + ": arithmetic flags");
+        }
+    } finally { machine.close(); }
+    console.log("PASS: KI10 FMPL result and long exponent boundaries");
+}
+
 async function main() {
     // A synthetic SIMH RP03 image with a HALT at the boot sector.
     const image = Buffer.alloc(5 * 128 * 8);
@@ -304,6 +344,7 @@ async function main() {
     fs.unlinkSync(path.join(alias, "dpa1.dsk"));
     createMachine({ mediaDir: dir, writable: true }).close();
     console.log("PASS: exclusive writer, symlink alias, hard link rejection, lock release");
+    longMultiplyTest();
     await clockInterruptTest();
     await persistenceTest();
     await panicTest();
