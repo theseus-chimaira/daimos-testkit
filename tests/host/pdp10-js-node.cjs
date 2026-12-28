@@ -45,6 +45,42 @@ async function cliTest() {
     }
 }
 
+// Exercise the shared DMA path, not just the host file writer.
+async function persistenceTest() {
+    const name = "dpa2.dsk";
+    const file = path.join(dir, name);
+    const blockSize = 1024 * 1024;
+    const position = blockSize - 8;
+    const words = [0o123456701234, 0o765432107654];
+    fs.writeFileSync(file, Buffer.alloc(blockSize + 8));
+    async function transfer(writable, operation, offset) {
+        const machine = createMachine({ mediaDir: dir, writable });
+        const ctx = machine.context;
+        try {
+            ctx.CPU.memory[0o100] = 0o37776 * 2 ** 22 + 0o177;
+            ctx.CPU.memory[0o101] = 0;
+            ctx.CPU.memory[0o200] = operation === 1 ? words[0] : 0;
+            ctx.CPU.memory[0o201] = operation === 1 ? words[1] : 0;
+            const controller = {
+                unit: [{ url: name, cache: [] }],
+                cwa: 0o100, cwc: 0, in22Bit: 1,
+                postProcess: error => { controller.result = error; }
+            };
+            ctx.diskIO(operation, controller, 0, offset, 0, 128000, 0);
+            await until(() => controller.result !== undefined);
+            return { error: controller.result,
+                words: [ctx.CPU.memory[0o200], ctx.CPU.memory[0o201]] };
+        } finally { machine.close(); }
+    }
+    assert.equal((await transfer(false, 1, position)).error, 0);
+    assert.equal(fs.readFileSync(file).readBigUInt64LE(position), 0n);
+    assert.equal((await transfer(true, 1, position)).error, 0);
+    assert.deepEqual((await transfer(true, 2, position)).words, words);
+    assert.equal((await transfer(true, 1, blockSize + 8)).error, 1);
+    assert.equal(fs.statSync(file).size, blockSize + 8);
+    console.log("PASS: volatile writes, cross-block persistence, restart read, bounds error");
+}
+
 async function main() {
     // A synthetic SIMH RP03 image with a HALT at the boot sector.
     const image = Buffer.alloc(5 * 128 * 8);
@@ -76,6 +112,21 @@ async function main() {
     } finally {
         machine.close();
     }
+    const alias = path.join(dir, "alias");
+    fs.mkdirSync(alias);
+    fs.symlinkSync(path.join(dir, "dpa0.dsk"), path.join(alias, "dpa0.dsk"));
+    const owner = createMachine({ mediaDir: dir, writable: true });
+    try {
+        assert.throws(() => createMachine({ mediaDir: dir, writable: true }), /EEXIST/);
+        assert.throws(() => createMachine({ mediaDir: alias, writable: true }), /EEXIST/);
+    } finally { owner.close(); }
+    createMachine({ mediaDir: alias, writable: true }).close();
+    fs.linkSync(path.join(dir, "dpa0.dsk"), path.join(alias, "dpa1.dsk"));
+    assert.throws(() => createMachine({ mediaDir: dir, writable: true }), /hard links/);
+    fs.unlinkSync(path.join(alias, "dpa1.dsk"));
+    createMachine({ mediaDir: dir, writable: true }).close();
+    console.log("PASS: exclusive writer, symlink alias, hard link rejection, lock release");
+    await persistenceTest();
     await cliTest();
 }
 
