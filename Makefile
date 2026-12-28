@@ -3754,3 +3754,41 @@ test-daimos-tty-drain-v20261210_6: check-prefix
 test-daimos-optional-syscall-mres-v20261210_7: check-prefix
 	@TMPDIR="$(TMPDIR)" PDP10_PREFIX="$(PDP10_PREFIX)" DAIMOS_REPO="$$(cd "$(DAIMOS_REPO)" && pwd -P)" \
 	    sh tests/validation/daimos-optional-syscall-mres-v20261210_7.sh
+
+# Native KI10 emulator acceptance; keep media-dependent tests explicit.
+PDP10_JS_REPO ?= ../pdp10-js
+PDP10_JS_MEDIA ?=
+NODE ?= node
+DIAG ?= all
+DIAG_STEPS ?= 1000000
+DIAG_SECONDS ?= 30
+.PHONY: pdp10-js-tests pdp10-js-host-tests pdp10-js-boot-tests pdp10-js-diagnostic-tests pdp10-js-daimos-boot-tests
+pdp10-js-tests: pdp10-js-daimos-boot-tests
+	@$(MAKE) pdp10-js-host-tests
+	@$(MAKE) pdp10-js-boot-tests
+	@$(MAKE) pdp10-js-diagnostic-tests
+
+pdp10-js-host-tests:
+	@$(NODE) tests/host/pdp10-js-node.cjs '$(abspath $(PDP10_JS_REPO))'
+
+pdp10-js-boot-tests:
+	@test -n '$(PDP10_JS_MEDIA)' || { echo 'Set PDP10_JS_MEDIA to original TOPS-10 media' >&2; exit 2; }
+	@$(NODE) tests/host/pdp10-js-boot.cjs '$(abspath $(PDP10_JS_REPO))' '$(PDP10_JS_MEDIA)'
+
+pdp10-js-diagnostic-tests:
+	@$(NODE) tests/host/pdp10-js-diagnostics.cjs '$(abspath $(PDP10_JS_REPO))' '$(DIAG)' '$(DIAG_STEPS)' '$(DIAG_SECONDS)'
+
+# Optional SIMH KI10 reference for exploratory differential runs.
+PDP10_JS_REFERENCE ?=
+export PDP10_JS_REFERENCE
+
+# DAIMOS does not yet support KI10. This is not a boot acceptance test.
+pdp10-js-daimos-boot-tests:
+	@echo "SKIP: DAIMOS boot on KI10 is not supported yet"
+
+TENDMP ?= $(PDP10_PREFIX)/bin/tendmp
+TENDMP_TAPE ?=
+.PHONY: test-tendmp
+test-tendmp:
+	@test -n '$(TENDMP_TAPE)' || { echo 'Set TENDMP_TAPE to museum tape 400176.tu56' >&2; exit 2; }
+	@TMPDIR="$(TMPDIR)" sh tests/host/tendmp.sh '$(TENDMP)' '$(TENDMP_TAPE)' '$(PDP10_JS_REPO)/diags/sav/dbkac.sav'

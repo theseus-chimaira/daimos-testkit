@@ -486,3 +486,24 @@ passed. Broader compiler regression and remaining heap boundary/
 pressure/grow fixture migration are open. Deleted the obsolete
 trim fixture/runner, whose 32 non-trim checks remain in the growth
 fixture. No new source archive.
+
+### PDP10-JS tests
+
+Run native host regressions with `make pdp10-js-host-tests`.
+Run original-media acceptance with `make pdp10-js-boot-tests
+PDP10_JS_MEDIA=/path/to/images` (on one shell command line).
+`make pdp10-js-tests PDP10_JS_MEDIA=/path/to/images` runs all three stages
+sequentially. Override PDP10_JS_REPO to select another emulator checkout.
+
+`make pdp10-js-diagnostic-tests DIAG=DBKAH` explores a bundled DEC
+image; DIAG=all selects all bundled DBK images. DIAG_STEPS and
+DIAG_SECONDS bound CPU cycles and wall time per diagnostic. Results
+are JSON lines. Each diagnostic runs in a separate process. The
+DIAMON/SUBRTN load order and entry state are exploratory, not qualified;
+all guest outcomes remain UNQUALIFIED and the target fails closed.
+Historical startup/completion contracts and SIMH reference comparison
+remain outstanding. Do not interpret a HALT or a cycle limit as PASS.
+
+`make pdp10-js-daimos-boot-tests` is a no-op placeholder, also invoked
+by the aggregate target. It reports SKIP until DAIMOS supports KI10;
+it does not launch an emulator or establish boot acceptance.
