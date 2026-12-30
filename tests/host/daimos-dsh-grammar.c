@@ -200,6 +200,10 @@ int main(void)
                  * complete grammar rejects it, even at balanced depth. */
                 if(parse(multi,3,0,DSH_E_SYNTAX,0,0)) return 14;
                 if(parse(complete,3,0,DSH_OK,DSH_N_IF,0)) return 16;
+                one[0]="DD IF /CONFIG/A OF /TEMP/B";
+                if(parse(one,1,0,DSH_OK,DSH_N_SIMPLE,5U)) return 17;
+                one[0]="ECHO IF FOR BEGIN FI DONE END";
+                if(parse(one,1,0,DSH_OK,DSH_N_SIMPLE,7U)) return 18;
                 one[0]="DONE FI";
                 if(parse(one,1,0,DSH_E_SYNTAX,0,0)) return 15;
         }

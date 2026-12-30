@@ -3793,3 +3793,11 @@ TENDMP_TAPE ?=
 test-tendmp:
 	@test -n '$(TENDMP_TAPE)' || { echo 'Set TENDMP_TAPE to museum tape 400176.tu56' >&2; exit 2; }
 	@TMPDIR="$(TMPDIR)" sh tests/host/tendmp.sh '$(TENDMP)' '$(TENDMP_TAPE)' '$(PDP10_JS_REPO)/diags/sav/dbkac.sav'
+
+.PHONY: test-dd
+test-dd: check-prefix
+	DAIMOS_REPO="$(DAIMOS_REPO)" PDP10_PREFIX="$(PDP10_PREFIX)" sh tests/host/dd/run-host.sh
+
+.PHONY: test-dd-native
+test-dd-native: check-prefix
+	@DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" sh tests/validation/dd/run-native.sh

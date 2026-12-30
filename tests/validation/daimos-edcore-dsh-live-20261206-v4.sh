@@ -29,7 +29,10 @@ case "$compiler" in
     kcc) flag_arg="KCCFLAGS=-Pgnu99 -O -x=pdp6 -m=gas $history_flag" ;;
     *) exit 2 ;;
 esac
+machine=${DAIMOS_MACHINE:-pdp6}
+profile=full
 case "$memory" in
+    64) core=0200000; profile=lowmem; [ "$machine" = ka10 ] || exit 2 ;;
     96) core=0300000 ;;
     256) core=01000000 ;;
     *) exit 2 ;;
@@ -55,21 +58,22 @@ MAKE
     mkdir -p "$work/media"
     make -s -C "$DAIMOS_REPO/system/boot/pdp6" -f Makefile \
         -f "$work/repack-v4.mk" edcore-repack-v4 BUILD="$build" \
-        BOOT_PROFILE=full ROOT=disk COMPILER="$compiler" \
+        DAIMOS_MACHINE="$machine" BOOT_PROFILE="$profile" ROOT=disk COMPILER="$compiler" \
         BOOT_CORE_WORDS="$core" SIMH_CPU_KWORDS="$memory" \
         DISK_DIR="$work/media/disk" SYSTEM_DSH_DXR="$EDCORE_DSH_OVERRIDE" \
         > "$work/build.log" 2>&1 || { tail -45 "$work/build.log"; exit 1; }
-    cp -a "$build/drum" "$work/media/"
+    if [ -d "$build/drum" ]; then cp -a "$build/drum" "$work/media/"; fi
 else
     make -s -j "${EDCORE_BUILD_JOBS:-4}" \
         -C "$DAIMOS_REPO/system/boot/pdp6" image \
-        BUILD="$build" BOOT_PROFILE=full ROOT=disk COMPILER="$compiler" \
+        BUILD="$build" DAIMOS_MACHINE="$machine" BOOT_PROFILE="$profile" ROOT=disk COMPILER="$compiler" \
         BOOT_CORE_WORDS="$core" SIMH_CPU_KWORDS="$memory" "$flag_arg" \
         > "$work/build.log" 2>&1 || { tail -45 "$work/build.log"; exit 1; }
     echo 'Locally built DSH (not the override, if one is selected):'
     dxrcheck "$build/userland-build/userland/dsh.dxr"
     mkdir -p "$work/media"
-    cp -a "$build/disk" "$build/drum" "$work/media/"
+    cp -a "$build/disk" "$work/media/"
+    if [ -d "$build/drum" ]; then cp -a "$build/drum" "$work/media/"; fi
 fi
 "${D6FSCK:-$PDP10_PREFIX/bin/d6fsck}" -n 4 -d "$work/media/disk" > "$work/preflight.log" 2>&1
 cp -a "$build/media" "$work/extra-media"
@@ -133,9 +137,15 @@ terminal eof
 end
 EOF
 } > "$work/probes"
+set -- --dcs-port "$dcs_port"
+transcript=dcs0.log
+if [ "$machine" = ka10 ]; then
+    set --
+    transcript=simh.log
+fi
 "$base/../../tools/daimos-simh-harness.sh" \
     --daimos-repo "$DAIMOS_REPO" --dofile "$work/boot.ini" \
-    --pty-run "$work/pty" --tcp-run "$work/tcp" --dcs-port "$dcs_port" \
+    --pty-run "$work/pty" --tcp-run "$work/tcp" "$@" \
     --login ROOT --probes "$work/probes" --work-dir "$work/run" \
     --markdown-report "$work/report.md" --boot-timeout 120 --timeout 30 || {
         cat "$work/report.md" >&2 2>/dev/null || true
@@ -146,7 +156,7 @@ EOF
 # COMM can be USER for a swapped or otherwise unreadable startup image.
 # PS's parent PID identifies the actual executing shell without relying
 # on COMM. WORDS is the logical user VM extent, not physical residency.
-vm_words=$(tr -d '\r' < "$work/run/dcs0.log" | awk '
+vm_words=$(tr -d '\r' < "$work/run/$transcript" | awk '
     $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ && NF == 10 {
         words[$1] = $4
         if ($10 == "PS") parent = $2
@@ -155,4 +165,4 @@ vm_words=$(tr -d '\r' < "$work/run/dcs0.log" | awk '
 ')
 printf 'DSH logical VM during PS: %s words (measurement, not high-water proof)\n' "$vm_words"
 printf '%s\n' "$vm_words" > "$work/dsh-vm-words.txt"
-echo "EDCORE DCS live v4: PASS ($compiler kernel, history $history, $memory K)"
+echo "EDCORE $machine live v4: PASS ($compiler kernel, history $history, $memory K)"

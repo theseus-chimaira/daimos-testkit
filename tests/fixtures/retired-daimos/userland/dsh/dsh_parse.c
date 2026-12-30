@@ -523,6 +523,9 @@ dsh_parse_command(struct dsh_parser *p, unsigned int stops, unsigned int *out)
         if (p->pos >= p->ntokens || dsh_at_stop(p, stops))
                 return dsh_mark_error(p, DSH_E_SYNTAX, DSH_PE_COMMAND);
         t = p->tokens[p->pos];
+        /* Unmatched compound terminators are not command names. */
+        if(dsh_record_kw(t)>=DSH_K_FI && dsh_record_kw(t)<=DSH_K_END)
+                return DSH_E_SYNTAX;
         switch (dsh_record_kw(t)) {
         case DSH_K_IF: return dsh_parse_if(p, out);
         case DSH_K_FOR: return dsh_parse_for(p, out);
