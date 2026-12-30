@@ -4,7 +4,10 @@
 #include <string.h>
 #include "dsh_exec.c"
 
-static unsigned int live, peak, calls, fail_at, entries, cursor, opened;
+static unsigned int live, peak, calls, fail_at, entries, opened;
+static unsigned int cursors[16], active[16];
+static const char *stat_refuse;
+static const char *const *exact;
 static struct dsh_state state;
 static struct dsh_token args[DSH_MAX_ARGS];
 static kword_t alias[DSH_ALIAS_PAIR_WORDS];
@@ -56,19 +59,47 @@ int u_text_getpacked_fd(int fd,kword_t *b,unsigned int n)
 int dsys_procctl(unsigned int op,unsigned int arg)
 { (void)op; (void)arg; abort(); }
 int dsys_dup(int fd) { (void)fd; abort(); }
-int dsys_stat(kword_t *p,struct vfs_stat *s) { (void)p; (void)s; return 0; }
+int dsys_stat(kword_t *p,struct vfs_stat *s)
+{
+        struct dsh_s6 name;
+        (void)s;
+        if(stat_refuse && !dsh_s6_from_counted(&name,p) &&
+            dsh_s6_eq_text(&name,stat_refuse)) return -1;
+        return 0;
+}
 int dsys_open(kword_t *p,unsigned int f)
-{ (void)p; (void)f; cursor=0; ++opened; return 3; }
-int dsys_close(int fd) { (void)fd; --opened; return 0; }
+{
+        int fd;
+        (void)p; (void)f;
+        for(fd=3;fd<16;++fd) if(!active[fd]) {
+                active[fd]=1U;
+                cursors[fd]=0U;
+                ++opened;
+                return fd;
+        }
+        return -1;
+}
+int dsys_close(int fd)
+{
+        if(fd<3 || fd>=16 || !active[fd]) abort();
+        active[fd]=0;
+        --opened;
+        return 0;
+}
 int dsys_dup2(int fd, int dst) { (void)fd; (void)dst; abort(); }
 int dsys_dirread(int fd,struct vfs_dirent *e)
-{ (void)fd; (void)e; if (cursor >= entries) return 0; ++cursor; return 1; }
+{
+        if(fd<3 || fd>=16 || !active[fd]) abort();
+        if(cursors[fd]>=entries) return 0;
+        /* Independent directory cursors model nested glob traversal. */
+        e->type=++cursors[fd];
+        return 1;
+}
 int u_s6_from_dirent(kword_t *dst,unsigned int words,const struct vfs_dirent *e)
 {
         struct dsh_s6 s;
-        (void)e;
         make(&s,"MATCH");
-        dsh_s6_append(&s,'0'+(int)cursor);
+        dsh_s6_append(&s,'0'+(int)e->type);
         return dsh_s6_pack(&s,dst,words);
 }
 
@@ -101,6 +132,7 @@ static int run(unsigned int n,unsigned int expected,unsigned int failure,
                         if(!v.index[i] || dsh_s6_from_counted(&word,v.index[i])) {
                                 bad=1; continue;
                         }
+                        if(exact && (i>=expected || !dsh_s6_eq_text(&word,exact[i]))) bad=1;
                         if(i==0 && !dsh_s6_eq_text(&word,first)) bad=1;
                         if(i==v.argc-1U && !dsh_s6_eq_text(&word,last)) bad=1;
                         if(v.index[i][-1]!=1U+(word.len+5U)/6U) bad=1;
@@ -143,6 +175,32 @@ int main(void)
         dsh_mask_clear(&args[1].quote_mask);
         make(&args[2].text,"MATCH*");
         if(run(3,5,0,10,"ECHO","MATCH2")) return 8;
+        /* Independent directory positions, root prefix rewind, and
+         * quote-mask alignment after a multi-result expansion. */
+        {
+                static const char *const names[]={
+                    "ECHO","/MATCH1/MATCH1","/MATCH1/MATCH2",
+                    "/MATCH2/MATCH1","/MATCH2/MATCH2","MATCH*",
+                    "MATCH1","MATCH2","TAIL"
+                };
+                make(&args[1].text,"/MATCH*/MATCH?");
+                make(&args[2].text,"MATCH*");
+                dsh_mask_set(&args[2].quote_mask,5U);
+                make(&args[3].text,"MATCH*");
+                make(&args[4].text,"TAIL");
+                exact=names;
+                if(run(5,9,0,26,"ECHO","TAIL")) return 11;
+                allocations=calls;
+                for(f=1U;f<=allocations;++f)
+                        if(run(5,0,f,0,0,0)) return 12;
+                exact=0;
+                dsh_mask_clear(&args[2].quote_mask);
+        }
+        /* A literal suffix following a wildcard still requires STAT. */
+        make(&args[1].text,"/MATCH*/END");
+        stat_refuse="/MATCH2/END";
+        if(run(2,2,0,5,"ECHO","/MATCH1/END")) return 13;
+        stat_refuse=0;
         memset(longword,'Z',64); longword[64]=0;
         for(i=0U;i<DSH_MAX_ARGS;++i) make(&args[i].text,longword);
         if(run(24,24,0,288,longword,longword)) return 9;
