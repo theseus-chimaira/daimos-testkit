@@ -3,22 +3,22 @@
 
 extern int file_parent_path(const kword_t *, vnode_t *, struct vfs_name *);
 
-#define N_ROOT VFS_NODE_PACKED(1U, 1U, 1U)
-#define N_A    VFS_NODE_PACKED(1U, 1U, 2U)
-#define N_B    VFS_NODE_PACKED(1U, 2U, 3U)
-#define N_D    VFS_NODE_PACKED(1U, 1U, 4U)
-#define N_X    VFS_NODE_PACKED(1U, 2U, 5U)
-#define N_Q    VFS_NODE_PACKED(1U, 1U, 6U)
-#define N_R    VFS_NODE_PACKED(1U, 1U, 7U)
-#define N_Z    VFS_NODE_PACKED(1U, 2U, 8U)
-#define N_S    VFS_NODE_PACKED(1U, 3U, 9U)
-#define N_L    VFS_NODE_PACKED(1U, 3U, 10U)
-#define N_LD   VFS_NODE_PACKED(1U, 3U, 11U)
-#define N_ABS  VFS_NODE_PACKED(1U, 3U, 12U)
-#define N_UP   VFS_NODE_PACKED(1U, 3U, 13U)
-#define N_C1   VFS_NODE_PACKED(1U, 3U, 14U)
-#define N_C2   VFS_NODE_PACKED(1U, 3U, 15U)
-#define N_LOOP VFS_NODE_PACKED(1U, 3U, 16U)
+#define N_ROOT VFS_NODE_PACKED(2U, 1U, 1U)
+#define N_A    VFS_NODE_PACKED(2U, 1U, 2U)
+#define N_B    VFS_NODE_PACKED(2U, 2U, 3U)
+#define N_D    VFS_NODE_PACKED(2U, 1U, 4U)
+#define N_X    VFS_NODE_PACKED(2U, 2U, 5U)
+#define N_Q    VFS_NODE_PACKED(2U, 1U, 6U)
+#define N_R    VFS_NODE_PACKED(2U, 1U, 7U)
+#define N_Z    VFS_NODE_PACKED(2U, 2U, 8U)
+#define N_S    VFS_NODE_PACKED(2U, 3U, 9U)
+#define N_L    VFS_NODE_PACKED(2U, 3U, 10U)
+#define N_LD   VFS_NODE_PACKED(2U, 3U, 11U)
+#define N_ABS  VFS_NODE_PACKED(2U, 3U, 12U)
+#define N_UP   VFS_NODE_PACKED(2U, 3U, 13U)
+#define N_C1   VFS_NODE_PACKED(2U, 3U, 14U)
+#define N_C2   VFS_NODE_PACKED(2U, 3U, 15U)
+#define N_LOOP VFS_NODE_PACKED(2U, 3U, 16U)
 
 struct test_uarea {
         vnode_t cwd;
@@ -266,7 +266,25 @@ int vfs_sync(vnode_t node)
 int vfs_readdir(vnode_t node, unsigned int off, struct vfs_dirent *ent)
 { (void)node; (void)off; (void)ent; return -1; }
 int vfs_parent_name(vnode_t node, vnode_t *parentp, struct vfs_name *namep)
-{ (void)node; (void)parentp; (void)namep; return -1; }
+{
+        char ch;
+        if (namep == 0 || node == N_ROOT || vfs_parent(node, parentp) != 0)
+                return -1;
+        switch (node) {
+        case N_A: ch = 'A'; break;
+        case N_B: ch = 'B'; break;
+        case N_D: ch = 'D'; break;
+        case N_X: ch = 'X'; break;
+        case N_Q: ch = 'Q'; break;
+        case N_R: ch = 'R'; break;
+        case N_Z: ch = 'Z'; break;
+        default: return -1;
+        }
+        namep->chars = 1U;
+        namep->words[0] = (kword_t)(ch - 040) << 30;
+        namep->words[1] = namep->words[2] = namep->words[3] = 0;
+        return 0;
+}
 int vfs_symlink(vnode_t dir, const struct vfs_name *name,
     const kword_t *target, vnode_t *nodep)
 { (void)dir; (void)name; (void)target; (void)nodep; return -1; }
@@ -330,6 +348,7 @@ daimos_file_walk_pdp6_test(void)
         };
         vnode_t dir;
         struct vfs_name leaf;
+        kword_t out[18];
 
         file_table = 0;
         if (!lookup_is(p_a_b, N_B))
@@ -356,6 +375,17 @@ daimos_file_walk_pdp6_test(void)
         if (file_lookup_path(p_s9_a, &dir) == 0)
                 return 9;
 
+        if (file_readlink(p_a_l, out, 18U) != 2 ||
+            out[0] != p_b[0] || out[1] != p_b[1]) return 20;
+        if (file_readlink(p_a_b, out, 18U) >= 0) return 21;
+        if (file_readlink(p_a_l, out, 1U) >= 0) return 22;
+        if (file_realpath(p_a_l, out, 18U) != 0 ||
+            out[0] != p_a_b[0] || out[1] != p_a_b[1]) return 23;
+        if (file_realpath(p_a_abs_z, out, 18U) != 0 ||
+            out[0] != 6U || out[1] != TEST_SIX6('/','Q','/','R','/','Z'))
+                return 24;
+        if (file_realpath(p_a_loop, out, 18U) == 0) return 25;
+        if (file_realpath(p_a_l, out, 1U) == 0) return 26;
         uarea.cwd = N_A;
         file_table = uarea.files;
         if (!lookup_is(p_b, N_B))

@@ -9,6 +9,7 @@ work="$TMPDIR/daimos-testkit-file-walk-pdp6-v1-$$"
 mkdir -p "$work"
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
+machine=${DAIMOS_MACHINE:-pdp6}
 cc="$PDP10_PREFIX/bin/pdp10-dec-none-gcc"
 p10run="$PDP10_PREFIX/bin/p10run"
 kernel="$DAIMOS_REPO/system/kernel"
@@ -38,6 +39,8 @@ fragments=[
     s[s.index('file_path_char:\n'):s.index('        .globl  kret_zero',s.index('file_path_char:\n'))],
     s[s.index('file_component:\n'):s.index('; int file_getcwd(')],
     s[s.index('file_chdir:\n'):s.index('; int file_mkdir(')],
+    s[s.index('; int file_getcwd('):s.index('; Resolve a parent and enforce')],
+    s[s.index('; Resolve an existing object, then format'):s.index('; int file_rename(')],
     v[v.index('vfs_dtfs_owner_admit:\n'):v.index('; v1562: acquire a temporary')],
 ]
 exports=['file_check_access','file_access_stat','file_path_char',
@@ -45,7 +48,7 @@ exports=['file_check_access','file_access_stat','file_path_char',
 Path(sys.argv[2]).write_text('.text\n'+''.join('.globl '+x+'\n' for x in exports)+''.join(fragments))
 PYLEAVES
 PDP10_PREFIX="$PDP10_PREFIX" "$p10run" \
-    --machine pdp6 --mode deposit --exec-mode go --timeout 10 \
+    --machine "$machine" --mode deposit --exec-mode go --timeout 10 \
     --workdir "$work/run" --name daimos-file-walk-pdp6-v1 \
     --expect daimos_file_walk_pdp6_result=0 --report "$work/report.txt" \
     "$here/start.s" "$work/test.s" "$work/file.s" "$here/stubs.s" \
