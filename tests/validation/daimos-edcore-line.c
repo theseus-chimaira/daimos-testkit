@@ -212,6 +212,27 @@ main(void)
                 start(bits);use_undo=1;
                 keys("one two\0330rj\033u");
                 if(!check("one two",0U,1,0U)) return 36;
+                /* Empty movement and full-capacity single erasure. */
+                start(bits);
+                keys("\033e$wlxA");
+                if (!check("",0U,0,1U)) return 37;
+                keys("0123456789abcdefgh\177");
+                if (!check("0123456789abcdefg",17U,0,1U)) return 38;
+                /* A change beginning in whitespace must stop at the word. */
+                start(bits); use_undo=1;
+                keys("  foo\0330cw");
+                if (!check("foo",0U,0,0U)) return 39;
+                keys("X\033u");
+                if (!check("  foo",0U,1,0U)) return 40;
+                /* An invalid capacity must not modify the line or checkpoint. */
+                if (bits == 6U) {
+                        if (edcore_s6_key_undo(&line,storage+1,&len,0U,
+                            'x',&undo) != -1) return 41;
+                } else {
+                        if (edcore_a7_key_undo(&line,storage+1,&len,0U,
+                            'x',&undo) != -1) return 41;
+                }
+                if (!check("  foo",0U,1,0U) || undo.state != 0) return 42;
 
 
 
