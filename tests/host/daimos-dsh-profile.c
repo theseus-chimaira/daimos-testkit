@@ -194,6 +194,28 @@ static void writer_bounds(void)
         }
 }
 
+/* The span encoder returns a one-past source cursor, including for
+ * zero words. Hard-limit refusal returns null and preserves the exact
+ * prefix already admitted by the reference writer. */
+static void word_cursor_bounds(void)
+{
+        kword_t source[192],out[194],ref[194];
+        unsigned int i,n,limit;
+        for(i=0U;i<192U;++i) source[i]=GUARD+i+1U;
+        for(limit=14U;limit<=192U;++limit) for(n=0U;n<=192U;++n) {
+                struct dsh_pipe_writer w={out+1,14,(int)limit,(int)limit,0,0};
+                struct ref_pipe_writer r={ref+1,14U,0U,limit};
+                const kword_t *end;
+                for(i=0U;i<194U;++i) out[i]=ref[i]=GUARD;
+                end=dsh_pipe_words(&w,source,(int)n);
+                for(i=0U;i<n;++i)
+                        if(ref_pipe_put(&r,source[i])) break;
+                assert(end==(i==n?source+n:0));
+                assert((unsigned int)w.used==r.base+r.count+(r.count+16U)/17U);
+                assert(!memcmp(out,ref,sizeof(out)));
+        }
+}
+
 /* Reuse the snapshot fixture to exercise the shared bounded
  * counted vector reader, including every truncation boundary. */
 static void vector_bounds(void)
@@ -396,6 +418,7 @@ int main(void)
                 assert(runs==oldruns && allocs==oldallocs && pid==-1 && !allocated);
         }
         writer_bounds();
+        word_cursor_bounds();
         vector_bounds();
         unpack_bounds();
         printf("DSH profile %d: snapshot %u/%u words PASS\n", DSH_MINIMAL_PROFILE, empty, all);
