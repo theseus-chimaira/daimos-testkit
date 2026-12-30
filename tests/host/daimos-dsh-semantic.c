@@ -128,6 +128,14 @@ int main(void)
         C("UNKNOWN ALPH","ALPH","ALPHA",1);
         C("HEAD ALPH","ALPH","ALPHA",1);
         C("USERDEMO ROM","ROM","ROMAN",1);
+        /* Exercise packed basename slicing at every SIXBIT alignment. */
+        C("/USERDEMO ROM","ROM","ROMAN",1);
+        C("A/USERDEMO ROM","ROM","ROMAN",1);
+        C("AB/USERDEMO ROM","ROM","ROMAN",1);
+        C("ABC/USERDEMO ROM","ROM","ROMAN",1);
+        C("ABCD/USERDEMO ROM","ROM","ROMAN",1);
+        C("ABCDE/USERDEMO ROM","ROM","ROMAN",1);
+        C("/A/B/USERDEMO ROM","ROM","ROMAN",1);
         password_denied=1;C("USERDEMO ROM","",0,1);password_denied=0;
         missing_bundle=1;C("ECHO ALPH","ALPH","ALPHA",1);missing_bundle=0;
         damaged_bundle=1;C("ECHO ALPH","ALPH","ALPHA",1);damaged_bundle=0;
