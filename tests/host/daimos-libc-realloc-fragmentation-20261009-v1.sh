@@ -9,9 +9,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 python3 - "$DAIMOS_REPO/userland/libc/stdlib.c" "$work/allocator.c" <<'PY'
 import pathlib,sys
 s=pathlib.Path(sys.argv[1]).read_text()
+decl=s[s.index('struct heap_block {'):s.index('/* Return the magnitude')]
 start=s.index('void *\nmalloc(')
-end=s.index('\nstatic void\nqsort_swap',start)
-part=s[start:end].replace("extern void *memset(void *, int, unsigned int);", "").replace("extern void *memcpy(void *, void *, unsigned int);", "")
+part=s[start:].replace("extern void *memset(void *, int, unsigned int);", "").replace("extern void *memcpy(void *, void *, unsigned int);", "")
 # Host addresses count bytes; PDP-10 C addresses count machine words.
 # Translate only brk growth increments in the extracted test harness.
 part=part.replace('dsys_brk(next)', 'dsys_brk(next)')
@@ -29,8 +29,6 @@ pre='''#include <stddef.h>
 #define calloc daimos_calloc
 #define kword_t uintptr_t
 #define LIBC_USER_ADDR_MASK ((uintptr_t)~(uintptr_t)0)
-struct heap_block { unsigned int words; struct heap_block *next; };
-static struct heap_block *heap_free;
 static uintptr_t arena[262144];
 static unsigned used;
 static uintptr_t dsys_brk(uintptr_t next) {
@@ -41,9 +39,7 @@ static uintptr_t dsys_brk(uintptr_t next) {
     used=(unsigned)((next-(uintptr_t)arena)/sizeof(uintptr_t));
     return next;
 }
-static unsigned int heap_header_words(void) { return (sizeof(struct heap_block)+sizeof(uintptr_t)-1)/sizeof(uintptr_t); }
-static unsigned int heap_data_words(unsigned int n) { return (n+sizeof(uintptr_t)-1)/sizeof(uintptr_t); }
-'''
+''' + decl
 # The native code compares break relative to an address mask; host uses a mock
 # low-end address mask, not the target PDP-6 18-bit address-space limit.
 post='''\n#include <assert.h>
@@ -61,10 +57,10 @@ int main(void) {
     before=used;
     assert(daimos_realloc(a,9*sizeof(uintptr_t))==a);
     assert(used==before);
-    assert(heap_free==(struct heap_block *)((uintptr_t *)b-heap_header_words()+1));
-    assert(heap_free->next==(struct heap_block *)((uintptr_t *)d-heap_header_words()));
+    assert(heap_free==(struct heap_block *)((uintptr_t *)b-HEAP_HEADER_WORDS+1));
+    assert(heap_free->next==(struct heap_block *)((uintptr_t *)d-HEAP_HEADER_WORDS));
     b=daimos_malloc(7*sizeof(uintptr_t));
-    assert(b==(unsigned char *)((uintptr_t *)a+9+heap_header_words()));
+    assert(b==(unsigned char *)((uintptr_t *)a+9+HEAP_HEADER_WORDS));
     assert(daimos_malloc(8*sizeof(uintptr_t))==d);
     assert(used==before);
     daimos_free(a); daimos_free(b); daimos_free(c); daimos_free(d);
