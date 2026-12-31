@@ -16,14 +16,15 @@ for name,words in [('input',a),('slice',a[10:25]),('patched',a[:7]+a[10:25]+a[22
     (p/(name+'.words')).write_bytes(b''.join(struct.pack('<Q',v) for v in words))
 PY
 for c in DDGCC DDKCC; do
-    printf 'probe %s-copy\ncommand %s IF /CONFIG/DDIN OF /TEMP/DDOUT BS 9; ECHO DDRC:$?\nline ^67 WORDS COPIED$\nline ^DDRC:0$\nend\n' "$c" "$c"
+    printf 'probe %s-copy\ncommand %s IF=/CONFIG/DDIN OF=/TEMP/DDOUT BS=9; ECHO DDRC:$?\nline ^67 WORDS COPIED$\nline ^DDRC:0$\nend\n' "$c" "$c"
     printf 'probe %s-copy-exact\ncommand CMP /TEMP/DDOUT /CONFIG/DDIN; ECHO DDRC:$?\nline ^DDRC:0$\nend\n' "$c"
-    printf 'probe %s-blocks\ncommand %s IF /CONFIG/DDIN OF /TEMP/DDSLICE IBS 5 OBS 7 SKIP 2 COUNT 3; ECHO DDRC:$?\nline ^15 WORDS COPIED$\nline ^DDRC:0$\nend\n' "$c" "$c"
+    printf 'probe %s-blocks\ncommand %s IF=/CONFIG/DDIN OF=/TEMP/DDSLICE IBS=5 OBS=7 SKIP=2 COUNT=3; ECHO DDRC:$?\nline ^15 WORDS COPIED$\nline ^DDRC:0$\nend\n' "$c" "$c"
     printf 'probe %s-blocks-exact\ncommand CMP /TEMP/DDSLICE /CONFIG/DDEXPECT; ECHO DDRC:$?\nline ^DDRC:0$\nend\n' "$c"
-    printf 'probe %s-notrunc\ncommand %s IF /CONFIG/DDIN OF /TEMP/DDOUT IBS 5 OBS 7 SKIP 2 SEEK 1 COUNT 3 CONV NOTRUNC; ECHO DDRC:$?\nline ^15 WORDS COPIED$\nline ^DDRC:0$\nend\n' "$c" "$c"
+    printf 'probe %s-notrunc\ncommand %s IF=/CONFIG/DDIN OF=/TEMP/DDOUT IBS=5 OBS=7 SKIP=2 SEEK=1 COUNT=3 CONV=NOTRUNC; ECHO DDRC:$?\nline ^15 WORDS COPIED$\nline ^DDRC:0$\nend\n' "$c" "$c"
     printf 'probe %s-notrunc-exact\ncommand CMP /TEMP/DDOUT /CONFIG/DDPATCH; ECHO DDRC:$?\nline ^DDRC:0$\nend\n' "$c"
-    printf 'probe %s-overflow\ncommand %s BS 68719476736; ECHO DDRC:$?\nline ^DDRC:2$\nend\n' "$c" "$c"
-    printf 'probe %s-open-error\ncommand %s IF /CONFIG/DDMISSING; ECHO DDRC:$?\nline ^DDRC:1$\nend\n' "$c" "$c"
+    printf 'probe %s-overflow\ncommand %s BS=68719476736; ECHO DDRC:$?\nline ^DDRC:2$\nend\n' "$c" "$c"
+    printf 'probe %s-open-error\ncommand %s IF=/CONFIG/DDMISSING; ECHO DDRC:$?\nline ^DDRC:1$\nend\n' "$c" "$c"
+    printf 'probe %s-legacy-syntax\ncommand %s BS 9; ECHO DDRC:$?\nline ^DDRC:2$\nend\n' "$c" "$c"
 done > "$work/probes"
 export D6FS_EXTRA_ARGS="-f /SYSTEM/EXEC/DDGCC:$DD_GCC_DXR:555:dxr -f /SYSTEM/EXEC/DDKCC:$DD_KCC_DXR:555:dxr -f /CONFIG/DDIN:$work/input.words:444:binwords -f /CONFIG/DDEXPECT:$work/slice.words:444:binwords -f /CONFIG/DDPATCH:$work/patched.words:444:binwords"
 export EDCORE_EXTRA_PROBES="$work/probes" DSH_PROFILE=minimal

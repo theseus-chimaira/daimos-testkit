@@ -12,8 +12,8 @@ static unsigned int rn;
 int dsys_open(kword_t *p, unsigned int mode)
 {
         ++opened;
-        if (u_s6_eq(p,"A")) return input_fd;
-        if (!u_s6_eq(p,"B")) return -1;
+        if (u_s6_eq(p,"A") || u_s6_eq(p,"/CONFIG/A=BCDEF")) return input_fd;
+        if (!u_s6_eq(p,"B") && !u_s6_eq(p,"/TEMP/B=GHIJK")) return -1;
         if (mode & SYS_O_TRUNC) memset(output,0,sizeof(output));
         return output_fd;
 }
@@ -78,10 +78,22 @@ static int run(unsigned int argc,const char **args)
 int main(void)
 {
         const char *plain[]={"DD"};
-        const char *blocks[]={"DD","IBS","5","OBS","7","COUNT","3","SKIP","2","SEEK","1"};
-        const char *owned[]={ "DD", "IF", "A", "OF", "B", "BS", "35" };
-        const char *overflow[]={"DD","OF","B","BS","262144","SEEK","262144"};
-        const char *bad[]={"DD","BS","68719476736"};
+        const char *owned[]={"DD","IF=A","OF=B","BS=35"};
+        const char *blocks[]={"DD","IBS=5","OBS=7","COUNT=3","SKIP=2","SEEK=1"};
+        const char *overflow[]={"DD","OF=B","BS=262144","SEEK=262144"};
+        const char *bad[]={"DD","BS=68719476736"};
+        const char *named[]={"DD","IF=A","OF=B","BS=5","COUNT=2","CONV=NOTRUNC"};
+        const char *longpaths[]={"DD","IF=/CONFIG/A=BCDEF","OF=/TEMP/B=GHIJK","COUNT=3"};
+        const char *legacy[]={"DD","BS","5"};
+        const char *empty[]={"DD","IF="};
+        const char *unknown[]={"DD","BOGUS=1"};
+        const char *badconv[]={"DD","CONV=NOTRUNC,UNKNOWN"};
+        reset(); CHECK(RUN(named)==0 && opened==2 && op==10 && output[10]==0777);
+        reset(); CHECK(RUN(longpaths)==0 && opened==2 && op==3);
+        reset(); CHECK(RUN(legacy)==2 && opened==0);
+        reset(); CHECK(RUN(empty)==2 && opened==0);
+        reset(); CHECK(RUN(unknown)==2 && opened==0);
+        reset(); CHECK(RUN(badconv)==2 && opened==0);
         reset(); CHECK(RUN(plain)==0 && op==67 && !memcmp(input,output,67*sizeof(kword_t)));
         reset(); CHECK(RUN(blocks)==0 && ip==25 && op==22 && output[6]==0777 && !memcmp(input+10,output+7,15*sizeof(kword_t)));
         reset(); stream=1; CHECK(RUN(blocks)==0 && ip==25 && op==22);

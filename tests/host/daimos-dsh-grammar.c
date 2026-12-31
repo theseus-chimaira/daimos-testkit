@@ -202,6 +202,8 @@ int main(void)
                 if(parse(complete,3,0,DSH_OK,DSH_N_IF,0)) return 16;
                 one[0]="DD IF /CONFIG/A OF /TEMP/B";
                 if(parse(one,1,0,DSH_OK,DSH_N_SIMPLE,5U)) return 17;
+                one[0]="DD IF=/CONFIG/A OF=/TEMP/B";
+                if(parse(one,1,0,DSH_OK,DSH_N_SIMPLE,3U)) return 19;
                 one[0]="ECHO IF FOR BEGIN FI DONE END";
                 if(parse(one,1,0,DSH_OK,DSH_N_SIMPLE,7U)) return 18;
                 one[0]="DONE FI";

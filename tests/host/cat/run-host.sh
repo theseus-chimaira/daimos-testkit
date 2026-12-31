@@ -21,6 +21,7 @@ done
     "$DAIMOS_REPO/userland/exec/commands.c" \
     "$DAIMOS_REPO/userland/libc/cat_stream.c" \
     "$DAIMOS_REPO/userland/libc/cat_format.c" \
+    "$DAIMOS_REPO/userland/libc/word-copy.c" \
     "$DAIMOS_REPO/userland/libc/s6-getflags.c" \
     "$DAIMOS_REPO/userland/libc/text.c" "$DAIMOS_REPO/userland/libc/u.c"
 "$work/cat-host"

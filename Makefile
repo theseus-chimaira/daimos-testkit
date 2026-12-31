@@ -3801,3 +3801,10 @@ test-dd: check-prefix
 .PHONY: test-dd-native
 test-dd-native: check-prefix
 	@DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" sh tests/validation/dd/run-native.sh
+
+.PHONY: test-regsix test-regsix-native
+test-regsix:
+	DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" sh tests/host/regsix/run-host.sh
+
+test-regsix-native: check-prefix
+	DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" sh tests/validation/regsix/run-native.sh

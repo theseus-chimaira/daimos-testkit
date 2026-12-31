@@ -17,7 +17,8 @@ done
     -DDAIMOS_UTILITY_TOKEN=DD "$@" \
     -I"$DAIMOS_REPO/userland/libc" -I"$DAIMOS_REPO/userland/exec" \
     -I"$PDP10_PREFIX/include" -o "$work/dd-host" \
-    "$here/test-dd.c" \
+    "$here/test-dd.c" "$here/../../lib/host-s6.c" \
     "$DAIMOS_REPO/userland/exec/utility.c" \
+    "$DAIMOS_REPO/userland/libc/word-skip.c" \
     "$DAIMOS_REPO/userland/libc/u.c"
 "$work/dd-host"
