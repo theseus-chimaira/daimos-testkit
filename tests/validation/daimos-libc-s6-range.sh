@@ -21,7 +21,7 @@ for compiler in gcc kcc; do
         mode=go; extra=""
         if [ "$emu" = aap ]; then mode=step; extra=-DS6_RANGE_CURATED; fi
         "$cc" $flags $incs $extra -S "$base/daimos-libc-s6-range.c" -o "$w/test-$compiler-$emu.s"
-        p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 150000000 --timeout 120 --workdir "$w/$compiler-$emu" --name libc_s6_range --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/test-$compiler-$emu.s" "$lib/s6_slice.s" "$lib/s6_find.s" > "$w/$compiler-$emu.log" 2>&1 || { tail -30 "$w/$compiler-$emu.log"; exit 1; }
+        p10run --machine pdp6 --emulator "$emu" --mode deposit --exec-mode "$mode" --step-limit 150000000 --timeout 120 --workdir "$w/$compiler-$emu" --name libc_s6_range --expect __test_exit=0 "$base/daimos-test-crt0.s" "$w/test-$compiler-$emu.s" "$lib/s6_slice.s" "$lib/s6_find.s" "$lib/s6_match.s" > "$w/$compiler-$emu.log" 2>&1 || { tail -30 "$w/$compiler-$emu.log"; exit 1; }
         echo "SIXBIT range $compiler $emu PASS"
     done
 done
@@ -39,7 +39,7 @@ das -F -C -O "$w/nojoin.dobj" "$w/nojoin.s"
 dlink -b 020 -o "$w/nojoin-alone.dxr" "$w/nojoin.dobj"
 dlink -b 020 -M "$w/nojoin-with-libc.map" -o "$w/nojoin-with-libc.dxr" "$w/nojoin.dobj" "$w/archive-build/libc/libc.a"
 cmp "$w/nojoin-alone.dxr" "$w/nojoin-with-libc.dxr"
-if grep -Eq "u_s6_(slice|find)" "$w/nojoin-with-libc.map"; then
+if grep -Eq "u_s6_(slice|find|match)" "$w/nojoin-with-libc.map"; then
     echo "Unexpected join symbol in unrelated caller" >&2
     exit 1
 fi
