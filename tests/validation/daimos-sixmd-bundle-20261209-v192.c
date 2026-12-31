@@ -36,7 +36,7 @@ static void reset(void)
 int main(void)
 {
         unsigned long out[SCD_MAX_WORDS+2U];
-        unsigned int i,j,n,r,s;unsigned long at,offset;
+        unsigned int i,j,n,r,s,k;unsigned long at,offset,expected;
         for(i=0U;i<CASES_V192;++i) {
                 reset();for(j=0;j<SCD_MAX_WORDS+2U;++j)out[j]=0777777777777UL;
                 n=sixmd_bundle_find(3,cases_v192[i],out+1U);
@@ -44,7 +44,26 @@ int main(void)
                 if(reads>max_reads)max_reads=reads;
                 if(out[0]!=0777777777777UL || out[SCD_MAX_WORDS+1U]!=0777777777777UL)return 2;
                 for(j=0U;j<n;++j)if(out[j+1U]!=corpus_v192[cases_v192[i][4]+j])return 3;
-                if(n && out[n+1U]!=0777777777777UL)return 4;
+                for(j=n+1U;j<SCD_MAX_WORDS+2U;++j)
+                        if(out[j]!=0777777777777UL)return 4;
+                /* The real DSH caller aliases key and result. Also exercise
+                 * partial overlap and verify the untouched tail on misses. */
+                for(k=1U;k<=2U;++k) {
+                        reset();
+                        for(j=0;j<SCD_MAX_WORDS+2U;++j)out[j]=0777777777777UL;
+                        for(j=0;j<SCB_NAME_WORDS;++j)out[k+j]=cases_v192[i][j];
+                        n=sixmd_bundle_find(3,out+k,out+1U);
+                        if(n!=cases_v192[i][5] || reads>9U || seeks>10U)return 19;
+                        for(j=0U;j<SCD_MAX_WORDS+2U;++j) {
+                                if(j>0U && j<=n)
+                                        expected=corpus_v192[cases_v192[i][4]+j-1U];
+                                else if(j>=k && j<k+SCB_NAME_WORDS)
+                                        expected=cases_v192[i][j-k];
+                                else
+                                        expected=0777777777777UL;
+                                if(out[j]!=expected)return 20;
+                        }
+                }
         }
         /* First sorted key; inject every actual I/O call separately. */
         reset();if(!sixmd_bundle_find(3,cases_v192[0],out+1U))return 5;
