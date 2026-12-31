@@ -17,6 +17,7 @@ struct allocation {
 };
 static unsigned int used, budget, reads, warnings, fail_write;
 static unsigned int write_calls, read_calls, fail_open, fail_seek, fail_read;
+static unsigned int seek_calls, fail_seek_at;
 static int unknown_write, short_write;
 static const char *last_warning;
 static kword_t file_words[2048];
@@ -54,7 +55,11 @@ dsh_heap_free(kword_t *words)
 int
 dsys_open(kword_t *path, unsigned int flags)
 {
-        (void)path;
+        unsigned int i;
+
+        /* OPEN consumes the complete, zero-padded counted path. */
+        if (path[0]!=1UL || path[1]!=((kword_t)('H'-040)<<30U)) abort();
+        for (i=2U;i<U_PATH_WORDS;++i) if(path[i]) abort();
         if (active || fail_open) return -1;
         active = 1;
         if (flags == SYS_O_RDONLY) {
@@ -96,7 +101,9 @@ dsys_read_words(int fd, kword_t *words, unsigned int n)
 kword_t
 dsys_seek(int fd, kword_t offset, unsigned int whence)
 {
-        if (fd != 3 || fail_seek || whence != SYS_SEEK_SET || offset > file_size)
+        ++seek_calls;
+        if (fd != 3 || fail_seek || (fail_seek_at && seek_calls==fail_seek_at) ||
+            whence != SYS_SEEK_SET || offset > file_size)
                 return (kword_t)-1L;
         file_pos = (unsigned int)offset;
         return offset;
@@ -219,6 +226,15 @@ HISTORY_TEST_ENTRY(void)
             !recall(0U, 20U, 20U) || !recall(15U, 5U, 5U) ||
             used != 0U || reads != old_reads + 2U)
                 return 6;
+
+        /* Both the initial seek and a seek after scanning must suppress
+         * recall, close the same owned descriptor and leave the file intact. */
+        fail_seek_at=seek_calls+1U;
+        if(dsh_history_get(0U,&line) || active || file_size!=old_size) return 16;
+        fail_seek_at=seek_calls+2U;
+        if(dsh_history_get(0U,&line) || active || file_size!=old_size) return 17;
+        fail_seek_at=0U;
+        if(!recall(0U,20U,20U) || active) return 18;
 
         budget = 0U;
         record(180U, 21U);
