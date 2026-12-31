@@ -122,6 +122,31 @@ done
     if [ -n "${EDCORE_EXTRA_PROBES:-}" ]; then
         cat "$EDCORE_EXTRA_PROBES"
     fi
+    if [ "${DSH_PROFILE:-standard}" != minimal ]; then
+        # Real descriptor-driven completion, including an option operand.
+        printf '%s\n' 'probe semantic-create'
+        printf '%s\n' 'command ECHO SEMANTIC-OK > /CONFIG/DSHCOMPT'
+        printf '%s\n' end
+        printf '%s\n' 'probe semantic-command-operand'
+        printf '%b\n' 'command WHICH EC\t'
+        printf '%s\n' 'line ^/SYSTEM/EXEC/ECHO$'
+        printf '%s\n' end
+        printf '%s\n' 'probe semantic-option'
+        printf '%b\n' 'command SED -\t '"'"'S/SEMANTIC/OPTION/P'"'"' /CONFIG/DSHCOMPT'
+        printf '%s\n' 'line ^OPTION-OK$'
+        printf '%s\n' end
+        printf '%s\n' 'probe semantic-typed-operand'
+        printf '%b\n' 'command XARGS -N 2 EC\t < /CONFIG/DSHCOMPT'
+        printf '%s\n' 'line ^SEMANTIC-OK$'
+        printf '%s\n' end
+        printf '%s\n' 'probe semantic-file-operand'
+        printf '%b\n' 'command CAT /CONFIG/DSHCOMP\t'
+        printf '%s\n' 'line ^SEMANTIC-OK$'
+        printf '%s\n' end
+        printf '%s\n' 'probe semantic-clean'
+        printf '%s\n' 'command RM /CONFIG/DSHCOMPT'
+        printf '%s\n' end
+    fi
     cat <<'EOF'
 probe external-true
 command TRUE; ECHO STATUS:$?

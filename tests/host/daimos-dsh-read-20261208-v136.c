@@ -4,6 +4,8 @@
 #include <string.h>
 #include "dsh.h"
 #include "text.h"
+/* Inject the historical trap interruption at the mocked I/O boundary. */
+#undef dsh_trap_collect
 static struct dsh_state state;
 static struct dsh_s6 vars[DSH_MAX_ARGS], names[DSH_MAX_ARGS];
 static kword_t *argv[DSH_MAX_ARGS];
@@ -83,5 +85,13 @@ int main(void)
         C(!dsh_read_builtin(&state,2,argv)&&V(1,"NEXT"),20);
         reset();record("A B");fail_at=2;trap=1;C(dsh_read_builtin(&state,3,argv)==2&&!stores,21);
         reset();record("A B");C(dsh_read_builtin(&state,DSH_MAX_ARGS,argv)==0&&V(1,"A")&&V(2,"B")&&V(DSH_MAX_ARGS-1,""),22);
-        puts("READ: 22 semantic cases PASS");return 0;
+        reset();tty=1;longline[64]='\r';longline[65]=0;input=longline;
+        C(!dsh_read_builtin(&state,2,argv)&&vars[1].len==64U&&stores==1U,23);
+        reset();tty=1;longline[64]='X';longline[65]=0;input=longline;
+        C(dsh_read_builtin(&state,2,argv)==1&&!stores,24);
+        reset();tty=1;input="   \r";
+        C(!dsh_read_builtin(&state,3,argv)&&V(1,"")&&V(2,""),25);
+        reset();tty=1;input=" A ";
+        C(dsh_read_builtin(&state,2,argv)==1&&V(1," A "),26);
+        puts("READ: 26 semantic cases PASS");return 0;
 }
