@@ -205,6 +205,14 @@ static int compare_tokens(unsigned int nt,unsigned int payload,unsigned int maxn
         for(i=0;i<ua;++i) {
                 seen=0U;
                 if(!same_tree(root,ra,ua))return 6;
+                /* A wrong count in any nested header must invalidate the
+                 * complete body, even when its span and type are intact. */
+                j=(unsigned int)(starts[i]-buffer);
+                h=buffer[j];
+                buffer[j]=h^(1UL<<15U);
+                if(!pf62_validate(buffer+1U,words))return 30;
+                buffer[j]=h;
+                ++negatives;
                 p=PF62_START(starts[i]);len=PF62_SPAN(*starts[i]);
                 for(j=0;j<len;++j)moved[j+1U]=p[j];
                 if(ast[i].type!=DSH_N_CASE_ARM &&
