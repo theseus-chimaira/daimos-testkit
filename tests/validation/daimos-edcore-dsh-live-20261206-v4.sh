@@ -148,6 +148,22 @@ done
         printf '%s\n' end
     fi
     cat <<'EOF'
+probe three-stage-pipeline
+command ECHO PIPE-THREE ! CAT ! CAT
+line ^PIPE-THREE$
+end
+probe pipeline-last-success
+command FALSE ! TRUE; ECHO PIPESTATUS:$?
+line ^PIPESTATUS:0$
+end
+probe pipeline-last-failure
+command TRUE ! FALSE; ECHO PIPESTATUS:$?
+line ^PIPESTATUS:1$
+end
+probe pipeline-partial-launch
+command ECHO PIPE-UNREAD ! /NOEXEC/DSHPIPEFAIL; ECHO PIPESTATUS:$?
+line ^PIPESTATUS:127$
+end
 probe external-true
 command TRUE; ECHO STATUS:$?
 line ^STATUS:0$

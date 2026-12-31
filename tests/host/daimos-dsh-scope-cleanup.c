@@ -6,10 +6,16 @@
 #include "dsh.h"
 #undef dsh_trap_collect
 static unsigned int waits,events,caught,scenario,sleeps;
+static unsigned int wide_count,wide_refused,wide_expect[8];
+static int wide_pids[8]={21,24,27,30,33,36,39,42};
 int dsys_procctl(unsigned int op,unsigned int arg)
 {
         assert(op==SYS_PROCCTL_SCOPE_CANCEL);
         ++events;
+        if(scenario==15U) {
+                assert(events<=wide_count && arg==(unsigned int)wide_pids[events-1U]);
+                return (wide_refused&(1U<<(events-1U))) ? -1 : 0;
+        }
         if(scenario==3U) {
                 assert(arg==(events<=3U?7U:11U));
                 return events<=2U?SYS_SCOPE_CANCEL_BUSY:0;
@@ -25,6 +31,11 @@ static int dsh_trap_collect(void) { unsigned int c=caught;caught=0;return (int)c
 int dsys_wait(unsigned int pid,kword_t *status,unsigned int flags)
 {
         unsigned int n=waits++;
+        if(scenario==15U) {
+                assert(flags==0U && n<wide_count && pid==wide_expect[n]);
+                *status=((kword_t)SYS_WAIT_EXITED<<18U)|pid;
+                return (int)pid;
+        }
         if(scenario>=7U) {
                 unsigned int kind=SYS_WAIT_EXITED,value=0;
                 int child=7;
@@ -91,6 +102,28 @@ int main(void)
         reset(5);assert(dsh_wait_inner_pipeline(pids,2,1)==DSH_ERROR && waits==2 && events==2);
         reset(6);assert(dsh_wait_inner_pipeline(pids,2,1)==DSH_ERROR && waits==2 && events==2);
         puts("DSH exact scoped PID cleanup: 8/8 PASS");
+        {
+                unsigned int i,pass,n,cases=0;
+                /* Exhaust every cancellation outcome up to the eight-stage
+                 * limit. Accepted children must be reaped before refused
+                 * ones, in original stage order within each partition. */
+                for(wide_count=0;wide_count<=8U;++wide_count)
+                        for(wide_refused=0;wide_refused<(1U<<wide_count);++wide_refused) {
+                                n=0;
+                                for(pass=0;pass<2U;++pass)
+                                        for(i=0;i<wide_count;++i)
+                                                if(((wide_refused>>i)&1U)==pass)
+                                                        wide_expect[n++]=(unsigned int)wide_pids[i];
+                                reset(15U);
+                                assert(dsh_wait_inner_pipeline(wide_pids,wide_count,1)==
+                                    (wide_refused ? DSH_ERROR :
+                                     wide_count ? wide_pids[wide_count-1U] : 0));
+                                assert(waits==wide_count && events==wide_count);
+                                ++cases;
+                        }
+                assert(cases==511U);
+                puts("DSH scoped cancellation masks: 511/511 PASS");
+        }
         {
                 struct dsh_job_progress j;
                 unsigned int full;
