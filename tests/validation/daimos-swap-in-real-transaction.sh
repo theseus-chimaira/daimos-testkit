@@ -117,7 +117,7 @@ PY
     --workdir "$work/run" --name swap-in-real-v1316 \
     --expect __test_exit=0 --expect proc_timer_clock=0100 \
     --expect proc_swap_pressure_ticks=0 \
-    --expect read_calls_v1316=1 --expect free_calls_v1316=0 \
+    --expect read_calls_v1316=1 --expect read_arg_errors=0 --expect free_calls_v1316=0 \
     --expect independent_run_v1316=1 \
     --expect event_calls_v1313=0 --expect mm_extent_count=1 \
     --expect backstore_blocks_used=0 --expect proc_swap_blocks_used=0 \
@@ -176,7 +176,7 @@ PY
     --exec-mode step --start 1000 --step-limit 450000 --timeout 35 \
     --workdir "$work/read-failure" --name swap-read-failure-v1317 \
     --expect __test_exit=0 --expect proc_timer_clock=0100 \
-    --expect independent_run_v1316=1 --expect read_calls_v1316=1 \
+    --expect independent_run_v1316=1 --expect read_calls_v1316=1 --expect read_arg_errors=0 \
     --expect event_calls_v1313=1 --expect mm_extent_count=0 \
     --expect backstore_blocks_used=010 --expect proc_swap_blocks_used=010 \
     "$self/daimos-test-crt0.s" "$work/production-v1316.s" \

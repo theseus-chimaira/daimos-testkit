@@ -58,18 +58,22 @@ def self_test():
                 bitmap_saved=0o777, final_swap_blocks=0,
                 final_backstore_used=0)
     verify_values(good)
+    rejected = 0
     for key in good:
+        # BACKSTORE block zero is a legitimate first block. Without the
+        # allocator's capacity in this final-only snapshot, changing
+        # that field alone is not a meaningful invalid owner witness.
+        if key == 'first':
+            continue
         changed = dict(good)
         changed[key] = 1 if good[key] == 0 else 0
         try:
             verify_values(changed)
         except ValueError:
+            rejected += 1
             continue
-        if key in ('slot', 'blocks', 'bitmap_addr', 'bitmap_saved',
-                   'armed', 'faults', 'free_calls', 'terms', 'repairs',
-                   'errors', 'final_swap_blocks', 'final_backstore_used'):
-            raise AssertionError('failed to reject mutation: ' + key)
-    return len(good)
+        raise AssertionError('failed to reject mutation: ' + key)
+    return rejected
 
 
 def main():

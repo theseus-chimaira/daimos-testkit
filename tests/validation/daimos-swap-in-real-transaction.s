@@ -332,6 +332,15 @@ fail44_v1317: movei 1,054
         .globl backstore_read
 backstore_read:
         aos     read_calls_v1316
+        ; Test provider must receive the exact sector/length and
+        ; physically allocated HIGH extent. Never accept a wrong I/O
+        ; descriptor merely because it can write a recognizable word.
+        caie    1,1
+        jrst    backstore_read_bad
+        caie    2,010
+        jrst    backstore_read_bad
+        caie    3,0306000
+        jrst    backstore_read_bad
         skipn   read_fault_v1316
         jrst    backstore_read_good_v1316
         seto    1,
@@ -342,6 +351,10 @@ backstore_read_good_v1316:
         move    4,[076543210765]
         movem   4,01777(3)
         setz    1,
+        popj    17,
+backstore_read_bad:
+        aos     read_arg_errors
+        seto    1,
         popj    17,
         .globl proc_swap_reload_pure
 proc_swap_reload_pure:
@@ -431,6 +444,8 @@ __records: .word 0
 __restored_base_v1313: .word 0
         .globl read_calls_v1316
 read_calls_v1316: .word 0
+        .globl read_arg_errors
+read_arg_errors: .word 0
         .globl read_fault_v1316
 read_fault_v1316: .word 0
         .globl validation_fail_v1316
