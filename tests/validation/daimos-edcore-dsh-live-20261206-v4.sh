@@ -148,6 +148,22 @@ done
         printf '%s\n' end
     fi
     cat <<'EOF'
+probe regsix-case
+command CASE ABABAC IN WHEN A*B*?C DO ECHO REGSIX-CASE ESAC
+line ^REGSIX-CASE$
+end
+probe regsix-case-quoted
+command CASE 'A*' IN WHEN 'A*' DO ECHO REGSIX-QUOTED ESAC
+line ^REGSIX-QUOTED$
+end
+probe regsix-glob
+command ECHO /SYSTEM/EXEC/EC?O
+line ^/SYSTEM/EXEC/ECHO$
+end
+probe regsix-glob-quoted
+command ECHO '/SYSTEM/EXEC/EC?O'
+line ^/SYSTEM/EXEC/EC[?]O$
+end
 probe three-stage-pipeline
 command ECHO PIPE-THREE ! CAT ! CAT
 line ^PIPE-THREE$

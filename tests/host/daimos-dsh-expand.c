@@ -147,10 +147,92 @@ static int run(unsigned int n,unsigned int expected,unsigned int failure,
         if(bad) fprintf(stderr,"n=%u expected=%u rc=%d count=%u words=%u calls=%u peak=%u live=%u\n",n,expected,rc,v.argc,total,calls,peak,live);
         return bad;
 }
+/* Independent small dynamic-programming oracle for the shared matcher.
+ * Deliberately keep it in the existing executor fixture, not userland. */
+static int glob_reference(const struct dsh_s6 *value,
+    const struct dsh_s6 *pattern,const struct dsh_mask *quote,
+    unsigned int first,unsigned int last)
+{
+        int prev[65], next[65];
+        unsigned int i,j;
+        int ch,wild;
+        for(j=0;j<=value->len;++j) prev[j]=(j==0U);
+        for(i=first;i<last;++i) {
+                ch=dsh_s6_get(pattern,i);
+                wild=!dsh_mask_test(quote,i);
+                next[0]=wild && ch=='*' && prev[0];
+                for(j=1;j<=value->len;++j) {
+                        if(wild && ch=='*') next[j]=prev[j] || next[j-1U];
+                        else next[j]=prev[j-1U] &&
+                            ((wild && ch=='?') || ch==dsh_s6_get(value,j-1U));
+                }
+                for(j=0;j<=value->len;++j) prev[j]=next[j];
+        }
+        return prev[value->len];
+}
+
+static void glob_word(struct dsh_s6 *word,unsigned int n,unsigned int code)
+{
+        static const char digits[]="AB*?";
+        unsigned int i;
+        dsh_s6_clear(word);
+        for(i=0;i<n;++i) {
+                (void)dsh_s6_append(word,digits[code&3U]);
+                code>>=2U;
+        }
+}
+
+static int glob_oracle(void)
+{
+        struct dsh_s6 value,pattern;
+        struct dsh_mask quote;
+        unsigned int pn,vn,p,v,m,i,checks=0;
+        for(pn=0;pn<=4U;++pn)
+                for(p=0;p<(1U<<(2U*pn));++p) {
+                        glob_word(&pattern,pn,p);
+                        for(m=0;m<(1U<<pn);++m) {
+                                dsh_mask_clear(&quote);
+                                for(i=0;i<pn;++i)
+                                        if(m&(1U<<i)) dsh_mask_set(&quote,i);
+                                for(vn=0;vn<=4U;++vn)
+                                        for(v=0;v<(1U<<(2U*vn));++v) {
+                                                glob_word(&value,vn,v);
+                                                if(regsix_glob(value.words,(int)value.len,
+                                                    pattern.words,quote.bits,0,(int)pn)!=
+                                                    glob_reference(&value,&pattern,&quote,0,pn))
+                                                        return 1;
+                                                ++checks;
+                                        }
+                        }
+                }
+        /* Offset and two 32-bit mask-lane boundaries, including bit 63. */
+        dsh_s6_clear(&pattern);
+        for(i=0;i<64U;++i) (void)dsh_s6_append(&pattern,'*');
+        make(&value,"**");
+        dsh_mask_clear(&quote);
+        dsh_mask_set(&quote,31U);
+        dsh_mask_set(&quote,32U);
+        if(!regsix_glob(value.words,2,pattern.words,quote.bits,31,33))
+                return 1;
+        make(&value,"AB");
+        if(regsix_glob(value.words,2,pattern.words,quote.bits,31,33) ||
+            !regsix_glob(value.words,2,pattern.words,0,31,33)) return 1;
+        dsh_mask_set(&quote,63U);
+        if(regsix_glob(value.words,2,pattern.words,quote.bits,63,64))
+                return 1;
+        make(&value,"*");
+        if(!regsix_glob(value.words,1,pattern.words,quote.bits,63,64) ||
+            regsix_glob(value.words,1,pattern.words,0,33,32) ||
+            regsix_glob(value.words,-1,pattern.words,0,0,1)) return 1;
+        printf("REGSiX glob: %u exhaustive small cases and boundary controls PASS\n",checks);
+        return 0;
+}
+
 int main(void)
 {
         unsigned int i,n,f,allocations;
         char longword[65];
+        if(glob_oracle()) return 14;
         for(i=0U;i<DSH_MAX_ARGS;++i) {
                 dsh_token_clear(&args[i]);
                 args[i].type=DSH_T_WORD;
