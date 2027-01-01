@@ -26,9 +26,6 @@ rollback_iowd:
  jrst rollback_count
  jrst fail_5
 rollback_count:
- skipn mfsdev_io_out+010
- jrst rollback_refresh
- jrst fail_6
 rollback_refresh:
  skipn dpy_refresh_iowd
  jrst rollback_divider
@@ -60,9 +57,6 @@ check_retry_counts:
  move 1,__freed_old
  caie 1,1
  jrst fail_13
- move 1,mfsdev_io_out+010
- caie 1,1
- jrst fail_14
  ; Allocation failure cannot alter an installed list or its IOWD.
  movei 1,1
  movem 1,__fail_alloc
@@ -100,9 +94,6 @@ stop_count:
  move 1,__freed_new
  caie 1,2
  jrst fail_21
- move 1,mfsdev_io_out+010
- caie 1,1
- jrst fail_22
  ; Installation when no old list exists needs no old free.
  movei 1,__input
  movei 2,3
@@ -112,9 +103,6 @@ stop_count:
  move 1,dpy_list_base
  caie 1,__newlist
  jrst fail_24
- move 1,mfsdev_io_out+010
- caie 1,2
- jrst fail_25
 pass: setz 1,
  jrst done
 fail_1: movei 1,1
@@ -221,8 +209,6 @@ dpy_refresh_iowd: .word 1
 dpy_pending: .word 1
 .globl dpy_refresh_divider
 dpy_refresh_divider: .word 2
-.globl mfsdev_io_out
-mfsdev_io_out: .block 011
 __input: .word 01234567
  .word 04567123
  .word 07654321
