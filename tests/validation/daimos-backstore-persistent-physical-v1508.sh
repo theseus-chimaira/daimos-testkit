@@ -94,6 +94,20 @@ def summary(number, pc, values):
 
 """
 sampler = sampler.replace(old, extra + old, 1)
+old = "                        if args.stop_after_samples and taken == args.count:\n"
+assert sampler.count(old) == 1
+new = (
+    "                        # v1508: keep a bounded physical capture until\n"
+    "                        # three subsequent fault-on snapshots exist.\n"
+    "                        # The independent --timeout remains absolute.\n"
+    "                        if args.stop_after_samples:\n"
+    "                            if not values['v1494_faults']:\n"
+    "                                args.count = max(args.count, taken + 4)\n"
+    "                            elif 'v1508_first_fault_sample' not in locals():\n"
+    "                                v1508_first_fault_sample = taken\n"
+    "                                args.count = max(args.count, taken + 3)\n"
+    + old)
+sampler = sampler.replace(old, new, 1)
 target_sampler.write_text(sampler)
 PY
 sh -n "$work/runner-v1508.sh"

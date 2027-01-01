@@ -46,12 +46,21 @@ def verify(samples, console):
             raise AssertionError("owner finalized or injector repaired")
         if sample["record_count"] <= 0:
             raise AssertionError("no matching physical failed-service witness")
+        if (sample["record_count"] != sample["refused"] or
+                sample["failed_service"] != sample["refused"]):
+            raise AssertionError("failed-service or owner count mismatch")
         if sample["record"] != ((first << 18) | blocks):
             raise AssertionError("authoritative DISK run identity changed")
+        if (sample["swap_blocks"] < blocks or
+                sample["backstore_blocks"] < blocks):
+            raise AssertionError("owned backing disappeared from accounting")
         if sample["meta"] & 0o600000 != 0o400000:
             raise AssertionError("stable u-area or transition invariant")
         if sample["vm"] & 0o777777:
             raise AssertionError("false physical RESIDENT state")
+        if (sample["cursor"] & 0o377) == slot and (
+                sample["cursor"] & 0o1000):
+            raise AssertionError("false READY_ONCE published for DISK owner")
         if (sample["sched"] >> 33) & 7 != 2:
             raise AssertionError("owner lost RUN state unexpectedly")
         if not sample["retry"] & (1 << 32):
@@ -95,12 +104,16 @@ def main():
             "meta": 0o400000, "vm": 0o330 << 18,
             "sched": 2 << 33,
             "retry": (1 << 32), "fdctl": 0o4 << 18,
+            "cursor": 0o410, "swap_blocks": 0o1000,
+            "backstore_blocks": 0o1000, "failed_service": 1,
         }
         good = []
         for index in range(5):
             values = dict(base)
             values["timer"] = (0o377700 + index * 0o100) & 0o377777
             values["refused"] = index + 1
+            values["record_count"] = index + 1
+            values["failed_service"] = index + 1
             good.append(values)
         with tempfile.NamedTemporaryFile(mode="w", suffix="-v1508.txt",
                                          delete=True) as tmp:
@@ -109,7 +122,9 @@ def main():
                 ("record", 0), ("meta", 0), ("vm", 1),
                 ("sched", 0), ("retry", 0),
                 ("fdctl", 0), ("owner_term", 1),
-                ("repairs", 1), ("zombie", 1)):
+                ("repairs", 1), ("zombie", 1),
+                ("cursor", 0o1010), ("swap_blocks", 0),
+                ("record_count", 0)):
                 mutated = [dict(entry) for entry in good]
                 mutated[2][field] = bad
                 try:
@@ -126,7 +141,7 @@ def main():
                 pass
             else:
                 raise AssertionError("v1508 accepted uncontrolled retry")
-        print("PASS v1508: ten strict validator mutations rejected")
+        print("PASS v1508: thirteen strict validator mutations rejected")
         return
     if len(sys.argv) != 3:
         raise SystemExit("usage: v1508.py SAMPLER_LOG GUEST_CONSOLE")
