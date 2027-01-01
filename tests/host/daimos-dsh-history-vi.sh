@@ -14,6 +14,9 @@ done
 "${HOST_CC:-cc}" -std=c99 -O2 -Wall -Wextra -Werror \
     -ffunction-sections -fdata-sections -Wl,--gc-sections \
     $incs -I"$PDP10_PREFIX/include" \
+    -DDSH_ENABLE_HISTORY=1 "$DAIMOS_REPO/userland/dsh/dsh_regex.c" \
+    "$DAIMOS_REPO/userland/libregsix/regsix-comp.c" "$DAIMOS_REPO/userland/libregsix/regsix-exec.c" "$DAIMOS_REPO/userland/libregsix/regsix-boundary.c" \
+    "$DAIMOS_REPO/userland/libregsix/regsix-capture.c" "$DAIMOS_REPO/userland/libregsix/regsix-expand.c" \
     "$base/daimos-dsh-history-vi.c" \
     "$DAIMOS_REPO/userland/dsh/dsh_exec.c" "$s6_test_source" "$base/../lib/host-s6.c" "${s6_test_source%/*}/dsh_s6_copy.c" "$DAIMOS_REPO/userland/dsh/dsh_s6_text.c" \
     "$DAIMOS_REPO/userland/libc/text.c" "$DAIMOS_REPO/userland/dsh/dsh_env.c" \

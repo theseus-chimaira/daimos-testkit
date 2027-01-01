@@ -257,6 +257,14 @@ int main(void)
         dsh_mask_clear(&args[1].quote_mask);
         make(&args[2].text,"MATCH*");
         if(run(3,5,0,10,"ECHO","MATCH2")) return 8;
+        make(&args[1].text,"MATCH[12]");
+        if(run(2,3,0,6,"ECHO","MATCH2")) return 15;
+        make(&args[1].text,"MATCH[!2]");
+        if(run(2,2,0,4,"ECHO","MATCH1")) return 16;
+        make(&args[1].text,"MATCH[12]");
+        dsh_mask_set(&args[1].quote_mask,5U);
+        if(run(2,2,0,5,"ECHO","MATCH[12]")) return 17;
+        dsh_mask_clear(&args[1].quote_mask);
         /* Independent directory positions, root prefix rewind, and
          * quote-mask alignment after a multi-result expansion. */
         {

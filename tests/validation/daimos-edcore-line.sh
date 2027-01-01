@@ -23,11 +23,11 @@ printf '.bss\n.globl __test_exit\n__test_exit: .block 1\n' > "$work/exit.s"
 (
     cd "$work"
     for unit in "$base/daimos-edcore-line.c" \
-        "$src/edcore_s6.c" "$src/edcore_a7.c" \
+        "$src/edcore_a7.c" \
         "$src/edcore_line_s6.c" "$src/edcore_line_a7.c"; do
         name=$(basename "$unit" .c)
         TERM=dumb kcc -S -v=nostats -Pgnu99 -O -x=pdp6 -m=gas \
-            $incs -R="$name" "$unit"
+            $incs -I"$PDP10_PREFIX/lib/kcc/include" -R="$name" "$unit"
     done
 )
 for emu in simh aap; do
@@ -36,8 +36,9 @@ for emu in simh aap; do
         --workdir "$work/kcc-$emu" --name "edcore_line_kcc_$emu" \
         --expect __test_exit=0 "$base/daimos-test-crt0.s" \
         "$work/exit.s" "$work/daimos-edcore-line.s" \
-        "$work/edcore_s6.s" "$work/edcore_a7.s" \
+        "$src/edcore_s6.s" "$work/edcore_a7.s" \
         "$work/edcore_line_s6.s" "$work/edcore_line_a7.s" \
+        "$DAIMOS_REPO/userland/libc/s6_digit.s" \
         > "$work/kcc-$emu.log" 2>&1 || { tail -45 "$work/kcc-$emu.log"; exit 1; }
     echo "EDCORE line KCC $emu: PASS"
 done
@@ -49,10 +50,11 @@ for emu in simh aap; do
     p10run --machine pdp6 --emulator "$emu" --mode deposit \
         --exec-mode "$mode" --step-limit 1000000 --timeout 60 \
         --workdir "$work/$emu" --name edcore_line_gcc \
-        --gcc-extra -Os --expect __test_exit=0 "$@" \
+        --gcc-extra -std=gnu99 --gcc-extra -Os --expect __test_exit=0 "$@" \
         "$base/daimos-test-crt0.s" "$work/exit.s" \
-        "$base/daimos-edcore-line.c" "$src/edcore_s6.c" \
+        "$base/daimos-edcore-line.c" "$src/edcore_s6.s" \
         "$src/edcore_a7.c" "$src/edcore_line_s6.c" "$src/edcore_line_a7.c" \
+        "$DAIMOS_REPO/userland/libc/s6_digit.s" \
         > "$work/$emu.log" 2>&1 || { tail -45 "$work/$emu.log"; exit 1; }
     echo "EDCORE line GCC $emu: PASS"
 done

@@ -1,5 +1,5 @@
 /* Shared host/native tests of raw SIXBIT input and explicit bounds. */
-#include "regsix.h"
+#include "regsix-internal.h"
 kword_t __test_exit;
 
 static kword_t code[128], work[8], pat[16], text[16];
@@ -238,6 +238,147 @@ int main(void)
             }
             want=n>=2;
             if (regsix_glob(text,n,pat,0,0,3)!=want) return 110;
+        }
+    }
+    {
+        static kword_t output[12], expected[16];
+        static struct regsix_match groups[10];
+        unsigned int n,i;
+        pack(text,"ABCDEFGH");
+        groups[0].start=1; groups[0].end=7;
+        groups[1].start=2; groups[1].end=4;
+        groups[2].start=-1; groups[2].end=-1;
+        groups[9].start=7; groups[9].end=8;
+        n=pack(pat,"\\1-&-\\9-\\2-\\&");
+        if(regsix_expand(output,72,pat,n,text,8,groups,9)!=14) return 111;
+        pack(expected,"CD-BCDEFG-H--&");
+        for(i=0;i<3;++i) if(output[i]!=expected[i]) return 112;
+        if(regsix_expand(output,13,pat,n,text,8,groups,9)!=REGSIX_SPACE)
+            return 113;
+        n=pack(pat,"\\3");
+        if(regsix_expand(output,72,pat,n,text,8,groups,2)!=REGSIX_BADPAT)
+            return 114;
+        n=pack(pat,"\\");
+        if(regsix_expand(output,72,pat,n,text,8,groups,9)!=REGSIX_BADPAT)
+            return 115;
+        n=pack(pat,"[A-C][!X-Z]*");
+        if(!regsix_glob(text,8,pat,0,0,n)) return 116;
+        pack(text,"AZ");
+        if(regsix_glob(text,2,pat,0,0,n)) return 117;
+        n=pack(pat,"*[B-D]Z");
+        pack(text,"XXABZ");
+        if(!regsix_glob(text,5,pat,0,0,n)) return 118;
+        n=pack(pat,"[A");
+        pack(text,"[A");
+        if(!regsix_glob(text,2,pat,0,0,n)) return 119;
+        n=pack(pat,"[]]");
+        pack(text,"]");
+        if(!regsix_glob(text,1,pat,0,0,n)) return 120;
+    }
+    /* Capture copies at all source and destination byte alignments.
+     * Dirty output and a guard word expose padding and extra writes. */
+    {
+        static kword_t output[16], expected[16];
+        static struct regsix_match groups[1];
+        static const char subject[]="ABCDEFGHIJKLMNOPQRSTUVWXYZ012345";
+        char replacement[16], want[32];
+        unsigned int a,b,c,i,n;
+        pack(text,subject);
+        for(a=0;a<6;++a) for(b=0;b<6;++b) for(c=0;c<=14;++c) {
+            for(i=0;i<b;++i) replacement[i]=want[i]='X';
+            replacement[b]='&'; replacement[b+1]='Y'; replacement[b+2]=0;
+            for(i=0;i<c;++i) want[b+i]=subject[a+i];
+            want[b+c]='Y'; want[b+c+1]=0;
+            n=pack(pat,replacement);
+            pack(expected,want);
+            groups[0].start=a; groups[0].end=a+c;
+            for(i=0;i<16;++i) output[i]=0777777777777UL;
+            if(regsix_expand(output,b+c+1,pat,n,text,32,groups,0)!=(int)(b+c+1))
+                return 128;
+            for(i=0;i<(b+c+6)/6;++i) if(output[i]!=expected[i]) return 129;
+            if(output[i]!=0777777777777UL) return 130;
+            if(regsix_expand(output,b+c,pat,n,text,32,groups,0)!=REGSIX_SPACE)
+                return 131;
+        }
+        if(regsix_expand(0,0,0,0,0,0,groups,0)!=0 ||
+            regsix_expand(0,1,0,0,0,0,groups,0)!=REGSIX_BADPAT ||
+            regsix_expand(output,1,0,1,0,0,groups,0)!=REGSIX_BADPAT ||
+            regsix_expand(output,1,pat,0,0,1,groups,0)!=REGSIX_BADPAT ||
+            regsix_expand(output,1,pat,0,text,0,0,0)!=REGSIX_BADPAT ||
+            regsix_expand(output,1,pat,0,text,0,groups,10)!=REGSIX_BADPAT ||
+            regsix_expand(output,01000000U,pat,0,text,0,groups,0)!=REGSIX_BADPAT ||
+            regsix_expand(output,1,pat,01000000U,text,0,groups,0)!=REGSIX_BADPAT ||
+            regsix_expand(output,1,pat,0,text,01000000U,groups,0)!=REGSIX_BADPAT)
+            return 132;
+        n=pack(pat,"&");
+        groups[0].start=3; groups[0].end=2;
+        if(regsix_expand(output,16,pat,n,text,32,groups,0)!=REGSIX_BADPAT)
+            return 133;
+        groups[0].end=33;
+        if(regsix_expand(output,16,pat,n,text,32,groups,0)!=REGSIX_BADPAT)
+            return 134;
+        groups[0].start=-1; output[0]=0777777777777UL;
+        if(regsix_expand(output,0,pat,n,text,32,groups,0)!=0 ||
+            output[0]!=0777777777777UL) return 135;
+    }
+    /* Exercise every native digit against all supported named classes.
+     * Compile once per class so this also tests repeated executions. */
+    {
+        static const char *names[]={
+            "[[:ALNUM:]]","[[:ALPHA:]]","[[:BLANK:]]","[[:CNTRL:]]",
+            "[[:DIGIT:]]","[[:GRAPH:]]","[[:LOWER:]]","[[:PRINT:]]",
+            "[[:PUNCT:]]","[[:SPACE:]]","[[:UPPER:]]","[[:XDIGIT:]]"
+        };
+        unsigned int i,c;
+        int alpha,digit,want,rc;
+        for(i=0;i<sizeof(names)/sizeof(names[0]);++i) {
+            re.code=code; re.capacity=128;
+            if(regsix_comp(&re,pat,pack(pat,names[i]),0)) return 121;
+            for(c=0;c<64;++c) {
+                alpha=c>=041U && c<=072U;
+                digit=c>=020U && c<=031U;
+                switch(i) {
+                case 0: want=alpha || digit; break;
+                case 1: case 10: want=alpha; break;
+                case 2: case 9: want=c==0; break;
+                case 3: case 6: want=0; break;
+                case 4: want=digit; break;
+                case 5: want=c!=0; break;
+                case 7: want=1; break;
+                case 8: want=c && !alpha && !digit; break;
+                default: want=digit || (c>=041U && c<=046U); break;
+                }
+                text[0]=(kword_t)c<<30;
+                rc=regsix_exec(&re,text,1,0,&match,work,8);
+                if(rc!=(want?REGSIX_OK:REGSIX_NOMATCH)) return 122;
+            }
+        }
+    }
+    /* Every ordered pair of SIXBIT digits at a boundary crossing a
+     * packed-word edge. Also cover both subject edges and zero length. */
+    {
+        unsigned int a,b,i;
+        int before,after;
+        for(a=0;a<64;++a) {
+            before=(a>=020U && a<=031U) || (a>=041U && a<=072U) || a==077U;
+            for(b=0;b<64;++b) {
+                after=(b>=020U && b<=031U) || (b>=041U && b<=072U) || b==077U;
+                text[0]=a;
+                text[1]=(kword_t)b<<30;
+                if(RX_DIGIT(text,5)!=a || RX_DIGIT(text,6)!=b) return 123;
+                if(regsix_boundary(text,6,7,RX_BOW)!=(!before && after) ||
+                    regsix_boundary(text,6,7,RX_EOW)!=(before && !after)) return 124;
+            }
+            text[0]=(kword_t)a<<30;
+            if(regsix_boundary(text,0,1,RX_BOW)!=before ||
+                regsix_boundary(text,1,1,RX_EOW)!=before ||
+                regsix_boundary(text,0,1,RX_EOW) ||
+                regsix_boundary(text,1,1,RX_BOW)) return 125;
+        }
+        if(regsix_boundary(0,0,0,RX_BOW) || regsix_boundary(0,0,0,RX_EOW)) return 126;
+        for(i=0;i<96;++i) {
+            text[i/6]=0777777777777UL;
+            if(RX_DIGIT(text,i)!=077U) return 127;
         }
     }
     return 0;

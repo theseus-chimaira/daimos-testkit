@@ -39,6 +39,12 @@ dsh_heap_try(unsigned int words)
         return p->data;
 }
 
+kword_t *
+dsh_heap_alloc(unsigned int words)
+{
+        return dsh_heap_try(words);
+}
+
 void
 dsh_heap_free(kword_t *words)
 {

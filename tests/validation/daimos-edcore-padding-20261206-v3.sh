@@ -19,7 +19,7 @@ echo 'EDCORE dirty padding host: PASS'
     cd "$work"
     TERM=dumb kcc -S -v=nostats -Pgnu99 -O -x=pdp6 -m=gas \
         -I"$src" -I"$core" -R=test-v3 "$testsrc"
-    for format in s6 a7; do
+    for format in a7; do
         TERM=dumb kcc -S -v=nostats -Pgnu99 -O -x=pdp6 -m=gas \
             -I"$src" -I"$core" -R="$format-v3" "$src/edcore_$format.c"
     done
@@ -32,7 +32,7 @@ for emu in simh aap; do
         --exec-mode "$mode" --step-limit 1000000 --timeout 60 \
         --workdir "$work/kcc-$emu" --name edcore_padding_kcc_v3 \
         --expect __test_exit=0 "$base/daimos-test-crt0.s" \
-        "$work/exit.s" "$work/test-v3.s" "$work/s6-v3.s" "$work/a7-v3.s" \
+        "$work/exit.s" "$work/test-v3.s" "$src/edcore_s6.s" "$work/a7-v3.s" \
         > "$work/kcc-$emu.log" 2>&1 || { tail -45 "$work/kcc-$emu.log"; exit 1; }
     echo "EDCORE dirty padding KCC $emu: PASS"
     p10run --machine pdp6 --emulator "$emu" --mode deposit \
@@ -40,7 +40,7 @@ for emu in simh aap; do
         --workdir "$work/gcc-$emu" --name edcore_padding_gcc_v3 \
         --gcc-extra -Os --gcc-extra "-I$src" --gcc-extra "-I$core" \
         --expect __test_exit=0 "$base/daimos-test-crt0.s" \
-        "$work/exit.s" "$testsrc" "$src/edcore_s6.c" "$src/edcore_a7.c" \
+        "$work/exit.s" "$testsrc" "$src/edcore_s6.s" "$src/edcore_a7.c" \
         > "$work/gcc-$emu.log" 2>&1 || { tail -45 "$work/gcc-$emu.log"; exit 1; }
     echo "EDCORE dirty padding GCC $emu: PASS"
 done

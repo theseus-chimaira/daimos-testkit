@@ -33,7 +33,7 @@ for cpu in ${REGSIX_CPUS:-pdp6 ka10}; do
   dlink -b 020 -M "$d/unrelated.map" -o "$d/unrelated.dxr" "$w/no-regex.dobj" "$d/libregsix.a"
   cmp "$w/no-regex.dxr" "$d/unrelated.dxr"
   "$c" $f -I"$lib" -I"$DAIMOS_REPO/system/kernel/core" -S "$test" -o "$d/test-regsix.s"
-  p10run --machine "$cpu" --emulator simh --mode deposit --exec-mode go --step-limit 15000000 --timeout 90 --workdir "$d/run" --name regsix --expect __test_exit=0 "$crt" "$d/test-regsix.s" "$d/regsix-comp.s" "$d/regsix-exec.s" "$d/regsix-capture.s" "$lib/regsix-glob.s" "$DAIMOS_REPO/userland/libc/s6_find.s" >"$d/run.log" 2>&1 || { tail -40 "$d/run.log"; exit 1; }
+  p10run --machine "$cpu" --emulator simh --mode deposit --exec-mode go --step-limit 15000000 --timeout 90 --workdir "$d/run" --name regsix --expect __test_exit=0 "$crt" "$d/test-regsix.s" "$d/regsix-comp.s" "$d/regsix-exec.s" "$d/regsix-capture.s" "$d/regsix-glob.s" "$lib/regsix-expand.s" "$lib/regsix-boundary.s" "$DAIMOS_REPO/userland/libc/s6_digit.s" "$DAIMOS_REPO/userland/libc/s6_find.s" >"$d/run.log" 2>&1 || { tail -40 "$d/run.log"; exit 1; }
   echo "$cpu $cc PASS"
  done
 done

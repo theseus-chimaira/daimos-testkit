@@ -21,6 +21,12 @@ def key(name):
 
 def main():
     root=Path(os.environ['DAIMOS_REPO']);work,tool=map(Path,sys.argv[1:]);sources=sorted((root/'userland/manual').glob('*.SIXMD'))+[Path(os.environ.get('DAS_REPO',str(root.parent/'das')))/'DAS.SIXMD']
+    # Real binary-search hits exercise unsigned ordering and all four
+    # name words, including keys differing only in the final character.
+    for name in ('0SIXMDTEST','A'*23+'0','A'*23+'1'):
+        p=work/(name+'.SIXMD')
+        p.write_text('%SIXMD 1\n# @?'+name+' - TEST\n## @?OPTIONS\nNONE.\n## @?OPERANDS\nNONE.\n',encoding='ascii')
+        sources.append(p)
     expected={}
     for p in sources:
         r=subprocess.run([tool,'--descriptor',p,p.stem],capture_output=True)

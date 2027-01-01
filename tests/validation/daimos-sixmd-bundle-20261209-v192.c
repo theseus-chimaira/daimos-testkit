@@ -70,6 +70,8 @@ int main(void)
         r=reads;s=seeks;
         for(i=1U;i<=r;++i){reset();fault_read=i;if(sixmd_bundle_find(3,cases_v192[0],out+1U))return 6;}
         for(i=1U;i<=s;++i){reset();fault_seek=i;if(sixmd_bundle_find(3,cases_v192[0],out+1U))return 7;}
+        reset();fault_seek=1;
+        if(sixmd_bundle_find(3,cases_v192[0],out+1U)||reads||seeks!=1U)return 21;
         reset();fault_at=0UL;fault_word=0UL;if(sixmd_bundle_find(3,cases_v192[0],out+1U))return 8;
         reset();fault_at=0UL;fault_word=SCB_HEADER(16383U);if(sixmd_bundle_find(3,cases_v192[0],out+1U))return 9;
         reset();size=0UL;if(sixmd_bundle_find(3,cases_v192[0],out+1U))return 10;
