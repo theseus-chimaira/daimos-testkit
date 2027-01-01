@@ -24,7 +24,7 @@ for minimal in 0 1; do
             -DDSH_ENABLE_HISTORY=0 -DDSH_ENABLE_COMPLETION=0 \
             "$base/daimos-dsh-$fixture.c" "$d/dsh_lex.c" \
             "$ref/dsh_s6_test.c" "$ref/dsh_s6_copy.c" \
-            "$base/../lib/host-s6.c" "$d/dsh_s6_text.c" "$@" \
+            "$base/../lib/host-s6.c" "$d/dsh_s6_text.c" "$DAIMOS_REPO/userland/libregsix/regsix-glob.c" "$@" \
             -o "$w/$fixture-$minimal"
         "$w/$fixture-$minimal"
     done

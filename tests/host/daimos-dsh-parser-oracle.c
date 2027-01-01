@@ -205,6 +205,14 @@ static int compare_tokens(unsigned int nt,unsigned int payload,unsigned int maxn
         for(i=0;i<ua;++i) {
                 seen=0U;
                 if(!same_tree(root,ra,ua))return 6;
+                /* A wrong count in any nested header must invalidate the
+                 * complete body, even when its span and type are intact. */
+                j=(unsigned int)(starts[i]-buffer);
+                h=buffer[j];
+                buffer[j]=h^(1UL<<15U);
+                if(!pf62_validate(buffer+1U,words))return 30;
+                buffer[j]=h;
+                ++negatives;
                 p=PF62_START(starts[i]);len=PF62_SPAN(*starts[i]);
                 for(j=0;j<len;++j)moved[j+1U]=p[j];
                 if(ast[i].type!=DSH_N_CASE_ARM &&
@@ -363,10 +371,66 @@ static unsigned int next(unsigned int n)
         return (unsigned int)((seed>>8)%n);
 }
 #endif
+/* Exercise the validator independently of the parser's admission: locally
+ * well-formed subtrees must still obey the aggregate node/record limits. */
+static kword_t test_header(unsigned int type,unsigned int span,
+    unsigned int nodes,unsigned int argc)
+{
+        return (kword_t)type | ((kword_t)span<<5U) |
+            ((kword_t)nodes<<15U) | ((kword_t)argc<<20U);
+}
+
+static int validator_limits(void)
+{
+        kword_t body[DSH_SCRIPT_MAX_TOKENS+DSH_PARSE_MAX_NODES+4U];
+        unsigned int i,n,left,right,cases=0;
+        /* Both children are individually within the argument limit. */
+        for(right=16U;right<=17U;++right) {
+                for(i=0U;i<16U;++i)
+                        body[i]=(kword_t)DSH_T_WORD<<DSH_RECORD_TYPE_SHIFT;
+                body[i++]=test_header(DSH_N_SIMPLE,17U,1U,16U);
+                left=i-1U;
+                for(n=0U;n<right;++n)
+                        body[i++]=(kword_t)DSH_T_WORD<<DSH_RECORD_TYPE_SHIFT;
+                body[i++]=test_header(DSH_N_SIMPLE,right+1U,1U,right);
+                body[i]=test_header(DSH_N_LIST,i+1U,3U,0U);
+                if((pf62_validate(body,i+1U)!=0)!=(right>16U)) return 1;
+                ++cases;
+                if(right==16U) {
+                        /* The parent count still agrees with the sum of
+                         * forged child counts; neither child is valid. */
+                        body[left]+=1UL<<15U;
+                        body[i-1U]-=1UL<<15U;
+                        if(!pf62_validate(body,i+1U)) return 2;
+                        ++cases;
+                }
+        }
+        /* The complete 16-node unary chain is admitted; a 17th node is
+         * refused even if the body fits the word limit. */
+        body[0]=(kword_t)DSH_T_WORD<<DSH_RECORD_TYPE_SHIFT;
+        body[1]=test_header(DSH_N_SIMPLE,2U,1U,1U);
+        for(i=2U;i<=DSH_PARSE_MAX_NODES;++i)
+                body[i]=test_header(DSH_N_NOT,i+1U,i,0U);
+        if(pf62_validate(body,DSH_PARSE_MAX_NODES+1U)) return 3;
+        ++cases;
+        i=DSH_PARSE_MAX_NODES+1U;
+        body[i]=test_header(DSH_N_NOT,i+1U,i,0U);
+        if(!pf62_validate(body,i+1U)) return 4;
+        ++cases;
+        /* Forging only the outer count cannot hide the oversized chain. */
+        body[i]-=1UL<<15U;
+        if(!pf62_validate(body,i+1U)) return 5;
+        ++cases;
+        printf("PASS %u aggregate validator limit cases\n",cases);
+        return 0;
+}
+
 int main(void)
 {
         unsigned int i,j,k;
         int rc;
+        rc=validator_limits();
+        if(rc) return 9200+rc;
         rc=multiline();
         if(rc) return 9000+rc;
         /* The largest arm chain fitting the 32-token grammar limit:

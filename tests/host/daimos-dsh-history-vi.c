@@ -76,13 +76,13 @@ int main(void)
         seed();if(!run("\033/RED\rnn\r","ECHO FIRST RED",1)) return 10;
         seed();dsh_history_discard();opens=reads;
         pack_line(&query,"RED");
-        if(dsh_history_lookup(0,1,&query,0,0,&got)!=2 ||
+        if(dsh_history_lookup(0,1,&query,0,&got)!=2 ||
             !equal_line(&got,"ECHO THIRD RED") || reads!=opens+1 || active) return 11;
         opens=reads;pack_line(&query,"!ECHO");
         if(dsh_history_expand(&query)!=1 || !equal_line(&query,"ECHO THIRD RED") ||
             reads!=opens+1 || active) return 12;
         opens=reads;pack_line(&query,"NO MATCH");
-        if(dsh_history_lookup(0,1,&query,0,0,&got) || reads!=opens+1 || active) return 13;
+        if(dsh_history_lookup(0,1,&query,0,&got) || reads!=opens+1 || active) return 13;
         seed();dsh_history_discard();budget=0;
         if(!run("\033/RED\rn\r","ECHO FIRST RED",0) || used) return 14;
         seed();dsh_prompt_more=1;
@@ -92,6 +92,12 @@ int main(void)
         seed();if(!run("DRAFT\033kju\r","DRAFT",1)) return 18;
         seed();if(!run("DRAFT\0330x/NOMATCH\ru\r","DRAFT",1)) return 19;
         seed();if(!run("\033k0x u\r","TRUE",1)) return 20;
+        /* A literal VI pattern may itself begin with an exclamation mark;
+         * only a command designator skips it and anchors the search. */
+        pack_line(&query,"!ECHO");pack_line(&got,"X !ECHO");
+        if(!dsh_history_match(&got,&query,0) || dsh_history_match(&got,&query,1))return 21;
+        pack_line(&got,"ECHO FIRST");
+        if(dsh_history_match(&got,&query,0) || !dsh_history_match(&got,&query,1))return 22;
         seed();dsh_history_discard();
-        puts("DSH VI history, search and undo: 19/19 PASS");return 0;
+        puts("DSH VI history, search and undo: 21/21 PASS");return 0;
 }

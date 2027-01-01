@@ -29,6 +29,27 @@ static int slice(unsigned int first,unsigned int count)
         for(i=n+1U;i<26U;++i)if(dst[i]!=012345670123UL)return 3;
         return 0;
 }
+/* The first 64 generated digits are distinct. A nonempty match
+ * therefore begins exactly at first, independent of dirty padding. */
+static int match(unsigned int len)
+{
+        unsigned int first,count;
+        if(u_s6_match(0,0,0,0,0)!=1)return 1;
+        for(first=0;first<len;++first)
+        for(count=1;count<=len-first;++count) {
+                if(!u_s6_match(src,first,src,first,count))return 2;
+                if(first && u_s6_match(src,first-1U,src,first,count))return 3;
+                if(!u_s6_match(src,len-count,src,first,count))return 4;
+        }
+        /* A long partial match followed by a mismatch, then a match
+         * at the next (overlapping, cross-word) starting position. */
+        src[0]=0UL;
+        src[1]=0777777777777UL;
+        dst[0]=077UL;
+        if(u_s6_match(src,0,dst,0,6))return 5;
+        if(!u_s6_match(src,1,dst,0,6))return 6;
+        return 0;
+}
 int main(void)
 {
         unsigned int first,count,len,d,i;
@@ -51,6 +72,7 @@ int main(void)
                         if(digit(i)==d){expected=(int)i;break;}
                 if(u_s6_find(src,len,first,d)!=expected)return 6;
         }
+        if(match(len))return 11;
         /* Every partial-tail length, with dirty source padding. */
         for(len=1;len<=12U;++len) {
                 fill(len);

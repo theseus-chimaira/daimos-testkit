@@ -20,6 +20,22 @@ u_s6_find(const kword_t *p, unsigned int len, unsigned int first,
         return -1;
 }
 
+int
+u_s6_match(const kword_t *src, unsigned int last, const kword_t *pattern,
+    unsigned int first, unsigned int count)
+{
+        unsigned int i, j;
+
+        for (i = 0U; i <= last; ++i) {
+                for (j = 0U; j < count; ++j)
+                        if (s6_digit(src, i+j) != s6_digit(pattern, first+j))
+                                break;
+                if (j == count)
+                        return 1;
+        }
+        return 0;
+}
+
 void
 u_s6_slice(kword_t *dst, const kword_t *src, unsigned int first,
     unsigned int count)

@@ -188,5 +188,57 @@ int main(void)
     if (!check("A.*B","AXXB",REGSIX_LITERAL,1,0,0)) return 97;
     if (!check("[","X[Y",REGSIX_LITERAL,0,1,2)) return 98;
     if (!check("","ABC",REGSIX_LITERAL,0,0,0)) return 99;
+    /* The restricted whole-subject glob member must not require regex
+     * compilation, a work bitmap or captures. */
+    {
+        static kword_t quote[3];
+        int i,j,n,want;
+        pack(pat,"*A?B*");
+        pack(text,"XXA1BYY");
+        if (!regsix_glob(text,7,pat,0,0,5)) return 100;
+        pack(text,"XXABYY");
+        if (regsix_glob(text,6,pat,0,0,5)) return 101;
+        pack(pat,"*A*A*B");
+        pack(text,"AAAAABAAB");
+        if (!regsix_glob(text,9,pat,0,0,6)) return 102;
+        if (regsix_glob(text,8,pat,0,0,6)) return 103;
+        pack(pat,"*?*");
+        if (regsix_glob(0,0,pat,0,0,3)) return 104;
+        if (!regsix_glob(0,0,pat,0,0,1)) return 105;
+        if (!regsix_glob(0,0,0,0,0,0)) return 106;
+        if (regsix_glob(text,1,pat,0,2,1) ||
+            regsix_glob(text,-1,pat,0,0,1) ||
+            regsix_glob(0,1,pat,0,0,1) ||
+            regsix_glob(text,1,0,0,0,1)) return 107;
+        /* Match every offset across the two 32-bit mask boundaries and
+         * every slot of every packed word. Dirty padding stays irrelevant. */
+        for (i=0;i<16;++i) pat[i]=0;
+        for (j=0;j<64;++j) pat[j/6]|=037UL<<(30-6*(j%6));
+        for (i=0;i<64;++i) {
+            /* Raw SIXBIT question mark occupies digit 037. */
+            quote[i/32]=1UL<<(i%32);
+            pack(text,"?");
+            if (!regsix_glob(text,1,pat,quote,i,i+1)) return 108;
+            pack(text,"A");
+            if (regsix_glob(text,1,pat,quote,i,i+1) ||
+                !regsix_glob(text,1,pat,0,i,i+1)) return 109;
+            quote[i/32]=0;
+        }
+        /* Exhaustive single-component glob with one optional star,
+         * comparing against a direct predicate on subject length. */
+        pack(pat,"A*B");
+        for (n=0;n<12;++n) {
+            for (i=0;i<16;++i) text[i]=0;
+            for (i=0;i<n;++i)
+                text[i/6]|=041UL<<(30-6*(i%6));
+            if (n) {
+                i=n-1;
+                text[i/6]=(text[i/6]&~(077UL<<(30-6*(i%6))))|
+                    (042UL<<(30-6*(i%6)));
+            }
+            want=n>=2;
+            if (regsix_glob(text,n,pat,0,0,3)!=want) return 110;
+        }
+    }
     return 0;
 }

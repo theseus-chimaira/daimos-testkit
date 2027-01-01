@@ -6,6 +6,7 @@ mkdir -p "$TMPDIR"
 work=$(mktemp -d "$TMPDIR/dsh-minimal-live-v7.XXXXXX")
 echo "Minimal profile live probes: $work"
 base=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+# The PATH probe restores its exported status before testing child shells.
 cat > "$work/probes" <<'PROBES'
 probe if
 command IF TRUE THEN ECHO MIN-IF ELSE ECHO BAD FI
@@ -13,7 +14,36 @@ line ^MIN-IF$
 end
 probe for
 command FOR I IN A B DO ECHO MIN-$I DONE
+line ^MIN-A$
 line ^MIN-B$
+end
+probe while
+command I=A; WHILE TEST $I = A DO ECHO MIN-WHILE; I=B DONE
+line ^MIN-WHILE$
+end
+probe until
+command I=A; UNTIL TEST $I = B DO ECHO MIN-UNTIL; I=B DONE
+line ^MIN-UNTIL$
+end
+probe loop-break
+command WHILE TRUE DO BREAK DONE; ECHO MIN-BREAK
+line ^MIN-BREAK$
+end
+probe loop-continue
+command FOR I IN A B DO CONTINUE; ECHO MIN-BAD DONE; ECHO MIN-CONTINUE
+line ^MIN-CONTINUE$
+not_line ^MIN-BAD$
+end
+probe read-record
+command ECHO ' A B C ' > /CONFIG/DSHREAD; READ RA RB < /CONFIG/DSHREAD; ECHO MIN-READ:$RA/$RB
+line ^MIN-READ:A/B C$
+end
+probe read-clean
+command RM /CONFIG/DSHREAD
+end
+probe path-search
+command SAVEDPATH=$PATH; PATH=/NOEXEC::/SYSTEM/EXEC; TRUE; ECHO MIN-PATH:$?; EXPORT PATH=$SAVEDPATH
+line ^MIN-PATH:0$
 end
 probe case
 command CASE A IN WHEN A DO ECHO MIN-CASE ESAC
