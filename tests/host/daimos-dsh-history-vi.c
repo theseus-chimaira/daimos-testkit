@@ -98,6 +98,10 @@ int main(void)
         if(!dsh_history_match(&got,&query,0) || dsh_history_match(&got,&query,1))return 21;
         pack_line(&got,"ECHO FIRST");
         if(dsh_history_match(&got,&query,0) || !dsh_history_match(&got,&query,1))return 22;
+        seed();if(!run("\033/^ECHO .*R[ED][ED]$\rn\r","ECHO FIRST RED",0)) return 23;
+        seed();if(!run("KEEP\033/[\r\r","KEEP",1)) return 24;
+        seed();dsh_history_discard();budget=0;
+        if(!run("KEEP\033/.*RED\r\r","KEEP",1) || used) return 25;
         seed();dsh_history_discard();
-        puts("DSH VI history, search and undo: 21/21 PASS");return 0;
+        puts("DSH VI history, search and undo: 24/24 PASS");return 0;
 }

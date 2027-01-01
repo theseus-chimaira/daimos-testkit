@@ -6,6 +6,7 @@
 #include <string.h>
 #include "dsh.h"
 #include "text.h"
+#include "sixmd-desc.h"
 
 static kword_t index_data[128];
 static unsigned int index_words, pos, opens, closes;
@@ -139,7 +140,9 @@ static void check(int mode, const char *prefix, const char *expected)
         saved = word;
         output_len = 0U;
         output[0] = 0;
-        rc = dsh_complete(mode, &word, list ? 0 : &match);
+        rc = (mode=='A' || mode=='C') ?
+                dsh_complete_command(&word,list?0:&match) :
+                dsh_complete_path(SCD_PATH,&word,list?0:&match);
         assert(rc == (expected != 0));
         assert(memcmp(&word, &saved, sizeof(word)) == 0);
         assert(!active && opens == closes && opens - before <= 1U);
@@ -166,7 +169,7 @@ int main(void)
         check('L', "/D", "/DIR/\r\n");
         check('P', "/MISSING/A", 0);
         check('P', "Z", 0);
-        check('P', "", 0);
+        check('P', "", "");
         missing = 1;
         check('C', "E", 0);
         check('P', "A", 0);
@@ -196,13 +199,27 @@ int main(void)
         {
                 struct dsh_s6 word, match;
                 pack(&word, "EC"); refuse_close = 1;
-                assert(dsh_complete('C', &word, &match) == 0 && active == 3);
+                assert(dsh_complete_command(&word,&match) == 0 && active == 3);
                 refuse_close = 0;
                 assert(dsh_fd_close(3) == 0 && !active && opens == closes);
                 pack(&word, "/CONFIG/"); refuse_close = 1;
-                assert(dsh_complete('P', &word, &match) == 0 && active == 4);
+                assert(dsh_complete_path(SCD_PATH,&word,&match) == 0 && active == 4);
                 refuse_close = 0;
                 assert(dsh_fd_close(4) == 0 && !active && opens == closes);
+        }
+        /* All raw SIXBIT suffix characters: the insertion mask must
+         * retain exactly the old quote/operator safety policy. */
+        {
+                struct dsh_s6 word,candidate,match;
+                int ch;
+                pack(&word,"A");
+                for(ch=040;ch<=0137;++ch) {
+                        dsh_s6_clear(&candidate);
+                        assert(dsh_s6_append(&candidate,'A')==0);
+                        assert(dsh_s6_append(&candidate,ch)==0);
+                        assert(dsh_candidate(&word,&candidate,&match,0,0,0)==
+                            (strchr(" '\"\\$#*?[];!&()<>",ch)==0));
+                }
         }
         puts("DSH direct completion: 21 cases, 2 close refusals, exact ownership PASS");
         return 0;

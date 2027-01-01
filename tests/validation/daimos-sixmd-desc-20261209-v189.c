@@ -65,6 +65,26 @@ int main(void)
         words[1]=0UL;if(sixmd_desc_validate(words,2U))return 17;
         words[0]=SCD_HEADER(0U,0U,0U);
         if(!sixmd_desc_validate(words,1U))return 18;
-        if(sixmd_desc_validate(0,1U))return 19;
+        if(sixmd_desc_validate(0,1U) ||
+            sixmd_desc_validate(words,01000000U))return 19;
+        /* All 12-bit option cells, including reserved classes and the
+         * full SIXBIT alphabet. No unchecked field crosses a word. */
+        words[0]=SCD_HEADER(1U,0U,0U);
+        for(i=0;i<4096U;++i){
+                unsigned int ch=i>>6,k=i&077U;
+                int want=((ch>=041U&&ch<=072U)||(ch>=020U&&ch<=031U))&&k<=9U;
+                words[1]=(unsigned long)i<<24U;
+                if(sixmd_desc_validate(words,2U)!=want)return 20;
+        }
+        /* Every pair of operand cells, including invalid classes,
+         * optional-to-required transitions and a nonfinal repeated operand. */
+        words[0]=SCD_HEADER(0U,2U,0U);
+        for(i=0;i<64U;++i)for(j=0;j<64U;++j){
+                unsigned int first=i&017U,second=j&017U;
+                int want=first&&first<=9U&&second&&second<=9U&&
+                    !(i&SCD_REPEAT)&&(!(i&SCD_OPTIONAL)||(j&SCD_OPTIONAL));
+                words[1]=((unsigned long)i<<30U)|((unsigned long)j<<24U);
+                if(sixmd_desc_validate(words,2U)!=want)return 21;
+        }
         return 0;
 }

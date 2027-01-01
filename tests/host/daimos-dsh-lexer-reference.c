@@ -115,6 +115,14 @@ dsh_add_word(const struct dsh_line *line, unsigned int *posp, dsh_record *tokens
                 rc = dsh_s6_append(&t->text, ch);
                 if (rc != DSH_OK)
                         return rc;
+                /* An unquoted [! is a glob class introducer, not a pipe.
+                 * Keep this independent of the production operator scanner. */
+                if (ch == '[' && dsh_line_get(line, pos) == '!') {
+                        rc = dsh_s6_append(&t->text, '!');
+                        if (rc != DSH_OK)
+                                return rc;
+                        pos++;
+                }
         }
 
         if (t->text.len == 0U && !had_fragment)

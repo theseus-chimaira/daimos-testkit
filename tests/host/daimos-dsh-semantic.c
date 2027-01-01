@@ -122,9 +122,12 @@ int main(void)
         C("CP > ALPHA ALPI","ALPI","ALPINE",1);
         C("CP ALPHA 2>&1 ALPI","ALPI","ALPINE",1);
         C("ECHO ALPHA 2> ALPI","ALPI","ALPINE",0);
+        C("ECHO ALPHA 2>> ALPI","ALPI","ALPINE",0);
+        C("CP ALPHA 1>&2 ALPI","ALPI","ALPINE",1);
         C("CAT << ALPH","",0,0);C("CAT # ALPH","",0,0);
         C("CAT $VAR","",0,0);C("CAT $(ECH","",0,0);
         C("CAT A* ALPH","ALPH","ALPHA",1);
+        C("CAT [!ECH","",0,0);C("CAT [!X] ALPH","ALPH","ALPHA",1);
         C("UNKNOWN ALPH","ALPH","ALPHA",1);
         C("HEAD ALPH","ALPH","ALPHA",1);
         C("USERDEMO ROM","ROM","ROMAN",1);

@@ -161,7 +161,18 @@ static int range_reject(unsigned int bits)
                 rc=edcore_s6_erase_range(actual+1,&len,179U,2U)!=-1 ||
                     edcore_s6_erase_range(actual+1,&len,181U,0U)!=-1 ||
                     edcore_s6_replace(actual+1,len,180U,0)!=-1 ||
-                    edcore_s6_replace(actual+1,len,0U,64)!=-1;
+                    edcore_s6_replace(actual+1,len,0U,64)!=-1 ||
+                    edcore_s6_replace(actual+1,len,0U,-1)!=-1 ||
+                    edcore_s6_replace(actual+1,01000000U,0U,1)!=-1 ||
+                    edcore_s6_erase_range(actual+1,&len,0U,01000000U)!=-1 ||
+                    edcore_s6_erase_range(actual+1,&len,01000000U,0U)!=-1 ||
+                    edcore_s6_edit(actual+1,&len,01000000U,0U,1)!=-1 ||
+                    edcore_s6_edit(actual+1,&len,180U,0U,-2)!=-1 ||
+                    edcore_s6_edit(0,&len,180U,0U,0)!=-1 ||
+                    edcore_s6_edit(actual+1,0,180U,0U,0)!=-1 ||
+                    edcore_s6_erase_range(0,&len,0U,0U)!=-1 ||
+                    edcore_s6_erase_range(actual+1,0,0U,0U)!=-1 ||
+                    edcore_s6_replace(0,len,0U,0)!=-1;
         } else {
                 rc=edcore_a7_erase_range(actual+1,&len,179U,2U)!=-1 ||
                     edcore_a7_erase_range(actual+1,&len,181U,0U)!=-1 ||

@@ -36,12 +36,17 @@ int main(void)
                 { "/CD", DSH_BI_NONE }, { "CDX", DSH_BI_NONE },
                 { "CD ", DSH_BI_NONE }, { "UNALIA", DSH_BI_NONE },
                 { "UNALIASX", DSH_BI_NONE }, { "..", DSH_BI_NONE },
-                { "SET=VALUE", DSH_BI_NONE }
+                { "SET=VALUE", DSH_BI_NONE },
+#if DSH_MINIMAL_PROFILE
+                { "REGEX", DSH_BI_NONE }
+#else
+                { "REGEX", DSH_BI_REGEX }
+#endif
         };
         unsigned int i;
         for (i = 0U; i < sizeof(cases) / sizeof(cases[0]); ++i)
                 if (classify(cases[i].name) != cases[i].id)
                         return 1;
-        puts("DSH builtin classification: 42 cases PASS");
+        puts("DSH builtin classification: 43 cases PASS");
         return 0;
 }

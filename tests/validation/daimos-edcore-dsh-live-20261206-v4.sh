@@ -123,6 +123,12 @@ done
         cat "$EDCORE_EXTRA_PROBES"
     fi
     if [ "${DSH_PROFILE:-standard}" != minimal ]; then
+        printf '%s\n' 'probe regsix-substitution'
+        printf '%s\n' "command REGEX -S '\\(AB\\)' XABAB '&-\\1'"
+        printf '%s\n' 'line ^XAB-ABAB$' end
+        printf '%s\n' 'probe regsix-ere'
+        printf '%s\n' "command IF REGEX -E 'A+B' AAAB THEN ECHO REGEX-ERE FI"
+        printf '%s\n' 'line ^REGEX-ERE$' end
         # Real descriptor-driven completion, including an option operand.
         printf '%s\n' 'probe semantic-create'
         printf '%s\n' 'command ECHO SEMANTIC-OK > /CONFIG/DSHCOMPT'
@@ -163,6 +169,14 @@ end
 probe regsix-glob-quoted
 command ECHO '/SYSTEM/EXEC/EC?O'
 line ^/SYSTEM/EXEC/EC[?]O$
+end
+probe regsix-case-class
+command CASE AB IN WHEN [A-Z][!X-Z] DO ECHO REGSIX-CLASS ESAC
+line ^REGSIX-CLASS$
+end
+probe regsix-glob-class
+command ECHO /SYSTEM/EXEC/EC[H]O
+line ^/SYSTEM/EXEC/ECHO$
 end
 probe three-stage-pipeline
 command ECHO PIPE-THREE ! CAT ! CAT

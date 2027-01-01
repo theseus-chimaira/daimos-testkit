@@ -141,6 +141,8 @@ int main(void)
                 { "UNTIL TRUE DO ECHO A DONE", DSH_N_UNTIL },
                 { "DEF F DO RETURN 7 DONE", DSH_N_DEF },
                 { "CASE A IN WHEN A B DO ECHO YES WHEN C DO ECHO NO ESAC", DSH_N_CASE },
+                { "CASE AB IN WHEN [A-Z][!X-Z] DO ECHO YES ESAC", DSH_N_CASE },
+                { "ECHO [!X] ! CAT", DSH_N_PIPE },
                 { "BEGIN ECHO A END", DSH_N_GROUP },
                 { "ECHO A &", DSH_N_BG },
                 { "CAT < /A >> /B", DSH_N_SIMPLE },
@@ -187,6 +189,13 @@ int main(void)
                     !DSH_RECORD_QUOTED(record) || dsh_record_kw(record) ||
                     !dsh_test_record_eq(record,keys[i].text)) return 10;
         }
+        pos=0;
+        if(line_make(&line,"[!X] ! CAT") ||
+            dsh_lex_next(&line,&pos,record)<=0 ||
+            !dsh_test_record_eq(record,"[!X]") ||
+            DSH_RECORD_QUOTED(record) ||
+            dsh_lex_next(&line,&pos,extra)!=1 ||
+            DSH_RECORD_TYPE(extra)!=DSH_T_PIPE) return 18;
         for(heap_mode=0;heap_mode<2U;++heap_mode) {
                 for(i=0;i<sizeof(cases)/sizeof(cases[0]);++i) {
                         one[0]=cases[i].source;
