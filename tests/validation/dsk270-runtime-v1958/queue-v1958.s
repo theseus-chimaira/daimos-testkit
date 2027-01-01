@@ -15,7 +15,7 @@
         .globl storage_state
         .globl storage_iowd
         .globl proc_table
-
+        .globl mfsdev_storage_errors
         .globl proc_wakeup_event
         .globl proc_wait_event
         .globl pdp10_pi_dispatch_done
@@ -81,6 +81,9 @@ queue_empty:
         jrst failed
         skipn storage_count
         skipe storage_state
+        jrst failed
+        move 1,mfsdev_storage_errors+2
+        caie 1,3
         jrst failed
         move 1,wakes
         caie 1,3

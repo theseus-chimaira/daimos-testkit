@@ -27,8 +27,8 @@
         .globl proc_wait_event
         .globl pdp10_pi_dispatch_done
         .globl pdp10_pi_handler_return
-
-
+        .globl mfsdev_io_in
+        .globl mfsdev_storage_errors
 start:
         setzm silent
         jrst initialize
@@ -89,6 +89,12 @@ enable_clock:
         skipe storage_count
         jrst failed
         skipe storage_state
+        jrst failed
+        move 1,mfsdev_storage_errors+2
+        caie 1,1
+        jrst failed
+        move 1,mfsdev_io_in+016
+        caie 1,3
         jrst failed
         move 1,wakes
         caie 1,4

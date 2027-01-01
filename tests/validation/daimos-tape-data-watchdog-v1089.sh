@@ -38,8 +38,8 @@ module = (root / 'system/kernel/modules/module_minit.c').read_text()
 router = (root / 'system/kernel/storage/storage_router.s').read_text()
 build = (root / 'system/boot/pdp6/Makefile').read_text()
 assert '#define TAPE_X_WATCHDOG          5U' in module
-assert 'minit_bind(name, base, TAPE_X_WATCHDOG, &storage_clock_tape_jump);' in module
-assert 'storage_patch_jump(slot, minit_export(name, base, index));' in module
+assert 'storage_patch_jump(&storage_clock_tape_jump,' in module
+assert 'minit_export(name, base, TAPE_X_WATCHDOG)' in module
 assert 'storage_clock_tape_jump:\n        pushj 017,storage_clock_noop' in router
 assert '-X tape_watchdog_tick' in build
 print('v1089: clock/MINIT/export and shared-countdown wiring PASS')

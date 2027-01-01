@@ -9,6 +9,7 @@
         .globl storage_clock_drm_jump
         .globl drm236_active_request
         .globl drm236_pending_request
+        .globl mfsdev_storage_errors
         .globl proc_table
         .globl proc_wait_event
         .globl proc_wakeup_event
@@ -23,6 +24,7 @@ main:
         setzm   tick_calls_v1079
         setzm   wakes_v1079
         setzm   wrong_wake_v1079
+        setzm   mfsdev_storage_errors+5
         setzm   drm236_one_v1079+2
         setzm   drm236_two_v1079+2
         move    0,[3,,drm236_one_v1079]
@@ -65,6 +67,9 @@ first_queue_v1079:
         move    0,wakes_v1079
         caie    0,1
         jrst    fail_first_v1079
+        move    0,mfsdev_storage_errors+5
+        caie    0,1
+        jrst    fail_first_v1079
 
         ; Advance exactly 299 ticks; no early second completion.
         movei   7,0453
@@ -91,6 +96,9 @@ second_idle_v1079:
         move    0,wakes_v1079
         caie    0,2
         jrst    fail_second_v1079
+        move    0,mfsdev_storage_errors+5
+        caie    0,2
+        jrst    fail_second_v1079
         skipn   wrong_wake_v1079
         jrst    no_double_v1079
         jrst    fail_second_v1079
@@ -100,6 +108,9 @@ no_double_v1079:
         pushj   17,storage_clock_tick
         pushj   17,storage_clock_tick
         move    0,wakes_v1079
+        caie    0,2
+        jrst    fail_final_v1079
+        move    0,mfsdev_storage_errors+5
         caie    0,2
         jrst    fail_final_v1079
         move    0,tick_calls_v1079

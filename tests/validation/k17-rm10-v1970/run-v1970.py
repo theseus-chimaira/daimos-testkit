@@ -70,8 +70,8 @@ for mode, block, unit, runtime in [
     lines += ["go %o"%sym["start"]]
     if mode=="timeout":
         lines += ["detach fha0","nobreak all","go"]
-    for n in ("result","elapsed","wakes","pi_count","drm236_active_request"):
-        lines.append("ex %o"%(sym[n]))
+    for n in ("result","elapsed","wakes","pi_count","drm236_active_request","mfsdev_drm_reads","mfsdev_drm_writes","mfsdev_storage_errors"):
+        lines.append("ex %o"%(sym[n]+(5 if n=="mfsdev_storage_errors" else 0)))
     lines += ["ex 150-153","ex %o-%o"%(sym["buffer"]-1,sym["buffer"]+128)]
     # On error continue on the same controller, without resetting
     # PI or depositing any driver/DF10 state. The peer sector differs.
@@ -88,8 +88,9 @@ for mode, block, unit, runtime in [
         for k,v in (("raw",(1<<16)|(30<<3)),("op",0),("target",sym["buffer"])):
             lines.append("deposit %o %012o"%(sym[k],v))
         lines += ["go %o"%sym["recover"]]
-        for n in ("result","elapsed","wakes","pi_count","drm236_active_request"):
-            lines.append("ex %o"%(sym[n]))
+        for n in ("result","elapsed","wakes","pi_count","drm236_active_request",
+                  "mfsdev_drm_reads","mfsdev_drm_writes","mfsdev_storage_errors"):
+            lines.append("ex %o"%(sym[n]+(5 if n=="mfsdev_storage_errors" else 0)))
         lines += ["ex 150-153","ex %o-%o"%(sym["buffer"]-1,sym["buffer"]+128)]
     lines.append("exit")
     ini=p/"test.ini"
@@ -109,6 +110,9 @@ for mode, block, unit, runtime in [
     assert d[0o152]==0o123456701234 and d[0o153]==0o765432107654
     assert d[sym["buffer"]-1]==d[sym["buffer"]+128]==0
     assert val("wakes")==int(runtime and mode!="invalid")
+    assert val("mfsdev_drm_reads")==int(mode=="read")
+    assert val("mfsdev_drm_writes")==int(mode=="write")
+    assert d[sym["mfsdev_storage_errors"]+5]==int(not success and mode!="invalid")
     if mode=="timeout":
         assert val("elapsed")==300,log
     if mode=="read":
@@ -127,6 +131,9 @@ for mode, block, unit, runtime in [
         assert second.count("HALT instruction, PC: %06o"%sym["passed"])==1
         e=words(second)
         assert e[sym["result"]]==e[sym["drm236_active_request"]]==0
+        assert e[sym["mfsdev_drm_reads"]]==1
+        assert e[sym["mfsdev_drm_writes"]]==0
+        assert e[sym["mfsdev_storage_errors"]+5]==1
         assert e[sym["wakes"]]==2
         assert e[sym["pi_count"]]==val("pi_count")+1
         assert e[0o151]==(0o151<<18)|(sym["buffer"]+127)
