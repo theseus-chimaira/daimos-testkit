@@ -20,6 +20,8 @@ for name, lines in [('input',['ABABA','BETA','AAA']),('script',['# COMMENT','S/A
 PY
 for c in SEDGCC SEDKCC; do
     printf 'probe %s-first\ncommand %s "S/A/X/" /CONFIG/SEDIN; ECHO SRC:$?\nline ^XBABA$\nline ^BETX$\nline ^XAA$\nline ^SRC:0$\nend\n' "$c" "$c"
+    printf 'probe %s-second\ncommand %s "S/A/X/2" /CONFIG/SEDIN; ECHO SRC:$?\nline ^ABXBA$\nline ^BETA$\nline ^AXA$\nline ^SRC:0$\nend\n' "$c" "$c"
+    printf 'probe %s-number\ncommand %s -N "2=" /CONFIG/SEDIN; ECHO SRC:$?\nline ^2$\nline ^SRC:0$\nend\n' "$c" "$c"
     printf 'probe %s-global\ncommand %s "S/A/X/G" /CONFIG/SEDIN; ECHO SRC:$?\nline ^XBXBX$\nline ^BETX$\nline ^XXX$\nline ^SRC:0$\nend\n' "$c" "$c"
     printf 'probe %s-ampersand\ncommand %s "S/A/X&Y/" /CONFIG/SEDIN; ECHO SRC:$?\nline ^XAYBABA$\nline ^BETXAY$\nline ^XAYAA$\nline ^SRC:0$\nend\n' "$c" "$c"
     printf '%s\n' "probe $c-capture" "command $c 'S/\(A\)B/\1X/' /CONFIG/SEDIN; ECHO SRC:\$?" 'line ^AXABA$' 'line ^BETA$' 'line ^AAA$' 'line ^SRC:0$' end
