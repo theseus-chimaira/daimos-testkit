@@ -21,20 +21,10 @@ proc_wait_event: setz 1,
         popj 017,
 proc_wakeup_event: popj 017,
         .bss
-        .globl mfsdev_io_in
-        .globl mfsdev_io_out
-        .globl mfsdev_storage_errors
-        .globl mfsdev_mtc_words_read
-        .globl mfsdev_mtc_words_written
         .globl storage_state
         .globl storage_iowd
         .globl storage_count
         .globl proc_table
-mfsdev_io_in: .block 020
-mfsdev_io_out: .block 020
-mfsdev_storage_errors: .block 5
-mfsdev_mtc_words_read: .block 1
-mfsdev_mtc_words_written: .block 1
 storage_state: .block 1
 storage_iowd: .block 1
 storage_count: .block 1
