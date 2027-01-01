@@ -3808,3 +3808,10 @@ test-regsix:
 
 test-regsix-native: check-prefix
 	DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" sh tests/validation/regsix/run-native.sh
+
+.PHONY: test-grep test-grep-native
+test-grep: check-prefix
+	DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" PDP10_PREFIX="$(PDP10_PREFIX)" sh tests/host/grep/run-host.sh
+
+test-grep-native: check-prefix
+	DAIMOS_REPO="$(abspath $(DAIMOS_REPO))" PDP10_PREFIX="$(PDP10_PREFIX)" TMPDIR="$(TMPDIR)" sh tests/validation/grep/run-native.sh

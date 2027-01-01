@@ -79,8 +79,8 @@ int main(void)
     pack(text,"AB");
     if (regsix_exec(&re,text,1,0,&match,work,8)!=REGSIX_NOMATCH)
         return 36;
-    if (!check("[[:DIGIT:]]","1",0,REGSIX_UNSUPPORTED,0,0)) return 37;
-    if (!check("\\<A","A",0,REGSIX_UNSUPPORTED,0,0)) return 38;
+    if (!check("[[:DIGIT:]]","1",0,0,0,1)) return 37;
+    if (!check("\\<A","A",0,0,0,1)) return 38;
     if (!check("(A@!AB)C","ABC",REGSIX_ERE,0,0,3)) return 39;
     if (!check("((A)B)C","ABC",REGSIX_ERE,0,0,3)) return 40;
     if (!check("(A)@!B","B",REGSIX_ERE,0,0,1)) return 41;
@@ -134,7 +134,7 @@ int main(void)
         cm[0].end!=4) return 69;
     {
         unsigned int need;
-        need=2U*(re.used*2U+(re.used+35U)/36U);
+        need=2U*(re.used+(re.used+1U)/2U+(re.used+35U)/36U);
         cw[need]=012345670123UL;
         if (regsix_captures(&re,text,4,0,cm,1,cw,need) ||
             cw[need]!=012345670123UL) return 70;
@@ -166,5 +166,27 @@ int main(void)
     if (!check("A*B","XXB",REGSIX_ERE,0,2,3)) return 79;
     if (!check("AB@!C","XXC",REGSIX_ERE,0,2,3)) return 80;
     if (!check("AB.*C","AXABXXC",REGSIX_ERE,0,2,7)) return 81;
+    if (!check("\\<AB\\>","XAB AB AB_",0,0,4,6)) return 82;
+    if (!check("\\<AB\\>","_AB AB1",REGSIX_ERE,1,0,0)) return 83;
+    if (!check("\\<","",0,1,0,0)) return 84;
+    if (!check("AB\\>","AB",0,0,0,2)) return 85;
+    if (!check("\\<*","A",0,REGSIX_BADPAT,0,0)) return 86;
+    if (regsix_comp(&re,pat,pack(pat,"\\<(AB)\\>"),
+                    REGSIX_ERE|REGSIX_CAPTURE)) return 87;
+    pack(text,"XAB AB");
+    if (regsix_captures(&re,text,6,0,cm,1,cw,512) ||
+        cm[0].start!=4 || cm[0].end!=6 ||
+        cm[1].start!=4 || cm[1].end!=6) return 88;
+    if (!check("[[:ALPHA:][:DIGIT:]]+","-AB12_",REGSIX_ERE,0,1,5)) return 89;
+    if (!check("[^[:SPACE:]]+"," AB ",REGSIX_ERE,0,1,3)) return 90;
+    if (!check("[[:LOWER:]]","A",0,1,0,0)) return 91;
+    if (!check("[[:XDIGIT:]]+","G9AFG",REGSIX_ERE,0,1,4)) return 92;
+    if (!check("[[:UNKNOWN:]]","A",0,REGSIX_BADPAT,0,0)) return 93;
+    if (!check("[[:PUNCT:]]","A_",0,0,1,2)) return 94;
+    if (!check("[A-[:DIGIT:]]","A",0,REGSIX_BADPAT,0,0)) return 95;
+    if (!check("A.*B","XA.*BY",REGSIX_LITERAL,0,1,5)) return 96;
+    if (!check("A.*B","AXXB",REGSIX_LITERAL,1,0,0)) return 97;
+    if (!check("[","X[Y",REGSIX_LITERAL,0,1,2)) return 98;
+    if (!check("","ABC",REGSIX_LITERAL,0,0,0)) return 99;
     return 0;
 }
