@@ -59,9 +59,9 @@ static int same_standard(unsigned int mask)
 static int dsh_builtin_fds(int in,int out,int *a,int *b)
 {
         int saved[3],rc=dsh_open_node_fds(0U,0,in,out,saved);
-        *a=rc?-1:saved[0];
-        *b=rc?-1:saved[1];
-        return rc;
+        *a=rc<0?-1:saved[0];
+        *b=rc<0?-1:saved[1];
+        return rc<0?-1:0;
 }
 static void dsh_builtin_fds_restore(int a,int b)
 {

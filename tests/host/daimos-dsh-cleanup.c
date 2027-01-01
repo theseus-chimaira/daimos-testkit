@@ -174,15 +174,19 @@ int main(void)
         dsh_job_release(&state,0U);
         for(i=0U;i<=4U;++i) {
                 streams[0]=0;streams[1]=1;fd_calls=close_calls=0;fail_fd_call=i;
+                dsh_pipe_mask=4U;
                 if(i==0U) {
-                        if(dsh_open_node_fds(0U,0,7,8,restore) ||
-                            streams[0]!=7 || streams[1]!=8) return 4;
+                        if(dsh_open_node_fds(0U,0,7,8,restore)!=4 ||
+                            streams[0]!=7 || streams[1]!=8 || dsh_pipe_mask!=7U) return 4;
                         dsh_redirect_restore(restore);
+                        dsh_pipe_mask=4U;
                         if(close_calls!=2U) return 5;
                 } else if(dsh_open_node_fds(0U,0,7,8,restore)!=-1 ||
                     close_calls!=i/2U) return 6;
-                if(streams[0]!=0 || streams[1]!=1 || dsh_owned_fds) return 7;
+                if(streams[0]!=0 || streams[1]!=1 || dsh_owned_fds ||
+                    dsh_pipe_mask!=4U) return 7;
         }
+        dsh_pipe_mask=0;
         puts("DSH group publication, exact rollback and FD rollback: PASS");
         fail_alloc=0;
         if(store_job(40U,DSH_JOB_STOPPED,label)!=0 ||

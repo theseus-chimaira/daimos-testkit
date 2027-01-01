@@ -210,6 +210,30 @@ static int undo_test(unsigned int bits)
         return len || !n || !same();
 }
 
+static int
+splice_test(unsigned int bits)
+{
+        static kword_t replacement[38];
+        unsigned int n, pos, cut, add, i;
+        int rc;
+
+        for (i=0;i<38U;++i) replacement[i]=0;
+        for (i=0;i<180U;++i) put(replacement,i,pattern(i+7U,bits),bits);
+        for (n=0;n<=24U;n+=3U)
+                for (pos=0;pos<=n;++pos)
+                        for (cut=0;cut<=n-pos;cut+=3U)
+                                for (add=0;add<=18U;add+=3U) {
+                                        reset(n,bits);
+                                        for(i=0;i<pos;++i) put(expected,i,pattern(i,bits),bits);
+                                        for(i=0;i<add;++i) put(expected,pos+i,pattern(i+7U,bits),bits);
+                                        for(i=pos+cut;i<n;++i) put(expected,i-cut+add,pattern(i,bits),bits);
+                                        if(bits==6U) rc=edcore_s6_splice(actual+1,&len,CAPACITY,pos,cut,replacement+1,add);
+                                        else rc=edcore_a7_splice(actual+1,&len,CAPACITY,pos,cut,replacement+1,add);
+                                        if(rc || len!=n-cut+add || !same()) return 1;
+                                }
+        return 0;
+}
+
 int
 main(void)
 {
@@ -241,6 +265,7 @@ main(void)
                                 }
                         }
                 }
+                if(splice_test(bits)) return 25;
                 if(range_reject(bits)) return 23;
                 if(undo_test(bits)) return 24;
                 rc = reject(bits);

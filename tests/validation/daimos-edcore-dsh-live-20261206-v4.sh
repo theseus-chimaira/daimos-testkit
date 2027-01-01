@@ -152,6 +152,10 @@ probe three-stage-pipeline
 command ECHO PIPE-THREE ! CAT ! CAT
 line ^PIPE-THREE$
 end
+probe pipeline-command-prefix
+command COMMAND COMMAND -V ECHO ! CAT
+line ^/SYSTEM/EXEC/ECHO$
+end
 probe pipeline-last-success
 command FALSE ! TRUE; ECHO PIPESTATUS:$?
 line ^PIPESTATUS:0$

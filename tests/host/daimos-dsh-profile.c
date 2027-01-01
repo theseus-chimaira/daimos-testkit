@@ -82,6 +82,41 @@ int dsys_run(struct sys_run *r)
         ++runs; return run_result;
 }
 
+/* Match both production stages against the frozen complete sender. */
+static int snapshot_state(struct dsh_pipe_writer *w,struct dsh_state *st,
+    unsigned int sections)
+{
+#if DSH_MINIMAL_PROFILE
+        return dsh_pipe_snapshot(w,st,sections);
+#else
+        assert(sections==DSH_SNAP_ALL);
+        return dsh_pipe_snapshot(w,st);
+#endif
+}
+
+static void snapshot_body(struct dsh_state *st,const kword_t *body,
+    unsigned int body_words)
+{
+        kword_t words[192];
+        struct dsh_pipe_writer w={words,14,192,192,0,0};
+#if DSH_MINIMAL_PROFILE
+        (void)st;
+        assert(dsh_pipe_payload(&w,0U,0,body,body_words)!=0);
+        assert(w.used==14 && !w.chunks);
+#else
+        kword_t ref[192];
+        struct ref_pipe_writer r={ref,14U,0U,192U};
+        unsigned int used;
+        assert(!ref_pipe_snapshot(&r,st,0U,0,DSH_SNAP_ALL,body,body_words));
+        used=r.base+r.count+(r.count+16U)/17U;
+        assert(!snapshot_state(&w,st,DSH_SNAP_ALL));
+        assert(!dsh_pipe_payload(&w,0U,0,body,body_words));
+        assert((unsigned int)w.used==used &&
+            (unsigned int)w.chunks==(r.count+16U)/17U);
+        assert(!memcmp(words+14U,ref+14U,(used-14U)*sizeof(kword_t)));
+#endif
+}
+
 static unsigned int snapshot(struct dsh_state *st, int id,
     kword_t **argv, unsigned int sections)
 {
@@ -96,7 +131,8 @@ static unsigned int snapshot(struct dsh_state *st, int id,
         assert(lookups==((sections&DSH_SNAP_VAR)?DSH_MAX_VARS:0U));
         used=r.base+r.count+(r.count+16U)/17U;
         lookups=0;
-        assert(!dsh_pipe_snapshot(&w,st,1U,argv,sections,0,0U));
+        assert(!snapshot_state(&w,st,sections));
+        assert(!dsh_pipe_payload(&w,1U,argv,0,0U));
         if (lookups || (unsigned int)w.used!=used ||
             (unsigned int)w.chunks!=(r.count+16U)/17U) {
                 unsigned int j;
@@ -113,7 +149,8 @@ static unsigned int snapshot(struct dsh_state *st, int id,
                 for(i=0U;i<192U;++i) words[i]=GUARD;
                 w.block=words;w.used=14;w.limit=192;w.capacity=(int)cap;
                 w.chunks=w.left=0;
-                assert(!dsh_pipe_snapshot(&w,st,1U,argv,sections,0,0U));
+                assert(!snapshot_state(&w,st,sections));
+                assert(!dsh_pipe_payload(&w,1U,argv,0,0U));
                 assert((unsigned int)w.used==used);
                 for(i=cap;i<192U;++i) assert(words[i]==GUARD);
                 for(i=14U;i+1U<cap && i<used;i+=18U) {
@@ -360,6 +397,7 @@ int main(void)
         assert(!pf62_validate(body, 3U));
         assert(dsh_record_copy((const kword_t *)&fname, body+3U) == 2U);
         dsh_functions[0].name = body+3U;
+        snapshot_body(&st,body,3U);
         all = snapshot(&st, DSH_BI_NONE, argv, DSH_SNAP_ALL);
         assert(snapshot(&st, DSH_BI_SOURCE, argv, DSH_SNAP_ALL) == all);
         assert(snapshot(&st, DSH_BI_TRAP, argv, DSH_SNAP_ALL) == all);
