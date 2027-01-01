@@ -57,6 +57,22 @@ int main(void)
         if (c[i] != (unsigned char)(i & 0377U)) return 14;
     free(b);
     free(c);
+    /* Exercise partial-word allocations and independent adjacent blocks. */
+    a = (unsigned char *)malloc(33U);
+    b = (unsigned char *)calloc(3U, 17U);
+    if (!a || !b) return 19;
+    for (i = 0U; i < 51U; ++i)
+        if (b[i] != 0U) return 20;
+    for (i = 0U; i < 33U; ++i)
+        a[i] = (unsigned char)(i + 0200U);
+    for (i = 0U; i < 51U; ++i)
+        b[i] = (unsigned char)(i + 0100U);
+    for (i = 0U; i < 33U; ++i)
+        if (a[i] != (unsigned char)(i + 0200U)) return 21;
+    for (i = 0U; i < 51U; ++i)
+        if (b[i] != (unsigned char)(i + 0100U)) return 22;
+    free(a);
+    free(b);
     if (sprintf(buffer, "%04d %-6s %+d", 7, "ok", -3) != 14 ||
         strcmp(buffer, "0007 ok     -3") != 0) return 16;
     if (forward_format(buffer, "%o/%x/%s", 17U, 255U, "ready") != 11 ||
