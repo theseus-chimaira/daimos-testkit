@@ -1,15 +1,47 @@
 /* Exercise actual KCC DAIMOS libc with real BRK and WRITECHAR veneers. */
 #include "u.h"
+#include <stdarg.h>
+#include <stddef.h>
+#ifndef __SIZE_TYPE__
+#error Missing compiler size type
+#endif
+typedef char size_type_matches[sizeof(__SIZE_TYPE__) == sizeof(size_t) ? 1 : -1];
 extern void *malloc(unsigned int);
 extern void *calloc(unsigned int, unsigned int);
 extern void *realloc(void *, unsigned int);
 extern void free(void *);
 extern int printf(char *, ...);
 
+extern int vprintf(char *, va_list);
+extern int sprintf(char *, char *, ...);
+extern int vsprintf(char *, char *, va_list);
+extern int strcmp(const char *, const char *);
+
+static int forward_format(char *buf, char *fmt, ...)
+{
+    va_list ap;
+    int n;
+    va_start(ap, fmt);
+    n = vsprintf(buf, fmt, ap);
+    va_end(ap);
+    return n;
+}
+
+static int forward_print(char *fmt, ...)
+{
+    va_list ap;
+    int n;
+    va_start(ap, fmt);
+    n = vprintf(fmt, ap);
+    va_end(ap);
+    return n;
+}
+
 int main(void)
 {
     unsigned char *a, *b, *c;
     unsigned int i;
+    char buffer[64];
     kword_t initial = dsys_brk(0UL);
     if (initial == (kword_t)-1L) return 10;
     a = (unsigned char *)malloc(1024U);
@@ -25,6 +57,11 @@ int main(void)
         if (c[i] != (unsigned char)(i & 0377U)) return 14;
     free(b);
     free(c);
+    if (sprintf(buffer, "%04d %-6s %+d", 7, "ok", -3) != 14 ||
+        strcmp(buffer, "0007 ok     -3") != 0) return 16;
+    if (forward_format(buffer, "%o/%x/%s", 17U, 255U, "ready") != 11 ||
+        strcmp(buffer, "21/ff/ready") != 0) return 17;
+    if (forward_print("%04d %-6s %+d\n", 7, "ok", -3) != 15) return 18;
     if (printf("LIBC-HEAP-PRINTF-PASS %d %s\n", 1813, "OK") != 30)
         return 15;
     return 0;
