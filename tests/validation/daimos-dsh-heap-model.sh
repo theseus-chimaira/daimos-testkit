@@ -15,16 +15,20 @@ done
 for compiler in gcc kcc; do
     case "$compiler" in
         gcc) cc=${PDP10_GCC:-$PDP10_PREFIX/bin/pdp10-dec-none-gcc}; flags='-std=gnu99 -Os -march=pdp6 -mcpu=pdp6';;
-        kcc) cc=$PDP10_PREFIX/bin/kcc; flags='-Pgnu99 -O -x=pdp6 -m=gas';;
+        kcc) cc=$PDP10_PREFIX/bin/kcc; flags="-Pgnu99 -O -x=pdp6 -m=gas -I$PDP10_PREFIX/lib/kcc/include/";;
     esac
-    for profile in standard history minimal; do
+    for profile in standard history minimal small; do
         # The existing profile policy admits GCC only for minimal.
-        [ "$compiler:$profile" != kcc:minimal ] || continue
+        case "$compiler:$profile" in kcc:minimal|kcc:small) continue;; esac
         case "$profile" in
             standard) defs='-DDSH_MINIMAL_PROFILE=0 -DDSH_ENABLE_HISTORY=0';;
             history) defs='-DDSH_MINIMAL_PROFILE=0 -DDSH_ENABLE_HISTORY=1';;
+            small) defs='-DDSH_MINIMAL_PROFILE=0 -DDSH_ENABLE_HISTORY=1 -DDSH_TEST_SMALL_GAP';;
             minimal) defs='-DDSH_MINIMAL_PROFILE=1 -DDSH_ENABLE_HISTORY=0';;
         esac
+        if [ "$compiler" = gcc ] && [ "$profile" != minimal ]; then
+            defs="$defs -DDSH_HEAP_PADDING"
+        fi
         cell=$compiler-$profile
         "$cc" $flags $defs $incs -S "$base/daimos-dsh-heap-model.c" -o "$w/$cell.s"
         for emu in simh aap; do

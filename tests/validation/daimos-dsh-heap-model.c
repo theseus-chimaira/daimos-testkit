@@ -1,11 +1,11 @@
 /* Native differential model for both heap layouts. The reference owns
  * a word occupancy array, never the implementation's free-list links. */
 /* Include the unchanged allocator to obtain its actual reserve geometry.
- * The minimal fixture supplies backing RAM for the exclusive BSS marker,
+ * The mapped fixture supplies backing RAM for the exclusive BSS marker,
  * the initial stack gap and a simulated BRK arena. */
 #include "dsh_heap.h"
 #include "dsh_heap.c"
-#if DSH_MINIMAL_PROFILE
+#if DSH_MINIMAL_PROFILE || defined(DSH_HEAP_PADDING)
 kword_t dsh_heap_padding[6144];
 #define LOWER dsh_heap_padding
 #define ARENA dsh_heap_padding
@@ -132,7 +132,11 @@ int main(void)
         int s,i,step,op,n,ok,rc,oldlen,optional;
         kword_t *a[64],before,*anchor;
         floor_word=(((kword_t)(unsigned long)ARENA+01777UL)&~01777UL)+900UL;
-#if DSH_MINIMAL_PROFILE
+#if DSH_MINIMAL_PROFILE || defined(DSH_HEAP_PADDING)
+#ifdef DSH_TEST_SMALL_GAP
+        /* Smallest gap that fits the mixed model's anchor and 64 blocks. */
+        floor_word=(kword_t)(unsigned long)LOWER+130UL;
+#endif
         floor_word+=02000UL;
         R=(int)(floor_word-02000UL-(kword_t)(unsigned long)LOWER);
 #else
