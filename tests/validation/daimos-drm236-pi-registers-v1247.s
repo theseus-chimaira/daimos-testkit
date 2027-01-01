@@ -5,7 +5,6 @@
         .globl drm236_finish_active
         .globl drm236_active_request
         .globl drm236_pending_request
-        .globl mfsdev_drm_reads
         .globl proc_wait_event
         .globl proc_wakeup_event
         .globl pdp10_pi_dispatch_done
@@ -21,7 +20,6 @@ main:
         setzm   request_a_v1247+2
         setzm   request_b_v1247+2
         setzm   wake_calls_v1247
-        setzm   mfsdev_drm_reads
 
         movei   2,1                    ; successful drum completion
         movei   3,011111              ; PI2 return stub, opaque to driver
@@ -52,9 +50,6 @@ check_wakeup_v1247:
         move    0,wake_calls_v1247
         caie    0,1
         jrst    failed_other_v1247
-        move    0,mfsdev_drm_reads
-        caie    0,1
-        jrst    failed_other_v1247
 
         ; A second completion with no pending DMA must also preserve the
         ; caller's PI return stub and all unsaved user registers.
@@ -72,6 +67,9 @@ check_wakeup_v1247:
         jrst    check_complete_v1247
         jrst    failed_other_v1247
 check_complete_v1247:
+        move    0,request_b_v1247+2
+        caie    0,1
+        jrst    failed_other_v1247
         move    0,wake_calls_v1247
         caie    0,2
         jrst    failed_other_v1247
