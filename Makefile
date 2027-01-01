@@ -3705,6 +3705,11 @@ test-k17-pi2-v1974:
 test-dlink-rh18-v1977:
 	@sh tests/validation/dlink-rh18-v1977/run-v1977.sh
 
+.PHONY: test-dlink-strip-regions
+test-dlink-strip-regions:
+	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' TMPDIR='$(TMPDIR)' \
+	    HOST_CC='$(HOST_CC)' python3 tests/host/dlink-strip-regions.py
+
 .PHONY: test-no-mutable-compression-v20261210_9
 test-no-mutable-compression-v20261210_9: check-prefix
 	@DAIMOS_REPO='$(abspath $(DAIMOS_REPO))' PDP10_PREFIX='$(PDP10_PREFIX)' TMPDIR='$(TMPDIR)' \
