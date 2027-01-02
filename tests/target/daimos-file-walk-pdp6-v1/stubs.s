@@ -37,7 +37,7 @@ pipe_add_ref:
 pipe_fifo_detach:
         popj    17,
 
-; The mock namespace contains only provider 2. No disk/tape mounts.
+; The mock namespace supplies mount traversal through VFS callbacks.
         .data
         .globl vfs_mount_limit
         .globl vfs_mount_root_base

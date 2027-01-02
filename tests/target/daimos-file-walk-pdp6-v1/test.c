@@ -11,6 +11,15 @@ extern int file_parent_path(const kword_t *, vnode_t *, struct vfs_name *);
 #define N_Q    VFS_NODE_PACKED(2U, 1U, 6U)
 #define N_R    VFS_NODE_PACKED(2U, 1U, 7U)
 #define N_Z    VFS_NODE_PACKED(2U, 2U, 8U)
+/* A mounted root and its child, as exposed by the VFS namespace. */
+#define N_M    VFS_NODE_PACKED(5U, VFS_MOUNT_KIND(1U, 1U), 17U)
+#define N_F    VFS_NODE_PACKED(5U, VFS_MOUNT_KIND(1U, 2U), 18U)
+
+extern kword_t *proc_table;
+extern kword_t proc_current_slot;
+static kword_t cred_area[0510];
+static kword_t cred_table[6];
+static unsigned int restricted;
 #define N_S    VFS_NODE_PACKED(2U, 3U, 9U)
 #define N_L    VFS_NODE_PACKED(2U, 3U, 10U)
 #define N_LD   VFS_NODE_PACKED(2U, 3U, 11U)
@@ -96,6 +105,9 @@ vfs_lookup(vnode_t dir, const struct vfs_name *name, vnode_t *nodep)
                 if (name_is(name, 1U, TEST_SIX6('A',' ',' ',' ',' ',' ')))
                         *nodep = N_A;
                 else if (name_is(name, 1U,
+                    TEST_SIX6('M',' ',' ',' ',' ',' ')))
+                        *nodep = N_M;
+                else if (name_is(name, 1U,
                     TEST_SIX6('Q',' ',' ',' ',' ',' ')))
                         *nodep = N_Q;
                 else if (name_is(name, 1U,
@@ -143,6 +155,11 @@ vfs_lookup(vnode_t dir, const struct vfs_name *name, vnode_t *nodep)
                         return -1;
                 return 0;
         }
+        if (dir == N_M &&
+            name_is(name, 1U, TEST_SIX6('F',' ',' ',' ',' ',' '))) {
+                *nodep = N_F;
+                return 0;
+        }
         if (dir == N_Q &&
             name_is(name, 1U, TEST_SIX6('R',' ',' ',' ',' ',' '))) {
                 *nodep = N_R;
@@ -164,7 +181,9 @@ vfs_stat(vnode_t node, struct vfs_stat *st)
 
         if (st == 0)
                 return -1;
-        st->mode = 0777U;
+        st->mode = restricted && node == N_A ? 0700U : 0777U;
+        st->uid = 0U;
+        st->gid = 0U;
         st->size_words = 0UL;
         if (link_info(node, &chars, &word) == 0) {
                 st->type = VFS_TYPE_SYMLINK;
@@ -172,11 +191,11 @@ vfs_stat(vnode_t node, struct vfs_stat *st)
                 return 0;
         }
         if (node == N_ROOT || node == N_A || node == N_D ||
-            node == N_Q || node == N_R) {
+            node == N_Q || node == N_R || node == N_M) {
                 st->type = VFS_TYPE_DIR;
                 return 0;
         }
-        if (node == N_B || node == N_X || node == N_Z) {
+        if (node == N_B || node == N_X || node == N_Z || node == N_F) {
                 st->type = VFS_TYPE_REG;
                 return 0;
         }
@@ -190,10 +209,12 @@ vfs_parent(vnode_t node, vnode_t *parentp)
                 return -1;
         if (node == N_ROOT)
                 *parentp = N_ROOT;
-        else if (node == N_A || node == N_Q)
+        else if (node == N_A || node == N_Q || node == N_M)
                 *parentp = N_ROOT;
         else if (node == N_B || node == N_D)
                 *parentp = N_A;
+        else if (node == N_F)
+                *parentp = N_M;
         else if (node == N_X)
                 *parentp = N_D;
         else if (node == N_R)
@@ -271,6 +292,8 @@ int vfs_parent_name(vnode_t node, vnode_t *parentp, struct vfs_name *namep)
         if (namep == 0 || node == N_ROOT || vfs_parent(node, parentp) != 0)
                 return -1;
         switch (node) {
+        case N_M: ch = 'M'; break;
+        case N_F: ch = 'F'; break;
         case N_A: ch = 'A'; break;
         case N_B: ch = 'B'; break;
         case N_D: ch = 'D'; break;
@@ -346,6 +369,12 @@ daimos_file_walk_pdp6_test(void)
         static const kword_t p_dotdot[] = {
                 2U, TEST_SIX6('.','.',' ',' ',' ',' ')
         };
+        static const kword_t p_m_f[] = {
+                4U, TEST_SIX6('/','M','/','F',' ',' ')
+        };
+        static const kword_t p_m_up[] = {
+                5U, TEST_SIX6('/','M','/','.','.',' ')
+        };
         vnode_t dir;
         struct vfs_name leaf;
         kword_t out[18];
@@ -386,6 +415,25 @@ daimos_file_walk_pdp6_test(void)
                 return 24;
         if (file_realpath(p_a_loop, out, 18U) == 0) return 25;
         if (file_realpath(p_a_l, out, 1U) == 0) return 26;
+        /* Exercise the real walker and formatter at the VFS boundary. */
+        if (file_realpath(p_m_f, out, 18U) != 0 ||
+            out[0] != p_m_f[0] || out[1] != p_m_f[1]) return 27;
+        if (file_realpath(p_m_up, out, 18U) != 0 ||
+            out[0] != 1U || out[1] != TEST_SIX6('/',' ',' ',' ',' ',' '))
+                return 28;
+        /* Slot 1 has a real packed credential: UID 1, GID 1. */
+        cred_area[066] = (1UL << 18) | 1UL;
+        cred_table[3] = ((kword_t)cred_area << 18) | 0400000UL;
+        proc_table = cred_table;
+        proc_current_slot = 1U;
+        if (file_realpath(p_a_b, out, 18U) != 0) return 29;
+        restricted = 1U;
+        if (file_realpath(p_a_b, out, 18U) == 0) return 30;
+        if (file_realpath(p_a_l, out, 18U) == 0) return 31;
+        proc_current_slot = 0U;
+        proc_table = 0;
+        if (file_realpath(p_a_b, out, 18U) != 0) return 32;
+        restricted = 0U;
         uarea.cwd = N_A;
         file_table = uarea.files;
         if (!lookup_is(p_b, N_B))
