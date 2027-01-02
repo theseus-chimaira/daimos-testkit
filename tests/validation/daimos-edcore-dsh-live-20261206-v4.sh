@@ -137,10 +137,11 @@ done
         printf '%b\n' 'command WHICH EC\t'
         printf '%s\n' 'line ^/SYSTEM/EXEC/ECHO$'
         printf '%s\n' end
+        # SED now has three options; its bare '-' is ambiguous.
+        # XARGS has one option (-N), so TAB must complete the prefix.
         printf '%s\n' 'probe semantic-option'
-        printf '%b\n' 'command SED -\t '"'"'S/SEMANTIC/OPTION/P'"'"' /CONFIG/DSHCOMPT'
-        printf '%s\n' 'line ^OPTION-OK$'
-        printf '%s\n' end
+        printf '%b\n' 'command XARGS -\t 2 ECHO < /CONFIG/DSHCOMPT'
+        printf '%s\n' 'line ^SEMANTIC-OK$' end
         printf '%s\n' 'probe semantic-typed-operand'
         printf '%b\n' 'command XARGS -N 2 EC\t < /CONFIG/DSHCOMPT'
         printf '%s\n' 'line ^SEMANTIC-OK$'

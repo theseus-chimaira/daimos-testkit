@@ -94,27 +94,19 @@ static int snapshot_state(struct dsh_pipe_writer *w,struct dsh_state *st,
 #endif
 }
 
-static void snapshot_body(struct dsh_state *st,const kword_t *body,
-    unsigned int body_words)
+/* Both profiles refuse the retired zero-command subtree form. Neither
+ * writing the payload nor trying a worker RUN may publish any data. */
+static void reject_empty_payload(struct dsh_state *st)
 {
         kword_t words[192];
         struct dsh_pipe_writer w={words,14,192,192,0,0};
-#if DSH_MINIMAL_PROFILE
-        (void)st;
-        assert(dsh_pipe_payload(&w,0U,0,body,body_words)!=0);
+        unsigned int oldruns=runs,oldallocs=allocs;
+        int pid=-1;
+        assert(dsh_pipe_payload(&w,0U,0)!=0);
         assert(w.used==14 && !w.chunks);
-#else
-        kword_t ref[192];
-        struct ref_pipe_writer r={ref,14U,0U,192U};
-        unsigned int used;
-        assert(!ref_pipe_snapshot(&r,st,0U,0,DSH_SNAP_ALL,body,body_words));
-        used=r.base+r.count+(r.count+16U)/17U;
-        assert(!snapshot_state(&w,st,DSH_SNAP_ALL));
-        assert(!dsh_pipe_payload(&w,0U,0,body,body_words));
-        assert((unsigned int)w.used==used &&
-            (unsigned int)w.chunks==(r.count+16U)/17U);
-        assert(!memcmp(words+14U,ref+14U,(used-14U)*sizeof(kword_t)));
-#endif
+        assert(dsh_launch_pipeline_worker(st,0U,0,SYS_RUN_PGRP_NEW,
+            0U,&pid,DSH_BI_NONE)==DSH_ERROR);
+        assert(runs==oldruns && allocs==oldallocs && pid==-1 && !allocated);
 }
 
 static unsigned int snapshot(struct dsh_state *st, int id,
@@ -132,7 +124,7 @@ static unsigned int snapshot(struct dsh_state *st, int id,
         used=r.base+r.count+(r.count+16U)/17U;
         lookups=0;
         assert(!snapshot_state(&w,st,sections));
-        assert(!dsh_pipe_payload(&w,1U,argv,0,0U));
+        assert(!dsh_pipe_payload(&w,1U,argv));
         if (lookups || (unsigned int)w.used!=used ||
             (unsigned int)w.chunks!=(r.count+16U)/17U) {
                 unsigned int j;
@@ -150,7 +142,7 @@ static unsigned int snapshot(struct dsh_state *st, int id,
                 w.block=words;w.used=14;w.limit=192;w.capacity=(int)cap;
                 w.chunks=w.left=0;
                 assert(!snapshot_state(&w,st,sections));
-                assert(!dsh_pipe_payload(&w,1U,argv,0,0U));
+                assert(!dsh_pipe_payload(&w,1U,argv));
                 assert((unsigned int)w.used==used);
                 for(i=cap;i<192U;++i) assert(words[i]==GUARD);
                 for(i=14U;i+1U<cap && i<used;i+=18U) {
@@ -165,7 +157,7 @@ static unsigned int snapshot(struct dsh_state *st, int id,
                 oldruns=runs;oldallocs=allocs;oldfrees=frees;oldprobes=probes;
                 maps=(mask&1U)+((mask>>1U)&1U)+(mask>>2U);
                 assert(!dsh_launch_pipeline_worker(st,1U,argv,SYS_RUN_PGRP_NEW,
-                    0U,&pid,id,0,0U));
+                    0U,&pid,id));
                 assert(pid==23 && runs==oldruns+1U && probes==oldprobes+3U);
                 assert((captured[0]&0777777UL)==used+maps && captured[3]==maps);
                 assert(!memcmp(captured+14U,ref+14U,(used-14U)*sizeof(kword_t)));
@@ -191,7 +183,7 @@ static unsigned int snapshot(struct dsh_state *st, int id,
                 run_result=-1;
                 pid=-123;
                 assert(dsh_launch_pipeline_worker(st,1U,argv,SYS_RUN_PGRP_NEW,
-                    0U,&pid,id,0,0U)==DSH_ERROR);
+                    0U,&pid,id)==DSH_ERROR);
                 assert(pid==-123 && !allocated && runs==oldruns+2U);
                 assert(allocs==oldallocs+2U*(used+maps>DSH_RUN_LOCAL_WORDS));
                 assert(frees==oldfrees+2U*(used+maps>DSH_RUN_LOCAL_WORDS));
@@ -200,7 +192,7 @@ static unsigned int snapshot(struct dsh_state *st, int id,
                 if(used+maps>DSH_RUN_LOCAL_WORDS) {
                         refuse=1U;
                         assert(dsh_launch_pipeline_worker(st,1U,argv,SYS_RUN_PGRP_NEW,
-                            0U,&pid,id,0,0U)==DSH_ERROR);
+                            0U,&pid,id)==DSH_ERROR);
                         assert(!allocated && runs==oldruns+2U && pid==-123);
                         refuse=0U;
                 }
@@ -397,7 +389,7 @@ int main(void)
         assert(!pf62_validate(body, 3U));
         assert(dsh_record_copy((const kword_t *)&fname, body+3U) == 2U);
         dsh_functions[0].name = body+3U;
-        snapshot_body(&st,body,3U);
+        reject_empty_payload(&st);
         all = snapshot(&st, DSH_BI_NONE, argv, DSH_SNAP_ALL);
         assert(snapshot(&st, DSH_BI_SOURCE, argv, DSH_SNAP_ALL) == all);
         assert(snapshot(&st, DSH_BI_TRAP, argv, DSH_SNAP_ALL) == all);
@@ -452,7 +444,7 @@ int main(void)
                 unsigned int oldruns=runs,oldallocs=allocs;
                 int pid=-1;
                 assert(dsh_launch_pipeline_worker(&st,1U,argv,SYS_RUN_PGRP_NEW,
-                    0U,&pid,DSH_BI_NONE,0,0U)==DSH_ERROR);
+                    0U,&pid,DSH_BI_NONE)==DSH_ERROR);
                 assert(runs==oldruns && allocs==oldallocs && pid==-1 && !allocated);
         }
         writer_bounds();
